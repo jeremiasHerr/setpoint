@@ -1,4 +1,5 @@
 import type {
+  DatosCambiarContrasena,
   DatosConfirmarRegistro,
   DatosIngreso,
   DatosRegistroOrganizacion,
@@ -23,6 +24,10 @@ export function ingresar(datos: DatosIngreso) {
 // Responde igual exista o no la cuenta: la pantalla no puede saber si el mail salió.
 export function pedirRecuperacion(email: string) {
   return pedir<null>('POST', '/api/auth/recuperar-contrasena', { email });
+}
+
+export function cambiarContrasena(datos: DatosCambiarContrasena) {
+  return pedir<null>('POST', '/api/auth/cambiar-contrasena', datos);
 }
 
 export function restablecerContrasena(datos: DatosRestablecerContrasena) {

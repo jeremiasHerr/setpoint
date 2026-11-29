@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  cambiarContrasenaSchema,
   confirmarRegistroSchema,
   ingresoSchema,
   pedirCodigoSchema,
@@ -12,6 +13,7 @@ import { autenticar } from '../../middleware/autenticar';
 import { limitePorIp } from '../../middleware/limite';
 import { validar } from '../../middleware/validar';
 import {
+  cambiarContrasena,
   ingresar,
   pedirCodigo,
   pedirCodigoDeRegistro,
@@ -59,6 +61,13 @@ authRouter.post('/recuperar-contrasena', validar(recuperarContrasenaSchema), asy
 
 authRouter.post('/restablecer-contrasena', validar(restablecerContrasenaSchema), async (req, res) => {
   await restablecerContrasena(req.body);
+  res.status(204).end();
+});
+
+// Con la sesión iniciada (decisión 162). El límite por IP frena a quien pruebe contraseñas con una
+// sesión ajena.
+authRouter.post('/cambiar-contrasena', autenticar, limitePorIp, validar(cambiarContrasenaSchema), async (req, res) => {
+  await cambiarContrasena(res.locals.usuarioId, req.body);
   res.status(204).end();
 });
 
