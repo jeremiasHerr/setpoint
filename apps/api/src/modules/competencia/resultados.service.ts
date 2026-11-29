@@ -38,6 +38,7 @@ const DEL_TORNEO = {
   gruposCerrados: true,
   clasificanPorGrupo: true,
   tieneComplementaria: true,
+  completarCampeonato: true,
   setsPorPartido: true,
   terceroSet: true,
   gamesPorSet: true,

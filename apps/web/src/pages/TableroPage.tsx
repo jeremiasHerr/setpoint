@@ -1,4 +1,10 @@
-import { alConsuelo as haciaElConsuelo, consueloEnFrase, type Tablero } from '@setpoint/shared';
+import {
+  alConsuelo as haciaElConsuelo,
+  consueloEnFrase,
+  entranAlCampeonatoPorElPuestoSiguiente,
+  puestoSiguiente,
+  type Tablero,
+} from '@setpoint/shared';
 import { useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Boton } from '../components/Boton';
@@ -97,19 +103,35 @@ function bajada(tablero: Tablero): string {
 // primeros de cada zona van al principal, y el resto, al consuelo si el torneo lo tiene.
 function alCerrarLasZonas(tablero: Tablero): ReactNode[] {
   const { clasificanPorGrupo, tieneComplementaria, zonas } = tablero;
-  const alPrincipal = zonas.reduce((suma, zona) => suma + Math.min(clasificanPorGrupo, zona.filas.length), 0);
+  // Con completarCampeonato, los mejores del puesto siguiente pasan del consuelo al principal (decisión 164).
+  const completan = entranAlCampeonatoPorElPuestoSiguiente(
+    zonas.map((zona) => zona.filas.length),
+    clasificanPorGrupo,
+    tablero.completarCampeonato,
+  );
+  const puesto = puestoSiguiente(clasificanPorGrupo);
+  const alPrincipal = completan + zonas.reduce((suma, zona) => suma + Math.min(clasificanPorGrupo, zona.filas.length), 0);
   const alConsuelo = tieneComplementaria
-    ? zonas.reduce((suma, zona) => suma + Math.max(0, zona.filas.length - clasificanPorGrupo), 0)
+    ? zonas.reduce((suma, zona) => suma + Math.max(0, zona.filas.length - clasificanPorGrupo), 0) - completan
     : 0;
+  const conLosMejores =
+    completan === 0 ? null : (
+      <>
+        {' '}
+        (con {completan === 1 ? <>el mejor {puesto.singular}</> : <>los <Numero>{completan}</Numero> mejores {puesto.plural}</>})
+      </>
+    );
   return [
     alConsuelo > 0 ? (
       <>
-        Se arman los cuadros: <Numero>{alPrincipal}</Numero> jugadores van a {NOMBRE_DEL_PRINCIPAL} y{' '}
+        Se arman los cuadros: <Numero>{alPrincipal}</Numero> jugadores van a {NOMBRE_DEL_PRINCIPAL}
+        {conLosMejores} y{' '}
         <Numero>{alConsuelo}</Numero> {haciaElConsuelo(tablero.nombreCuadroConsuelo)}.
       </>
     ) : (
       <>
-        Se arma el cuadro de {NOMBRE_DEL_PRINCIPAL} con <Numero>{alPrincipal}</Numero> jugadores.
+        Se arma el cuadro de {NOMBRE_DEL_PRINCIPAL} con <Numero>{alPrincipal}</Numero> jugadores
+        {conLosMejores}.
       </>
     ),
     'Después, un resultado de zona solo se puede corregir si los cuadros quedan iguales.',

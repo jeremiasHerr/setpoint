@@ -27,6 +27,8 @@ export type TorneoPublico = {
   cantidadGrupos: number;
   clasificanPorGrupo: number;
   tieneCuadroConsuelo: boolean;
+  // Los mejores del puesto siguiente completan el Campeonato (decisión 164).
+  completarCampeonato: boolean;
   // Cómo llama el circuito a su cuadro consuelo, ya resuelto: "Complementaria" (07 §1.2).
   nombreCuadroConsuelo: string;
   // Los plazos de cada fase, para el cronograma (decisión 160).

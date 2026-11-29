@@ -58,6 +58,7 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
     cantidadGrupos: torneo.cantidadGrupos,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneComplementaria: torneo.tieneCuadroConsuelo,
+    completarCampeonato: torneo.completarCampeonato,
     plazoGruposDias: torneo.plazoGruposDias,
     plazoPorRondaDias: torneo.plazoPorRondaDias,
     fechaInicio: torneo.fechaInicio,

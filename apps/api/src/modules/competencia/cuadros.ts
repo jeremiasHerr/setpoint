@@ -1,7 +1,13 @@
 // Cuadros eliminatorios (02-dominio.md §3.2).
 // Lógica pura: recibe las zonas terminadas, devuelve los partidos de cada cuadro. No toca la base.
-import { lugarSiguiente } from '@setpoint/shared';
-import { compararEntreZonas, conElResultado, tieneResultado, type ZonaConPartidos } from './clasificacion';
+import { entranPorElPuestoSiguiente, lugarSiguiente } from '@setpoint/shared';
+import {
+  compararEntreZonas,
+  conElResultado,
+  tieneResultado,
+  type FilaEntreZonas,
+  type ZonaConPartidos,
+} from './clasificacion';
 import type { InscriptoEnZona, PartidoEnZona } from './posiciones';
 
 export type Clasificado = { jugadorId: number; grupo: string; posicionEnZona: number };
@@ -50,10 +56,34 @@ export function siembraDelCuadro(zonas: ZonaConPartidos[], puestos: number[]): C
   );
 }
 
-export type FormatoDeCuadros = { clasificanPorGrupo: number; tieneComplementaria: boolean };
+export type FormatoDeCuadros = {
+  clasificanPorGrupo: number;
+  tieneComplementaria: boolean;
+  // Completa el Campeonato con los mejores del puesto siguiente (decisión 164).
+  completarCampeonato: boolean;
+};
+
+// Los del puesto siguiente a los clasificados, de todas las zonas, en el orden de la comparación
+// entre zonas, y cuántos de los primeros completan el Campeonato (decisión 164). Sin
+// completarCampeonato, o si ninguna zona tiene ese puesto, no hay nadie. Es la única cuenta: la usan
+// la siembra de los cuadros y las tablas que se ven mientras se juegan las zonas.
+export function mejoresDelPuestoSiguiente(zonas: ZonaConPartidos[], formato: FormatoDeCuadros) {
+  const puesto = formato.clasificanPorGrupo + 1;
+  const sinNadie = { puesto, filas: [] as FilaEntreZonas[], entran: 0 };
+  if (!formato.completarCampeonato || !zonas.some((z) => z.integrantes.length >= puesto)) return sinNadie;
+
+  const filas = compararEntreZonas(zonas, puesto);
+  const clasificados = zonas.reduce((suma, z) => suma + Math.min(formato.clasificanPorGrupo, z.integrantes.length), 0);
+  return { puesto, filas, entran: entranPorElPuestoSiguiente(clasificados, filas.length) };
+}
 
 // Las siembras de los dos cuadros con las zonas como están. Sin cuadro consuelo, la segunda
 // queda vacía.
+//
+// Con completarCampeonato y los clasificados sin llenar la potencia de 2, los mejores del puesto
+// siguiente (comparados entre zonas) entran al Campeonato detrás de todos los clasificados; los
+// que no entran van al consuelo antes que los del puesto que sigue, o quedan afuera sin
+// consuelo. Si no alcanzan para llenar el cuadro, los lugares que faltan son byes (decisión 164).
 export function siembrasDeLosCuadros(inscriptos: InscriptoEnZona[], partidos: PartidoEnZona[], formato: FormatoDeCuadros) {
   const zonas = agruparZonas(inscriptos, partidos);
   const puestos = puestosPorCuadro(
@@ -61,9 +91,19 @@ export function siembrasDeLosCuadros(inscriptos: InscriptoEnZona[], partidos: Pa
     formato.tieneComplementaria,
     Math.max(...zonas.map((z) => z.integrantes.length)),
   );
+  const campeonato = siembraDelCuadro(zonas, puestos.campeonato);
+  const complementaria = siembraDelCuadro(zonas, puestos.complementaria);
+
+  const { puesto, filas, entran } = mejoresDelPuestoSiguiente(zonas, formato);
+  if (entran === 0) return { campeonato, complementaria };
+
+  const delPuesto = filas.map(({ jugadorId, grupo }) => ({ jugadorId, grupo, posicionEnZona: puesto }));
   return {
-    campeonato: siembraDelCuadro(zonas, puestos.campeonato),
-    complementaria: siembraDelCuadro(zonas, puestos.complementaria),
+    campeonato: [...campeonato, ...delPuesto.slice(0, entran)],
+    // Los que no entran van antes que los del puesto que sigue.
+    complementaria: formato.tieneComplementaria
+      ? [...delPuesto.slice(entran), ...complementaria.filter((c) => c.posicionEnZona !== puesto)]
+      : [],
   };
 }
 

@@ -4,7 +4,7 @@ import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
 import { hoy } from '../../lib/fechas';
 import { partidosDelCalendario, partidosSinFecha, plazoCumplido } from './en-vivo';
-import { zonasConPosiciones } from './posiciones';
+import { mejoresEnVivo, zonasConPosiciones } from './posiciones';
 import { INCLUIR_ZONAS, inscriptosYPartidos } from './posiciones.service';
 
 // El torneo en vivo (F10): las tablas de las zonas y el calendario, sin login. La tabla sale de
@@ -96,9 +96,11 @@ export async function torneoEnVivo(slug: string, torneoId: number): Promise<Torn
     nombre: `${torneo.edicion ?? torneo.nombre} · ${torneo.categoria.nombre}`,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneComplementaria: torneo.tieneComplementaria,
+    completarCampeonato: torneo.completarCampeonato,
     hayCuadros: torneo.gruposCerrados,
     rondas,
     zonas,
+    mejoresDelPuestoSiguiente: mejoresEnVivo(inscriptos, partidosDeZona, torneo),
     calendario: partidosDelCalendario(leidos).map((p) => aPartido(p, dia)),
     sinFecha: partidosSinFecha(leidos),
   };

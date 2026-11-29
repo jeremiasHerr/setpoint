@@ -270,6 +270,7 @@ CREATE TABLE torneos (
     cantidad_grupos        INTEGER           NOT NULL DEFAULT 8,
     clasifican_por_grupo   INTEGER           NOT NULL DEFAULT 2,
     tiene_complementaria   BOOLEAN           NOT NULL DEFAULT TRUE,
+    completar_campeonato   BOOLEAN           NOT NULL DEFAULT FALSE,
     modo_distribucion      modo_distribucion NOT NULL DEFAULT 'SERPENTINA',
     modo_sorteo            modo_sorteo       NOT NULL DEFAULT 'MANUAL',
     sorteo_confirmado      BOOLEAN           NOT NULL DEFAULT FALSE,

@@ -1,4 +1,11 @@
-import { JUGADORES_POR_GRUPO, letrasDeZonas, type Formato, type TorneoPublico } from '@setpoint/shared';
+import {
+  entranPorElPuestoSiguiente,
+  JUGADORES_POR_GRUPO,
+  letrasDeZonas,
+  puestoSiguiente,
+  type Formato,
+  type TorneoPublico,
+} from '@setpoint/shared';
 import { Numero } from '../../components/Numero';
 
 // El formato del torneo dibujado (decisión 160): las zonas con sus marcas, quiénes van a cada cuadro
@@ -7,6 +14,9 @@ import { Numero } from '../../components/Numero';
 // cuadro: ámbar el Campeonato y petróleo el consuelo (design.md §3).
 export function ComoSeJuega({ torneo, formato }: { torneo: TorneoPublico; formato: Formato }) {
   const clasifican = torneo.clasificanPorGrupo;
+  // Con completarCampeonato, los mejores del puesto siguiente entran al Campeonato (decisión 164).
+  const completan = torneo.completarCampeonato ? entranPorElPuestoSiguiente(torneo.cantidadGrupos * clasifican, torneo.cantidadGrupos) : 0;
+  const puesto = puestoSiguiente(clasifican);
   const resto = JUGADORES_POR_GRUPO - clasifican;
   const consuelo = torneo.tieneCuadroConsuelo ? torneo.nombreCuadroConsuelo : null;
 
@@ -23,7 +33,9 @@ export function ComoSeJuega({ torneo, formato }: { torneo: TorneoPublico; format
                 {Array.from({ length: JUGADORES_POR_GRUPO }, (_, i) => (
                   <span
                     key={i}
-                    className={`h-2.5 flex-1 rounded-[2px] ${i < clasifican ? 'bg-ambar' : consuelo ? 'bg-petroleo' : 'bg-linea'}`}
+                    className={`h-2.5 flex-1 rounded-[2px] ${
+                      i < clasifican ? 'bg-ambar' : i === clasifican && completan > 0 ? 'bg-ambar/50' : consuelo ? 'bg-petroleo' : 'bg-linea'
+                    }`}
                   />
                 ))}
               </span>
@@ -47,15 +59,20 @@ export function ComoSeJuega({ torneo, formato }: { torneo: TorneoPublico; format
 
       <p className="max-w-[66ch] text-[15px] leading-[1.45] text-pizarra-700">
         Todos contra todos en tu zona: <Numero>{JUGADORES_POR_GRUPO - 1}</Numero> partidos.{' '}
-        {clasifican === 1 ? 'El primero' : <>Los <Numero>{clasifican}</Numero> primeros</>} de cada zona{' '}
-        {clasifican === 1 ? 'va' : 'van'} a Campeonato
+        {clasifican === 1 ? 'El primero' : <>Los <Numero>{clasifican}</Numero> primeros</>} de cada zona
+        {completan > 0 && (
+          <>
+            {' '}y {completan === 1 ? <>el mejor {puesto.singular}</> : <>los <Numero>{completan}</Numero> mejores {puesto.plural}</>}
+          </>
+        )}{' '}
+        {clasifican === 1 && completan === 0 ? 'va' : 'van'} a Campeonato
         {consuelo ? (
           <>
-            {' '}y {resto === 1 ? 'el otro' : <>los otros <Numero>{resto}</Numero></>} a {consuelo}, así que nadie queda afuera.
+            {completan > 0 ? ', y el resto' : <> y {resto === 1 ? 'el otro' : <>los otros <Numero>{resto}</Numero></>}</>} a {consuelo}, así que nadie queda afuera.
           </>
         ) : (
           <>
-            ; {resto === 1 ? 'el otro termina' : <>los otros <Numero>{resto}</Numero> terminan</>} en la zona.
+            ; {completan > 0 ? 'el resto termina' : resto === 1 ? 'el otro termina' : <>los otros <Numero>{resto}</Numero> terminan</>} en la zona.
           </>
         )}{' '}
         Jugás al menos <Numero>{formato.minimoPartidosPorJugador}</Numero> partidos.

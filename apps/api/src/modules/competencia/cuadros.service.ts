@@ -1,5 +1,5 @@
 import { Cuadro, EstadoPartido as EstadoPrisma, EstadoTorneo, FasePartido, ModoSede, type Prisma } from '@prisma/client';
-import { lugarSiguiente, nombreCuadroConsuelo, type ClaveCuadro, type Cuadros, type EstadoPartido } from '@setpoint/shared';
+import { entranAlCampeonatoPorElPuestoSiguiente, lugarSiguiente, nombreCuadroConsuelo, type ClaveCuadro, type Cuadros, type EstadoPartido } from '@setpoint/shared';
 import { hoy } from '../../lib/fechas';
 import { organizacionAdministrada } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
@@ -146,6 +146,8 @@ async function cuadrosDelTorneo(organizacionId: number, torneoId: number): Promi
       edicion: true,
       gruposCerrados: true,
       clasificanPorGrupo: true,
+      completarCampeonato: true,
+      inscripciones: { where: { grupo: { not: null } }, select: { grupo: true } },
       organizacion: { select: { nombre: true, nombreCuadroConsuelo: true } },
       categoria: { select: { nombre: true } },
       partidos: {
@@ -204,6 +206,18 @@ async function cuadrosDelTorneo(organizacionId: number, torneoId: number): Promi
     nombreCuadroConsuelo: nombreCuadroConsuelo(torneo.organizacion.nombreCuadroConsuelo),
     nombre: `${torneo.edicion ?? torneo.nombre} · ${torneo.categoria.nombre}`,
     clasificadosPorGrupo: torneo.clasificanPorGrupo,
+    completanElCampeonato: entranAlCampeonatoPorElPuestoSiguiente(
+      tamanosDeZonas(torneo.inscripciones),
+      torneo.clasificanPorGrupo,
+      torneo.completarCampeonato,
+    ),
     cuadros,
   };
+}
+
+// Cuántos hay en cada zona, a partir de quienes tienen zona.
+function tamanosDeZonas(inscripciones: { grupo: string | null }[]) {
+  const porZona = new Map<string | null, number>();
+  for (const { grupo } of inscripciones) porZona.set(grupo, (porZona.get(grupo) ?? 0) + 1);
+  return [...porZona.values()];
 }

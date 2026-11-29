@@ -69,6 +69,8 @@ export type Cuadros = {
   nombre: string;
   // Los primeros de cada zona que van al cuadro principal; el resto, al consuelo si lo hay.
   clasificadosPorGrupo: number;
+  // Cuántos entraron al Campeonato por el puesto siguiente (decisión 164). 0 si no se completó.
+  completanElCampeonato: number;
   // Sin cuadro consuelo, o si no le alcanzaron los jugadores, hay uno solo.
   cuadros: CuadroEliminatorio[];
 };

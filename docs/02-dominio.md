@@ -78,7 +78,9 @@ Nadie queda afuera. El reglamento garantiza un mínimo de 4 partidos por jugador
 
 **Si no se llena el cupo**, se mantiene la cantidad de grupos y algunos quedan de 3; quien cae en uno de 3 juega 2 partidos de zona. Con menos de 3 por grupo no se sortea. El reglamento no lo define: es una decisión nuestra ([decisión 015](decisiones/015-zonas-con-menos-inscriptos.md)).
 
-**En la plataforma:** el tamaño de los grupos, los clasificados al cuadro principal y si hay cuadro consuelo son parámetros del torneo. El cuadro consuelo es opcional y su nombre es configurable: por defecto "cuadro consuelo"; POLENTA lo llama "Complementaria" ([07](07-configurabilidad.md) §2.1).
+**Si los clasificados no llenan el cuadro.** Con 7 zonas y 2 clasificados por zona, el Campeonato tiene 14 y el cuadro de 16 se completaría con byes (§3.2). POLENTA, en su planilla de Verano 2026, lo completa con los 2 mejores terceros y manda al consuelo a los otros 12.
+
+**En la plataforma:** el tamaño de los grupos, los clasificados al cuadro principal y si hay cuadro consuelo son parámetros del torneo. También lo es si el Campeonato se completa con los mejores del puesto siguiente (§3.2). El cuadro consuelo es opcional y su nombre es configurable: por defecto "cuadro consuelo"; POLENTA lo llama "Complementaria" ([07](07-configurabilidad.md) §2.1).
 
 ### 3.2 Cuadros eliminatorios
 
@@ -87,6 +89,10 @@ Fuera de la fase de grupos **todo es eliminación directa**. Ambos cuadros funci
 **Dónde va cada uno en el cuadro.** El reglamento no lo define: es una decisión nuestra ([decisión 022](decisiones/022-ubicacion-en-el-cuadro.md)). Se arma una siembra única: primero todos los ganadores de zona, ordenados entre zonas con la cascada de §6; después los segundos, y así. Esa siembra se ubica como en cualquier cuadro con cabezas de serie: el 1 y el 2 solo pueden cruzarse en la final. Dentro de cada franja de siembra se aleja a los compañeros de zona: con dos clasificados por zona, quedan en mitades opuestas y solo se cruzan en la final.
 
 **Byes.** Si los clasificados no son potencia de 2 (6 zonas, zonas de 3 en el cuadro consuelo), sobran lugares, y los mejores sembrados pasan a la segunda ronda sin jugar. Ese partido no se crea ([decisión 023](decisiones/023-byes-sin-partido.md)): un cuadro de n jugadores tiene n − 1 partidos, haya byes o no.
+
+**Completar el Campeonato.** POLENTA no deja byes en el Campeonato: con 7 zonas de 4 entran los 14 clasificados y los 2 mejores terceros, comparados entre zonas con la cascada de §6. Los terceros que no entran van al consuelo antes que los cuartos: con 7 zonas quedan 5 terceros y 7 cuartos, 12 jugadores. La regla sale de la planilla de POLENTA y no del reglamento escrito, y está por confirmar con el organizador. Mientras se juegan las zonas, los mejores terceros se calculan en vivo con los resultados del momento, como la tabla «Mejores terceros» de la planilla de POLENTA.
+
+**En la plataforma:** es un parámetro del torneo, `completarCampeonato`, apagado por defecto ([07](07-configurabilidad.md) §2.1). Encendido, y solo si los clasificados no son potencia de 2, el Campeonato se completa con los mejores del puesto siguiente, que van sembrados después de todos los clasificados. Si no alcanzan para llenar el cuadro, los lugares que faltan siguen siendo byes ([decisión 164](decisiones/164-mejores-terceros-completan-el-campeonato.md)).
 
 ### 3.3 Volumen de partidos
 

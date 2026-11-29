@@ -82,6 +82,7 @@ Se eligen al crear cada torneo. Pueden variar entre torneos de una misma organiz
 | Cantidad de grupos | Número | 8 |
 | Clasificados por grupo a Campeonato | Número | 2 |
 | **¿Hay cuadro consuelo?** (`tieneComplementaria`) | `sí` \| `no` | `sí`, y lo llama "Complementaria" |
+| **¿Se completa el Campeonato con los mejores del puesto siguiente?** (`completarCampeonato`) | `sí` \| `no`, apagado por defecto. Solo se ofrece si los clasificados no son potencia de 2 ([decisión 164](decisiones/164-mejores-terceros-completan-el-campeonato.md)) | `sí`, con 7 zonas |
 | Modo de distribución | `serpentina` \| `directa` \| `bombos` | `serpentina` |
 | **Modo de sorteo** | `automatico` \| `asistido` \| `manual` | a definir |
 

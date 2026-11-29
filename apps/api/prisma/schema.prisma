@@ -541,6 +541,8 @@ model Torneo {
   cantidadGrupos      Int              @default(8)
   clasificanPorGrupo  Int              @default(2)
   tieneComplementaria Boolean          @default(true)
+  // Completa el Campeonato hasta la potencia de 2 con los mejores del puesto siguiente (decisión 164).
+  completarCampeonato Boolean          @default(false)
   modoDistribucion    ModoDistribucion @default(SERPENTINA)
   modoSorteo          ModoSorteo       @default(MANUAL)
   sorteoConfirmado    Boolean          @default(false)

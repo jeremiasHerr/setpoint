@@ -345,11 +345,13 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             cantidadGrupos={datos.cantidadGrupos}
             clasificanPorGrupo={datos.clasificanPorGrupo}
             tieneComplementaria={datos.tieneComplementaria}
+            completarCampeonato={datos.completarCampeonato}
             nombreConsuelo={nombreCuadroConsuelo(circuito.nombreCuadroConsuelo)}
             errores={errores}
             alCambiarGrupos={cambiarGrupos}
             alCambiarClasificados={(clasificanPorGrupo) => cambiar('clasificanPorGrupo', clasificanPorGrupo)}
             alCambiarComplementaria={(tieneComplementaria) => cambiar('tieneComplementaria', tieneComplementaria)}
+            alCambiarCompletar={(completarCampeonato) => cambiar('completarCampeonato', completarCampeonato)}
           />
           <SeccionSistemaJuego
             setsPorPartido={datos.setsPorPartido}

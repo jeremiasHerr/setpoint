@@ -254,6 +254,7 @@ Monorepo con workspaces: `apps/api`, `apps/web`, `apps/mobile`, `packages/shared
 - ~~¿Los buscadores de jugadores son por apellido?~~ **No: por nombre, apellido o los dos, en cualquier orden, con una sola función en `packages/shared` para la web y la app** ([decisión 146](decisiones/146-buscar-por-nombre-y-apellido.md), que reemplaza en parte a la [051](decisiones/051-vinculacion-con-el-padron.md) y a la [143](decisiones/143-comparar-y-filtrar-en-la-ficha-de-la-app.md)). Quien busca a alguien escribe el nombre con el que lo conoce, que en un club muchas veces es el de pila
 - ~~¿Hace falta una categoría para los jugadores que no son del circuito?~~ **No: el padrón suma el filtro "Sin categoría", que aparece si hay alguien sin categoría** ([decisión 147](decisiones/147-jugadores-sin-categoria-en-el-padron.md)). Una categoría inventada aparecería en el ranking como un nivel de juego; quien entra por un torneo suelto ya queda sin categoría
 - ~~¿Cómo cambia su contraseña quien administra, sin habérsela olvidado?~~ **Tocando el círculo de sus iniciales en el encabezado, que abre un modal con la actual, la nueva y su confirmación; las otras sesiones siguen abiertas** ([decisión 162](decisiones/162-cambiar-la-contrasena-desde-las-iniciales.md)). Solo se podía con "Olvidé mi contraseña", saliendo y esperando el email, y el círculo no hacía nada. Cerrar las otras sesiones pedía cambiar el token y el schema
+- ~~¿Qué pasa si los clasificados no llenan el cuadro del Campeonato?~~ **Un interruptor por torneo, apagado: encendido, el Campeonato se completa hasta la potencia de 2 con los mejores del puesto siguiente, y los que no entran van al consuelo** ([decisión 164](decisiones/164-mejores-terceros-completan-el-campeonato.md)). POLENTA, en su planilla de Verano 2026, completa con los 2 mejores terceros y no deja byes; apagado, los demás circuitos siguen como hoy. La regla sale de la planilla y no del reglamento: falta confirmarla con el organizador
 
 ---
 
@@ -287,6 +288,8 @@ Lista para llevar a la próxima charla. Las respondidas se tachan.
 
 9. ¿Qué modo de sorteo prefieren: que el sistema sortee solo, que sortee en pantalla durante la reunión, o cargar a mano el resultado del sorteo físico?
 10. ¿Desde qué instancia paga las canchas la organización? El reglamento dice "fases de Campeonato y Complementaria", pero mencionaste cuartos en una respuesta y octavos en otra.
+16. **Completar el Campeonato:** cuando las zonas no llenan el cuadro (7 zonas de 4), en la planilla de Verano 2026 completan el Campeonato con los 2 mejores terceros. ¿Es una regla del circuito? ¿Cómo arman el consuelo cuando quedan 12? ¿Para qué usan el orden de "mejores cuartos" de su planilla?
+    *Contexto: el reglamento no lo dice. La regla sale de la planilla y está implementada como un interruptor por torneo ([decisión 164](decisiones/164-mejores-terceros-completan-el-campeonato.md)).*
 
 ### Desempates
 
@@ -298,6 +301,8 @@ Lista para llevar a la próxima charla. Las respondidas se tachan.
     *Contexto: el reglamento no lo dice. Hoy el sistema siembra a todos los clasificados (ganadores de zona primero) y separa a los de una misma zona hasta la final ([decisión 022](decisiones/022-ubicacion-en-el-cuadro.md)).*
 15. Si un jugador **abandona** un partido empezado (por ejemplo, 6-3 2-1 y se lesiona), ¿cómo lo computan en la tabla de la zona? ¿Como un W.O., o le cuentan los games que llegó a ganar?
     *Contexto: el reglamento solo habla del W.O. Hoy el sistema lo computa como un W.O., 6-0 6-0 para quien siguió, sin guardar el marcador hasta el abandono ([decisión 059](decisiones/059-abandono-sin-sets.md), que reemplaza a la [027](decisiones/027-abandono.md)).*
+17. **Orden de la zona en la planilla:** su planilla ordena la zona solo por partidos ganados, Dif SET y Dif game, sin los criterios 2 (sets ganados) y 4 (games ganados) del reglamento. En la Segunda de Verano 2026, zona F, eso deja a Ceccani 3.º y no a Michieletto, que ganó más games (25 contra 21) y le ganó 6/3 6/2. ¿Cuál vale?
+    *Contexto: [02-dominio.md](02-dominio.md) §6 sigue el reglamento. Si vale la planilla, hay que sacar dos comparadores de la cascada.*
 
 ### Resultados
 

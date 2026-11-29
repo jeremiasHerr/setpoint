@@ -185,6 +185,7 @@ Al terminar la fase de grupos, el sistema armará automáticamente los cuadros e
 - Ambos cuadros funcionan en paralelo y cada uno define su propio campeón.
 - La cantidad de clasificados por grupo a cada cuadro es configurable.
 - El cuadro consuelo puede desactivarse para circuitos que no lo utilicen, y su nombre es configurable (POLENTA lo llama "Complementaria").
+- Si los clasificados no llenan el cuadro, el torneo puede completar el Campeonato con los mejores del puesto siguiente en lugar de dejar byes ([decisión 164](decisiones/164-mejores-terceros-completan-el-campeonato.md)).
 - Con treinta y dos inscriptos se generan quince partidos en cada cuadro.
 
 **Entrega: 50%**
