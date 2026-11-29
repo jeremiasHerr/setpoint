@@ -186,9 +186,11 @@ async function zonasDelTorneo(torneo: Torneo) {
   return inscriptosYPartidos(conZonas);
 }
 
+type ResultadoAGuardar = ReturnType<typeof resultadoAGuardar>;
+
 // El resultado validado contra el torneo, como se guardaría: lo usan la carga y la simulación,
 // así que la vista previa rechaza lo mismo que el guardado.
-function resultadoAGuardar(torneo: Torneo, partido: Partido, datos: DatosResultado) {
+export function resultadoAGuardar(torneo: Torneo, partido: Partido, datos: DatosResultado) {
   // Con el torneo cerrado se puede corregir: los puntos se recalculan al guardar (decisión 055).
   if (torneo.estado === EstadoTorneo.CANCELADO) throw new ErrorHttp(409, 'TORNEO_CANCELADO');
   if (partido.estado === EstadoPrisma.CANCELADA) throw new ErrorHttp(409, 'PARTIDO_CANCELADO');
@@ -211,6 +213,25 @@ function resultadoAGuardar(torneo: Torneo, partido: Partido, datos: DatosResulta
     // El W.O. y el abandono no guardan sets: cuentan 6-0 6-0 al calcular (decisiones 016 y 059).
     sets: resultado.tipo === 'jugado' ? resultado.sets : [],
   };
+}
+
+// Reemplaza los sets de un partido por estos.
+async function escribirSets(tx: Prisma.TransactionClient, partidoId: number, sets: ResultadoAGuardar['sets']) {
+  await tx.setPartido.deleteMany({ where: { partidoId } });
+  if (sets.length > 0) {
+    await tx.setPartido.createMany({ data: sets.map((set, i) => ({ partidoId, numero: i + 1, ...set })) });
+  }
+}
+
+// Escribe el resultado ya validado de un partido (lo que devuelve `resultadoAGuardar`): estado,
+// ganador y sets, juntos. Sin control de concurrencia, cuadro ni puntos: eso es de quien llama.
+export async function guardarResultadoDelPartido(
+  tx: Prisma.TransactionClient,
+  partidoId: number,
+  { estado, ganadorId, sets }: Pick<ResultadoAGuardar, 'estado' | 'ganadorId' | 'sets'>,
+) {
+  await tx.partido.update({ where: { id: partidoId }, data: { estado, ganadorId } });
+  await escribirSets(tx, partidoId, sets);
 }
 
 // Cómo quedaría la zona con el resultado, sin guardar nada (decisión 032). Con las mismas
@@ -299,10 +320,7 @@ export async function aplicarResultado(
     });
 
     // Los sets y el ganador se escriben juntos: Partido.ganadorId es una redundancia de los sets.
-    await tx.setPartido.deleteMany({ where: { partidoId: partido.id } });
-    if (sets.length > 0) {
-      await tx.setPartido.createMany({ data: sets.map((set, i) => ({ partidoId: partido.id, numero: i + 1, ...set })) });
-    }
+    await escribirSets(tx, partido.id, sets);
 
     // Si el ganador es el mismo, el cuadro queda como estaba.
     if (!deZona && ganadorId !== partido.ganadorId) await avanzarGanador(tx, partido.id);
