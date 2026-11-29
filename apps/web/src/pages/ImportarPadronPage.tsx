@@ -364,11 +364,16 @@ function AntesDeImportar({ slug, importacion, alDescartar }: PropsAntes) {
 
       <PieConfirmar
         titulo="Todavía no se guardó nada"
-        detalle={
+        detalle={[
           conteos.aRevisar > 0
             ? `Importamos lo que coincide con la planilla. ${conteos.aRevisar === 1 ? 'El dudoso lo revisás' : `Los ${conteos.aRevisar} dudosos los revisás`} después.`
-            : 'Todo coincide con la planilla: no hay nada que revisar.'
-        }
+            : importacion.torneos.length > 0
+              ? 'En el ranking todo coincide con la planilla.'
+              : 'Todo coincide con la planilla: no hay nada que revisar.',
+          importacion.torneos.length > 0 && 'Los torneos se leen, pero todavía no se importan.',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         accion={accion}
         enviando={aplicar.isPending || descartar.isPending}
         falta={falta}

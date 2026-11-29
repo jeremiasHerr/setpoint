@@ -83,7 +83,6 @@ export function TorneoDetectado({ torneo, soloZonas }: Props) {
           </p>
         )}
         {torneo.mejoresTerceros && <p className="text-[13px] text-pizarra-700">Trae la tabla de mejores terceros</p>}
-        {torneo.mejoresCuartos && <p className="text-[13px] text-pizarra-700">Trae la tabla de mejores cuartos</p>}
         <p className="text-sm font-medium">
           <ConCifras>{quePasaConLasZonas(torneo)}</ConCifras>
         </p>

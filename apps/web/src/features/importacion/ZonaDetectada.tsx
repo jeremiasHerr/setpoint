@@ -8,10 +8,10 @@ import { ConCifras, Numero } from '../../components/Numero';
 // (decisión 099).
 
 const TOTALES: { total: TotalDeFila; rotulo: string; nombre: string; completo: string }[] = [
-  { total: 'partidosGanados', rotulo: 'PG', nombre: 'partidos ganados', completo: 'Partidos ganados' },
-  { total: 'difSets', rotulo: 'Dif SET', nombre: 'Dif SET', completo: 'Diferencia de sets' },
-  { total: 'difGames', rotulo: 'Dif game', nombre: 'Dif game', completo: 'Diferencia de games' },
-  { total: 'puesto', rotulo: 'Pto', nombre: 'puesto', completo: 'Puesto' },
+  { total: 'partidosGanados', rotulo: 'PG', nombre: 'los partidos ganados dicen', completo: 'Partidos ganados' },
+  { total: 'difSets', rotulo: 'Dif SET', nombre: 'la Dif SET dice', completo: 'Diferencia de sets' },
+  { total: 'difGames', rotulo: 'Dif game', nombre: 'la Dif game dice', completo: 'Diferencia de games' },
+  { total: 'puesto', rotulo: 'Pto', nombre: 'la planilla lo pone', completo: 'Puesto' },
 ];
 
 const MARCADA = 'bg-niebla font-semibold text-noche ring-1 ring-inset ring-noche';
@@ -28,7 +28,9 @@ type Props = {
 };
 
 export function ZonaDetectada({ zona, numero }: Props) {
-  const apellidos = zona.jugadores.map((j) => j.apellido || j.enLaPlanilla);
+  // Los nombres, como están escritos en la planilla: cuál es el apellido lo adivina el modelo, y en las
+  // planillas vienen en los dos órdenes.
+  const apellidos = zona.jugadores.map((j) => j.enLaPlanilla);
   const celdas = new Map<string, ProblemaDeZona>();
   const totales = new Map<string, ProblemaDeZona>();
   const nombres = new Set<number>();
@@ -69,7 +71,7 @@ export function ZonaDetectada({ zona, numero }: Props) {
                 <span className="sr-only">Jugador</span>
               </th>
               {zona.jugadores.map((j, i) => (
-                <th key={i} scope="col" className="max-w-[110px] truncate px-2 py-2 text-left font-medium" title={j.enLaPlanilla}>
+                <th key={i} scope="col" className="max-w-[130px] truncate px-2 py-2 text-left font-medium" title={j.enLaPlanilla}>
                   {apellidos[i]}
                 </th>
               ))}
@@ -170,10 +172,13 @@ function oracion(p: ProblemaDeZona, apellidos: string[]) {
 
   if (p.total !== null && fila && p.planilla !== null && p.sistema !== null) {
     const que = TOTALES.find((t) => t.total === p.total)!.nombre;
+    const esPuesto = p.total === 'puesto';
+    const ordinal = (v: string) => (esPuesto ? `${v}.º` : v);
     if (p.esperado !== null) {
-      return `${fila}: en ${que} la planilla dice ${p.planilla}, pero contando el abandono de la forma más cercana daría ${p.esperado}. Vale lo que calcula el sistema: ${p.sistema}.`;
+      return `${fila}: ${que} ${ordinal(p.planilla)}; contando el abandono como en el resto de la fila daría ${ordinal(p.esperado)}. Se guarda ${ordinal(p.sistema)}, con el abandono como un W.O. (6-0 6-0).`;
     }
-    return `${fila}: en ${que} la planilla dice ${p.planilla} y da ${p.sistema}. Vale lo que calcula el sistema.`;
+    if (esPuesto) return `${fila}: la planilla lo pone ${p.planilla}.º y los desempates lo dejan ${p.sistema}.º. Se guarda ${p.sistema}.º.`;
+    return `${fila}: ${que} ${p.planilla} y ${p.total === 'partidosGanados' ? 'dan' : 'da'} ${p.sistema}. Se guarda ${p.sistema}.`;
   }
   if (fila && rival) {
     const celda = p.planilla ? ` En la planilla dice ${p.planilla}.` : '';
