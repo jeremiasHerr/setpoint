@@ -508,6 +508,8 @@ model Torneo {
   // Lo que va en el link público: /inscripcion/<organización>/<slugPublico> (decisión 140). Se
   // arma al publicar y queda fijo, aunque después cambie el nombre: hay links compartidos.
   slugPublico    String?
+  // La importación que lo creó, para poder deshacerla; null si se creó de otra forma.
+  importacionId  Int?
 
   estado EstadoTorneo @default(BORRADOR)
 
@@ -566,6 +568,7 @@ model Torneo {
   categoria    Categoria    @relation(fields: [categoriaId], references: [id])
   etapa        Etapa?       @relation(fields: [etapaId], references: [id])
   clubSede     Club?        @relation(fields: [clubSedeId], references: [id])
+  importacion  ImportacionPadron? @relation(fields: [importacionId], references: [id], onDelete: SetNull)
 
   inscripciones Inscripcion[]
   partidos      Partido[]
@@ -578,6 +581,7 @@ model Torneo {
   @@index([organizacionId, estado]) // listar torneos publicados
   @@index([etapaId]) // FK usada al calcular el ranking
   @@index([categoriaId]) // FK
+  @@index([importacionId]) // deshacer una importación
   @@map("torneos")
 }
 
@@ -886,6 +890,7 @@ model ImportacionPadron {
   hojas        HojaImportacion[]
   jugadores    Jugador[]
   movimientos  MovimientoRanking[]
+  torneos      Torneo[]
 
   @@index([organizacionId])
   @@map("importaciones_padron")

@@ -220,25 +220,30 @@ export async function obtenerConvocatoria(slug: string, usuarioId: number, torne
   return aConvocatoria(await torneosDeLaConvocatoria(organizacionId, torneoId));
 }
 
+// Crea los torneos de la convocatoria, uno por categoría, dentro de la transacción de quien llama.
+// Sin permisos ni chequeo del nombre: eso lo hace quien llama. Devuelve lo que pide `asignarSlugs`,
+// para que quien publica en la misma transacción no tenga que volver a leerlos.
+export async function crearTorneosDeLaConvocatoria(tx: Prisma.TransactionClient, organizacionId: number, datos: DatosConvocatoria) {
+  const { categoriaIds, etapaId, clubSedeId } = await resolverNombres(tx, organizacionId, datos);
+  const compartidas = columnasCompartidas(datos, etapaId, clubSedeId);
+  const creados = [];
+  for (const [i, c] of datos.categorias.entries()) {
+    creados.push(
+      await tx.torneo.create({
+        data: { ...compartidas, organizacionId, categoriaId: categoriaIds[i], cupo: c.cupo },
+        select: { id: true, organizacionId: true, nombre: true, edicion: true, slugPublico: true, categoria: { select: { nombre: true } } },
+      }),
+    );
+  }
+  return creados;
+}
+
 // Se crea en borrador: no es visible para los jugadores hasta que se publique.
 export async function crearConvocatoria(slug: string, usuarioId: number, datos: DatosConvocatoria) {
   const organizacionId = await organizacionAdministrada(slug, usuarioId);
   await verificarNombreLibre(organizacionId, datos.nombre);
 
-  const ids = await prisma.$transaction(async (tx) => {
-    const { categoriaIds, etapaId, clubSedeId } = await resolverNombres(tx, organizacionId, datos);
-    const compartidas = columnasCompartidas(datos, etapaId, clubSedeId);
-    const creados: { id: number }[] = [];
-    for (const [i, c] of datos.categorias.entries()) {
-      creados.push(
-        await tx.torneo.create({
-          data: { ...compartidas, organizacionId, categoriaId: categoriaIds[i], cupo: c.cupo },
-          select: { id: true },
-        }),
-      );
-    }
-    return creados;
-  });
+  const ids = await prisma.$transaction((tx) => crearTorneosDeLaConvocatoria(tx, organizacionId, datos));
 
   return obtenerConvocatoria(slug, usuarioId, Math.min(...ids.map((t) => t.id)));
 }

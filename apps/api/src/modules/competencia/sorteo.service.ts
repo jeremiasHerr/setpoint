@@ -275,6 +275,39 @@ function finDeGrupos(torneo: TorneoConInscriptos) {
   return hasta === null ? null : new Date(`${hasta}T00:00:00.000Z`);
 }
 
+// Confirma estas zonas dentro de la transacción de quien llama: guarda el grupo y la siembra de cada
+// inscripción, marca el sorteo y crea los partidos de zona. No avisa el fixture: eso es de quien llama,
+// cuando la transacción ya terminó. `fechaLimite` es la de todos los partidos; null si no hay.
+export async function confirmarZonas(
+  tx: Prisma.TransactionClient,
+  datos: { torneoId: number; zonas: Zona[]; estado: EstadoTorneo; fechaLimite: Date | null },
+) {
+  const { torneoId, zonas, estado, fechaLimite } = datos;
+  // Con el estado como condición, dos confirmaciones simultáneas no generan los partidos dos veces.
+  const { count } = await tx.torneo.updateMany({
+    where: { id: torneoId, estado: EstadoTorneo.INSCRIPCIONES_CERRADAS, sorteoConfirmado: false },
+    data: { estado, sorteoConfirmado: true },
+  });
+  if (count === 0) throw new ErrorHttp(409, 'TORNEO_NO_SORTEABLE');
+
+  for (const { grupo, integrantes } of zonas) {
+    for (const { jugadorId, posicionSiembra } of integrantes) {
+      await tx.inscripcion.update({ where: { torneoId_jugadorId: { torneoId, jugadorId } }, data: { grupo, posicionSiembra } });
+    }
+  }
+
+  await tx.partido.createMany({
+    data: generarPartidosDeZona(zonas).map((p) => ({
+      torneoId,
+      fase: FasePartido.GRUPOS,
+      grupo: p.grupo,
+      jugadorAId: p.jugadorAId,
+      jugadorBId: p.jugadorBId,
+      fechaLimite,
+    })),
+  });
+}
+
 // Confirma el borrador: genera los partidos de zona y el torneo pasa a zonas generadas, o a
 // grupos en curso si ya llegó la fecha de inicio (decisión 029).
 export async function confirmarSorteo(slug: string, usuarioId: number, torneoId: number) {
@@ -289,25 +322,7 @@ export async function confirmarSorteo(slug: string, usuarioId: number, torneoId:
 
   const fechaLimite = finDeGrupos(torneo);
   const estado = empezoLaFaseDeGrupos(torneo.fechaInicio, hoy()) ? EstadoTorneo.GRUPOS_EN_CURSO : EstadoTorneo.ZONAS_GENERADAS;
-  await prisma.$transaction(async (tx) => {
-    // Con el estado como condición, dos confirmaciones simultáneas no generan los partidos dos veces.
-    const { count } = await tx.torneo.updateMany({
-      where: { id: torneo.id, estado: EstadoTorneo.INSCRIPCIONES_CERRADAS, sorteoConfirmado: false },
-      data: { estado, sorteoConfirmado: true },
-    });
-    if (count === 0) throw new ErrorHttp(409, 'TORNEO_NO_SORTEABLE');
-
-    await tx.partido.createMany({
-      data: generarPartidosDeZona(zonas).map((p) => ({
-        torneoId: torneo.id,
-        fase: FasePartido.GRUPOS,
-        grupo: p.grupo,
-        jugadorAId: p.jugadorAId,
-        jugadorBId: p.jugadorBId,
-        fechaLimite,
-      })),
-    });
-  });
+  await prisma.$transaction((tx) => confirmarZonas(tx, { torneoId: torneo.id, zonas, estado, fechaLimite }));
 
   // Fuera de la transacción y sin esperarlo: el aviso no puede frenar ni deshacer la confirmación.
   void avisarFixture(torneo.id).catch((error) => console.error('No se pudo avisar el fixture', error));
