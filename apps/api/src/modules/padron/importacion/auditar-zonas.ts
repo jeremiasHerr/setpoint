@@ -363,14 +363,27 @@ function auditarZona(
       problema(i, null, 'partidosGanados', 'Los partidos ganados no coinciden con los resultados', String(p.partidosGanados), String(s.partidosGanados));
     }
     const conAbandono = abandonos.some((c) => c.i === i || c.j === i);
-    const aceptadas = conAbandono ? formasDe(i) : [{ difSets: s.difSets, difGames: s.difGames }];
-    if (!aceptadas.some((f) => f.difSets === p.difSets && f.difGames === p.difGames)) {
-      const nota = conAbandono ? ' (ni contando el abandono de las otras formas)' : '';
-      if (p.difSets !== null && !aceptadas.some((f) => f.difSets === p.difSets)) {
-        problema(i, null, 'difSets', `La Dif SET no coincide con los resultados${nota}`, String(p.difSets), String(s.difSets));
-      }
-      if (p.difGames !== null && !aceptadas.some((f) => f.difGames === p.difGames)) {
-        problema(i, null, 'difGames', `La Dif game no coincide con los resultados${nota}`, String(p.difGames), String(s.difGames));
+    if (!conAbandono) {
+      if (p.difSets !== null && p.difSets !== s.difSets) problema(i, null, 'difSets', 'La Dif SET no coincide con los resultados', String(p.difSets), String(s.difSets));
+      if (p.difGames !== null && p.difGames !== s.difGames) problema(i, null, 'difGames', 'La Dif game no coincide con los resultados', String(p.difGames), String(s.difGames));
+    } else {
+      // Se acepta si una sola forma explica la Dif SET y la Dif game juntas. Si ninguna, la planilla
+      // contó el abandono de dos formas en la misma fila (o se equivocó): se marca contra la forma más
+      // cercana, y ante un empate contra la que explica la fila del rival en el mismo partido.
+      const faltan = (fila: number) =>
+        formasDe(fila).map((f) => ({ difSets: f.difSets, difGames: f.difGames, malos: (['difSets', 'difGames'] as const).filter((t) => planilla[fila][t] !== null && planilla[fila][t] !== f[t]) }));
+      const propias = faltan(i);
+      if (!propias.some((f) => f.malos.length === 0)) {
+        const cruce = abandonos.find((c) => c.i === i || c.j === i);
+        const rival = cruce === undefined ? undefined : cruce.i === i ? cruce.j : cruce.i;
+        const delRival = rival === undefined ? [] : faltan(rival).flatMap((f, k) => (f.malos.length === 0 ? [k] : []));
+        const minimo = Math.min(...propias.map((f) => f.malos.length));
+        const empatadas = propias.map((f, k) => k).filter((k) => propias[k].malos.length === minimo);
+        const elegida = propias[empatadas.find((k) => delRival.includes(k)) ?? empatadas[0]];
+        for (const total of elegida.malos) {
+          const nombre = total === 'difSets' ? 'Dif SET' : 'Dif game';
+          problema(i, null, total, `La planilla contó el abandono de dos formas distintas en la misma fila: la ${nombre} no coincide con la forma que explica el resto (el valor del sistema es el de la forma más cercana)`, String(p[total]), String(elegida[total]));
+        }
       }
     }
     if (p.puesto !== null && p.puesto !== s.puesto) {
