@@ -13,6 +13,7 @@ import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
 import { siguienteEnLaLista } from '../inscripciones/lista-de-espera';
+import { venceUnaReserva } from '../pagos/proximo-vencimiento';
 import { buscar } from './busqueda';
 import { crearPerfilPendiente } from './perfil-pendiente';
 
@@ -276,6 +277,7 @@ export async function reservar(slug: string, torneoId: number, usuarioId: number
           // Una reserva nueva no viene de la lista de espera, aunque antes haya estado en ella.
           ordenListaEspera: null,
         });
+        venceUnaReserva(reservaVence);
 
         return { inscripcionId: inscripcion.id, reservaVence: reservaVence.toISOString() };
       },
@@ -384,6 +386,7 @@ export async function inscribirComoNuevo(
             reservaVence,
           },
         });
+        if (reservaVence) venceUnaReserva(reservaVence);
         // Si la persona todavía no tenía nombre, es el que acaba de escribir (decisión 049).
         await tx.usuario.updateMany({ where: { id: usuarioId, nombre: '' }, data: { nombre: datos.nombre, apellido: datos.apellido } });
 

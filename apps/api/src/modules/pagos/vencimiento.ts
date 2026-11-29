@@ -3,10 +3,15 @@ import { prisma } from '../../lib/prisma';
 import { alVencer } from '../inscripcion/estados';
 import { descartarPerfil } from '../inscripcion/perfil-pendiente';
 import { avisarLugaresLiberados, promoverListaDeEspera } from '../inscripciones/lista-de-espera.service';
+import { alVencerUnaReserva, venceUnaReserva } from './proximo-vencimiento';
 
 // Las reservas sin pagar vencen a los minutos que configura el torneo (por defecto, 15). Esta tarea
-// las pasa a vencidas cada minuto: así liberan el lugar también en la pantalla de la organización.
-const CADA_MINUTO = 60 * 1000;
+// las pasa a vencidas cuando vence la más próxima (decisión 163): así liberan el lugar también en
+// la pantalla de la organización, y el primero de la lista de espera recibe el suyo.
+//
+// Además revisa cada hora, por si alguna reserva se guardó sin avisar. Arranca junto con el inicio
+// de los grupos, que también corre cada hora, así que las dos despiertan la base una sola vez.
+const CADA_HORA = 60 * 60 * 1000;
 
 // Una reserva que salió de una solicitud aprobada vuelve a "aprobada"; las demás vencen, y el perfil
 // pendiente de quien no estaba en el padrón se descarta (decisión 054). En los dos casos el lugar se
@@ -36,8 +41,34 @@ export async function vencerReservas(ahora = new Date()) {
   return vencidas.length;
 }
 
+// La reserva sin pagar que vence primero, para programar la próxima vuelta.
+export async function proximoVencimiento() {
+  const proxima = await prisma.inscripcion.findFirst({
+    where: { estado: EstadoInscripcion.PENDIENTE_PAGO, reservaVence: { not: null } },
+    orderBy: { reservaVence: 'asc' },
+    select: { reservaVence: true },
+  });
+  return proxima?.reservaVence ?? null;
+}
+
+// Las vueltas van de a una: la del temporizador y la de cada hora pueden coincidir.
+let enCurso: Promise<void> = Promise.resolve();
+
+function revisar() {
+  enCurso = enCurso.then(async () => {
+    try {
+      await vencerReservas();
+      const vence = await proximoVencimiento();
+      if (vence) venceUnaReserva(vence);
+    } catch (error) {
+      console.error('No se pudieron vencer las reservas', error);
+    }
+  });
+  return enCurso;
+}
+
 export function programarVencimientoDeReservas() {
-  const revisar = () => vencerReservas().catch((error) => console.error('No se pudieron vencer las reservas', error));
+  alVencerUnaReserva(revisar);
   void revisar();
-  setInterval(revisar, CADA_MINUTO).unref();
+  setInterval(revisar, CADA_HORA).unref();
 }

@@ -2,6 +2,7 @@ import { EstadoInscripcion, type Prisma } from '@prisma/client';
 import { enviarCorreo } from '../../lib/correo';
 import { prisma } from '../../lib/prisma';
 import { ocupanCupo } from '../inscripcion/inscripcion.service';
+import { venceUnaReserva } from '../pagos/proximo-vencimiento';
 import { lugarLiberado } from './correos';
 import { aQuienesLesToca, lugaresLibres, seAsignanLugares, venceLaReserva } from './lista-de-espera';
 
@@ -43,6 +44,7 @@ export async function promoverListaDeEspera(
     });
     if (count > 0) liberados.push({ inscripcionId: id, reservaVence });
   }
+  if (liberados.length > 0) venceUnaReserva(reservaVence);
   return liberados;
 }
 
