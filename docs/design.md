@@ -180,6 +180,8 @@ En la app es el mismo dibujo, con cuatro `View` para no sumar `react-native-svg`
 
 Franja `noche-900` de 56 de alto, el mismo noche que rodea la landing: el logo, la organización en `pizarra-400` y, a la derecha, el menú. Debajo va el fondo blanco de la página, con el bloque del circuito del inicio y la franja del torneo sin bandas propias ([decisión 123](decisiones/123-inicio-en-noche-y-rotulos-sin-mono.md)); lo oscuro del inicio son las columnas. Ítem activo con fondo `noche-2` y texto blanco; los demás en `pizarra-400`, blancos con el mouse encima. **Queda fija arriba al bajar**, en todas las pantallas del organizador; los paneles laterales fijos van debajo de ella ([decisión 149](decisiones/149-encabezado-fijo.md)).
 
+**El círculo de las iniciales es un botón** que abre *Cambiar la contraseña*, en la compu y en el panel del celular ([decisión 162](decisiones/162-cambiar-la-contrasena-desde-las-iniciales.md)). Con el mouse, su borde pasa a `pizarra-400`; con el teclado, el anillo blanco de todo lo que va sobre noche.
+
 **Debajo de 768 px** no entra en una fila: el menú, las iniciales y Salir van en un panel que abre el botón "Menú" ([decisión 109](decisiones/109-menu-del-organizador-en-el-celular.md)). El panel baja en `noche-900`, sin borde que lo separe de la franja, con las secciones en filas de 48 (el fondo `noche-2` del activo abraza la palabra, como en la compu, y la fila entera se toca) y, abajo, las iniciales con el nombre completo de la organización y Salir. Detrás va el velo del modal de confirmación, y se cierra con Escape, tocando el velo o al elegir una sección.
 
 ### Botones
@@ -279,6 +281,8 @@ Lo que hay que revisar, como una fila de la importación, se marca con borde `no
 ### Confirmación
 
 Para lo que no se deshace: cerrar la inscripción, confirmar el sorteo, cerrar las zonas, rechazar una solicitud y dar de baja ([decisión 096](decisiones/096-confirmar-lo-que-no-se-deshace.md)). Un modal de hasta 560 de ancho, radio 20, borde 1px `linea` y sin sombra, sobre un fondo `noche` al 40 % desenfocado 4 px. Arriba, el título con la acción y a quién afecta ("Dar de baja a Diego Antileo"); debajo, lo que va a pasar, una línea por consecuencia y con los números del torneo. Al pie, sobre `niebla`, Cancelar y la acción en el botón principal del organizador, con el mismo texto que el botón que lo abrió. Se cancela con Escape o con un clic en el fondo, y el foco nunca arranca en la acción.
+
+**Cambiar la contraseña** usa el mismo modal con un formulario adentro: contraseña actual, nueva y su confirmación, con "Guardar la contraseña" al pie ([decisión 162](decisiones/162-cambiar-la-contrasena-desde-las-iniciales.md)). Enter en un campo también guarda, porque nada de lo que hace se pierde. Al guardar, el modal dice que se cambió y queda solo "Listo".
 
 ### Esqueleto de carga
 

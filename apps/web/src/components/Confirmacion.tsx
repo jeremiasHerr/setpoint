@@ -9,12 +9,16 @@ type Props = {
   children?: ReactNode;
   // Lo que va a pasar, dicho antes de que pase (design.md §2), con los números reales. Una por línea.
   consecuencias?: ReactNode[];
-  accion: string;
+  // Sin acción queda un solo botón, con textoCancelar: el aviso de que algo ya se hizo.
+  accion?: string;
   accionEnCurso: string;
   enCurso: boolean;
   // Mientras falte elegir algo, no se puede confirmar.
   falta?: boolean;
   error?: ReactNode;
+  textoCancelar?: string;
+  // El id del <form> que va en children: la acción lo envía, y Enter en un campo también.
+  formulario?: string;
   alCancelar: () => void;
   alConfirmar: () => void;
 };
@@ -33,6 +37,8 @@ export function Confirmacion({
   enCurso,
   falta = false,
   error,
+  textoCancelar = 'Cancelar',
+  formulario,
   alCancelar,
   alConfirmar,
 }: Props) {
@@ -88,11 +94,20 @@ export function Confirmacion({
           </div>
           <div className="flex flex-wrap justify-end gap-2.5 border-t border-linea bg-niebla px-6 py-4">
             <Boton onClick={cancelar} disabled={enCurso}>
-              Cancelar
+              {textoCancelar}
             </Boton>
-            <Boton variante="organizador" className="font-semibold" onClick={alConfirmar} disabled={enCurso || falta}>
-              {enCurso ? accionEnCurso : accion}
-            </Boton>
+            {accion && (
+              <Boton
+                variante="organizador"
+                className="font-semibold"
+                type={formulario ? 'submit' : 'button'}
+                form={formulario}
+                onClick={formulario ? undefined : alConfirmar}
+                disabled={enCurso || falta}
+              >
+                {enCurso ? accionEnCurso : accion}
+              </Boton>
+            )}
           </div>
         </>
       )}

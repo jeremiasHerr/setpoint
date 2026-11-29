@@ -112,6 +112,20 @@ export const restablecerContrasenaSchema = z.object(
 
 export type DatosRestablecerContrasena = z.infer<typeof restablecerContrasenaSchema>;
 
+// Con la sesión iniciada, desde el círculo de las iniciales (decisión 162). Pide la actual para que
+// una sesión abierta en una compu ajena no alcance para quedarse con la cuenta.
+export const cambiarContrasenaSchema = z.object(
+  {
+    contrasenaActual: z.string({ error: 'Escribí tu contraseña actual' }).min(1, 'Escribí tu contraseña actual'),
+    contrasenaNueva: z
+      .string({ error: 'Escribí una contraseña nueva' })
+      .min(LARGO_MINIMO_CONTRASENA, `La contraseña tiene que tener al menos ${LARGO_MINIMO_CONTRASENA} caracteres`),
+  },
+  { error: 'Faltan la contraseña actual y la nueva' },
+);
+
+export type DatosCambiarContrasena = z.infer<typeof cambiarContrasenaSchema>;
+
 // El jugador entra sin contraseña: pide un código de 6 dígitos que le llega por email y lo
 // escribe en la misma pantalla (decisión 049).
 export const pedirCodigoSchema = z.object(

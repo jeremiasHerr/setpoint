@@ -1,6 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CambiarContrasena } from '../features/auth/CambiarContrasena';
 import { Logo } from './Logo';
+
+// El círculo de las iniciales es un botón que abre Cambiar la contraseña (decisión 162).
+const circulo =
+  'flex size-8 items-center justify-center rounded-full border border-borde-noche bg-noche-2 text-[13px] font-semibold text-white hover:border-pizarra-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 type ItemNavegacion = {
   etiqueta: string;
@@ -26,7 +31,12 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
   const boton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const [abierto, setAbierto] = useState(false);
+  const [cambiandoContrasena, setCambiandoContrasena] = useState(false);
   const cerrar = () => setAbierto(false);
+  const abrirCambio = () => {
+    setAbierto(false);
+    setCambiandoContrasena(true);
+  };
   const hayAlgo = navegacion.length > 0 || iniciales || alSalir;
 
   // Al abrir, el foco pasa al primer link para poder recorrer el panel con teclado.
@@ -88,9 +98,9 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
           )}
 
           {iniciales && (
-            <span className="flex size-8 items-center justify-center rounded-full border border-borde-noche bg-noche-2 text-[13px] font-semibold text-white">
+            <button type="button" onClick={abrirCambio} aria-label="Cambiar la contraseña" title="Cambiar la contraseña" className={circulo}>
               {iniciales}
-            </span>
+            </button>
           )}
 
           {alSalir && (
@@ -153,9 +163,9 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
                 <div className="flex min-h-12 items-center justify-between gap-3 px-3">
                   <span className="flex min-w-0 items-center gap-2.5">
                     {iniciales && (
-                      <span className="flex size-8 items-center justify-center rounded-full border border-borde-noche bg-noche-2 text-[13px] font-semibold text-white">
+                      <button type="button" onClick={abrirCambio} aria-label="Cambiar la contraseña" className={`${circulo} shrink-0`}>
                         {iniciales}
-                      </span>
+                      </button>
                     )}
                     <span className="truncate text-sm text-pizarra-400">{organizacion}</span>
                   </span>
@@ -174,6 +184,8 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
           </nav>
         </>
       )}
+
+      {iniciales && <CambiarContrasena abierta={cambiandoContrasena} alCerrar={() => setCambiandoContrasena(false)} />}
     </header>
   );
 }

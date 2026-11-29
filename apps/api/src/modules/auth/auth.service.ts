@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import type {
+  DatosCambiarContrasena,
   DatosIngreso,
   DatosPedirCodigo,
   DatosRecuperarContrasena,
@@ -258,5 +259,22 @@ export async function restablecerContrasena(datos: DatosRestablecerContrasena) {
   await prisma.usuario.update({
     where: { id: usuario.id },
     data: { passwordHash: await bcrypt.hash(datos.contrasena, COSTO_BCRYPT) },
+  });
+}
+
+// Desde el círculo de las iniciales, con la sesión iniciada (decisión 162). Las otras sesiones
+// siguen abiertas, como al restablecerla por email.
+export async function cambiarContrasena(usuarioId: number, datos: DatosCambiarContrasena) {
+  const usuario = await prisma.usuario.findUnique({ where: { id: usuarioId } });
+  // Los jugadores no tienen contraseña: entran con un código (decisión 049).
+  if (!usuario?.passwordHash) throw new ErrorHttp(400, 'SIN_CONTRASENA');
+
+  if (!(await bcrypt.compare(datos.contrasenaActual, usuario.passwordHash))) {
+    throw new ErrorHttp(400, 'CONTRASENA_INCORRECTA');
+  }
+
+  await prisma.usuario.update({
+    where: { id: usuario.id },
+    data: { passwordHash: await bcrypt.hash(datos.contrasenaNueva, COSTO_BCRYPT) },
   });
 }
