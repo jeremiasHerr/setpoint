@@ -48,7 +48,7 @@ describe('auditarZonas con los PDF de POLENTA', () => {
     const f = auditar(g).zonas[5];
     // La fila 3 cuenta el abandono de dos formas: la Dif SET como lo guarda el sistema y la Dif game completándolo,
     // que es como lo cuenta la fila del rival. Se marca la Dif SET: completando daría -3.
-    expect(f.problemas.map((p) => `${p.fila ?? '-'}:${p.total}:${p.planilla}/${p.sistema}`)).toEqual(['3:difSets:-2/-3', '-:difSets:1/0']);
+    expect(f.problemas.map((p) => `${p.fila ?? '-'}:${p.total}:${p.planilla}/${p.sistema}/${p.esperado}`)).toEqual(['3:difSets:-2/-2/-3', '-:difSets:1/0/null']);
     expect(f.problemas[0].detalle).toContain('contó el abandono de dos formas distintas en la misma fila');
     // La celda no dice quién siguió: ganó el jugador de la fila 3, el que suma el partido que falta.
     expect(f.celdas[3][1]?.ganador).toBe('fila');
@@ -80,7 +80,7 @@ describe('auditarZonas con los PDF de POLENTA', () => {
     const g = await leerFixture('10-zonas-segunda.pdf');
     const d = auditar(g).zonas[3];
     expect(d.problemas).toEqual([
-      expect.objectContaining({ fila: 1, total: 'difSets', planilla: '-1', sistema: '3' }),
+      expect.objectContaining({ fila: 1, total: 'difSets', planilla: '-1', sistema: '2', esperado: '3' }),
       expect.objectContaining({ fila: null, total: 'difSets', planilla: '-4', sistema: '0' }),
     ]);
     // El texto dice quién ganó: "(g)" gana, "(P)" pierde.

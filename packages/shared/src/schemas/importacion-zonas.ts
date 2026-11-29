@@ -81,7 +81,11 @@ export type ProblemaDeZona = {
   total: TotalDeFila | null;
   detalle: string;
   planilla: string | null;
+  // Lo que calcula el sistema, que es lo que se guarda; null si no aplica.
   sistema: string | null;
+  // Solo en filas con un abandono, si difiere de `sistema`: lo que diría la planilla contada de la forma
+  // más cercana (completando el set, o solo lo jugado).
+  esperado: string | null;
 };
 
 export type CeldaDeZona = {

@@ -119,8 +119,9 @@ function auditarZona(
     detalle: string,
     planilla: string | null = null,
     sistema: string | null = null,
+    esperado: string | null = null,
   ) => {
-    problemas.push({ fila, columna, total, detalle, planilla, sistema });
+    problemas.push({ fila, columna, total, detalle, planilla, sistema, esperado });
     if (fila !== null && columna !== null && total === null && !delaCelda.has(`${fila},${columna}`)) delaCelda.set(`${fila},${columna}`, detalle);
   };
 
@@ -382,7 +383,7 @@ function auditarZona(
         const elegida = propias[empatadas.find((k) => delRival.includes(k)) ?? empatadas[0]];
         for (const total of elegida.malos) {
           const nombre = total === 'difSets' ? 'Dif SET' : 'Dif game';
-          problema(i, null, total, `La planilla contó el abandono de dos formas distintas en la misma fila: la ${nombre} no coincide con la forma que explica el resto (el valor del sistema es el de la forma más cercana)`, String(p[total]), String(elegida[total]));
+          problema(i, null, total, `La planilla contó el abandono de dos formas distintas en la misma fila: la ${nombre} no coincide con la forma que explica el resto (el valor del sistema es el de la forma más cercana)`, String(p[total]), String(s[total]), String(elegida[total]) === String(s[total]) ? null : String(elegida[total]));
         }
       }
     }
