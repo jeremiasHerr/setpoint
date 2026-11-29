@@ -13,6 +13,7 @@ import { puestoEnLaLista } from '../inscripciones/lista-de-espera';
 import { avisarLugaresLiberados, promoverListaDeEspera } from '../inscripciones/lista-de-espera.service';
 import { tokenDeLaOrganizacion } from '../mercadopago/cuenta.service';
 import { comprobante } from './comprobante';
+import { venceUnaReserva } from './proximo-vencimiento';
 
 // El pago de la inscripción (F12, 05-pagos.md): iniciar el checkout, confirmar con el webhook y
 // mandar el comprobante. La confirmación viene siempre del webhook, nunca de la vuelta del checkout.
@@ -107,13 +108,12 @@ export async function reservarAprobada(slug: string, inscripcionId: number, usua
         const ahora = new Date();
         const ocupados = await tx.inscripcion.count({ where: { torneoId: torneo.id, ...ocupanCupo(ahora) } });
         if (ocupados >= torneo.cupo) throw new ErrorHttp(409, 'SIN_LUGARES');
+        const reservaVence = new Date(ahora.getTime() + torneo.minutosReservaCupo * 60_000);
         await tx.inscripcion.updateMany({
           where: { id: inscripcion.id, estado: EstadoInscripcion.APROBADA },
-          data: {
-            estado: EstadoInscripcion.PENDIENTE_PAGO,
-            reservaVence: new Date(ahora.getTime() + torneo.minutosReservaCupo * 60_000),
-          },
+          data: { estado: EstadoInscripcion.PENDIENTE_PAGO, reservaVence },
         });
+        venceUnaReserva(reservaVence);
       },
       // Como al reservar: dos reservas simultáneas no pasan las dos el chequeo del cupo.
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
