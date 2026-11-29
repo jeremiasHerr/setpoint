@@ -17,8 +17,9 @@ function mensajeDe(error: Error | null): string | undefined {
   if (!(error instanceof ErrorApi)) return 'Algo salió mal. Probá de nuevo.';
 
   switch (error.codigo) {
+    // Va debajo de su campo, no al pie.
     case 'CONTRASENA_INCORRECTA':
-      return 'La contraseña actual no es esa. Si no la recordás, salí y entrá con "Olvidé mi contraseña".';
+      return undefined;
     case 'DATOS_INVALIDOS':
       return error.campos.contrasenaNueva ?? error.campos.contrasenaActual ?? 'Revisá los datos.';
     case 'DEMASIADOS_PEDIDOS':
@@ -42,7 +43,19 @@ export function CambiarContrasena({ abierta, alCerrar }: Props) {
   const [repetida, setRepetida] = useState('');
   const [noCoinciden, setNoCoinciden] = useState(false);
 
-  const cambio = useMutation({ mutationFn: cambiarContrasena });
+  const idActual = `${idFormulario}-actual`;
+  const idErrorActual = useId();
+  const cambio = useMutation({
+    mutationFn: cambiarContrasena,
+    onError: (error) => {
+      if (error instanceof ErrorApi && error.codigo === 'CONTRASENA_INCORRECTA') {
+        const campo = document.getElementById(idActual) as HTMLInputElement | null;
+        campo?.focus();
+        campo?.select();
+      }
+    },
+  });
+  const actualIncorrecta = cambio.error instanceof ErrorApi && cambio.error.codigo === 'CONTRASENA_INCORRECTA';
 
   function cerrar() {
     setActual('');
@@ -91,14 +104,26 @@ export function CambiarContrasena({ abierta, alCerrar }: Props) {
       alConfirmar={() => {}}
     >
       <form id={idFormulario} onSubmit={manejarEnvio} className="flex flex-col gap-4">
-        <CampoContrasena
-          id={`${idFormulario}-actual`}
-          rotulo="Contraseña actual"
-          autoComplete="current-password"
-          required
-          value={actual}
-          onChange={(e) => setActual(e.target.value)}
-        />
+        <div className="flex flex-col gap-2">
+          <CampoContrasena
+            id={idActual}
+            rotulo="Contraseña actual"
+            autoComplete="current-password"
+            required
+            value={actual}
+            onChange={(e) => {
+              setActual(e.target.value);
+              if (actualIncorrecta) cambio.reset();
+            }}
+            aria-invalid={actualIncorrecta ? true : undefined}
+            aria-describedby={actualIncorrecta ? idErrorActual : undefined}
+          />
+          {actualIncorrecta && (
+            <MensajeError id={idErrorActual}>
+              No es tu contraseña actual. Si no la recordás, salí y entrá con "Olvidé mi contraseña".
+            </MensajeError>
+          )}
+        </div>
 
         <div className="flex flex-col gap-2">
           <CampoContrasena
