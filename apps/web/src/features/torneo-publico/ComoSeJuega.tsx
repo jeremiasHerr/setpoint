@@ -59,17 +59,16 @@ export function ComoSeJuega({ torneo, formato }: { torneo: TorneoPublico; format
 
       <p className="max-w-[66ch] text-[15px] leading-[1.45] text-pizarra-700">
         Todos contra todos en tu zona: <Numero>{JUGADORES_POR_GRUPO - 1}</Numero> partidos.{' '}
-        {clasifican === 1 ? 'El primero' : <>Los <Numero>{clasifican}</Numero> primeros</>} de cada zona{' '}
-        {clasifican === 1 ? 'va' : 'van'} a Campeonato
+        {clasifican === 1 ? 'El primero' : <>Los <Numero>{clasifican}</Numero> primeros</>} de cada zona
         {completan > 0 && (
           <>
-            , junto con {completan === 1 ? <>el mejor {puesto.singular}</> : <>los <Numero>{completan}</Numero> mejores {puesto.plural}</>}
-            {' '}de todas las zonas
+            {' '}y {completan === 1 ? <>el mejor {puesto.singular}</> : <>los <Numero>{completan}</Numero> mejores {puesto.plural}</>}
           </>
-        )}
+        )}{' '}
+        {clasifican === 1 && completan === 0 ? 'va' : 'van'} a Campeonato
         {consuelo ? (
           <>
-            {' '}y {completan > 0 ? 'el resto' : resto === 1 ? 'el otro' : <>los otros <Numero>{resto}</Numero></>} a {consuelo}, así que nadie queda afuera.
+            {completan > 0 ? ', y el resto' : <> y {resto === 1 ? 'el otro' : <>los otros <Numero>{resto}</Numero></>}</>} a {consuelo}, así que nadie queda afuera.
           </>
         ) : (
           <>

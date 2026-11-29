@@ -116,7 +116,7 @@ export function SeccionFormato({
         <div className="flex flex-col gap-2 pt-1">
           <div className="flex items-center justify-between gap-4">
             <div className="flex flex-col gap-[3px]">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2.5">
                 <h3 id="completar-titulo" className="text-[15px] font-medium">
                   Completar el Campeonato con los mejores {puesto}
                 </h3>

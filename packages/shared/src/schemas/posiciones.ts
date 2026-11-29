@@ -33,6 +33,9 @@ export type FilaDePosiciones = {
   // El criterio que la separó de la fila de abajo. null en la última fila.
   desempateConElSiguiente: CriterioDesempate | null;
   destino: DestinoDeZona;
+  // Va a Campeonato como uno de los mejores del puesto siguiente, y no por su puesto en la zona
+  // (decisión 164). Calculado con los resultados de ahora: puede cambiar.
+  porMejorTercero: boolean;
 };
 
 export type ZonaDePosiciones = {

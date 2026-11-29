@@ -1,4 +1,4 @@
-import { alConsuelo } from '@setpoint/shared';
+import { alConsuelo, puestoSiguiente } from '@setpoint/shared';
 import type { BloqueDelTablero, FilaDePosiciones, PartidoDelTablero, SituacionDelPartido, Tablero } from '@setpoint/shared';
 import { MARCA } from '../../components/marcas';
 import { NOMBRE_DEL_PRINCIPAL, nombreDelCuadro, rotuloDeRonda } from '../cuadros/cuadro';
@@ -118,9 +118,17 @@ export function partidoEntre<P extends PartidoConMarcador>(partidos: P[], a: num
 const enumerar = (nombres: string[]) =>
   nombres.length <= 1 ? (nombres[0] ?? '') : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
 
-// "Antileo y Roa están clasificando a Campeonato. Vera y Peralta van al cuadro consuelo."
-export function comoVieneLaZona(filas: FilaDePosiciones[], nombreConsuelo: string) {
-  const de = (destino: FilaDePosiciones['destino']) => filas.filter((f) => f.destino === destino).map((f) => f.apellido);
+// Cuántos del puesto siguiente entran a Campeonato (decisión 164), para decir "uno de los 2 mejores terceros".
+export type MejoresQueEntran = { entran: number; clasificanPorGrupo: number };
+
+// "Antileo y Roa están clasificando a Campeonato. Vera y Peralta van al cuadro consuelo." Quien entra
+// por ser de los mejores del puesto siguiente lo dice aparte: "Soto, por ahora, como uno de los 2
+// mejores terceros."
+export function comoVieneLaZona(filas: FilaDePosiciones[], nombreConsuelo: string, mejores?: MejoresQueEntran) {
+  const de = (destino: FilaDePosiciones['destino']) =>
+    filas.filter((f) => f.destino === destino && !f.porMejorTercero).map((f) => f.apellido);
+  const porMejorTercero = filas.filter((f) => f.porMejorTercero).map((f) => f.apellido);
+  const puesto = puestoSiguiente(mejores?.clasificanPorGrupo ?? 2);
   const principal = de('campeonato');
   const consuelo = de('complementaria');
   const afuera = de(null);
@@ -128,6 +136,8 @@ export function comoVieneLaZona(filas: FilaDePosiciones[], nombreConsuelo: strin
   return [
     principal.length > 0 &&
       `${enumerar(principal)} ${verbo(principal, 'está', 'están')} clasificando a ${NOMBRE_DEL_PRINCIPAL}.`,
+    porMejorTercero.length > 0 &&
+      `${enumerar(porMejorTercero)}, por ahora, como ${mejores?.entran === 1 ? `el mejor ${puesto.singular}` : `uno de los ${mejores?.entran ?? 1} mejores ${puesto.plural}`}.`,
     consuelo.length > 0 && `${enumerar(consuelo)} ${verbo(consuelo, 'va', 'van')} ${alConsuelo(nombreConsuelo)}.`,
     afuera.length > 0 && `${enumerar(afuera)} ${verbo(afuera, 'queda', 'quedan')} afuera.`,
   ]

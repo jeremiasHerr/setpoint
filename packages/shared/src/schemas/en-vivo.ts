@@ -30,6 +30,19 @@ export type ZonaEnVivo = {
   partidos: PartidoEnVivo[];
 };
 
+// Los del puesto siguiente a los clasificados de todas las zonas, en el orden de la comparación entre
+// zonas (decisión 164): con 2 clasificados por zona, los terceros. Las filas son las de una zona, con
+// `posicion` en esta tabla y los números que cuentan para compararlos.
+export type MejoresDelPuestoSiguiente = {
+  // El puesto en cada zona: 3 son los terceros.
+  puesto: number;
+  // Cuántos de los primeros entran a Campeonato.
+  entran: number;
+  // Hay zonas de 3 y de 4: en las de 4 se descartó el partido contra el último (decisión 018).
+  conDescarte: boolean;
+  filas: (FilaDePosiciones & { grupo: string })[];
+};
+
 export type TorneoEnVivo = {
   torneoId: number;
   // Nombre de la organización, para el encabezado de la página pública.
@@ -49,6 +62,8 @@ export type TorneoEnVivo = {
   // Rondas de cada cuadro, para nombrar la ronda de un partido ("cuartos", "final").
   rondas: Partial<Record<ClaveCuadro, number>>;
   zonas: ZonaEnVivo[];
+  // null si el torneo no completa el Campeonato, o si no hace falta (decisión 164).
+  mejoresDelPuestoSiguiente: MejoresDelPuestoSiguiente | null;
   // Los partidos con fecha, del más próximo al más lejano. Los jugados quedan, con su resultado.
   calendario: PartidoEnVivo[];
   // Los que todavía no tienen fecha ni resultado y ya tienen a sus dos jugadores.

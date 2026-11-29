@@ -35,6 +35,21 @@ Encendido:
 
 En la Tercera de POLENTA queda así: Campeonato con 14 + 2 = 16, sin byes; consuelo con los 5 terceros restantes y los 7 cuartos, 12 en total, con 4 byes para los mejores sembrados.
 
+## Cómo se muestran durante las zonas
+
+Los cuadros se arman al cerrar las zonas, pero la página pública, el tablero y la app muestran antes a quién va cada uno. Con la regla nueva, saber quiénes son los mejores terceros depende de los resultados de todas las zonas.
+
+A. **Calcularlo en vivo, con los resultados del momento (la elegida).** Los N mejores del puesto siguiente llevan `destino: campeonato` y `porMejorTercero` en su fila, y la pestaña Zonas suma la tabla «Mejores terceros», en el orden de la comparación entre zonas. Es lo que POLENTA ya publica en su planilla.
+   - Se usa la misma función que arma los cuadros (`mejoresDelPuestoSiguiente` en `cuadros.ts`): si los resultados no cambian, lo que se ve es lo que pasa al cerrar las zonas.
+
+B. **Marcar a todos los terceros como «pelea un lugar», sin decir quién.**
+   - En contra: no dice lo que el circuito mira, que es quién está adentro hoy.
+
+C. **Dejarlo como estaba, con los terceros yendo al consuelo.**
+   - En contra: la página pública contradecía a los cuadros que se armaban al cerrar.
+
+Como el destino ya viaja en cada fila, la app no cambia: lee `destino` de la API y muestra a los mejores terceros como clasificados.
+
 ## Por qué
 
 - **Es lo que hace el circuito que validamos**, y a los demás no les cambia nada: apagado, todo sigue como en la decisión 023.
@@ -46,4 +61,4 @@ En la Tercera de POLENTA queda así: Campeonato con 14 + 2 = 16, sin byes; consu
 - **Un campo más en *Nuevo torneo*.** Solo aparece cuando hace falta.
 - **La regla sale de la planilla de POLENTA y no del reglamento escrito.** Hay que confirmarla con el organizador, y también cómo arman el consuelo cuando quedan 12.
 - **Si los del puesto siguiente no alcanzan, sigue habiendo byes.** La decisión 023 sigue valiendo para los lugares que no se completan.
-- **Las tablas de zona todavía marcan como consuelo a todos los terceros.** Quiénes entran al Campeonato recién se sabe al cerrar las zonas, comparando entre zonas.
+- **La marca de un tercero puede cambiar mientras se juegan las zonas**, con resultados de otras zonas que no son la suya. Recién con las zonas cerradas queda fija.

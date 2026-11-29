@@ -1,6 +1,7 @@
 import {
   alConsuelo,
   lugarSiguiente,
+  puestoSiguiente,
   type ClaveCuadro,
   type CuadroEliminatorio,
   type EstadoPartido,
@@ -114,9 +115,13 @@ export function cuandoSeJuega(partido: PartidoDelCuadro) {
 const PRIMEROS = ['', 'el primero', 'los dos primeros', 'los tres primeros', 'los cuatro primeros'];
 
 // La bajada de la página, con el formato del torneo.
-export function bajada(cuadros: CuadroEliminatorio[], clasificadosPorGrupo: number, consuelo: string) {
+// Con completan > 0, los mejores del puesto siguiente entran a Campeonato (decisión 164).
+export function bajada(cuadros: CuadroEliminatorio[], clasificadosPorGrupo: number, consuelo: string, completan = 0) {
   const primeros = PRIMEROS[clasificadosPorGrupo] ?? `los ${clasificadosPorGrupo} primeros`;
-  const van = clasificadosPorGrupo === 1 ? 'va' : 'van';
-  if (cuadros.length < 2) return `Al cuadro ${van} ${primeros} de cada zona.`;
-  return `Corren en paralelo. Nadie queda afuera de la fase de grupos: ${primeros} de cada zona ${van} a ${NOMBRE_DEL_PRINCIPAL} y el resto ${alConsuelo(consuelo)}.`;
+  const puesto = puestoSiguiente(clasificadosPorGrupo);
+  const mejores = completan === 1 ? `el mejor ${puesto.singular}` : `los ${completan} mejores ${puesto.plural}`;
+  const van = clasificadosPorGrupo === 1 && completan === 0 ? 'va' : 'van';
+  const quienes = completan > 0 ? `${primeros} de cada zona y ${mejores}` : `${primeros} de cada zona`;
+  if (cuadros.length < 2) return `Al cuadro ${van} ${quienes}.`;
+  return `Corren en paralelo. Nadie queda afuera de la fase de grupos: ${quienes} ${van} a ${NOMBRE_DEL_PRINCIPAL}${completan > 0 ? ',' : ''} y el resto ${alConsuelo(consuelo)}.`;
 }
