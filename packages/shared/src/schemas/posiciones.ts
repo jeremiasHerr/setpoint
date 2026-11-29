@@ -49,5 +49,6 @@ export type Posiciones = {
   // La línea de corte: los primeros clasificanPorGrupo van a Campeonato.
   clasificanPorGrupo: number;
   tieneComplementaria: boolean;
+  completarCampeonato: boolean;
   zonas: ZonaDePosiciones[];
 };

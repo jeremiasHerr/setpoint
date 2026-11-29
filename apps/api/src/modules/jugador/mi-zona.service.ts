@@ -70,6 +70,7 @@ export async function miZona(slug: string, usuarioId: number): Promise<Respuesta
       usaRanking: torneo.organizacion.usaRanking,
       clasificanPorGrupo: torneo.clasificanPorGrupo,
       tieneComplementaria: torneo.tieneComplementaria,
+      completarCampeonato: torneo.completarCampeonato,
       vence: limites.length > 0 ? new Date(Math.max(...limites)).toISOString() : null,
       cerrada: torneo.gruposCerrados,
       enlaceCuadros: `${WEB_URL}/c/${slug}/torneos/${torneo.id}/cuadros`,

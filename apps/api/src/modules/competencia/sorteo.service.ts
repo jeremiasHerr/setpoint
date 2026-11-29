@@ -267,6 +267,7 @@ function finDeGrupos(torneo: TorneoConInscriptos) {
     cantidadGrupos: torneo.cantidadGrupos,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneComplementaria: torneo.tieneComplementaria,
+    completarCampeonato: torneo.completarCampeonato,
     plazoGruposDias: torneo.plazoGruposDias,
     plazoPorRondaDias: torneo.plazoPorRondaDias,
     fechaInicio: torneo.fechaInicio?.toISOString().slice(0, 10) ?? null,

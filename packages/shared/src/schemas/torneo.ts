@@ -69,6 +69,8 @@ export const convocatoriaSchema = z
     cantidadGrupos: entero(1, 32).default(8),
     clasificanPorGrupo: entero(1, JUGADORES_POR_GRUPO - 1).default(2),
     tieneComplementaria: z.boolean().default(true),
+    // Completa el Campeonato hasta la potencia de 2 con los mejores del puesto siguiente (decisión 164).
+    completarCampeonato: z.boolean().default(false),
 
     // --- sistema de juego ---
     setsPorPartido: z.union([z.literal(3), z.literal(5)]).default(3),

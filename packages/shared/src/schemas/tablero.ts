@@ -73,6 +73,7 @@ export type Tablero = {
   fase: 'grupos' | 'cuadros' | 'terminado';
   clasificanPorGrupo: number;
   tieneComplementaria: boolean;
+  completarCampeonato: boolean;
   // Rondas de cada cuadro, para nombrarlas ("semis"). Vacío antes de cerrar las zonas.
   rondas: Partial<Record<ClaveCuadro, number>>;
   // El plazo que corre: el de la fase de grupos, o el de la ronda de cuadro más atrasada.

@@ -1,5 +1,12 @@
-import { JUGADORES_POR_GRUPO } from '@setpoint/shared';
+import { useState } from 'react';
+import {
+  entranPorElPuestoSiguiente,
+  hacenFaltaMejoresDelPuestoSiguiente,
+  JUGADORES_POR_GRUPO,
+  puestoSiguiente,
+} from '@setpoint/shared';
 import { Campo } from '../../components/Campo';
+import { IconoInfo } from '../../components/IconoInfo';
 import { Interruptor } from '../../components/Interruptor';
 import { Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
@@ -15,24 +22,37 @@ type Props = {
   cantidadGrupos: number;
   clasificanPorGrupo: number;
   tieneComplementaria: boolean;
+  completarCampeonato: boolean;
   // Cómo llama el circuito a su cuadro consuelo.
   nombreConsuelo: string;
   errores: ErroresConvocatoria;
   alCambiarGrupos: (cantidadGrupos: number) => void;
   alCambiarClasificados: (clasificanPorGrupo: number) => void;
   alCambiarComplementaria: (tieneComplementaria: boolean) => void;
+  alCambiarCompletar: (completarCampeonato: boolean) => void;
 };
 
 export function SeccionFormato({
   cantidadGrupos,
   clasificanPorGrupo,
   tieneComplementaria,
+  completarCampeonato,
   nombreConsuelo,
   errores,
   alCambiarGrupos,
   alCambiarClasificados,
   alCambiarComplementaria,
+  alCambiarCompletar,
 }: Props) {
+  const [conAyuda, setConAyuda] = useState(false);
+  // Solo se ofrece cuando los clasificados no llenan el cuadro y hay un puesto siguiente (decisión 164).
+  const hayQueCompletar = hacenFaltaMejoresDelPuestoSiguiente(cantidadGrupos, clasificanPorGrupo);
+  const { plural: puesto, singular: puestoEnSingular } = puestoSiguiente(clasificanPorGrupo);
+  const clasificados = cantidadGrupos * clasificanPorGrupo;
+  const entran = entranPorElPuestoSiguiente(clasificados, cantidadGrupos);
+  const quedaDe = clasificados + entran;
+  const faltan = 2 ** Math.ceil(Math.log2(quedaDe || 1)) - quedaDe;
+
   return (
     <Tarjeta className="flex flex-col gap-4 p-5">
       <div className="flex items-baseline justify-between gap-3">
@@ -91,6 +111,57 @@ export function SeccionFormato({
         <Numero>3</Numero> inscriptos pagos: con <Numero>{cantidadGrupos || 0}</Numero>{' '}
         {cantidadGrupos === 1 ? 'zona' : 'zonas'}, hacen falta <Numero>{(cantidadGrupos || 0) * 3}</Numero>.
       </p>
+
+      {hayQueCompletar && (
+        <div className="flex flex-col gap-2 pt-1">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-[3px]">
+              <div className="flex items-center gap-1.5">
+                <h3 id="completar-titulo" className="text-[15px] font-medium">
+                  Completar el Campeonato con los mejores {puesto}
+                </h3>
+                {/* El dibujo es de 15 y se toca en 44, como en Campo (decisión 150). */}
+                <button
+                  type="button"
+                  aria-expanded={conAyuda}
+                  aria-controls="completar-ayuda"
+                  aria-label="Qué es completar el Campeonato"
+                  title="Qué es completar el Campeonato"
+                  onClick={() => setConAyuda(!conAyuda)}
+                  className="-m-3.5 flex size-11 shrink-0 items-center justify-center rounded-full text-pizarra-500 hover:text-noche focus-visible:outline-2 focus-visible:outline-offset-[-11px] focus-visible:outline-noche aria-expanded:text-noche"
+                >
+                  <IconoInfo className="size-[15px]" />
+                </button>
+              </div>
+              {completarCampeonato && (
+                <p className="text-sm text-pizarra-500">
+                  {entran === 1 ? (
+                    <>Entra el mejor {puestoEnSingular}</>
+                  ) : (
+                    <>
+                      Entran los <Numero>{entran}</Numero> {entran === cantidadGrupos ? '' : 'mejores '}
+                      {puesto}
+                    </>
+                  )}{' '}
+                  y el Campeonato queda de <Numero>{quedaDe}</Numero>
+                  {faltan > 0 && (
+                    <>
+                      , con <Numero>{faltan}</Numero> {faltan === 1 ? 'bye' : 'byes'}
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+            <Interruptor encendido={completarCampeonato} alCambiar={alCambiarCompletar} aria-labelledby="completar-titulo" />
+          </div>
+          {conAyuda && (
+            <p id="completar-ayuda" className="text-[13px] leading-[1.45] text-pizarra-500">
+              Si los clasificados no llenan el cuadro, en lugar de dejar byes entran los mejores {puesto} de todas las zonas, comparados
+              entre sí. Los {puesto} que no entran siguen en {tieneComplementaria ? nombreConsuelo : 'la zona'}.
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-4 pt-1">
         <div className="flex flex-col gap-[3px]">

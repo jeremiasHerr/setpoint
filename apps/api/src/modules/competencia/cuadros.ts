@@ -1,6 +1,6 @@
 // Cuadros eliminatorios (02-dominio.md §3.2).
 // Lógica pura: recibe las zonas terminadas, devuelve los partidos de cada cuadro. No toca la base.
-import { lugarSiguiente } from '@setpoint/shared';
+import { entranPorElPuestoSiguiente, lugarSiguiente } from '@setpoint/shared';
 import { compararEntreZonas, conElResultado, tieneResultado, type ZonaConPartidos } from './clasificacion';
 import type { InscriptoEnZona, PartidoEnZona } from './posiciones';
 
@@ -50,10 +50,20 @@ export function siembraDelCuadro(zonas: ZonaConPartidos[], puestos: number[]): C
   );
 }
 
-export type FormatoDeCuadros = { clasificanPorGrupo: number; tieneComplementaria: boolean };
+export type FormatoDeCuadros = {
+  clasificanPorGrupo: number;
+  tieneComplementaria: boolean;
+  // Completa el Campeonato con los mejores del puesto siguiente (decisión 164).
+  completarCampeonato: boolean;
+};
 
 // Las siembras de los dos cuadros con las zonas como están. Sin cuadro consuelo, la segunda
 // queda vacía.
+//
+// Con completarCampeonato y los clasificados sin llenar la potencia de 2, los mejores del puesto
+// siguiente (comparados entre zonas) entran al Campeonato detrás de todos los clasificados; los
+// que no entran van al consuelo antes que los del puesto que sigue, o quedan afuera sin
+// consuelo. Si no alcanzan para llenar el cuadro, los lugares que faltan son byes (decisión 164).
 export function siembrasDeLosCuadros(inscriptos: InscriptoEnZona[], partidos: PartidoEnZona[], formato: FormatoDeCuadros) {
   const zonas = agruparZonas(inscriptos, partidos);
   const puestos = puestosPorCuadro(
@@ -61,9 +71,25 @@ export function siembrasDeLosCuadros(inscriptos: InscriptoEnZona[], partidos: Pa
     formato.tieneComplementaria,
     Math.max(...zonas.map((z) => z.integrantes.length)),
   );
+  const campeonato = siembraDelCuadro(zonas, puestos.campeonato);
+  const complementaria = siembraDelCuadro(zonas, puestos.complementaria);
+
+  const puestoSiguiente = formato.clasificanPorGrupo + 1;
+  if (!formato.completarCampeonato) return { campeonato, complementaria };
+
+  const delPuestoSiguiente = siembraDelCuadro(
+    zonas,
+    zonas.some((z) => z.integrantes.length >= puestoSiguiente) ? [puestoSiguiente] : [],
+  );
+  const entran = entranPorElPuestoSiguiente(campeonato.length, delPuestoSiguiente.length);
+  if (entran === 0) return { campeonato, complementaria };
+
   return {
-    campeonato: siembraDelCuadro(zonas, puestos.campeonato),
-    complementaria: siembraDelCuadro(zonas, puestos.complementaria),
+    campeonato: [...campeonato, ...delPuestoSiguiente.slice(0, entran)],
+    // Los que no entran van antes que los del puesto que sigue: así ya vienen en complementaria.
+    complementaria: formato.tieneComplementaria
+      ? [...delPuestoSiguiente.slice(entran), ...complementaria.filter((c) => c.posicionEnZona !== puestoSiguiente)]
+      : [],
   };
 }
 

@@ -43,6 +43,7 @@ export type TorneoEnVivo = {
   // La línea de corte: los primeros clasificanPorGrupo van al cuadro principal.
   clasificanPorGrupo: number;
   tieneComplementaria: boolean;
+  completarCampeonato: boolean;
   // Con las zonas cerradas, los cuadros ya están armados.
   hayCuadros: boolean;
   // Rondas de cada cuadro, para nombrar la ronda de un partido ("cuartos", "final").

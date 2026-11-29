@@ -12,6 +12,7 @@ import {
   partidosSinResultado,
   puestosPorCuadro,
   siembraDelCuadro,
+  siembrasDeLosCuadros,
   type Clasificado,
   type PartidoDeCuadro,
 } from '../../src/modules/competencia/cuadros';
@@ -77,6 +78,16 @@ function cruzanCompaneros(partidos: PartidoDeCuadro[], siembra: Clasificado[]) {
   return partidos.filter((p) => p.jugadorAId && p.jugadorBId && grupoDe.get(p.jugadorAId) === grupoDe.get(p.jugadorBId));
 }
 
+// Las zonas como las lee la API: inscriptos y partidos sueltos, cada uno con su zona.
+function leidas(zonas: ZonaConPartidos[]) {
+  return {
+    inscriptos: zonas.flatMap((z) =>
+      z.integrantes.map((i) => ({ ...i, grupo: z.grupo, nombre: 'Juan', apellido: `J${i.jugadorId}` })),
+    ),
+    partidos: zonas.flatMap((z) => z.partidos.map((p) => ({ ...p, grupo: z.grupo }))),
+  };
+}
+
 describe('ordenDeSiembra', () => {
   it('ubica al 1 y al 2 en mitades opuestas, y así en cada franja', () => {
     expect(ordenDeSiembra(2)).toEqual([1, 2]);
@@ -119,6 +130,78 @@ describe('siembraDelCuadro', () => {
 
     expect(siembra.filter((c) => c.posicionEnZona === 3)).toHaveLength(8);
     expect(siembra.filter((c) => c.posicionEnZona === 4).map((c) => c.grupo).sort()).toEqual(['A', 'B', 'C', 'D']);
+  });
+});
+
+describe('siembrasDeLosCuadros', () => {
+  const formato = (zonas: number[], completarCampeonato: boolean, tieneComplementaria = true) => ({
+    siembras: siembrasDeLosCuadros(
+      leidas(zonasEnSerpentina(zonas)).inscriptos,
+      leidas(zonasEnSerpentina(zonas)).partidos,
+      { clasificanPorGrupo: 2, tieneComplementaria, completarCampeonato },
+    ),
+  });
+  const puestos = (siembra: Clasificado[]) => siembra.map((c) => `${c.posicionEnZona}${c.grupo}`);
+
+  it('con el interruptor apagado, 7 zonas de 4 dejan el Campeonato en 14 y el consuelo en 14', () => {
+    const { siembras } = formato([4, 4, 4, 4, 4, 4, 4], false);
+    expect(siembras.campeonato).toHaveLength(14);
+    expect(siembras.complementaria).toHaveLength(14);
+  });
+
+  it('encendido, 7 zonas de 4: los 2 mejores terceros completan el Campeonato a 16 y el consuelo queda en 12', () => {
+    const { siembras } = formato([4, 4, 4, 4, 4, 4, 4], true);
+
+    expect(siembras.campeonato).toHaveLength(16);
+    // Detrás de los 7 ganadores y los 7 segundos van los mejores terceros: en la serpentina de
+    // 7 zonas, los de las zonas A y B (empatan en todo y los ordena la siembra).
+    expect(puestos(siembras.campeonato).slice(0, 14).every((p) => p[0] === '1' || p[0] === '2')).toBe(true);
+    expect(puestos(siembras.campeonato).slice(14)).toEqual(['3A', '3B']);
+
+    // Consuelo: los 5 terceros que quedaron, antes que los 7 cuartos.
+    expect(siembras.complementaria).toHaveLength(12);
+    expect(puestos(siembras.complementaria).slice(0, 5).every((p) => p[0] === '3')).toBe(true);
+    expect(puestos(siembras.complementaria).slice(5).every((p) => p[0] === '4')).toBe(true);
+
+    // Nadie está en los dos cuadros.
+    const ids = [...siembras.campeonato, ...siembras.complementaria].map((c) => c.jugadorId);
+    expect(new Set(ids).size).toBe(28);
+  });
+
+  it('armado el cuadro, el Campeonato de 16 no tiene byes y el consuelo de 12 tiene 4', () => {
+    const { siembras } = formato([4, 4, 4, 4, 4, 4, 4], true);
+    expect(armarCuadro(siembras.campeonato).filter((p) => p.ronda === 1)).toHaveLength(8);
+    expect(armarCuadro(siembras.complementaria).filter((p) => p.ronda === 1)).toHaveLength(4);
+  });
+
+  it('si los clasificados ya son potencia de 2, el interruptor no cambia nada', () => {
+    const apagado = formato([4, 4, 4, 4, 4, 4, 4, 4], false).siembras;
+    const encendido = formato([4, 4, 4, 4, 4, 4, 4, 4], true).siembras;
+    expect(encendido).toEqual(apagado);
+    expect(encendido.campeonato).toHaveLength(16);
+  });
+
+  it('si los terceros no alcanzan, entran todos y los lugares que faltan son byes', () => {
+    // 5 zonas: 10 clasificados + 5 terceros = 15 de 16.
+    const { siembras } = formato([4, 4, 4, 4, 4], true);
+    expect(siembras.campeonato).toHaveLength(15);
+    expect(siembras.complementaria.every((c) => c.posicionEnZona === 4)).toBe(true);
+    expect(siembras.complementaria).toHaveLength(5);
+    // 15 jugadores en un cuadro de 16: un solo bye.
+    expect(armarCuadro(siembras.campeonato).filter((p) => p.ronda === 1)).toHaveLength(7);
+  });
+
+  it('con zonas de 3, el puesto siguiente son solo los terceros que existen', () => {
+    // 7 zonas, 3 de ellas de 3: hay 7 terceros y 4 cuartos. Entran 2 terceros.
+    const { siembras } = formato([4, 4, 4, 4, 3, 3, 3], true);
+    expect(siembras.campeonato).toHaveLength(16);
+    expect(siembras.complementaria).toHaveLength(7 - 2 + 4);
+  });
+
+  it('sin cuadro consuelo, los terceros que no entran quedan afuera', () => {
+    const { siembras } = formato([4, 4, 4, 4, 4, 4, 4], true, false);
+    expect(siembras.campeonato).toHaveLength(16);
+    expect(siembras.complementaria).toEqual([]);
   });
 });
 
@@ -294,18 +377,9 @@ describe('lugarSiguiente', () => {
 });
 
 describe('correccionCambiaLosCuadros', () => {
-  // Las zonas como las lee la API: inscriptos y partidos sueltos, cada uno con su zona.
-  function leidas(zonas: ZonaConPartidos[]) {
-    return {
-      inscriptos: zonas.flatMap((z) =>
-        z.integrantes.map((i) => ({ ...i, grupo: z.grupo, nombre: 'Juan', apellido: `J${i.jugadorId}` })),
-      ),
-      partidos: zonas.flatMap((z) => z.partidos.map((p) => ({ ...p, grupo: z.grupo }))),
-    };
-  }
   const { inscriptos, partidos } = leidas(zonasEnSerpentina([4, 4, 4, 4]));
-  const conConsuelo = { clasificanPorGrupo: 2, tieneComplementaria: true };
-  const sinConsuelo = { clasificanPorGrupo: 2, tieneComplementaria: false };
+  const conConsuelo = { clasificanPorGrupo: 2, tieneComplementaria: true, completarCampeonato: false };
+  const sinConsuelo = { clasificanPorGrupo: 2, tieneComplementaria: false, completarCampeonato: false };
 
   const corregido = (jugadorAId: number, jugadorBId: number, ganadorId: number, sets: [number, number][]): PartidoEnZona => ({
     grupo: GRUPOS[Math.floor(jugadorAId / 10) - 1],

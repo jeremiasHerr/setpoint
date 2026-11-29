@@ -1,4 +1,10 @@
-import { alConsuelo, type PartidoEnVivo, type TorneoEnVivo, type ZonaEnVivo } from '@setpoint/shared';
+import {
+  alConsuelo,
+  entranAlCampeonatoPorElPuestoSiguiente,
+  puestoSiguiente,
+  type PartidoEnVivo, type TorneoEnVivo,
+  type ZonaEnVivo,
+} from '@setpoint/shared';
 import { Link } from 'react-router-dom';
 import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
@@ -158,10 +164,19 @@ export function ZonasEnVivo({ torneo, slug }: { torneo: TorneoEnVivo; slug: stri
   const consuelo = torneo.tieneComplementaria ? ` y el resto ${alConsuelo(torneo.nombreCuadroConsuelo)}` : '';
   const vuelta = { ruta: `/c/${slug}/torneos/${torneo.torneoId}/en-vivo?ver=zonas`, etiqueta: `${torneo.nombre} en vivo` };
   const primeros = torneo.clasificanPorGrupo === 1 ? 'El primero de cada zona va' : `Los ${torneo.clasificanPorGrupo} primeros de cada zona van`;
+  // Los mejores del puesto siguiente que completan el Campeonato (decisión 164).
+  const entran = entranAlCampeonatoPorElPuestoSiguiente(
+    torneo.zonas.map((z) => z.filas.length),
+    torneo.clasificanPorGrupo,
+    torneo.completarCampeonato,
+  );
+  const puesto = puestoSiguiente(torneo.clasificanPorGrupo);
+  const mejores = entran === 0 ? '' : entran === 1 ? `, junto con el mejor ${puesto.singular},` : `, junto con los ${entran} mejores ${puesto.plural},`;
   return (
     <section className="flex flex-col gap-4">
       <p className="text-[15px] text-pizarra-500">
         {primeros} a {NOMBRE_DEL_PRINCIPAL}
+        {mejores}
         {consuelo}.{torneo.hayCuadros && ' Las zonas ya terminaron: así quedaron.'}
       </p>
       <div className={`grid gap-4 ${columnasParaZonas(torneo.zonas.length)}`}>

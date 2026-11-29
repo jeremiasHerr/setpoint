@@ -96,6 +96,7 @@ export async function torneoEnVivo(slug: string, torneoId: number): Promise<Torn
     nombre: `${torneo.edicion ?? torneo.nombre} · ${torneo.categoria.nombre}`,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneComplementaria: torneo.tieneComplementaria,
+    completarCampeonato: torneo.completarCampeonato,
     hayCuadros: torneo.gruposCerrados,
     rondas,
     zonas,
