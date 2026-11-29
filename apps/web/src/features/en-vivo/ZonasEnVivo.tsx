@@ -90,7 +90,7 @@ function TablaDeMejores({ mejores, slug, vuelta }: { mejores: MejoresDelPuestoSi
   const puesto = puestoSiguiente(mejores.puesto - 1);
   return (
     <Tarjeta className="overflow-hidden md:max-w-[480px]">
-      <div className="flex items-center justify-between gap-3 border-b border-linea px-4 py-3">
+      <div className="flex flex-col gap-0.5 border-b border-linea px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <h3 className="text-[17px] font-semibold tracking-[-0.02em]">Mejores {puesto.plural}</h3>
         <span className="text-xs text-pizarra-500">
           {mejores.entran === 1 ? 'el primero va' : <>los <Numero>{mejores.entran}</Numero> primeros van</>} a {NOMBRE_DEL_PRINCIPAL}
