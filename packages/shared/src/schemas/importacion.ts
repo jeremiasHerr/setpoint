@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { TorneoDetectado } from './importacion-zonas';
 
 // Qué hace la organización con cada fila que interpretó la IA.
 export const accionImportacion = z.enum(['vincular', 'crear', 'excluir']);
@@ -94,6 +95,9 @@ export type Importacion = {
   // Motivo, si terminó en ERROR: no se pudo leer ninguna hoja.
   error: string | null;
   hojas: HojaImportada[];
+  // Las hojas de zonas de un torneo en curso, aparte de las de ranking: se leen y se muestran, pero
+  // todavía no crean nada, y no cuentan en las filas seguras ni a revisar.
+  torneos: TorneoDetectado[];
   // La suma de las hojas leídas.
   conteos: ConteosImportacion;
   // Por excepción (decisión 118): las filas que se importan solas y las que van a revisión.

@@ -9,6 +9,7 @@ import type {
   Importacion,
   ResultadoConfirmacion,
   ResultadoDeshacer,
+  TorneoDetectado,
 } from '@setpoint/shared';
 import { reservarUsoIA, registrarTokensIA } from '../../../lib/limite-ia';
 import { DEL_PADRON, DEL_PADRON_ACTIVOS } from '../../../lib/padron';
@@ -18,15 +19,21 @@ import { ErrorHttp } from '../../../middleware/errores';
 import { numerosDeFila, type Auditoria } from './auditar';
 import { contarFilas, planificarConfirmacion, yaExiste, type MovimientoAImportar, type PlanConfirmacion } from './confirmacion';
 import { controlarEntreHojas } from './entre-hojas';
-import { PdfSinTexto, leerPdf } from './leer-pdf';
+import { grillaDeTrozos, type Grilla } from './leer-grilla-zonas';
+import { PdfSinTexto, filasDeTrozos, trozosDelPdf } from './leer-pdf';
 import { leerHojas, type FilaPlanilla } from './leer-planilla';
 import { leerTexto } from './leer-texto';
 import { apellidosNormalizados, decisionSegura, filasARevisar } from './por-excepcion';
 import { procesarHoja, type ContextoImportacion } from './procesar-planilla';
+import { procesarZonas, type TorneoLeido } from './procesar-zonas';
 
 // La importación es un lote de archivos y hojas (decisión 012). Lo que se guarda de cada hoja en
 // HojaImportacion.resumen: la confirmación lee la propuesta de acá, nunca del cliente.
 type ResumenHoja = {
+  // 'zonas' es la planilla de zonas de un torneo en curso: se lee, se audita y se muestra, pero no se
+  // aplica ni se confirma, así que no tiene propuesta ni filas por revisar. Sin tipo, es un ranking.
+  tipo?: 'zonas';
+  torneo?: TorneoLeido;
   // La categoría elegida al subir o detectada en la planilla, si ya existe en el circuito.
   categoriaId: number | null;
   // La detectada que el circuito todavía no tiene: se crea al confirmar (decisión 011).
@@ -74,6 +81,9 @@ function hojasDe(importacion: ImportacionConHojas): HojaLeida[] {
 }
 
 const leida = (h: HojaLeida) => h.estado !== EstadoProcesoIA.ERROR && h.estado !== EstadoProcesoIA.PENDIENTE;
+const esDeZonas = (h: HojaLeida) => h.resumen.tipo === 'zonas';
+// Lo que se aplica y se confirma: las hojas de ranking que se pudieron leer.
+const delRanking = (h: HojaLeida) => leida(h) && !esDeZonas(h);
 
 // Las etapas de la planilla, o las de los casilleros en una importación de antes de la v2.
 function etapasDe(resumen: Partial<ResumenHoja>) {
@@ -114,8 +124,41 @@ async function loQueSeCrea(organizacionId: number, hojas: HojaLeida[]): Promise<
   };
 }
 
+// Los torneos de las hojas de zonas, con lo que ya existe en el circuito al consultar: la organización
+// pudo crear la categoría o el torneo del calendario mientras tanto.
+async function torneosDetectados(organizacionId: number, hojas: HojaLeida[]): Promise<TorneoDetectado[]> {
+  const deZonas = hojas.filter(esDeZonas);
+  if (deZonas.length === 0) return [];
+  const [categorias, etapas] = await Promise.all([
+    prisma.categoria.findMany({ where: { organizacionId, activa: true, suelta: false }, select: { nombre: true } }),
+    prisma.etapa.findMany({ where: { organizacionId, activa: true }, select: { nombre: true } }),
+  ]);
+  const existe = (nombres: { nombre: string }[], buscado: string | null | undefined) =>
+    buscado ? nombres.some((n) => n.nombre.toLowerCase() === buscado.trim().toLowerCase()) : false;
+  return deZonas.map(({ id, archivoNombre, estado, resumen }) => {
+    const torneo = resumen.torneo ?? { ...torneoSinZonas, titulo: '' };
+    return {
+      ...torneo,
+      hojaId: id,
+      archivoNombre,
+      estado,
+      error: resumen.error ?? null,
+      categoriaExiste: existe(categorias, torneo.categoria),
+      etapaExiste: existe(etapas, torneo.etapa),
+    };
+  });
+}
+
+// Una planilla de zonas que no se pudo leer: sin zonas, con el motivo en la hoja.
+const torneoSinZonas: TorneoLeido = {
+  titulo: '', edicion: null, categoria: null, etapa: null, anio: null, cantidadDeZonas: 0, jugadores: 0, partidos: 0, jugados: 0,
+  mejoresTerceros: false, mejoresCuartos: false, zonasSeguras: 0, zonasARevisar: 0, problemas: [], zonas: [],
+};
+
 async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
-  const hojas = hojasDe(importacion);
+  const todas = hojasDe(importacion);
+  // Las hojas de zonas van aparte, en torneos: no tienen filas que revisar ni se aplican.
+  const hojas = todas.filter((h) => !esDeZonas(h));
   const idsCategorias = hojas.flatMap((h) => (h.resumen.categoriaId ? [h.resumen.categoriaId] : []));
   const categorias = await prisma.categoria.findMany({ where: { id: { in: idsCategorias } }, select: { id: true, nombre: true } });
   const nombreDe = new Map(categorias.map((c) => [c.id, c.nombre]));
@@ -155,11 +198,12 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
     aRevisar: filasLeidas.filter((f) => f.revisar !== null).length,
     error:
       importacion.estado === EstadoProcesoIA.ERROR
-        ? (hojas.length === 1 ? hojas[0].resumen.error : null) ?? 'No pudimos leer ninguna de las planillas'
+        ? (todas.length === 1 ? todas[0].resumen.error : null) ?? 'No pudimos leer ninguna de las planillas'
         : null,
     hojas: vistas,
     conteos: sumar(leidas.map((h) => h.resumen.conteos ?? SIN_CONTEOS)),
     crea: await loQueSeCrea(importacion.organizacionId, leidas),
+    torneos: await torneosDetectados(importacion.organizacionId, todas),
   };
 }
 
@@ -220,15 +264,27 @@ async function asegurarEnElCircuito(
 // Un archivo subido, o el texto pegado (decisión 141), que se procesa como un archivo más.
 export type ArchivoSubido = { nombre: string; contenido: Buffer; esTexto?: boolean };
 
-type HojaPorProcesar = { archivo: ArchivoSubido; hoja: { nombre: string; filas: FilaPlanilla[] } | null; error: string | null };
+// Una hoja de ranking tiene filas; una de zonas, la grilla de sus zonas (sin filas).
+type HojaDelArchivo = { nombre: string; filas: FilaPlanilla[]; grilla?: Grilla };
+
+type HojaPorProcesar = { archivo: ArchivoSubido; hoja: HojaDelArchivo | null; error: string | null };
 
 type HojaProcesada = { archivoNombre: string; hoja: string; resumen: Partial<ResumenHoja>; crudos: string[] | null };
 
 // Las hojas de un archivo: una por hoja de la planilla, y una sola en un PDF o un texto pegado, que
 // se leen como una planilla de una hoja (decisión 141).
-async function leerArchivo(archivo: ArchivoSubido) {
+async function leerArchivo(archivo: ArchivoSubido): Promise<HojaDelArchivo[]> {
   if (archivo.esTexto) return [{ nombre: '', filas: leerTexto(archivo.contenido.toString('utf8')) }];
-  if (extname(archivo.nombre).toLowerCase() === '.pdf') return [{ nombre: '', filas: await leerPdf(archivo.contenido) }];
+  if (extname(archivo.nombre).toLowerCase() === '.pdf') {
+    // Un PDF con los totales de una zona (Partidos ganados, Dif SET, Dif game, Puesto) es la planilla
+    // de zonas de un torneo en curso, y se lee como una grilla; si no, es un ranking. Un Excel con la
+    // misma grilla todavía no se lee: pasa por el camino del ranking.
+    const trozos = await trozosDelPdf(archivo.contenido);
+    if (trozos.length === 0) throw new PdfSinTexto();
+    const grilla = grillaDeTrozos(trozos);
+    if (grilla) return [{ nombre: '', filas: [], grilla }];
+    return [{ nombre: '', filas: filasDeTrozos(trozos) }];
+  }
   return leerHojas(archivo.contenido);
 }
 
@@ -238,7 +294,7 @@ async function hojasPorProcesar(archivos: ArchivoSubido[]): Promise<HojaPorProce
   const porArchivo = await Promise.all(
     archivos.map(async (archivo): Promise<HojaPorProcesar[]> => {
       try {
-        const hojas = (await leerArchivo(archivo)).filter((h) => h.filas.length > 0);
+        const hojas = (await leerArchivo(archivo)).filter((h) => h.filas.length > 0 || h.grilla);
         if (hojas.length === 0) return [{ archivo, hoja: null, error: archivo.esTexto ? 'El texto está vacío' : 'El archivo no tiene datos' }];
         return hojas.map((hoja) => ({ archivo, hoja, error: null }));
       } catch (err) {
@@ -317,6 +373,39 @@ async function procesarUnaHoja(
   }
 }
 
+// Una planilla de zonas con IA: el torneo detectado y la auditoría de cada zona. No crea nada. Un fallo
+// de la IA o de la red queda como el error de la hoja, sin zonas.
+async function procesarUnTorneo(
+  { archivo, hoja }: { archivo: ArchivoSubido; hoja: HojaDelArchivo },
+  contexto: Omit<ContextoImportacion, 'archivo' | 'padron'>,
+): Promise<HojaProcesada> {
+  const grilla = hoja.grilla!;
+  try {
+    const resultado = await procesarZonas(grilla, { ...contexto, archivo: archivo.nombre });
+    const torneo = resultado.ok
+      ? resultado.torneo
+      : { ...torneoSinZonas, titulo: grilla.titulo, mejoresTerceros: grilla.mejoresTerceros, mejoresCuartos: grilla.mejoresCuartos, problemas: resultado.auditoria?.globales ?? [] };
+    return {
+      archivoNombre: archivo.nombre,
+      hoja: hoja.nombre,
+      crudos: resultado.crudos,
+      resumen: {
+        tipo: 'zonas',
+        torneo,
+        modelo: resultado.modelo,
+        versionPrompt: resultado.versionPrompt,
+        tokens: resultado.tokens,
+        intentos: resultado.intentos,
+        error: resultado.ok ? null : resultado.error,
+      },
+    };
+  } catch (err) {
+    console.error(err);
+    const error = `No se pudo procesar la planilla: ${err instanceof Error ? err.message : String(err)}`;
+    return { archivoNombre: archivo.nombre, hoja: hoja.nombre, crudos: null, resumen: { tipo: 'zonas', torneo: { ...torneoSinZonas, titulo: grilla.titulo }, error } };
+  }
+}
+
 // Sube las planillas y las procesa con IA, cada hoja por separado y en paralelo (decisión 012). El
 // lote queda PROCESADO, listo para revisar, si se pudo leer al menos una hoja; si no, ERROR.
 // La categoría elegida al subir vale solo si el lote es una sola hoja; si no, se toma la que diga
@@ -345,7 +434,9 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
   const fija = porProcesar.length === 1 ? categoriaElegida : null;
   const procesadas = await Promise.all(
     porProcesar.map(({ archivo, hoja, error }): Promise<HojaProcesada> | HojaProcesada =>
-      hoja
+      hoja?.grilla
+        ? procesarUnTorneo({ archivo, hoja }, contexto)
+        : hoja
         ? procesarUnaHoja(organizacionId, { archivo, hoja }, contexto, fija)
         : { archivoNombre: archivo.nombre, hoja: '', crudos: null, resumen: { categoriaId: null, error } },
     ),
@@ -359,7 +450,7 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
   // Un jugador va en una sola categoría: si aparece en dos hojas, va a revisión en las dos.
   const nombreCategoria = new Map((await prisma.categoria.findMany({ where: { organizacionId }, select: { id: true, nombre: true } })).map((c) => [c.id, c.nombre]));
   const conPropuesta = procesadas.flatMap((p, i) =>
-    p.resumen.error ? [] : [{ id: i, propuesta: p.resumen.propuesta ?? [], categoria: (p.resumen.categoriaId ? nombreCategoria.get(p.resumen.categoriaId) : null) ?? p.resumen.categoriaNueva ?? p.hoja }],
+    p.resumen.error || p.resumen.tipo === 'zonas' ? [] : [{ id: i, propuesta: p.resumen.propuesta ?? [], categoria: (p.resumen.categoriaId ? nombreCategoria.get(p.resumen.categoriaId) : null) ?? p.resumen.categoriaNueva ?? p.hoja }],
   );
   for (const [i, problemas] of controlarEntreHojas(conPropuesta)) {
     const { resumen } = procesadas[i];
@@ -369,12 +460,14 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
   // Qué va a revisión, con el control entre hojas ya sumado (decisión 118).
   const apellidos = apellidosNormalizados(padron);
   for (const { resumen } of procesadas) {
-    if (resumen.error) continue;
+    if (resumen.error || resumen.tipo === 'zonas') continue;
     resumen.revisar = filasARevisar(resumen.propuesta ?? [], resumen.auditoria ?? { globales: [], porFila: [] }, apellidos);
     resumen.aplicadas = [];
   }
 
   const algunaLeida = procesadas.some((p) => !p.resumen.error);
+  // Una hoja de zonas se lee y se muestra, pero no se aplica: lo seguro que se aplica solo es de las de ranking.
+  const algunaDeRanking = procesadas.some((p) => !p.resumen.error && p.resumen.tipo !== 'zonas');
   await prisma.$transaction([
     prisma.hojaImportacion.createMany({
       data: procesadas.map((p, orden) => ({
@@ -396,7 +489,7 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
   // Lo seguro se aplica sin preguntar, salvo que haya que crear algo en el circuito o elegir una
   // categoría: esa confirmación va antes (decisión 118). Si falla, queda para aplicar desde la revisión.
   const leidaAhora = await importacionDe(organizacionId, importacion.id);
-  if (algunaLeida && !(await necesitaConfirmar(organizacionId, hojasDe(leidaAhora).filter(leida)))) {
+  if (algunaDeRanking && !(await necesitaConfirmar(organizacionId, hojasDe(leidaAhora).filter(delRanking)))) {
     try {
       await aplicarEnUnaTransaccion(organizacionId, importacion.id, {}, null);
     } catch (err) {
@@ -480,7 +573,7 @@ async function aplicarEnUnaTransaccion(
 
     const importacion = await tx.importacionPadron.findUniqueOrThrow({ where: { id }, include: CON_HOJAS });
     const primeraVez = soloSeguras || importacion.aplicadaEn === null;
-    const hojas = hojasDe(importacion).filter(leida);
+    const hojas = hojasDe(importacion).filter(delRanking);
     const idsHojas = new Set(hojas.map((h) => h.id));
     if ((decisionesDeRevision ?? []).some((d) => !idsHojas.has(d.hoja))) {
       throw new ErrorHttp(400, 'DATOS_INVALIDOS', { decisiones: 'Hay decisiones para una hoja que no está en la importación' });
@@ -594,7 +687,8 @@ async function aplicarEnUnaTransaccion(
     }
     if (terminada) {
       await tx.hojaImportacion.updateMany({
-        where: { importacionId: id, estado: EstadoProcesoIA.PROCESADO },
+        // Las hojas de zonas no se confirman: no hay nada que crear con ellas.
+        where: { importacionId: id, estado: EstadoProcesoIA.PROCESADO, id: { in: hojas.map((h) => h.id) } },
         data: { estado: EstadoProcesoIA.CONFIRMADO },
       });
     }
@@ -607,8 +701,9 @@ async function aplicarEnUnaTransaccion(
 // filas seguras. Es la única pregunta antes de importar (decisión 118).
 export async function aplicarImportacion(slug: string, usuarioId: number, id: number, { categorias = {} }: DatosAplicarImportacion) {
   const organizacionId = await organizacionAdministrada(slug, usuarioId);
-  await importacionDe(organizacionId, id);
-  await aplicarEnUnaTransaccion(organizacionId, id, categorias, null);
+  const importacion = await importacionDe(organizacionId, id);
+  // Un lote que trae solo planillas de zonas no tiene nada que aplicar: queda como está.
+  if (hojasDe(importacion).some(delRanking)) await aplicarEnUnaTransaccion(organizacionId, id, categorias, null);
   return vista(await importacionDe(organizacionId, id));
 }
 
@@ -621,7 +716,9 @@ export async function confirmarImportacion(
   { decisiones, categorias = {} }: DatosConfirmarImportacion,
 ): Promise<ResultadoConfirmacion> {
   const organizacionId = await organizacionAdministrada(slug, usuarioId);
-  await importacionDe(organizacionId, id);
+  const importacion = await importacionDe(organizacionId, id);
+  // Un lote que trae solo planillas de zonas no tiene nada que confirmar: no crea nada y no cambia de estado.
+  if (!hojasDe(importacion).some(delRanking)) return { creados: 0, vinculados: 0, excluidos: 0, movimientosCreados: 0, movimientosSalteados: 0 };
   return aplicarEnUnaTransaccion(organizacionId, id, categorias, decisiones);
 }
 

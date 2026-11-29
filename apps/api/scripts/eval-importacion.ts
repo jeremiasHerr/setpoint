@@ -85,7 +85,8 @@ function comparar(esperado: Esperado, obtenido: Esperado, etapas: string[]): Com
 async function main() {
   const carpeta = join(__dirname, '../tests/fixtures');
   const padron = JSON.parse(readFileSync(join(carpeta, 'padron.json'), 'utf-8'));
-  const planillas = readdirSync(carpeta).filter((f) => FORMATOS.test(f)).sort();
+  // Las planillas de zonas (NN-zonas-*) tienen su propio eval: eval-zonas.ts.
+  const planillas = readdirSync(carpeta).filter((f) => FORMATOS.test(f) && !f.includes('-zonas-')).sort();
 
   const total = { aciertos: 0, total: 0, entrada: 0, salida: 0, segundos: 0 };
 
