@@ -6,7 +6,8 @@ type Props = {
   // Dónde está la importación: si ya se guardó algo y qué se puede hacer todavía (decisión 118).
   titulo: string;
   detalle: string;
-  accion: string;
+  // Sin acción, el lote no tiene nada que confirmar todavía (solo trae planillas de zonas) y no hay botón.
+  accion?: string;
   enviando: boolean;
   // Falta algo para poder confirmar, como la categoría de una planilla que no la dice.
   falta?: boolean;
@@ -26,9 +27,11 @@ export function PieConfirmar({ titulo, detalle, accion, enviando, falta = false,
       </div>
       <div className="flex flex-wrap gap-2.5">
         {secundario}
-        <Boton grande variante="organizador" onClick={alConfirmar} disabled={enviando || falta}>
-          {accion}
-        </Boton>
+        {accion && (
+          <Boton grande variante="organizador" onClick={alConfirmar} disabled={enviando || falta}>
+            {accion}
+          </Boton>
+        )}
       </div>
     </footer>
   );

@@ -36,6 +36,7 @@ import { COLUMNAS, FilaImportacion, SOLO_COMPU } from '../features/importacion/F
 import { FormularioSubida, type Subida } from '../features/importacion/FormularioSubida';
 import { LoQueSeCrea } from '../features/importacion/LoQueSeCrea';
 import { PieConfirmar } from '../features/importacion/PieConfirmar';
+import { TorneoDetectado } from '../features/importacion/TorneoDetectado';
 import { ResumenImportacion } from '../features/importacion/ResumenImportacion';
 import {
   useAplicarImportacion,
@@ -145,7 +146,9 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   } else if (!importacion.data || !padron.data) {
     contenido = <Cargando error={!!(importacion.error ?? padron.error) && !sesionInvalida} />;
   } else if (importacion.data.estado === 'PROCESADO') {
-    contenido = importacion.data.aplicadaEn ? (
+    contenido = soloZonas(importacion.data) ? (
+      <SoloTorneos key={importacion.data.id} slug={slug} importacion={importacion.data} alDescartar={empezarDeNuevo} />
+    ) : importacion.data.aplicadaEn ? (
       <RevisarDudosas
         // Al aplicar cambia de modo: las decisiones arrancan de nuevo, solo para lo que quedó.
         key={`${importacion.data.id}-revisar`}
@@ -195,7 +198,9 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
             </svg>
             <span className="text-sm text-pizarra-500">
               {importacion.data.archivoNombre} ·{' '}
-              {importacion.data.hojas.reduce((suma, h) => suma + h.propuesta.length, 0)} jugadores leídos
+              {soloZonas(importacion.data)
+                ? `${importacion.data.torneos.length === 1 ? '1 torneo leído' : `${importacion.data.torneos.length} torneos leídos`}`
+                : `${importacion.data.hojas.reduce((suma, h) => suma + h.propuesta.length, 0)} jugadores leídos`}
             </span>
           </div>
         )}
@@ -205,6 +210,9 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
     </div>
   );
 }
+
+// El lote trae planillas de zonas y ninguna de ranking: no hay nada que importar ni confirmar todavía.
+const soloZonas = (importacion: Importacion) => importacion.torneos.length > 0 && hojasLeidas(importacion).length === 0;
 
 const jugadores = (n: number) => (n === 1 ? '1 jugador' : `${n} jugadores`);
 
@@ -216,6 +224,7 @@ function filasDe(importacion: Importacion) {
 
 // "Importamos 74 jugadores. Revisá estos 3" (decisión 118). Antes de importar, la revisión de siempre.
 function tituloDeRevision(importacion: Importacion) {
+  if (soloZonas(importacion)) return importacion.torneos.length === 1 ? 'Revisá el torneo leído' : 'Revisá los torneos leídos';
   if (!importacion.aplicadaEn) return 'Revisá la importación';
   const { importadas, pendientes } = filasDe(importacion);
   if (importadas.length > 0) {
@@ -254,6 +263,44 @@ function HojasConError({ importacion }: { importacion: Importacion }) {
         </p>
       ))}
     </div>
+  );
+}
+
+// Los torneos en juego leídos de las planillas de zonas. Por ahora solo se muestran.
+function TorneosEnJuego({ importacion }: { importacion: Importacion }) {
+  if (importacion.torneos.length === 0) return null;
+  const solo = soloZonas(importacion);
+  return (
+    <section className="flex flex-col gap-2.5">
+      <h2 className="text-[17px] font-semibold">Torneos en juego</h2>
+      {importacion.torneos.map((t) => (
+        <TorneoDetectado key={t.hojaId} torneo={t} soloZonas={solo} />
+      ))}
+    </section>
+  );
+}
+
+// Un lote de solo zonas: se leyó el torneo, pero no hay nada que confirmar. Queda descartar.
+function SoloTorneos({ slug, importacion, alDescartar }: PropsAntes) {
+  const descartar = useDescartarImportacion(slug, importacion.id);
+  return (
+    <>
+      <main className="flex flex-1 flex-col gap-5 px-4 md:px-7 pb-7">
+        <HojasConError importacion={importacion} />
+        <TorneosEnJuego importacion={importacion} />
+      </main>
+      <PieConfirmar
+        titulo="No hay nada que confirmar todavía"
+        detalle="Por ahora solo leemos los torneos: no se guardó nada."
+        enviando={descartar.isPending}
+        secundario={
+          <Boton grande onClick={() => descartar.mutate(undefined, { onSuccess: alDescartar })} disabled={descartar.isPending}>
+            Descartar
+          </Boton>
+        }
+        alConfirmar={() => undefined}
+      />
+    </>
   );
 }
 
@@ -312,6 +359,7 @@ function AntesDeImportar({ slug, importacion, alDescartar }: PropsAntes) {
 
         <LoQueSeCrea crea={crea} />
         <HojasConError importacion={importacion} />
+        <TorneosEnJuego importacion={importacion} />
       </main>
 
       <PieConfirmar
@@ -446,6 +494,8 @@ function RevisarDudosas({ slug, importacion, padron, alConfirmar, alDeshacer }: 
             </section>
           );
         })}
+
+        <TorneosEnJuego importacion={importacion} />
       </main>
 
       <PieConfirmar
