@@ -131,6 +131,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   const subir = useSubirPlanilla(slug);
   const importacion = useImportacion(slug, id);
   const [archivoSubiendo, setArchivoSubiendo] = useState('');
+  const [archivosSubidos, setArchivosSubidos] = useState<File[]>([]);
   // Lo que respondieron la confirmación y deshacer, para el mensaje final. Si se recarga, se pierde.
   const [confirmada, setConfirmada] = useState<ResultadoConfirmacion>();
   const [deshecha, setDeshecha] = useState<ResultadoDeshacer>();
@@ -147,6 +148,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   const sesionInvalida = useSesionInvalida(circuito.error ?? padron.error ?? importacion.error ?? subir.error);
 
   function subirPlanilla({ archivos, texto }: Subida, categoria: string | null) {
+    setArchivosSubidos(archivos);
     setArchivoSubiendo(texto ? 'el texto pegado' : archivos.length === 1 ? archivos[0].name : `${archivos.length} archivos`);
     subir.mutate({ archivos, texto, categoria }, { onSuccess: (nueva) => setParametros({ id: String(nueva.id) }) });
   }
@@ -165,7 +167,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   if (subir.isPending) {
     contenido = (
       <main className="px-4 md:px-7 pb-7">
-        <EstadoProcesando archivo={archivoSubiendo} />
+        <EstadoProcesando archivo={archivoSubiendo} archivos={archivosSubidos} />
       </main>
     );
   } else if (id === null) {

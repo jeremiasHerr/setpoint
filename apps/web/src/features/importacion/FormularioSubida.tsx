@@ -31,6 +31,7 @@ type Modo = 'archivos' | 'texto';
 // No hace falta configurar el circuito antes: las categorías y los torneos del calendario que la
 // planilla trae y el circuito no tiene se crean al confirmar (decisión 011).
 export function FormularioSubida({ para, categorias, enviando, error, alSubir }: Props) {
+  const deTorneo = para === 'torneo';
   const [modo, setModo] = useState<Modo>('archivos');
   const [categoria, setCategoria] = useState(DE_LA_PLANILLA);
   const [archivos, setArchivos] = useState<File[]>([]);
@@ -61,7 +62,7 @@ export function FormularioSubida({ para, categorias, enviando, error, alSubir }:
   function enviar(evento: FormEvent) {
     evento.preventDefault();
     if (!listo) return;
-    const elegida = unaFuente && categoria !== DE_LA_PLANILLA ? categoria : null;
+    const elegida = !deTorneo && unaFuente && categoria !== DE_LA_PLANILLA ? categoria : null;
     alSubir(modo === 'archivos' ? { archivos, texto: null } : { archivos: [], texto }, elegida);
   }
 
@@ -72,23 +73,35 @@ export function FormularioSubida({ para, categorias, enviando, error, alSubir }:
           <h2 className="text-[17px] font-semibold">
             {para === 'torneo' ? 'Subí el PDF con las zonas del torneo' : 'Subí el ranking o las zonas de un torneo'}
           </h2>
-          <p className="text-[15px] leading-normal text-pizarra-500">
-            {para === 'torneo'
-              ? 'El PDF de la planilla de zonas, como la exporta tu circuito. Leemos los resultados, los controlamos zona por zona y creamos el torneo con sus inscriptos. Si querés, sumá también el ranking.'
-              : `Una fila por jugador y una columna por torneo, como el ranking de siempre. No importa el orden de las
-            columnas ni si tiene títulos, totales o notas. Las categorías y los torneos del calendario que tu circuito
-            no tiene los tomamos del ranking, y se crean al confirmar.`}
-          </p>
+          {deTorneo ? (
+            <p className="text-[15px] leading-normal text-pizarra-500">
+              El PDF de la planilla de zonas, como la exporta tu circuito. Leemos los resultados, los controlamos zona por
+              zona y creamos el torneo con sus inscriptos. Si querés, sumá también el ranking.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-1 text-[15px] leading-normal text-pizarra-500">
+              <p>
+                <strong className="font-semibold text-noche">Ranking:</strong> una fila por jugador y una columna por
+                torneo del calendario. Excel, CSV, PDF o texto pegado.
+              </p>
+              <p>
+                <strong className="font-semibold text-noche">Zonas de un torneo que ya empezó:</strong> el PDF de la
+                planilla de zonas. Se crea el torneo con sus resultados. En Excel todavía no se leen.
+              </p>
+            </div>
+          )}
         </div>
 
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Cómo lo subís">
-          <Chip activo={modo === 'archivos'} onClick={() => setModo('archivos')}>
-            Subir archivos
-          </Chip>
-          <Chip activo={modo === 'texto'} onClick={() => setModo('texto')}>
-            Pegar el texto
-          </Chip>
-        </div>
+        {!deTorneo && (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Cómo lo subís">
+            <Chip activo={modo === 'archivos'} onClick={() => setModo('archivos')}>
+              Subir archivos
+            </Chip>
+            <Chip activo={modo === 'texto'} onClick={() => setModo('texto')}>
+              Pegar el texto
+            </Chip>
+          </div>
+        )}
 
         {modo === 'archivos' ? (
           <div className="flex flex-col gap-2">
@@ -128,8 +141,9 @@ export function FormularioSubida({ para, categorias, enviando, error, alSubir }:
               </ul>
             )}
             <p id="importacion-ayuda" className="text-[13px] text-pizarra-500">
-              .xlsx, .xls, .csv o un PDF exportado de la planilla · hasta {ARCHIVOS_MAXIMOS} archivos de 2 MB. También podés subir el
-              PDF con las zonas de un torneo en curso: se crea el torneo con sus resultados.
+              {deTorneo
+                ? `El PDF de las zonas, y si querés el ranking (.xlsx, .xls, .csv o PDF) · hasta ${ARCHIVOS_MAXIMOS} archivos de 2 MB`
+                : `Hasta ${ARCHIVOS_MAXIMOS} archivos de 2 MB`}
             </p>
           </div>
         ) : (
@@ -155,7 +169,7 @@ export function FormularioSubida({ para, categorias, enviando, error, alSubir }:
           </div>
         )}
 
-        {!unaFuente ? null : categorias.length > 0 ? (
+        {deTorneo || !unaFuente ? null : categorias.length > 0 ? (
           <Selector
             id="importacion-categoria"
             rotulo="Categoría del ranking"
@@ -186,7 +200,15 @@ export function FormularioSubida({ para, categorias, enviando, error, alSubir }:
 
         <div className="flex flex-col gap-2">
           <Boton type="submit" variante="organizador" disabled={!listo || enviando} className="self-start">
-            {modo === 'texto' ? 'Leer el texto' : archivos.length > 1 ? 'Leer las planillas' : 'Leer la planilla'}
+            {modo === 'texto'
+              ? 'Leer el texto'
+              : deTorneo
+                ? archivos.length > 1
+                  ? 'Leer los archivos'
+                  : 'Leer el PDF'
+                : archivos.length > 1
+                  ? 'Leer las planillas'
+                  : 'Leer la planilla'}
           </Boton>
           <p className="text-sm text-pizarra-500">Todavía no se guarda nada: primero vas a revisar lo que se leyó.</p>
         </div>
