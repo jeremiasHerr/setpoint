@@ -81,6 +81,9 @@ export type HojaImportada = {
   // Un Excel o un CSV tienen la fila a la vista, y `fila` es la real. En un PDF o un texto pegado no:
   // ahí solo sirve la posición.
   conFilaVisible: boolean;
+  // Si es la misma planilla que otra del lote, la otra: no se leyó con IA y su estado es PENDIENTE hasta
+  // que la organización pida leerla igual (decisión 167).
+  igualA: { archivoNombre: string; hoja: string } | null;
   // La elegida al subir o la que dice la planilla. null si no la dice: se elige al revisar.
   categoria: string | null;
   // Vacías si terminó en ERROR antes de tener una propuesta.
