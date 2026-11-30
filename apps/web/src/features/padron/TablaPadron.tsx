@@ -1,4 +1,4 @@
-import { coincideConElNombre, type JugadorPadron } from '@setpoint/shared';
+import { coincideConLaBusqueda, type JugadorPadron } from '@setpoint/shared';
 import { useState } from 'react';
 import { Chip } from '../../components/Chip';
 import { Numero } from '../../components/Numero';
@@ -61,8 +61,8 @@ export function TablaPadron({ jugadores, categorias, conRanking, seleccionadoId,
           : filtro === null
             ? jugadores
             : jugadores.filter((j) => j.categoria === filtro.categoria);
-  // Por nombre, apellido o los dos (decisión 146).
-  const encontrados = delFiltro.filter((j) => coincideConElNombre(j, busqueda));
+  // Por nombre, apellido o los dos, desde la tercera letra y con errores (decisiones 146 y 168).
+  const encontrados = delFiltro.filter((j) => coincideConLaBusqueda(j, busqueda));
   // Las nuevas, de la última a la primera.
   const visibles = enNuevas ? [...encontrados].sort((a, b) => b.vinculadoEn!.localeCompare(a.vinculadoEn!)) : ordenar(encontrados);
   const columnas = enNuevas ? COLUMNAS_NUEVAS : conRanking ? COLUMNAS_CON_RANKING : COLUMNAS_SIN_RANKING;

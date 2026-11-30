@@ -1,4 +1,4 @@
-import { coincideConElNombre, type InscripcionesDelTorneo } from '@setpoint/shared';
+import { coincideConLaBusqueda, estaBuscando, type InscripcionesDelTorneo } from '@setpoint/shared';
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Boton } from '../components/Boton';
@@ -190,8 +190,8 @@ function textoDeError(error: Error): ReactNode {
 
 type Pestana = 'confirmados' | 'reservando' | 'espera' | 'bajas' | 'solicitudes';
 
-// Si su nombre completo tiene lo que se busca (decisión 146). Sin búsqueda, todos.
-const coincide = (termino: string) => (fila: { nombre: string; apellido: string }) => coincideConElNombre(fila, termino);
+// Si su nombre se parece a lo que se busca (decisiones 146 y 168). Con menos de 3 letras, todos.
+const coincide = (termino: string) => (fila: { nombre: string; apellido: string }) => coincideConLaBusqueda(fila, termino);
 
 function Inscripciones({ sesion, datos }: { sesion: Sesion; datos: InscripcionesDelTorneo }) {
   const slug = sesion.organizacion.slug;
@@ -326,7 +326,7 @@ function Inscripciones({ sesion, datos }: { sesion: Sesion; datos: Inscripciones
                 sePuedeDarDeBaja={datos.sePuedeModificar}
                 primeroEnEspera={primeroEnEspera}
                 horasReserva={datos.horasReservaListaEspera}
-                vacio={termino ? 'Nadie con ese nombre.' : 'Todavía no pagó nadie.'}
+                vacio={estaBuscando(termino) ? 'Nadie con ese nombre.' : 'Todavía no pagó nadie.'}
                 pie={
                   datos.sePuedeModificar
                     ? 'Se puede dar de baja hasta que se confirma el sorteo de zonas. Después, quien no juega pierde sus partidos por W.O. desde el tablero.'
@@ -342,7 +342,7 @@ function Inscripciones({ sesion, datos }: { sesion: Sesion; datos: Inscripciones
                 sePuedeDarDeBaja={false}
                 primeroEnEspera={primeroEnEspera}
                 horasReserva={datos.horasReservaListaEspera}
-                vacio={termino ? 'Nadie con ese nombre.' : 'Nadie está pagando ahora.'}
+                vacio={estaBuscando(termino) ? 'Nadie con ese nombre.' : 'Nadie está pagando ahora.'}
                 pie={'"Recordarle" le manda otra vez el link para pagar. Si la reserva vence, el lugar pasa al primero de la lista de espera.'}
               />
             )}

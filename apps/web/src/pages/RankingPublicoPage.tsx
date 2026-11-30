@@ -1,4 +1,4 @@
-import { coincideConElNombre, type RankingPublico } from '@setpoint/shared';
+import { coincideConLaBusqueda, estaBuscando, type RankingPublico } from '@setpoint/shared';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Campo } from '../components/Campo';
@@ -57,9 +57,9 @@ function Ranking({ ranking, slug }: { ranking: RankingPublico; slug: string }) {
   if (!categoria) return <p className="text-[15px] text-pizarra-700">Este circuito todavía no cargó sus categorías.</p>;
 
   // Cada fila conserva su puesto: se busca para ver dónde está alguien, no para reordenar.
-  // Por nombre, apellido o los dos (decisión 146).
-  const filas = categoria.filas.filter((f) => coincideConElNombre(f, busqueda));
-  const filtrando = busqueda.trim() !== '';
+  // Por nombre, apellido o los dos, desde la tercera letra y con errores (decisiones 146 y 168).
+  const filas = categoria.filas.filter((f) => coincideConLaBusqueda(f, busqueda));
+  const filtrando = estaBuscando(busqueda);
   const vuelta = { ruta: `/c/${slug}/ranking?categoria=${categoria.id}`, etiqueta: 'Ranking' };
 
   return (
