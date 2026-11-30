@@ -5,6 +5,7 @@ import {
   confirmarImportacion,
   descartarImportacion,
   deshacerImportacion,
+  leerHojaSalteada,
   obtenerImportacion,
   subirPlanilla,
 } from './api';
@@ -48,6 +49,19 @@ export function useAplicarImportacion(slug: string, id: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (datos: DatosAplicarImportacion) => aplicarImportacion(slug, id, datos),
+    onSuccess: (importacion) => {
+      queryClient.setQueryData(clave(slug, id), importacion);
+      void queryClient.invalidateQueries({ queryKey: ['padron', slug] });
+      void queryClient.invalidateQueries({ queryKey: ['circuito', slug] });
+    },
+  });
+}
+
+// Leer una hoja salteada también puede importar lo seguro: se vuelven a pedir el padrón y el ranking.
+export function useLeerHojaSalteada(slug: string, id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (hojaId: number) => leerHojaSalteada(slug, id, hojaId),
     onSuccess: (importacion) => {
       queryClient.setQueryData(clave(slug, id), importacion);
       void queryClient.invalidateQueries({ queryKey: ['padron', slug] });

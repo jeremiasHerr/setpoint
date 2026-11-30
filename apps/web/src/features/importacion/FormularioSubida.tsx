@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Boton } from '../../components/Boton';
 import { Chip } from '../../components/Chip';
 import { Selector } from '../../components/Selector';
 import { Tarjeta } from '../../components/Tarjeta';
 import { MensajeError } from '../../components/Aviso';
+import { primerArchivoRepetido, textoDeArchivoRepetido } from './decisiones';
 
 // Lo que se sube: archivos, o el ranking pegado como texto (decisión 141).
 export type Subida = { archivos: File[]; texto: string | null };
@@ -32,13 +33,29 @@ export function FormularioSubida({ categorias, enviando, error, alSubir }: Props
   const [modo, setModo] = useState<Modo>('archivos');
   const [categoria, setCategoria] = useState(DE_LA_PLANILLA);
   const [archivos, setArchivos] = useState<File[]>([]);
+  // Qué archivo está elegido dos veces, mirado sobre esta lista: mientras no se miró, no se puede subir.
+  const [revisado, setRevisado] = useState<{ archivos: File[]; repetido: string | null }>();
   const [texto, setTexto] = useState('');
   const demasiados = archivos.length > ARCHIVOS_MAXIMOS;
   const largo = texto.trim().length;
   const textoLargo = largo > TEXTO_MAXIMO;
-  const listo = modo === 'archivos' ? archivos.length > 0 && !demasiados : largo > 0 && !textoLargo;
+  const repetido = revisado?.archivos === archivos ? revisado.repetido : null;
+  const comprobado = revisado?.archivos === archivos;
+  const listo = modo === 'archivos' ? archivos.length > 0 && !demasiados && comprobado && repetido === null : largo > 0 && !textoLargo;
   // Con varios archivos, cada uno dice su categoría: elegir una sola no tendría sentido.
   const unaFuente = modo === 'texto' || archivos.length <= 1;
+
+  useEffect(() => {
+    let vigente = true;
+    primerArchivoRepetido(archivos).then(
+      (nombre) => vigente && setRevisado({ archivos, repetido: nombre }),
+      // Si no se pudo leer un archivo, no se frena: la API hace el mismo control.
+      () => vigente && setRevisado({ archivos, repetido: null }),
+    );
+    return () => {
+      vigente = false;
+    };
+  }, [archivos]);
 
   function enviar(evento: FormEvent) {
     evento.preventDefault();
@@ -98,8 +115,8 @@ export function FormularioSubida({ categorias, enviando, error, alSubir }: Props
             </div>
             {archivos.length > 1 && (
               <ul className="flex flex-col gap-1 text-[13px] text-pizarra-700">
-                {archivos.map((a) => (
-                  <li key={a.name} className="truncate">
+                {archivos.map((a, i) => (
+                  <li key={`${i}-${a.name}`} className="truncate">
                     {a.name}
                   </li>
                 ))}
@@ -155,7 +172,11 @@ export function FormularioSubida({ categorias, enviando, error, alSubir }: Props
         )}
 
         <MensajeError id="importacion-error">
-          {modo === 'archivos' && demasiados ? `Elegiste ${archivos.length} archivos: subí hasta ${ARCHIVOS_MAXIMOS} por vez.` : error}
+          {modo === 'archivos' && demasiados
+            ? `Elegiste ${archivos.length} archivos: subí hasta ${ARCHIVOS_MAXIMOS} por vez.`
+            : modo === 'archivos' && repetido
+              ? textoDeArchivoRepetido(repetido)
+              : error}
         </MensajeError>
 
         <div className="flex flex-col gap-2">

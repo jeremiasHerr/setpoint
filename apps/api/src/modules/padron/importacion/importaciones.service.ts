@@ -20,6 +20,7 @@ import { ErrorHttp } from '../../../middleware/errores';
 import { nombreEnLaPlanilla, type Auditoria } from './auditar';
 import { contarFilas, planificarConfirmacion, yaExiste, type MovimientoAImportar, type PlanConfirmacion } from './confirmacion';
 import { controlarEntreHojas } from './entre-hojas';
+import { hojasRepetidas } from './misma-planilla';
 import { grillaDeTrozos, type Grilla } from './leer-grilla-zonas';
 import { PdfSinTexto, filasDeTrozos, trozosDelPdf } from './leer-pdf';
 import { leerHojas, type FilaPlanilla } from './leer-planilla';
@@ -66,6 +67,10 @@ type ResumenHoja = {
   // y las filas ya aplicadas (importadas, vinculadas o excluidas).
   revisar: Record<number, string>;
   aplicadas: number[];
+  // Una hoja que parece la misma planilla que otra del lote no se lee con IA (decisión 167): queda
+  // PENDIENTE, con la otra y con sus filas ya leídas, para leerla igual si la organización lo pide.
+  igualA?: { archivoNombre: string; hoja: string };
+  filasLeidas?: FilaPlanilla[];
 };
 
 type HojaLeida = { id: number; archivoNombre: string; hoja: string; estado: EstadoProcesoIA; resumen: Partial<ResumenHoja> };
@@ -261,6 +266,7 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
       hoja,
       estado,
       conFilaVisible: /.(xlsx|xls|csv)$/i.test(archivoNombre),
+      igualA: estado === EstadoProcesoIA.PENDIENTE ? resumen.igualA ?? null : null,
       error: resumen.error ?? null,
       categoria: (resumen.categoriaId ? nombreDe.get(resumen.categoriaId) : null) ?? resumen.categoriaNueva ?? null,
       propuesta: (resumen.propuesta ?? []).map((f) => ({
@@ -411,7 +417,7 @@ async function hojasPorProcesar(archivos: ArchivoSubido[]): Promise<HojaPorProce
 // la IA o de la red no se propaga: queda como el error de la hoja.
 async function procesarUnaHoja(
   organizacionId: number,
-  { archivo, hoja }: { archivo: ArchivoSubido; hoja: { nombre: string; filas: FilaPlanilla[] } },
+  { archivo, hoja }: { archivo: { nombre: string }; hoja: { nombre: string; filas: FilaPlanilla[] } },
   contexto: Omit<ContextoImportacion, 'archivo'>,
   categoriaElegida: number | null,
 ): Promise<HojaProcesada> {
@@ -504,6 +510,52 @@ async function procesarUnTorneo(
   }
 }
 
+// Lo que ya tiene el circuito, para que la IA use esos nombres, y el padrón con el que coincidir.
+async function contextoDeLaIA(organizacionId: number) {
+  const [padron, etapas, categorias] = await Promise.all([
+    prisma.jugador.findMany({ where: { organizacionId, ...DEL_PADRON_ACTIVOS }, select: { id: true, nombre: true, apellido: true } }),
+    prisma.etapa.findMany({ where: { organizacionId, activa: true }, orderBy: { orden: 'asc' }, select: { nombre: true } }),
+    prisma.categoria.findMany({ where: { organizacionId, activa: true, suelta: false }, orderBy: { orden: 'asc' }, select: { nombre: true } }),
+  ]);
+  return { padron, contexto: { padron, etapas: etapas.map((e) => e.nombre), categorias: categorias.map((c) => c.nombre), hoy: new Date() } };
+}
+
+// Una hoja que parece la misma planilla que otra del lote: no se llama al modelo ni se gasta IA. Guarda
+// las filas ya leídas, para poder leerla igual si la organización lo pide (decisión 167).
+function hojaSalteada(archivo: ArchivoSubido, hoja: HojaDelArchivo, otra: HojaPorProcesar): HojaProcesada {
+  return {
+    archivoNombre: archivo.nombre,
+    hoja: hoja.nombre,
+    crudos: null,
+    resumen: { categoriaId: null, error: null, igualA: { archivoNombre: otra.archivo.nombre, hoja: otra.hoja?.nombre ?? '' }, filasLeidas: hoja.filas },
+  };
+}
+
+type HojaDelLote = { id: number; archivoNombre: string; hoja: string; resumen: Partial<ResumenHoja> };
+
+// Un jugador va en una sola categoría: si aparece en dos hojas, va a revisión en las dos (decisión 012).
+// Suma los problemas al resumen de cada hoja, sin repetir los que ya tiene ni tocar las filas ya
+// aplicadas. Devuelve los ids de las hojas que cambiaron.
+function controlarLote(hojas: HojaDelLote[], nombreCategoria: Map<number, string>) {
+  const conPropuesta = hojas.flatMap((h) =>
+    h.resumen.error || h.resumen.igualA || h.resumen.tipo === 'zonas'
+      ? []
+      : [{ id: h.id, archivoNombre: h.archivoNombre, hoja: h.hoja, propuesta: h.resumen.propuesta ?? [], textos: h.resumen.textos, categoria: (h.resumen.categoriaId ? nombreCategoria.get(h.resumen.categoriaId) : null) ?? h.resumen.categoriaNueva ?? h.hoja }],
+  );
+  const cambiadas = new Set<number>();
+  for (const [id, problemas] of controlarEntreHojas(conPropuesta)) {
+    const { resumen } = hojas.find((h) => h.id === id)!;
+    const porFila = resumen.auditoria?.porFila ?? [];
+    const aplicadas = new Set(resumen.aplicadas ?? []);
+    const nuevos = problemas.filter((p) => !aplicadas.has(p.fila!) && !porFila.some((q) => q.fila === p.fila && q.detalle === p.detalle));
+    if (nuevos.length === 0) continue;
+    resumen.auditoria = { globales: resumen.auditoria?.globales ?? [], porFila: [...porFila, ...nuevos] };
+    resumen.conteos = contarFilas(resumen.propuesta ?? [], resumen.auditoria.porFila);
+    cambiadas.add(id);
+  }
+  return cambiadas;
+}
+
 // Sube las planillas y las procesa con IA, cada hoja por separado y en paralelo (decisión 012). El
 // lote queda PROCESADO, listo para revisar, si se pudo leer al menos una hoja; si no, ERROR.
 // La categoría elegida al subir vale solo si el lote es una sola hoja; si no, se toma la que diga
@@ -521,23 +573,22 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
     },
   });
 
-  const [padron, etapas, categorias] = await Promise.all([
-    prisma.jugador.findMany({ where: { organizacionId, ...DEL_PADRON_ACTIVOS }, select: { id: true, nombre: true, apellido: true } }),
-    prisma.etapa.findMany({ where: { organizacionId, activa: true }, orderBy: { orden: 'asc' }, select: { nombre: true } }),
-    prisma.categoria.findMany({ where: { organizacionId, activa: true, suelta: false }, orderBy: { orden: 'asc' }, select: { nombre: true } }),
-  ]);
-  const contexto = { padron, etapas: etapas.map((e) => e.nombre), categorias: categorias.map((c) => c.nombre), hoy: new Date() };
+  const { padron, contexto } = await contextoDeLaIA(organizacionId);
 
   const porProcesar = await hojasPorProcesar(archivos);
   const fija = porProcesar.length === 1 ? categoriaElegida : null;
+  // La misma planilla en otro formato no se lee dos veces: la segunda se saltea (decisión 167).
+  const repetidas = hojasRepetidas(porProcesar.map((p) => (p.hoja && !p.hoja.grilla ? p.hoja.filas : null)));
   const procesadas = await Promise.all(
-    porProcesar.map(({ archivo, hoja, error }): Promise<HojaProcesada> | HojaProcesada =>
-      hoja?.grilla
+    porProcesar.map(({ archivo, hoja, error }, i): Promise<HojaProcesada> | HojaProcesada => {
+      const igual = repetidas[i];
+      if (hoja && igual !== null) return hojaSalteada(archivo, hoja, porProcesar[igual]);
+      return hoja?.grilla
         ? procesarUnTorneo({ archivo, hoja }, contexto)
         : hoja
         ? procesarUnaHoja(organizacionId, { archivo, hoja }, contexto, fija)
-        : { archivoNombre: archivo.nombre, hoja: '', crudos: null, resumen: { categoriaId: null, error } },
-    ),
+        : { archivoNombre: archivo.nombre, hoja: '', crudos: null, resumen: { categoriaId: null, error } };
+    }),
   );
 
   await registrarTokensIA(
@@ -547,25 +598,19 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
 
   // Un jugador va en una sola categoría: si aparece en dos hojas, va a revisión en las dos.
   const nombreCategoria = new Map((await prisma.categoria.findMany({ where: { organizacionId }, select: { id: true, nombre: true } })).map((c) => [c.id, c.nombre]));
-  const conPropuesta = procesadas.flatMap((p, i) =>
-    p.resumen.error || p.resumen.tipo === 'zonas' ? [] : [{ id: i, archivoNombre: p.archivoNombre, hoja: p.hoja, propuesta: p.resumen.propuesta ?? [], textos: p.resumen.textos, categoria: (p.resumen.categoriaId ? nombreCategoria.get(p.resumen.categoriaId) : null) ?? p.resumen.categoriaNueva ?? p.hoja }],
-  );
-  for (const [i, problemas] of controlarEntreHojas(conPropuesta)) {
-    const { resumen } = procesadas[i];
-    resumen.auditoria = { globales: resumen.auditoria?.globales ?? [], porFila: [...(resumen.auditoria?.porFila ?? []), ...problemas] };
-    resumen.conteos = contarFilas(resumen.propuesta ?? [], resumen.auditoria.porFila);
-  }
+  controlarLote(procesadas.map((p, i) => ({ id: i, ...p })), nombreCategoria);
   // Qué va a revisión, con el control entre hojas ya sumado (decisión 118).
   const apellidos = apellidosNormalizados(padron);
   for (const { resumen } of procesadas) {
-    if (resumen.error || resumen.tipo === 'zonas') continue;
+    if (resumen.error || resumen.igualA || resumen.tipo === 'zonas') continue;
     resumen.revisar = filasARevisar(resumen.propuesta ?? [], resumen.auditoria ?? { globales: [], porFila: [] }, apellidos);
     resumen.aplicadas = [];
   }
 
-  const algunaLeida = procesadas.some((p) => !p.resumen.error);
+  // Una hoja salteada por repetida tampoco se leyó.
+  const algunaLeida = procesadas.some((p) => !p.resumen.error && !p.resumen.igualA);
   // Una hoja de zonas se lee y se muestra, pero no se aplica: lo seguro que se aplica solo es de las de ranking.
-  const algunaDeRanking = procesadas.some((p) => !p.resumen.error && p.resumen.tipo !== 'zonas');
+  const algunaDeRanking = procesadas.some((p) => !p.resumen.error && !p.resumen.igualA && p.resumen.tipo !== 'zonas');
   await prisma.$transaction([
     prisma.hojaImportacion.createMany({
       data: procesadas.map((p, orden) => ({
@@ -573,7 +618,7 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
         orden,
         archivoNombre: p.archivoNombre,
         hoja: p.hoja,
-        estado: p.resumen.error ? EstadoProcesoIA.ERROR : EstadoProcesoIA.PROCESADO,
+        estado: p.resumen.error ? EstadoProcesoIA.ERROR : p.resumen.igualA ? EstadoProcesoIA.PENDIENTE : EstadoProcesoIA.PROCESADO,
         resumen: p.resumen as Prisma.InputJsonValue,
         respuestaCruda: p.crudos ?? undefined,
       })),
@@ -661,19 +706,23 @@ async function aplicarEnUnaTransaccion(
   elegidas: Record<string, string>,
   decisionesDeRevision: DecisionImportacion[] | null,
   torneos: ConfigDeTorneos | null,
+  // Solo las filas seguras de esta hoja, en una importación que ya se aplicó: la hoja que se leyó
+  // después, con "Leerla igual" (decisión 167).
+  soloHoja: number | null = null,
 ): Promise<ResultadoConfirmacion> {
   return prisma.$transaction(async (tx) => {
     // Con el estado en la condición, dos aplicaciones simultáneas no pasan las dos: la segunda espera
     // el bloqueo de la fila y ya no la encuentra. Al confirmar, la escritura solo toma el bloqueo.
     const soloSeguras = decisionesDeRevision === null;
+    const primeraTanda = soloSeguras && soloHoja === null;
     const tomada = await tx.importacionPadron.updateMany({
-      where: { id, organizacionId, estado: EstadoProcesoIA.PROCESADO, ...(soloSeguras ? { aplicadaEn: null } : {}) },
-      data: soloSeguras ? { aplicadaEn: new Date() } : { estado: EstadoProcesoIA.PROCESADO },
+      where: { id, organizacionId, estado: EstadoProcesoIA.PROCESADO, ...(primeraTanda ? { aplicadaEn: null } : {}) },
+      data: primeraTanda ? { aplicadaEn: new Date() } : { estado: EstadoProcesoIA.PROCESADO },
     });
     if (tomada.count === 0) throw new ErrorHttp(409, 'IMPORTACION_NO_PENDIENTE');
 
     const importacion = await tx.importacionPadron.findUniqueOrThrow({ where: { id }, include: CON_HOJAS });
-    const primeraVez = soloSeguras || importacion.aplicadaEn === null;
+    const primeraVez = (hoja: HojaLeida) => (soloSeguras ? soloHoja === null || hoja.id === soloHoja : importacion.aplicadaEn === null);
     const hojas = hojasDe(importacion).filter(delRanking);
     // Las planillas de zonas que todavía no se crearon ni se descartaron.
     const hojasDeTorneos = hojasDe(importacion).filter((h) => esDeZonas(h) && h.estado === EstadoProcesoIA.PROCESADO && h.resumen.torneo);
@@ -690,10 +739,11 @@ async function aplicarEnUnaTransaccion(
     const planes = hojas.map((hoja) => {
       const propuesta = hoja.resumen.propuesta ?? [];
       const auditoria = hoja.resumen.auditoria ?? { globales: [], porFila: [] };
-      const revisar = primeraVez ? filasARevisar(propuesta, auditoria, apellidos) : hoja.resumen.revisar ?? {};
+      const primera = primeraVez(hoja);
+      const revisar = primera ? filasARevisar(propuesta, auditoria, apellidos) : hoja.resumen.revisar ?? {};
       const aplicadas = new Set(hoja.resumen.aplicadas ?? []);
       const pendientes = propuesta.filter((f) => !aplicadas.has(f.fila));
-      const seguras = primeraVez ? pendientes.filter((f) => revisar[f.fila] === undefined) : [];
+      const seguras = primera ? pendientes.filter((f) => revisar[f.fila] === undefined) : [];
       // Al confirmar, la organización decide todas las que quedan: las que no se aplicaron solas.
       const aDecidir = soloSeguras ? [] : pendientes.filter((f) => !seguras.includes(f));
       const decisiones = [
@@ -842,6 +892,88 @@ export async function aplicarImportacion(slug: string, usuarioId: number, id: nu
   const importacion = await importacionDe(organizacionId, id);
   // Un lote que trae solo planillas de zonas no tiene nada que aplicar: se confirma.
   if (hojasDe(importacion).some(delRanking)) await aplicarEnUnaTransaccion(organizacionId, id, categorias, null, torneos ?? null);
+  return vista(await importacionDe(organizacionId, id));
+}
+
+// Lee con IA una hoja que se salteó por parecer la misma planilla que otra del lote (decisión 167). Hace
+// lo mismo que la subida con una hoja: la lee con las filas que se guardaron, la audita, la controla
+// contra el resto del lote y aplica lo seguro (decisión 118). Solo mientras la importación se revisa.
+export async function leerHojaSalteada(slug: string, usuarioId: number, id: number, hojaId: number) {
+  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const importacion = await importacionDe(organizacionId, id);
+  if (importacion.estado !== EstadoProcesoIA.PROCESADO) throw new ErrorHttp(409, 'IMPORTACION_NO_PENDIENTE');
+  const hojas = importacion.hojas.length > 0 ? hojasDe(importacion) : [];
+  const hoja = hojas.find((h) => h.id === hojaId);
+  if (!hoja) throw new ErrorHttp(404, 'HOJA_NO_ENCONTRADA');
+  const filas = hoja.resumen.filasLeidas;
+  if (hoja.estado !== EstadoProcesoIA.PENDIENTE || !hoja.resumen.igualA || !filas) throw new ErrorHttp(409, 'HOJA_NO_SALTEADA');
+
+  // Como en la subida: antes de llamar al modelo, si se pasó un límite, 429 sin gastar nada (decisión 121).
+  const usoId = await reservarUsoIA(organizacionId, usuarioId, 'IMPORTACION');
+  const { padron, contexto } = await contextoDeLaIA(organizacionId);
+  const procesada = await procesarUnaHoja(organizacionId, { archivo: { nombre: hoja.archivoNombre }, hoja: { nombre: hoja.hoja, filas } }, contexto, null);
+  await registrarTokensIA(usoId, procesada.resumen.tokens ?? { entrada: 0, salida: 0 });
+  const resumen = { ...procesada.resumen, aplicadas: [] as number[] };
+
+  // Contra el resto del lote: un jugador que está también en otra hoja va a revisión (decisión 012).
+  const lote: HojaDelLote[] = hojas.map((h) => (h.id === hojaId ? { id: h.id, archivoNombre: h.archivoNombre, hoja: h.hoja, resumen } : h));
+  const nombreCategoria = new Map((await prisma.categoria.findMany({ where: { organizacionId }, select: { id: true, nombre: true } })).map((c) => [c.id, c.nombre]));
+  const cambiadas = controlarLote(lote, nombreCategoria);
+  const apellidos = apellidosNormalizados(padron);
+  // En las otras hojas, solo las filas que todavía no se aplicaron: lo aplicado no se toca.
+  for (const otra of lote.filter((h) => h.id !== hojaId && cambiadas.has(h.id))) {
+    const aplicadas = new Set(otra.resumen.aplicadas ?? []);
+    const nuevas = filasARevisar(otra.resumen.propuesta ?? [], otra.resumen.auditoria ?? { globales: [], porFila: [] }, apellidos);
+    otra.resumen.revisar = {
+      ...Object.fromEntries(Object.entries(nuevas).filter(([fila]) => !aplicadas.has(Number(fila)))),
+      ...Object.fromEntries(Object.entries(otra.resumen.revisar ?? {}).filter(([fila]) => aplicadas.has(Number(fila)))),
+    };
+  }
+  let aplicarAhora = !resumen.error;
+  if (!resumen.error) {
+    resumen.revisar = filasARevisar(resumen.propuesta ?? [], resumen.auditoria ?? { globales: [], porFila: [] }, apellidos);
+    // Si la importación ya se aplicó, la pregunta sobre lo que se crea en el circuito ya se hizo: lo que
+    // esta hoja trae de nuevo no se crea solo, y sus filas van a revisión.
+    const comoHoja: HojaLeida = { id: hoja.id, archivoNombre: hoja.archivoNombre, hoja: hoja.hoja, estado: EstadoProcesoIA.PROCESADO, resumen };
+    if (importacion.aplicadaEn !== null && (await necesitaConfirmar(organizacionId, [comoHoja]))) {
+      aplicarAhora = false;
+      if (!resumen.categoriaId && !resumen.categoriaNueva) {
+        resumen.error = 'No dice de qué categoría es. Importala por separado, eligiendo la categoría';
+      } else {
+        for (const f of resumen.propuesta ?? []) resumen.revisar[f.fila] ??= 'Trae una categoría o un torneo del calendario que el circuito todavía no tiene';
+      }
+    }
+  }
+  resumen.conteos ??= SIN_CONTEOS;
+
+  await prisma.$transaction(async (tx) => {
+    // Con el estado en la condición, una importación que se confirmó mientras la IA leía no se toca.
+    const tomada = await tx.importacionPadron.updateMany({ where: { id, organizacionId, estado: EstadoProcesoIA.PROCESADO }, data: { estado: EstadoProcesoIA.PROCESADO } });
+    if (tomada.count === 0) throw new ErrorHttp(409, 'IMPORTACION_NO_PENDIENTE');
+    const leida = await tx.hojaImportacion.updateMany({
+      where: { id: hojaId, importacionId: id, estado: EstadoProcesoIA.PENDIENTE },
+      data: { estado: resumen.error ? EstadoProcesoIA.ERROR : EstadoProcesoIA.PROCESADO, resumen: resumen as Prisma.InputJsonValue, respuestaCruda: procesada.crudos ?? undefined },
+    });
+    if (leida.count === 0) throw new ErrorHttp(409, 'HOJA_NO_SALTEADA');
+    for (const otra of lote.filter((h) => h.id !== hojaId && cambiadas.has(h.id))) {
+      await tx.hojaImportacion.update({ where: { id: otra.id }, data: { resumen: otra.resumen as Prisma.InputJsonValue } });
+    }
+  });
+
+  // Lo seguro se aplica solo, salvo que haya que preguntar algo sobre el circuito (decisión 118). Si
+  // falla, queda para aplicar desde la revisión.
+  if (aplicarAhora) {
+    try {
+      const ahora = await importacionDe(organizacionId, id);
+      if (ahora.aplicadaEn !== null) {
+        await aplicarEnUnaTransaccion(organizacionId, id, {}, null, null, hojaId);
+      } else if (!(await necesitaConfirmar(organizacionId, hojasDe(ahora).filter(delRanking)))) {
+        await aplicarEnUnaTransaccion(organizacionId, id, {}, null, null);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
   return vista(await importacionDe(organizacionId, id));
 }
 

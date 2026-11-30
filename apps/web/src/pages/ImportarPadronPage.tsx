@@ -11,6 +11,7 @@ import type {
 import { nombreCuadroConsuelo } from '@setpoint/shared';
 import { Fragment, useMemo, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Aviso, MensajeError } from '../components/Aviso';
 import { Boton } from '../components/Boton';
 import { Campo } from '../components/Campo';
 import { EncabezadoOrganizador } from '../components/EncabezadoOrganizador';
@@ -34,6 +35,7 @@ import {
   loQueFaltaDeLosTorneos,
   necesitaRevision,
   problemasPorFila,
+  textoDeArchivoRepetido,
   torneosACrear,
   type Decisiones,
   type EleccionDeTorneo,
@@ -52,6 +54,7 @@ import {
   useConfirmarImportacion,
   useDescartarImportacion,
   useImportacion,
+  useLeerHojaSalteada,
   useSubirPlanilla,
 } from '../features/importacion/useImportacion';
 import { iniciales, navegacionOrganizador } from '../features/organizador/encabezado';
@@ -67,6 +70,8 @@ function errorDeSubida(error: Error | null) {
       return 'Una de las planillas pesa más de 2 MB. ¿Seguro que es el ranking?';
     case 'DEMASIADOS_ARCHIVOS':
       return 'Subí hasta 10 archivos por vez.';
+    case 'ARCHIVO_REPETIDO':
+      return textoDeArchivoRepetido(error instanceof ErrorApi ? (error.campos.archivo ?? '') : '');
     case 'CATEGORIA_NO_ENCONTRADA':
       return 'Esa categoría ya no existe en tu circuito. Recargá la página.';
     case 'LIMITE_DE_PEDIDOS_IA':
@@ -77,6 +82,17 @@ function errorDeSubida(error: Error | null) {
       return 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.';
     default:
       return 'No pudimos leer la planilla. Probá de nuevo en unos minutos.';
+  }
+}
+
+function errorDeLeerIgual(error: Error | null) {
+  if (!error) return undefined;
+  switch (error instanceof ErrorApi ? error.codigo : null) {
+    case 'IMPORTACION_NO_PENDIENTE':
+    case 'HOJA_NO_SALTEADA':
+      return 'Esta importación ya se confirmó o se descartó, o esa planilla ya se leyó. Recargá la página.';
+    default:
+      return errorDeSubida(error);
   }
 }
 
@@ -287,6 +303,32 @@ function HojasConError({ importacion }: { importacion: Importacion }) {
   );
 }
 
+// "ranking.xlsx" o, si el archivo tiene varias hojas, "ranking.xlsx (hoja Tercera)".
+const dondeEsta = ({ archivoNombre, hoja }: { archivoNombre: string; hoja: string }) => (hoja ? `${archivoNombre} (hoja ${hoja})` : archivoNombre);
+
+// Una hoja que parece la misma planilla que otra del lote no se leyó con IA (decisión 167): un aviso por
+// hoja, con la opción de leerla igual si no lo es.
+function HojasSalteadas({ slug, importacion }: { slug: string; importacion: Importacion }) {
+  const leer = useLeerHojaSalteada(slug, importacion.id);
+  const salteadas = importacion.hojas.filter((h) => h.estado === 'PENDIENTE' && h.igualA);
+  if (salteadas.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2.5">
+      {salteadas.map((h) => (
+        <Aviso key={h.id}>
+          {dondeEsta(h)} parece la misma planilla que {dondeEsta(h.igualA!)}: no la leímos
+          <span className="mt-2.5 flex">
+            <Boton onClick={() => leer.mutate(h.id)} disabled={leer.isPending}>
+              {leer.isPending && leer.variables === h.id ? 'Leyendo…' : 'Leerla igual'}
+            </Boton>
+          </span>
+        </Aviso>
+      ))}
+      <MensajeError>{errorDeLeerIgual(leer.error)}</MensajeError>
+    </div>
+  );
+}
+
 // Lo que eligió la organización de cada torneo de las planillas de zonas, y cómo lo cambia.
 type PropsTorneos = {
   elecciones: EleccionesDeTorneos;
@@ -399,6 +441,7 @@ function AntesDeImportar({ slug, importacion, torneos, alDescartar }: PropsAntes
   return (
     <>
       <main className="flex flex-1 flex-col gap-5 px-4 md:px-7 pb-7">
+        <HojasSalteadas slug={slug} importacion={importacion} />
         <ResumenImportacion conteos={conteos} categoria={unaCategoria} casilleros={casillerosLeidos(todas)} jugadores={todas.length} />
 
         {sinCategoria.map((h) => (
@@ -527,6 +570,7 @@ function RevisarDudosas({ slug, importacion, padron, torneos, alConfirmar, alDes
   return (
     <>
       <main className="flex flex-1 flex-col gap-5 px-4 md:px-7 pb-7">
+        <HojasSalteadas slug={slug} importacion={importacion} />
         <HojasConError importacion={importacion} />
 
         {paraRevisar.length > 0 && (
@@ -686,6 +730,12 @@ function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtr
                 Quedó en juego, con sus inscriptos, sus zonas y los resultados de la planilla. Lo que falta se carga desde el tablero.
               </p>
             )}
+            {importacion.hojas.filter((h) => h.estado === 'PENDIENTE' && h.igualA).map((h) => (
+              <p key={h.id} className="text-[15px] leading-normal text-pizarra-500">
+                No leímos {dondeEsta(h)} porque parece la misma planilla que {dondeEsta(h.igualA!)}. Si es otra, importala por
+                separado.
+              </p>
+            ))}
             {!conRanking && creados.length === 0 && (
               <p className="text-[15px] leading-normal text-pizarra-500">Esa planilla ya tenía su torneo, o elegiste no crearlo.</p>
             )}

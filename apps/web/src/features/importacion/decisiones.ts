@@ -5,8 +5,10 @@ export type Decisiones = Record<string, DecisionImportacion>;
 
 export const claveDe = (hoja: number, fila: number) => `${hoja}:${fila}`;
 
-// Las hojas que se pudieron leer: las que tienen propuesta y entran al confirmar.
-export const hojasLeidas = (importacion: Importacion) => importacion.hojas.filter((h) => h.estado !== 'ERROR');
+// Las hojas que se pudieron leer: las que tienen propuesta y entran al confirmar. Una hoja salteada por
+// parecer la misma planilla que otra está PENDIENTE: todavía no se leyó (decisión 167).
+export const hojasLeidas = (importacion: Importacion) =>
+  importacion.hojas.filter((h) => h.estado !== 'ERROR' && h.estado !== 'PENDIENTE');
 
 // Problemas de la auditoría de una hoja, agrupados por fila. Los globales (fila null) no van a ninguna.
 export function problemasPorFila(hoja: HojaImportada) {
@@ -120,4 +122,25 @@ export function creaConTorneos(crea: Importacion['crea'], torneos: TorneoDetecta
     categorias: sinRepetir([...crea.categorias, ...torneos.flatMap((t) => (t.categoria && !t.categoriaExiste ? [t.categoria] : []))]),
     etapas: sinRepetir([...crea.etapas, ...torneos.flatMap((t) => (t.etapa && !t.etapaExiste ? [t.etapa] : []))]),
   };
+}
+
+// Lo que dice el formulario, y la API cuando se entera después, del mismo archivo elegido dos veces.
+export const textoDeArchivoRepetido = (nombre: string) => `Elegiste dos veces el mismo archivo: ${nombre}. Sacá uno para seguir`;
+
+async function huella(archivo: File) {
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', await archivo.arrayBuffer()))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// El nombre del segundo archivo con el mismo contenido que uno anterior, o null (decisión 167). Solo se
+// leen los que pesan lo mismo: con otro tamaño no pueden ser iguales. Sin `crypto.subtle` (una página
+// sin https), alcanza con el mismo nombre y el mismo tamaño.
+export async function primerArchivoRepetido(archivos: File[]): Promise<string | null> {
+  const vistos = new Set<string>();
+  for (const [i, archivo] of archivos.entries()) {
+    const igualTamanio = archivos.some((otro, j) => j !== i && otro.size === archivo.size);
+    const clave = !igualTamanio ? `${archivo.size}:${i}` : crypto.subtle ? `${archivo.size}:${await huella(archivo)}` : `${archivo.size}:${archivo.name}`;
+    if (vistos.has(clave)) return archivo.name;
+    vistos.add(clave);
+  }
+  return null;
 }

@@ -7,6 +7,7 @@ import { autenticar } from '../../../middleware/autenticar';
 import { ErrorHttp } from '../../../middleware/errores';
 import { limiteDeIaPorUsuario } from '../../../middleware/limite';
 import { validar } from '../../../middleware/validar';
+import { archivoRepetido } from './archivos-repetidos';
 import {
   type ArchivoSubido,
   aplicarImportacion,
@@ -14,6 +15,7 @@ import {
   crearImportacion,
   descartarImportacion,
   deshacerImportacion,
+  leerHojaSalteada,
   obtenerImportacion,
 } from './importaciones.service';
 
@@ -90,6 +92,9 @@ importacionesRouter.post(
       nombre: Buffer.from(archivo.originalname, 'latin1').toString('utf8'),
       contenido: archivo.buffer,
     }));
+    // Dos archivos idénticos en un lote no se leen dos veces (decisión 167).
+    const repetido = archivoRepetido(archivos);
+    if (repetido) throw new ErrorHttp(400, 'ARCHIVO_REPETIDO', { archivo: repetido });
     // El texto pegado se procesa como un archivo más del lote (decisión 141).
     const texto: string | undefined = req.body.texto?.trim();
     if (texto) archivos.push({ nombre: 'Texto pegado', contenido: Buffer.from(texto, 'utf8'), esTexto: true });
@@ -123,3 +128,18 @@ importacionesRouter.post('/:id/deshacer', async (req, res) => {
   const { slug, id } = req.params as { slug: string; id: string };
   res.json(await deshacerImportacion(slug, res.locals.usuarioId, Number(id)));
 });
+
+// Lee con IA una hoja que se salteó por parecer la misma planilla que otra del lote (decisión 167).
+importacionesRouter.post(
+  '/:id/hojas/:hojaId/leer',
+  limiteDeIaPorUsuario,
+  (req, res, next) => {
+    req.setTimeout(TIEMPO_MAXIMO_MS);
+    res.setTimeout(TIEMPO_MAXIMO_MS);
+    next();
+  },
+  async (req, res) => {
+    const { slug, id, hojaId } = req.params as { slug: string; id: string; hojaId: string };
+    res.json(await leerHojaSalteada(slug, res.locals.usuarioId, Number(id), Number(hojaId)));
+  },
+);

@@ -37,6 +37,12 @@ export function confirmarImportacion(slug: string, id: number, datos: DatosConfi
   return pedir<ResultadoConfirmacion>('POST', `${base(slug)}/${id}/confirmar`, datos);
 }
 
+// Lee con IA una hoja que se salteó por parecer la misma planilla que otra del lote (decisión 167).
+// Tarda lo que una subida: la API la lee con IA antes de responder.
+export function leerHojaSalteada(slug: string, id: number, hojaId: number) {
+  return pedir<Importacion>('POST', `${base(slug)}/${id}/hojas/${hojaId}/leer`);
+}
+
 export function descartarImportacion(slug: string, id: number) {
   return pedir<Importacion>('POST', `${base(slug)}/${id}/descartar`);
 }
