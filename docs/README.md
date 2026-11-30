@@ -289,8 +289,8 @@ Lista para llevar a la próxima charla. Las respondidas se tachan.
 
 9. ¿Qué modo de sorteo prefieren: que el sistema sortee solo, que sortee en pantalla durante la reunión, o cargar a mano el resultado del sorteo físico?
 10. ¿Desde qué instancia paga las canchas la organización? El reglamento dice "fases de Campeonato y Complementaria", pero mencionaste cuartos en una respuesta y octavos en otra.
-16. **Completar el Campeonato:** cuando las zonas no llenan el cuadro (7 zonas de 4), en la planilla de Verano 2026 completan el Campeonato con los 2 mejores terceros. ¿Es una regla del circuito? ¿Cómo arman el consuelo cuando quedan 12? ¿Para qué usan el orden de "mejores cuartos" de su planilla?
-    *Contexto: el reglamento no lo dice. La regla sale de la planilla y está implementada como un interruptor por torneo ([decisión 164](decisiones/164-mejores-terceros-completan-el-campeonato.md)).*
+16. **Completar el Campeonato:** ¿siempre completan el Campeonato con los mejores terceros cuando las zonas no llenan el cuadro? En Verano 2026, con 7 zonas de 4, entraron los 2 mejores terceros.
+    *Contexto: el reglamento no lo dice. Está implementado como un interruptor por torneo ([decisión 164](decisiones/164-mejores-terceros-completan-el-campeonato.md)). Si la regla fuera otra, el paso siguiente es elegir cuántos terceros entran en lugar del interruptor; ajustar los cuadros a mano al cerrar las zonas queda para cuando haga falta. El consuelo ya ordena a los terceros que no entraron y después a los cuartos entre zonas, con los byes para los mejores, que parece ser el uso de su tabla de "mejores cuartos".*
 
 ### Desempates
 
