@@ -1,6 +1,6 @@
 # 059 — El abandono se carga como el W.O.: sin sets, 6-0 6-0 para quien siguió
 
-**Estado:** aceptada — 28 de octubre de 2026. Reemplaza la [decisión 027](027-abandono.md).
+**Estado:** aceptada — 28 de octubre de 2026. Reemplaza la [decisión 027](027-abandono.md). Reemplazada en parte por la [166](166-el-abandono-importado-vale-como-la-planilla.md) (los abandonos importados).
 
 ## Contexto
 

@@ -861,10 +861,70 @@ export async function confirmarImportacion(
   return aplicarEnUnaTransaccion(organizacionId, id, categorias, decisiones, torneos);
 }
 
+// Lo que se guarda al confirmar tarda unos segundos en escribirse: lo que se toca después de este margen
+// ya es de la organización o de los jugadores.
+const MARGEN_DE_LA_CONFIRMACION_MS = 5_000;
+
+// Por qué un torneo importado ya tuvo actividad, o null si no (decisión 165). Cada consulta es una de las
+// cosas que alguien hace con un torneo y que deshacer borraría sin avisar.
+async function actividadDelTorneo(tx: Prisma.TransactionClient, torneoId: number, confirmadaEn: Date | null): Promise<string | null> {
+  const torneo = await tx.torneo.findUniqueOrThrow({
+    where: { id: torneoId },
+    select: { estado: true, gruposCerrados: true, cerradoEn: true },
+  });
+  if (torneo.cerradoEn || torneo.estado === 'FINALIZADO') return 'ya está cerrado';
+  if (torneo.gruposCerrados || torneo.estado !== 'GRUPOS_EN_CURSO') return 'ya se cerraron las zonas';
+
+  const delTorneo = { torneoId };
+  const despues = confirmadaEn ? { gt: new Date(confirmadaEn.getTime() + MARGEN_DE_LA_CONFIRMACION_MS) } : undefined;
+  const [cuadro, coordinados, propuestos, eventos, cargados, pagos, puntos] = await Promise.all([
+    tx.partido.count({ where: { ...delTorneo, fase: 'ELIMINATORIA' } }),
+    tx.partido.count({
+      where: { ...delTorneo, OR: [{ fechaAcordada: { not: null } }, { anotadaPorId: { not: null } }, { confirmadaPorId: { not: null } }, { reprogramaciones: { gt: 0 } }] },
+    }),
+    tx.resultadoPropuesto.count({ where: { partido: delTorneo } }),
+    tx.eventoCoordinacion.count({ where: { partido: delTorneo } }),
+    despues ? tx.partido.count({ where: { ...delTorneo, actualizadoEn: despues } }) : 0,
+    tx.pago.count({ where: { inscripcion: delTorneo, OR: [{ medio: 'MERCADOPAGO' }, { monto: { gt: 0 } }] } }),
+    tx.movimientoRanking.count({ where: delTorneo }),
+  ]);
+  if (cuadro > 0) return 'ya tiene partidos de cuadro';
+  if (pagos > 0) return 'ya tiene pagos reales';
+  if (puntos > 0) return 'ya dio puntos al ranking';
+  if (propuestos > 0) return 'ya tiene resultados propuestos por jugadores';
+  if (eventos > 0 || coordinados > 0) return 'ya tiene fechas coordinadas';
+  if (cargados > 0) return 'ya tiene resultados cargados después de la importación';
+  return null;
+}
+
+// Borra los torneos que creó la importación y no tuvieron actividad; los demás quedan, con el motivo.
+// Inscripciones, partidos, sets y pagos se borran en cascada con el torneo.
+async function deshacerTorneos(tx: Prisma.TransactionClient, organizacionId: number, importacionId: number, confirmadaEn: Date | null) {
+  const torneos = await tx.torneo.findMany({
+    where: { organizacionId, importacionId },
+    orderBy: { id: 'asc' },
+    select: { id: true, edicion: true, nombre: true, categoria: { select: { nombre: true } } },
+  });
+  const borrados: ResultadoDeshacer['torneosBorrados'] = [];
+  const quedan: ResultadoDeshacer['torneosQueQuedan'] = [];
+  for (const t of torneos) {
+    const resumen = { id: t.id, nombre: t.edicion ?? t.nombre, categoria: t.categoria.nombre };
+    const motivo = await actividadDelTorneo(tx, t.id, confirmadaEn);
+    if (motivo) {
+      quedan.push({ ...resumen, motivo });
+    } else {
+      await tx.torneo.delete({ where: { id: t.id } });
+      borrados.push(resumen);
+    }
+  }
+  return { borrados, quedan };
+}
+
 // Como lo seguro se aplica sin que nadie lo mire, la importación entera se puede deshacer (decisión
-// 118): borra sus movimientos y los jugadores que creó, salvo los que ya tienen otra actividad
-// (una cuenta, inscripciones, partidos o puntos de otro origen). Lo que se creó en el circuito queda:
-// las categorías y los torneos del calendario se quitan desde Tu circuito.
+// 118): borra sus movimientos, los torneos que creó sin actividad posterior (decisión 165) y los
+// jugadores que creó, salvo los que ya tienen otra actividad (una cuenta, inscripciones, partidos o
+// puntos de otro origen). Lo que se creó en el circuito queda: las categorías y los torneos del
+// calendario se quitan desde Tu circuito.
 export async function deshacerImportacion(slug: string, usuarioId: number, id: number): Promise<ResultadoDeshacer> {
   const organizacionId = await organizacionAdministrada(slug, usuarioId);
   await importacionDe(organizacionId, id);
@@ -877,6 +937,9 @@ export async function deshacerImportacion(slug: string, usuarioId: number, id: n
     if (tomada.count === 0) throw new ErrorHttp(409, 'IMPORTACION_NO_APLICADA');
 
     const { count: movimientosBorrados } = await tx.movimientoRanking.deleteMany({ where: { organizacionId, importacionId: id } });
+    // Los torneos primero: un jugador que solo estaba inscripto en uno que se borra queda sin actividad.
+    const importacion = await tx.importacionPadron.findUniqueOrThrow({ where: { id }, select: { confirmadaEn: true, aplicadaEn: true } });
+    const { borrados: torneosBorrados, quedan: torneosQueQuedan } = await deshacerTorneos(tx, organizacionId, id, importacion.confirmadaEn ?? importacion.aplicadaEn);
     const creados = await tx.jugador.findMany({
       where: { organizacionId, importacionId: id },
       select: {
@@ -887,7 +950,7 @@ export async function deshacerImportacion(slug: string, usuarioId: number, id: n
     });
     const sinActividad = creados.filter((j) => j.usuarioId === null && Object.values(j._count).every((n) => n === 0));
     const { count: jugadoresBorrados } = await tx.jugador.deleteMany({ where: { id: { in: sinActividad.map((j) => j.id) } } });
-    return { movimientosBorrados, jugadoresBorrados, jugadoresQueQuedan: creados.length - jugadoresBorrados };
+    return { movimientosBorrados, torneosBorrados, torneosQueQuedan, jugadoresBorrados, jugadoresQueQuedan: creados.length - jugadoresBorrados };
   });
 }
 

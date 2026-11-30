@@ -123,6 +123,14 @@ export type ResultadoConfirmacion = {
   torneosCreados: number;
 };
 
-// Deshacer borra los movimientos de la importación y los jugadores que creó, salvo los que ya tienen
-// otra actividad (decisión 118).
-export type ResultadoDeshacer = { movimientosBorrados: number; jugadoresBorrados: number; jugadoresQueQuedan: number };
+// Deshacer borra los movimientos de la importación, los torneos que creó si no tuvieron actividad y
+// los jugadores que creó, salvo los que ya tienen otra actividad (decisiones 118 y 165). Cada torneo
+// que queda dice por qué.
+export type TorneoDeshecho = { id: number; nombre: string; categoria: string };
+export type ResultadoDeshacer = {
+  movimientosBorrados: number;
+  torneosBorrados: TorneoDeshecho[];
+  torneosQueQuedan: (TorneoDeshecho & { motivo: string })[];
+  jugadoresBorrados: number;
+  jugadoresQueQuedan: number;
+};

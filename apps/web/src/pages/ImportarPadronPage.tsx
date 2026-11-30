@@ -9,7 +9,7 @@ import type {
   TorneoDetectado as DatosDelTorneo,
 } from '@setpoint/shared';
 import { nombreCuadroConsuelo } from '@setpoint/shared';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Boton } from '../components/Boton';
 import { Campo } from '../components/Campo';
@@ -617,6 +617,28 @@ function cuantos(n: number, uno: string, varios: string) {
   );
 }
 
+// Lo que borró deshacer, sin nombrar lo que quedó en 0: "Se borraron 3 casilleros y 1 torneo."
+function loQueSeBorro({ movimientosBorrados, torneosBorrados, jugadoresBorrados }: ResultadoDeshacer) {
+  const partes = [
+    movimientosBorrados > 0 ? cuantos(movimientosBorrados, 'casillero', 'casilleros') : null,
+    torneosBorrados.length > 0 ? cuantos(torneosBorrados.length, 'torneo', 'torneos') : null,
+    jugadoresBorrados > 0 ? <>{cuantos(jugadoresBorrados, 'jugador', 'jugadores')} que había dado de alta</> : null,
+  ].filter((p) => p !== null);
+  if (partes.length === 0) return 'No se borró nada.';
+  return (
+    <>
+      Se borraron{' '}
+      {partes.map((parte, i) => (
+        <Fragment key={i}>
+          {i === 0 ? '' : i === partes.length - 1 ? ' y ' : ', '}
+          {parte}
+        </Fragment>
+      ))}
+      .
+    </>
+  );
+}
+
 // "2 altas y 1 que ya estaba": solo lo que pasó, sin ceros.
 function loQueDecidiste({ creados, vinculados, excluidos }: ResultadoConfirmacion) {
   const partes = [
@@ -705,8 +727,7 @@ function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtr
             <p className="text-[15px] leading-normal text-pizarra-500">
               {deshecha ? (
                 <>
-                  Se borraron {cuantos(deshecha.movimientosBorrados, 'casillero', 'casilleros')} y{' '}
-                  {cuantos(deshecha.jugadoresBorrados, 'jugador', 'jugadores')} que había dado de alta.
+                  {loQueSeBorro(deshecha)}
                   {deshecha.jugadoresQueQuedan > 0 && (
                     <>
                       {' '}
@@ -722,9 +743,32 @@ function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtr
                   )}
                 </>
               ) : (
-                'Se borraron sus puntos y los jugadores que había dado de alta.'
+                'Se borraron sus puntos, los torneos sin actividad y los jugadores que había dado de alta.'
               )}
             </p>
+            {deshecha && deshecha.torneosBorrados.length > 0 && (
+              <p className="text-[15px] leading-normal text-pizarra-500">
+                Torneos borrados: {deshecha.torneosBorrados.map((t) => `${t.nombre} · ${t.categoria}`).join(', ')}.
+              </p>
+            )}
+            {deshecha && deshecha.torneosQueQuedan.length > 0 && (
+              <>
+                <p className="text-[15px] leading-normal text-pizarra-500">
+                  {deshecha.torneosQueQuedan.length === 1 ? 'Un torneo quedó' : 'Estos torneos quedaron'} para no perder lo que se
+                  hizo después de la importación:
+                </p>
+                <ul className="flex flex-col gap-1 text-[15px] leading-normal text-pizarra-500">
+                  {deshecha.torneosQueQuedan.map((t) => (
+                    <li key={t.id}>
+                      <span className="font-medium text-noche">
+                        {t.nombre} · {t.categoria}
+                      </span>{' '}
+                      quedó: {t.motivo}.
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
           <Boton variante="organizador" className="self-start" onClick={alSubirOtro}>
             Subir otro archivo
