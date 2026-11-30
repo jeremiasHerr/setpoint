@@ -312,6 +312,8 @@ En la práctica actual se flexibiliza: agregan días o acomodan la fecha.
 
 **Abandono.** Si un jugador abandona un partido empezado, se computa igual que un W.O.: 6-0 6-0 a favor del que siguió. Se carga igual que un W.O., eligiendo quién siguió, y no se guarda el marcador hasta el abandono. El reglamento no lo define: es una decisión nuestra ([decisión 059](decisiones/059-abandono-sin-sets.md), que reemplaza a la [027](decisiones/027-abandono.md)).
 
+**Abandonos importados.** La planilla de POLENTA cuenta el abandono completando lo que faltaba a favor de quien siguió. Al importar un torneo en curso, si esa forma explica los totales de alguno de los dos jugadores, el abandono se guarda con los sets completados y cuenta con ellos, como un partido jugado; si no, se guarda como arriba, sin sets. Un abandono con sets se cuenta con esos sets; uno sin sets, 6-0 6-0. Lo cargado a mano o desde la app no cambia ([decisión 166](decisiones/166-el-abandono-importado-vale-como-la-planilla.md)).
+
 **Doble W.O.** Si no se presenta ninguno de los dos, pierden los dos 0-6 0-6: el partido cuenta como jugado y perdido para cada uno, y entre ellos no desempata. Solo en la fase de grupos: en un cuadro alguien tiene que avanzar. El reglamento no lo define: es una decisión nuestra ([decisión 135](decisiones/135-mas-acciones-del-tablero.md)).
 
 **En la ficha del jugador** (F17), el W.O. no cuenta como partido jugado, porque no se jugó; el abandono sí, como en la ATP. Las tablas de zona no cambian: los dos siguen computando 6-0 6-0 ([decisión 073](decisiones/073-el-wo-no-cuenta-en-la-ficha.md)).
