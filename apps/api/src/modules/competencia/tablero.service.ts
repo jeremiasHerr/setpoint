@@ -147,6 +147,7 @@ export async function obtenerTablero(slug: string, usuarioId: number, torneoId: 
     fase,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneComplementaria: torneo.tieneComplementaria,
+    completarCampeonato: torneo.completarCampeonato,
     rondas,
     plazo: plazoQueCorre(leidos, dia, ahora),
     totales: {

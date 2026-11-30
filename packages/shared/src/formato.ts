@@ -8,6 +8,7 @@ export type DatosFormato = Pick<
   | 'cantidadGrupos'
   | 'clasificanPorGrupo'
   | 'tieneComplementaria'
+  | 'completarCampeonato'
   | 'plazoGruposDias'
   | 'plazoPorRondaDias'
   | 'fechaInicio'
@@ -52,10 +53,51 @@ function sumarDias(dia: string, dias: number) {
   return fecha.toISOString().slice(0, 10);
 }
 
+// Cuántos del puesto siguiente a los clasificados entran al Campeonato para completar la
+// potencia de 2 (decisión 164): los que faltan, o todos los disponibles si no alcanzan; los
+// lugares que siguen vacíos son byes. 0 si ya es potencia de 2.
+export function entranPorElPuestoSiguiente(clasificados: number, disponibles: number) {
+  if (clasificados < 2) return 0;
+  const lugares = 2 ** Math.ceil(Math.log2(clasificados));
+  return Math.min(lugares - clasificados, disponibles);
+}
+
+// El interruptor tiene sentido cuando los clasificados de zonas de 4 no llenan el cuadro y
+// queda un puesto siguiente del que completarlo.
+export function hacenFaltaMejoresDelPuestoSiguiente(cantidadGrupos: number, clasificanPorGrupo: number) {
+  return (
+    clasificanPorGrupo < JUGADORES_POR_GRUPO &&
+    entranPorElPuestoSiguiente(cantidadGrupos * clasificanPorGrupo, cantidadGrupos) > 0
+  );
+}
+
+// Con las zonas como quedaron (de 3 o de 4), cuántos entran al Campeonato por el puesto siguiente.
+// Si el torneo no lo completa, 0. Es la misma cuenta que arma los cuadros (decisión 164).
+export function entranAlCampeonatoPorElPuestoSiguiente(
+  tamanosDeZonas: number[],
+  clasificanPorGrupo: number,
+  completarCampeonato: boolean,
+) {
+  if (!completarCampeonato) return 0;
+  const clasificados = tamanosDeZonas.reduce((suma, tamano) => suma + Math.min(clasificanPorGrupo, tamano), 0);
+  const disponibles = tamanosDeZonas.filter((tamano) => tamano > clasificanPorGrupo).length;
+  return entranPorElPuestoSiguiente(clasificados, disponibles);
+}
+
+// El puesto que sigue a los clasificados, para decirlo: con 2 por zona, "terceros".
+const PUESTOS_SIGUIENTES = [
+  { plural: 'segundos', singular: 'segundo' },
+  { plural: 'terceros', singular: 'tercero' },
+  { plural: 'cuartos', singular: 'cuarto' },
+];
+export const puestoSiguiente = (clasificanPorGrupo: number) => PUESTOS_SIGUIENTES[clasificanPorGrupo - 1] ?? PUESTOS_SIGUIENTES[1];
+
 export function calcularFormato(datos: DatosFormato): Formato {
-  const jugadoresCampeonato = datos.cantidadGrupos * datos.clasificanPorGrupo;
+  const clasificados = datos.cantidadGrupos * datos.clasificanPorGrupo;
+  const completan = datos.completarCampeonato ? entranPorElPuestoSiguiente(clasificados, datos.cantidadGrupos) : 0;
+  const jugadoresCampeonato = clasificados + completan;
   const jugadoresComplementaria = datos.tieneComplementaria
-    ? datos.cantidadGrupos * (JUGADORES_POR_GRUPO - datos.clasificanPorGrupo)
+    ? datos.cantidadGrupos * (JUGADORES_POR_GRUPO - datos.clasificanPorGrupo) - completan
     : 0;
 
   const partidosZona = datos.cantidadGrupos * PARTIDOS_POR_GRUPO;

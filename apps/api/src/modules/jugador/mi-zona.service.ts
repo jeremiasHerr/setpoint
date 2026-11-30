@@ -54,11 +54,8 @@ export async function miZona(slug: string, usuarioId: number): Promise<Respuesta
   ]);
 
   const { inscriptos, partidos: partidosDeLaTabla } = inscriptosYPartidos(torneo);
-  const [zona] = zonasConPosiciones(
-    inscriptos.filter((i) => i.grupo === grupo),
-    partidosDeLaTabla.filter((p) => p.grupo === grupo),
-    torneo,
-  );
+  // Con todas las zonas: los mejores del puesto siguiente se eligen entre todas (decisión 164).
+  const zona = zonasConPosiciones(inscriptos, partidosDeLaTabla, torneo).find((z) => z.grupo === grupo)!;
   const limites = partidos.flatMap((p) => (p.fechaLimite ? [p.fechaLimite.getTime()] : []));
 
   return {
@@ -70,6 +67,7 @@ export async function miZona(slug: string, usuarioId: number): Promise<Respuesta
       usaRanking: torneo.organizacion.usaRanking,
       clasificanPorGrupo: torneo.clasificanPorGrupo,
       tieneComplementaria: torneo.tieneComplementaria,
+      completarCampeonato: torneo.completarCampeonato,
       vence: limites.length > 0 ? new Date(Math.max(...limites)).toISOString() : null,
       cerrada: torneo.gruposCerrados,
       enlaceCuadros: `${WEB_URL}/c/${slug}/torneos/${torneo.id}/cuadros`,

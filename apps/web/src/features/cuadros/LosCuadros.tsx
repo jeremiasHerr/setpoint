@@ -36,7 +36,7 @@ function Contenido({ datos }: { datos: Cuadros }) {
 
   return (
     <section className="flex flex-col gap-4">
-      <p className="text-[15px] text-pizarra-500">{bajada(datos.cuadros, datos.clasificadosPorGrupo, datos.nombreCuadroConsuelo)}</p>
+      <p className="text-[15px] text-pizarra-500">{bajada(datos.cuadros, datos.clasificadosPorGrupo, datos.nombreCuadroConsuelo, datos.completanElCampeonato)}</p>
 
       {/* Celular y tablet: un cuadro a la vez y una ronda a la vez, sin scroll horizontal. */}
       <div className="flex flex-col gap-4 xl:hidden">

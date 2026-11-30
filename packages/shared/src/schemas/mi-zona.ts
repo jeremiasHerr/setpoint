@@ -25,6 +25,7 @@ export type MiZona = {
   usaRanking: boolean;
   clasificanPorGrupo: number;
   tieneComplementaria: boolean;
+  completarCampeonato: boolean;
   // Hasta cuándo hay para jugar la zona. null si el torneo no tiene plazo cargado.
   vence: string | null;
   // Con las zonas cerradas, el destino de cada fila es el cuadro al que pasó, y ya no cambia.

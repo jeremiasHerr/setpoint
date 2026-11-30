@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { calcularFormato, type DatosFormato } from '@setpoint/shared';
+import { calcularFormato, entranPorElPuestoSiguiente, hacenFaltaMejoresDelPuestoSiguiente, type DatosFormato } from '@setpoint/shared';
 
 const polenta: DatosFormato = {
   cantidadGrupos: 8,
   clasificanPorGrupo: 2,
   tieneComplementaria: true,
+  completarCampeonato: false,
   plazoGruposDias: 21,
   plazoPorRondaDias: 7,
   fechaInicio: '2026-10-06',
@@ -92,5 +93,57 @@ describe('calcularFormato', () => {
 
     expect(formato).toMatchObject({ partidosTotal: 6, rondas: 0, duracionDias: 21, minimoPartidosPorJugador: 3 });
     expect(formato.cronograma).toHaveLength(1);
+  });
+});
+
+describe('completarCampeonato', () => {
+  const siete = { ...polenta, cantidadGrupos: 7 };
+
+  it('apagado, con 7 zonas el Campeonato queda de 14 y el cuadro se completa con byes', () => {
+    expect(calcularFormato(siete)).toMatchObject({
+      jugadoresCampeonato: 14,
+      jugadoresComplementaria: 14,
+      partidosCampeonato: 13,
+      rondas: 4,
+    });
+  });
+
+  it('encendido, con 7 zonas entran 2 terceros: Campeonato de 16 y consuelo de 12', () => {
+    const formato = calcularFormato({ ...siete, completarCampeonato: true });
+    expect(formato).toMatchObject({
+      jugadoresCampeonato: 16,
+      jugadoresComplementaria: 12,
+      partidosCampeonato: 15,
+      partidosComplementaria: 11,
+      partidosTotal: 7 * 6 + 15 + 11,
+      rondas: 4,
+    });
+  });
+
+  it('encendido, si los clasificados ya son potencia de 2 no cambia nada', () => {
+    expect(calcularFormato({ ...polenta, completarCampeonato: true })).toEqual(calcularFormato(polenta));
+  });
+
+  it('encendido sin consuelo, el Campeonato se completa igual', () => {
+    expect(calcularFormato({ ...siete, completarCampeonato: true, tieneComplementaria: false })).toMatchObject({
+      jugadoresCampeonato: 16,
+      jugadoresComplementaria: 0,
+    });
+  });
+
+  it('con 5 zonas los terceros no alcanzan: entran los 5 y queda un bye', () => {
+    expect(calcularFormato({ ...polenta, cantidadGrupos: 5, completarCampeonato: true })).toMatchObject({
+      jugadoresCampeonato: 15,
+      jugadoresComplementaria: 5,
+    });
+  });
+
+  it('dice cuántos entran por el puesto siguiente y cuándo hace falta el interruptor', () => {
+    expect(entranPorElPuestoSiguiente(14, 7)).toBe(2);
+    expect(entranPorElPuestoSiguiente(16, 8)).toBe(0);
+    expect(entranPorElPuestoSiguiente(10, 5)).toBe(5);
+    expect(entranPorElPuestoSiguiente(1, 1)).toBe(0);
+    expect(hacenFaltaMejoresDelPuestoSiguiente(7, 2)).toBe(true);
+    expect(hacenFaltaMejoresDelPuestoSiguiente(8, 2)).toBe(false);
   });
 });

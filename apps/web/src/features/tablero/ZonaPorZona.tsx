@@ -5,7 +5,7 @@ import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { elDiaCorto } from '../torneos/texto';
 import { DesempateDeLaZona } from './DesempateDeLaZona';
-import { comoVieneLaZona, marcadorDesde, partidoEntre } from './tablero';
+import { comoVieneLaZona, marcadorDesde, partidoEntre, type MejoresQueEntran } from './tablero';
 
 const rotulo = 'text-[12.5px] font-medium text-noche';
 
@@ -46,7 +46,7 @@ function Cruce({ zona, fila, rival }: { zona: ZonaDelTablero; fila: FilaDePosici
   );
 }
 
-function Tabla({ zona, consuelo, usaRanking }: { zona: ZonaDelTablero; consuelo: string; usaRanking: boolean }) {
+function Tabla({ zona, consuelo, usaRanking, mejores }: { zona: ZonaDelTablero; consuelo: string; usaRanking: boolean; mejores: MejoresQueEntran }) {
   // Una columna por rival: el ancho depende de cuántos son, así que va en una variable.
   const columnas = { '--columnas': `200px repeat(${zona.filas.length}, minmax(0, 1fr)) 48px 58px 74px` } as CSSProperties;
   const grilla = 'grid grid-cols-[minmax(0,1fr)_40px_52px_64px] md:grid-cols-[var(--columnas)]';
@@ -91,7 +91,7 @@ function Tabla({ zona, consuelo, usaRanking }: { zona: ZonaDelTablero; consuelo:
       <div className="flex items-start gap-2.5 bg-niebla px-5 py-[13px]">
         <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-lona-texto" />
         <div className="flex flex-col gap-1">
-          <p className="text-[13px] text-pizarra-500">{comoVieneLaZona(zona.filas, consuelo)}</p>
+          <p className="text-[13px] text-pizarra-500">{comoVieneLaZona(zona.filas, consuelo, mejores)}</p>
           <DesempateDeLaZona filas={zona.filas} usaRanking={usaRanking} />
         </div>
       </div>
@@ -128,7 +128,16 @@ export function ZonaPorZona({ tablero }: { tablero: Tablero }) {
           })}
         </div>
       </div>
-      <Tabla zona={zona} consuelo={tablero.nombreCuadroConsuelo} usaRanking={tablero.usaRanking} />
+      <Tabla
+        zona={zona}
+        consuelo={tablero.nombreCuadroConsuelo}
+        usaRanking={tablero.usaRanking}
+        // Los que la API marca como mejores del puesto siguiente, de todas las zonas.
+        mejores={{
+          entran: tablero.zonas.flatMap((z) => z.filas).filter((f) => f.porMejorTercero).length,
+          clasificanPorGrupo: tablero.clasificanPorGrupo,
+        }}
+      />
     </section>
   );
 }

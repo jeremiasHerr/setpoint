@@ -69,6 +69,7 @@ export async function obtenerPosiciones(slug: string, usuarioId: number, torneoI
     usaRanking: torneo.organizacion.usaRanking,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneComplementaria: torneo.tieneComplementaria,
+    completarCampeonato: torneo.completarCampeonato,
     zonas: zonasConPosiciones(inscriptos, partidos, torneo),
   };
 }

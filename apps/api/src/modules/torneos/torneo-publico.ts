@@ -57,6 +57,7 @@ export function aTorneoPublico(torneo: TorneoConConvocatoria): TorneoPublico {
     cantidadGrupos: torneo.cantidadGrupos,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneCuadroConsuelo: torneo.tieneComplementaria,
+    completarCampeonato: torneo.completarCampeonato,
     nombreCuadroConsuelo: nombreCuadroConsuelo(torneo.organizacion.nombreCuadroConsuelo),
     plazoGruposDias: torneo.plazoGruposDias,
     plazoPorRondaDias: torneo.plazoPorRondaDias,

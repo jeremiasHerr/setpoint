@@ -85,6 +85,7 @@ function aConvocatoria(torneos: TorneoConRelaciones[]): Convocatoria {
     cantidadGrupos: t.cantidadGrupos,
     clasificanPorGrupo: t.clasificanPorGrupo,
     tieneComplementaria: t.tieneComplementaria,
+    completarCampeonato: t.completarCampeonato,
 
     setsPorPartido: t.setsPorPartido === 5 ? 5 : 3,
     puntoDeOro: t.puntoDeOro,
@@ -186,6 +187,7 @@ function columnasCompartidas(datos: DatosConvocatoria, etapaId: number | null, c
     cantidadGrupos: datos.cantidadGrupos,
     clasificanPorGrupo: datos.clasificanPorGrupo,
     tieneComplementaria: datos.tieneComplementaria,
+    completarCampeonato: datos.completarCampeonato,
 
     setsPorPartido: datos.setsPorPartido,
     puntoDeOro: datos.puntoDeOro,

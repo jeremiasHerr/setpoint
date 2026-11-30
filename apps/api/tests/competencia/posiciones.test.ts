@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  mejoresEnVivo,
   simularZona,
   zonasConPosiciones,
   type InscriptoEnZona,
   type PartidoEnZona,
 } from '../../src/modules/competencia/posiciones';
+import { siembrasDeLosCuadros } from '../../src/modules/competencia/cuadros';
 
 // Los inscriptos de una zona, en orden de siembra a partir de la que se indica.
 function inscriptos(grupo: string, desde: number, ...ids: number[]): InscriptoEnZona[] {
@@ -17,7 +19,7 @@ function ganado(grupo: string, ganadorId: number, perdedorId: number): PartidoEn
   return { grupo, jugadorAId: ganadorId, jugadorBId: perdedorId, ganadorId, estado: 'JUGADA', sets: [set, set] };
 }
 
-const POLENTA = { clasificanPorGrupo: 2, tieneComplementaria: true };
+const POLENTA = { clasificanPorGrupo: 2, tieneComplementaria: true, completarCampeonato: false };
 
 describe('zonasConPosiciones', () => {
   it('arma una tabla por zona, de la A en adelante, con el nombre de cada jugador', () => {
@@ -41,7 +43,7 @@ describe('zonasConPosiciones', () => {
   });
 
   it('sin cuadro consuelo, los que no clasifican no tienen destino', () => {
-    const [zona] = zonasConPosiciones(inscriptos('A', 1, 1, 2, 3, 4), [], { clasificanPorGrupo: 2, tieneComplementaria: false });
+    const [zona] = zonasConPosiciones(inscriptos('A', 1, 1, 2, 3, 4), [], { clasificanPorGrupo: 2, tieneComplementaria: false, completarCampeonato: false });
 
     expect(zona.filas.map((f) => f.destino)).toEqual(['campeonato', 'campeonato', null, null]);
   });
@@ -107,5 +109,94 @@ describe('simularZona', () => {
   it('no guarda nada: la lista de partidos queda como estaba', () => {
     simularZona(todos, partidos, POLENTA, ganado('A', 4, 1));
     expect(partidos[2].estado).toBe('PENDIENTE_COORDINACION');
+  });
+});
+
+describe('los mejores del puesto siguiente, en vivo (decisión 164)', () => {
+  const COMPLETA = { clasificanPorGrupo: 2, tieneComplementaria: true, completarCampeonato: true };
+  const LETRAS = 'ABCDEFG';
+
+  // Un partido ganado 6-x 6-x: cuanto mayor es x, menos games de diferencia.
+  function ganadoPor(grupo: string, ganadorId: number, perdedorId: number, x = 0): PartidoEnZona {
+    const set = { gamesA: 6, gamesB: x, esSuperTieBreak: false };
+    return { grupo, jugadorAId: ganadorId, jugadorBId: perdedorId, ganadorId, estado: 'JUGADA', sets: [set, set] };
+  }
+
+  // 7 zonas de 4. El jugador z·10 + p es el p-ésimo de la zona z. Una zona jugada entera termina en el
+  // orden de los ids; el tercero le gana al cuarto 6-0 6-0 en A y B y 6-4 6-4 en las demás.
+  const todas = LETRAS.split('').flatMap((letra, z) => inscriptos(letra, z * 4 + 1, ...[1, 2, 3, 4].map((p) => (z + 1) * 10 + p)));
+  const zonaJugada = (z: number) => {
+    const g = LETRAS[z];
+    const id = (p: number) => (z + 1) * 10 + p;
+    return [
+      ganadoPor(g, id(1), id(2)),
+      ganadoPor(g, id(1), id(3)),
+      ganadoPor(g, id(1), id(4)),
+      ganadoPor(g, id(2), id(3)),
+      ganadoPor(g, id(2), id(4)),
+      ganadoPor(g, id(3), id(4), z < 2 ? 0 : 4),
+    ];
+  };
+
+  it('con las zonas a medio jugar, los 2 mejores terceros hasta ahora van a Campeonato', () => {
+    // Solo A y B terminaron: sus terceros tienen una victoria y los de las otras zonas, ninguna.
+    const zonas = zonasConPosiciones(todas, [...zonaJugada(0), ...zonaJugada(1)], COMPLETA);
+    const terceros = zonas.map((z) => z.filas[2]);
+
+    expect(terceros.filter((f) => f.porMejorTercero).map((f) => f.jugadorId)).toEqual([13, 23]);
+    expect(terceros.filter((f) => f.porMejorTercero).every((f) => f.destino === 'campeonato')).toBe(true);
+    expect(terceros.filter((f) => !f.porMejorTercero).every((f) => f.destino === 'complementaria')).toBe(true);
+    // Los cuartos y los de arriba siguen como siempre.
+    expect(zonas.flatMap((z) => z.filas).filter((f) => f.porMejorTercero)).toHaveLength(2);
+    expect(zonas[0].filas.map((f) => f.destino)).toEqual(['campeonato', 'campeonato', 'campeonato', 'complementaria']);
+  });
+
+  it('apagado, nadie entra por ser mejor tercero', () => {
+    const zonas = zonasConPosiciones(todas, zonaJugada(0), { ...COMPLETA, completarCampeonato: false });
+
+    expect(zonas.flatMap((z) => z.filas).some((f) => f.porMejorTercero)).toBe(false);
+    expect(zonas[0].filas[2].destino).toBe('complementaria');
+  });
+
+  it('con todas las zonas terminadas, los marcados son los que siembrasDeLosCuadros mete en el Campeonato', () => {
+    const partidos = LETRAS.split('').flatMap((_, z) => zonaJugada(z));
+    const marcados = zonasConPosiciones(todas, partidos, COMPLETA)
+      .flatMap((z) => z.filas)
+      .filter((f) => f.porMejorTercero)
+      .map((f) => f.jugadorId)
+      .sort();
+    const delCampeonato = siembrasDeLosCuadros(todas, partidos, COMPLETA).campeonato.filter((c) => c.posicionEnZona === 3);
+
+    expect(delCampeonato).toHaveLength(2);
+    expect(marcados).toEqual(delCampeonato.map((c) => c.jugadorId).sort());
+  });
+
+  it('la tabla de los mejores terceros viene ordenada y marca a los que entran', () => {
+    const partidos = LETRAS.split('').flatMap((_, z) => zonaJugada(z));
+    const mejores = mejoresEnVivo(todas, partidos, COMPLETA)!;
+
+    expect(mejores).toMatchObject({ puesto: 3, entran: 2, conDescarte: false });
+    expect(mejores.filas).toHaveLength(7);
+    expect(mejores.filas.map((f) => f.posicion)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(mejores.filas.slice(0, 2).map((f) => f.jugadorId)).toEqual([13, 23]);
+    expect(mejores.filas.map((f) => f.porMejorTercero)).toEqual([true, true, false, false, false, false, false]);
+    expect(mejores.filas.map((f) => f.destino).slice(1, 4)).toEqual(['campeonato', 'complementaria', 'complementaria']);
+  });
+
+  it('con zonas de 3 y de 4 avisa que se descartó el partido contra el último', () => {
+    // 4 zonas de 4 y 3 de 3: 8 + 6 = 14 clasificados, entran 2 de los 7 terceros.
+    const zonas = LETRAS.split('').flatMap((letra, z) =>
+      inscriptos(letra, z * 4 + 1, ...[1, 2, 3, 4].slice(0, z < 4 ? 4 : 3).map((p) => (z + 1) * 10 + p)),
+    );
+    const mejores = mejoresEnVivo(zonas, [], COMPLETA)!;
+
+    expect(mejores.conDescarte).toBe(true);
+    expect(mejores.filas).toHaveLength(7);
+  });
+
+  it('sin interruptor, o si los clasificados ya son potencia de 2, no hay tabla', () => {
+    expect(mejoresEnVivo(todas, [], { ...COMPLETA, completarCampeonato: false })).toBeNull();
+    const ocho = LETRAS.split('').concat('H').flatMap((letra, z) => inscriptos(letra, z * 4 + 1, ...[1, 2, 3, 4].map((p) => (z + 1) * 10 + p))).slice(0, 32);
+    expect(mejoresEnVivo(ocho, [], COMPLETA)).toBeNull();
   });
 });
