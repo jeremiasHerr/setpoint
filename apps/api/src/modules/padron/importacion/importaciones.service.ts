@@ -1,6 +1,7 @@
 import { extname } from 'node:path';
 import { EstadoProcesoIA, MotivoMovimiento, type Prisma } from '@prisma/client';
 import type {
+  ConfigDeTorneos,
   DatosAplicarImportacion,
   DatosConfirmarImportacion,
   DecisionImportacion,
@@ -26,12 +27,23 @@ import { leerTexto } from './leer-texto';
 import { apellidosNormalizados, decisionSegura, filasARevisar } from './por-excepcion';
 import { procesarHoja, type ContextoImportacion } from './procesar-planilla';
 import { procesarZonas, type TorneoLeido } from './procesar-zonas';
+import { crearTorneoEnCurso } from './crear-torneo-en-curso';
+import {
+  claveDeJugador,
+  edicionDelTorneo,
+  emparejar,
+  impedimentoDelTorneo,
+  planificarPartidos,
+  terceroSetDelTorneo,
+  valoresPorDefecto,
+  type PersonaDelPadron,
+} from './torneo-en-curso';
 
 // La importación es un lote de archivos y hojas (decisión 012). Lo que se guarda de cada hoja en
 // HojaImportacion.resumen: la confirmación lee la propuesta de acá, nunca del cliente.
 type ResumenHoja = {
-  // 'zonas' es la planilla de zonas de un torneo en curso: se lee, se audita y se muestra, pero no se
-  // aplica ni se confirma, así que no tiene propuesta ni filas por revisar. Sin tipo, es un ranking.
+  // 'zonas' es la planilla de zonas de un torneo en curso: se lee, se audita, se muestra y al confirmar
+  // crea el torneo. No tiene propuesta ni filas por revisar. Sin tipo, es un ranking.
   tipo?: 'zonas';
   torneo?: TorneoLeido;
   // La categoría elegida al subir o detectada en la planilla, si ya existe en el circuito.
@@ -124,27 +136,103 @@ async function loQueSeCrea(organizacionId: number, hojas: HojaLeida[]): Promise<
   };
 }
 
+// Lo que la vista de un torneo necesita saber de la base: el padrón y los torneos que ya hay. El padrón
+// suma a los jugadores que las hojas de ranking del lote van a dar de alta, que todavía no están: uno de
+// las zonas que coincide con ellos se vincula cuando se confirma.
+type ContextoDeTorneos = {
+  padron: PersonaDelPadron[];
+  torneos: { edicion: string; categoria: string }[];
+};
+
+// Cómo se ve un torneo detectado antes de crearlo: si se puede, con qué valores, qué partidos quedan
+// sin resultado y qué jugadores hay que elegir. Es la misma cuenta que hace la creación.
+function detallarTorneo(torneo: TorneoLeido, archivoNombre: string, error: string | null, { padron, torneos }: ContextoDeTorneos) {
+  const edicion = edicionDelTorneo(torneo, archivoNombre);
+  const categoria = torneo.categoria?.trim().toLowerCase() ?? null;
+  const yaExiste = categoria !== null && torneos.some((t) => t.edicion.toLowerCase() === edicion.toLowerCase() && t.categoria.toLowerCase() === categoria);
+  const impedimento = error
+    ? 'No se pudo leer la planilla'
+    : yaExiste
+      ? `Ya existe el torneo ${edicion} · ${torneo.categoria}`
+      : impedimentoDelTorneo(torneo, null);
+
+  const letraDe = (z: number) => torneo.zonas[z].letra ?? String(z + 1);
+  const nombreDe = (z: number, fila: number) => torneo.zonas[z].jugadores[fila].enLaPlanilla;
+  const partidos = planificarPartidos(torneo, (z, f) => z * 1000 + f + 1, terceroSetDelTorneo(torneo));
+
+  const jugadoresDelTorneo: TorneoDetectado['jugadoresDelTorneo'] = { vinculados: 0, nuevos: 0, aRevisar: [] };
+  torneo.zonas.forEach((zona, z) =>
+    zona.jugadores.forEach((jugador, f) => {
+      const e = emparejar(jugador.enLaPlanilla, padron);
+      if (e.tipo === 'vincular') jugadoresDelTorneo.vinculados++;
+      else if (e.tipo === 'crear') jugadoresDelTorneo.nuevos++;
+      else {
+        const candidatos = e.candidatos.filter((c) => c.id > 0);
+        jugadoresDelTorneo.aRevisar.push({ clave: claveDeJugador(z, f), enLaPlanilla: jugador.enLaPlanilla, zona: letraDe(z), motivo: e.motivo, candidatos });
+      }
+    }),
+  );
+
+  return {
+    yaExiste,
+    impedimento,
+    porDefecto: valoresPorDefecto(torneo),
+    partidosSinResultado: {
+      sinJugar: partidos.filter((p) => p.sinJugar).length,
+      noSePudieron: partidos
+        .filter((p) => p.resultado === null && !p.sinJugar)
+        .map((p) => ({ zona: letraDe(p.zona), jugadores: [nombreDe(p.zona, p.i), nombreDe(p.zona, p.j)] as [string, string], motivo: p.motivo! })),
+    },
+    jugadoresDelTorneo,
+  };
+}
+
 // Los torneos de las hojas de zonas, con lo que ya existe en el circuito al consultar: la organización
 // pudo crear la categoría o el torneo del calendario mientras tanto.
 async function torneosDetectados(organizacionId: number, hojas: HojaLeida[]): Promise<TorneoDetectado[]> {
   const deZonas = hojas.filter(esDeZonas);
   if (deZonas.length === 0) return [];
-  const [categorias, etapas] = await Promise.all([
+  const [categorias, etapas, jugadores, torneosDelCircuito, todasLasCategorias] = await Promise.all([
     prisma.categoria.findMany({ where: { organizacionId, activa: true, suelta: false }, select: { nombre: true } }),
     prisma.etapa.findMany({ where: { organizacionId, activa: true }, select: { nombre: true } }),
+    prisma.jugador.findMany({
+      where: { organizacionId, ...DEL_PADRON_ACTIVOS },
+      select: { id: true, nombre: true, apellido: true, categoria: { select: { nombre: true } } },
+    }),
+    prisma.torneo.findMany({ where: { organizacionId }, select: { edicion: true, nombre: true, categoria: { select: { nombre: true } } } }),
+    prisma.categoria.findMany({ where: { organizacionId }, select: { id: true, nombre: true } }),
   ]);
+  const nombreDeCategoria = new Map(todasLasCategorias.map((c) => [c.id, c.nombre]));
+  // Las filas de ranking que se van a dar de alta al confirmar: con id negativo, que no se puede elegir.
+  const porCrear: PersonaDelPadron[] = hojas.filter(delRanking).flatMap((h) =>
+    (h.resumen.propuesta ?? [])
+      .filter((f) => f.coincideCon === null && !(h.resumen.aplicadas ?? []).includes(f.fila))
+      .map((f) => ({
+        id: -(h.id * 10_000 + f.fila) - 1,
+        nombre: f.nombre,
+        apellido: f.apellido,
+        categoria: (h.resumen.categoriaId ? nombreDeCategoria.get(h.resumen.categoriaId) : null) ?? h.resumen.categoriaNueva ?? null,
+      })),
+  );
+  const contexto: ContextoDeTorneos = {
+    padron: [...jugadores.map((j) => ({ id: j.id, nombre: j.nombre, apellido: j.apellido, categoria: j.categoria?.nombre ?? null })), ...porCrear],
+    torneos: torneosDelCircuito.map((t) => ({ edicion: t.edicion ?? t.nombre, categoria: t.categoria.nombre })),
+  };
+
   const existe = (nombres: { nombre: string }[], buscado: string | null | undefined) =>
     buscado ? nombres.some((n) => n.nombre.toLowerCase() === buscado.trim().toLowerCase()) : false;
   return deZonas.map(({ id, archivoNombre, estado, resumen }) => {
     const torneo = resumen.torneo ?? { ...torneoSinZonas, titulo: '' };
+    const error = resumen.error ?? null;
     return {
       ...torneo,
       hojaId: id,
       archivoNombre,
       estado,
-      error: resumen.error ?? null,
+      error,
       categoriaExiste: existe(categorias, torneo.categoria),
       etapaExiste: existe(etapas, torneo.etapa),
+      ...detallarTorneo(torneo, archivoNombre, error, contexto),
     };
   });
 }
@@ -204,6 +292,13 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
     conteos: sumar(leidas.map((h) => h.resumen.conteos ?? SIN_CONTEOS)),
     crea: await loQueSeCrea(importacion.organizacionId, leidas),
     torneos: await torneosDetectados(importacion.organizacionId, todas),
+    torneosCreados: (
+      await prisma.torneo.findMany({
+        where: { importacionId: importacion.id },
+        orderBy: { id: 'asc' },
+        select: { id: true, edicion: true, nombre: true, categoria: { select: { nombre: true } } },
+      })
+    ).map((t) => ({ id: t.id, nombre: t.edicion ?? t.nombre, categoria: t.categoria.nombre })),
   };
 }
 
@@ -491,7 +586,7 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
   const leidaAhora = await importacionDe(organizacionId, importacion.id);
   if (algunaDeRanking && !(await necesitaConfirmar(organizacionId, hojasDe(leidaAhora).filter(delRanking)))) {
     try {
-      await aplicarEnUnaTransaccion(organizacionId, importacion.id, {}, null);
+      await aplicarEnUnaTransaccion(organizacionId, importacion.id, {}, null, null);
     } catch (err) {
       console.error(err);
     }
@@ -553,13 +648,16 @@ async function guardarResumen(tx: Prisma.TransactionClient, importacionId: numbe
 // filas a revisar. La primera vez, la revisión se recalcula contra el padrón de ahora, que pudo
 // cambiar desde la subida, y se crean en el circuito las categorías y los torneos del calendario que
 // faltan (decisión 011) y se enciende el ranking si hay puntos (decisión 098).
-// Cuando no queda ninguna fila sin aplicar, la importación queda CONFIRMADO. Si algo falla, no queda
-// nada. Las hojas que no se pudieron leer quedan afuera.
+// Los torneos de las planillas de zonas se crean al final, cuando ya no queda ninguna fila por aplicar
+// y la organización mandó lo que eligió de ellos (`torneos`): así la siembra ve los puntos recién
+// cargados. Cuando no queda nada sin aplicar, la importación queda CONFIRMADO. Si algo falla, no queda
+// nada, ni el ranking ni los torneos. Las hojas que no se pudieron leer quedan afuera.
 async function aplicarEnUnaTransaccion(
   organizacionId: number,
   id: number,
   elegidas: Record<string, string>,
   decisionesDeRevision: DecisionImportacion[] | null,
+  torneos: ConfigDeTorneos | null,
 ): Promise<ResultadoConfirmacion> {
   return prisma.$transaction(async (tx) => {
     // Con el estado en la condición, dos aplicaciones simultáneas no pasan las dos: la segunda espera
@@ -574,6 +672,8 @@ async function aplicarEnUnaTransaccion(
     const importacion = await tx.importacionPadron.findUniqueOrThrow({ where: { id }, include: CON_HOJAS });
     const primeraVez = soloSeguras || importacion.aplicadaEn === null;
     const hojas = hojasDe(importacion).filter(delRanking);
+    // Las planillas de zonas que todavía no se crearon ni se descartaron.
+    const hojasDeTorneos = hojasDe(importacion).filter((h) => esDeZonas(h) && h.estado === EstadoProcesoIA.PROCESADO && h.resumen.torneo);
     const idsHojas = new Set(hojas.map((h) => h.id));
     if ((decisionesDeRevision ?? []).some((d) => !idsHojas.has(d.hoja))) {
       throw new ErrorHttp(400, 'DATOS_INVALIDOS', { decisiones: 'Hay decisiones para una hoja que no está en la importación' });
@@ -614,8 +714,24 @@ async function aplicarEnUnaTransaccion(
       throw new ErrorHttp(400, 'DATOS_INVALIDOS', { decisiones: 'Un mismo jugador está vinculado en dos filas' });
     }
 
-    const categoriaIds = await asegurarEnElCircuito(tx, 'categoria', organizacionId, sinRepetir([...categoriaDe.values()]));
-    const etapaIds = await asegurarEnElCircuito(tx, 'etapa', organizacionId, sinRepetir(hojas.flatMap((h) => etapasDe(h.resumen))));
+    // Los torneos se crean con la última tanda: cuando ya no queda ninguna fila por aplicar.
+    const filasTerminadas = planes.every((p) => p.aplicadas.length === (p.hoja.resumen.propuesta ?? []).length);
+    const crearTorneos = torneos !== null && filasTerminadas;
+    const delTorneo = crearTorneos ? hojasDeTorneos.filter((h) => torneos[String(h.id)]?.crear !== false) : [];
+
+    // Un torneo detectado también trae su categoría y su torneo del calendario (decisión 011).
+    const categoriaIds = await asegurarEnElCircuito(
+      tx,
+      'categoria',
+      organizacionId,
+      sinRepetir([...categoriaDe.values(), ...delTorneo.flatMap((h) => h.resumen.torneo?.categoria ?? [])]),
+    );
+    const etapaIds = await asegurarEnElCircuito(
+      tx,
+      'etapa',
+      organizacionId,
+      sinRepetir([...hojas.flatMap((h) => etapasDe(h.resumen)), ...delTorneo.flatMap((h) => h.resumen.torneo?.etapa ?? [])]),
+    );
     const conEtapa = (m: MovimientoAImportar) => {
       const etapaId = etapaIds.get(m.etapa.toLowerCase());
       if (etapaId === undefined) throw new ErrorHttp(409, 'ETAPA_NO_ENCONTRADA');
@@ -635,6 +751,7 @@ async function aplicarEnUnaTransaccion(
       excluidos: 0,
       movimientosCreados: 0,
       movimientosSalteados: 0,
+      torneosCreados: 0,
     };
 
     for (const { hoja, revisar, aplicadas, plan } of planes) {
@@ -675,7 +792,21 @@ async function aplicarEnUnaTransaccion(
       await guardarResumen(tx, id, hoja, { ...hoja.resumen, categoriaId, categoriaNueva: null, revisar, aplicadas });
     }
 
-    const terminada = planes.every((p) => p.aplicadas.length === (p.hoja.resumen.propuesta ?? []).length);
+    // Los torneos, al final: ya están los jugadores, los puntos y las categorías de todo el lote.
+    const creadas = new Set<number>();
+    for (const hoja of delTorneo) {
+      const creado = await crearTorneoEnCurso(
+        tx,
+        organizacionId,
+        id,
+        { hojaId: hoja.id, archivoNombre: hoja.archivoNombre, torneo: hoja.resumen.torneo! },
+        torneos?.[String(hoja.id)],
+      );
+      if (creado) creadas.add(hoja.id);
+    }
+    resultado.torneosCreados = creadas.size;
+
+    const terminada = filasTerminadas && (hojasDeTorneos.length === 0 || crearTorneos);
     if (terminada || importacion.aplicadaEn === null) {
       await tx.importacionPadron.update({
         where: { id },
@@ -687,23 +818,27 @@ async function aplicarEnUnaTransaccion(
     }
     if (terminada) {
       await tx.hojaImportacion.updateMany({
-        // Las hojas de zonas no se confirman: no hay nada que crear con ellas.
-        where: { importacionId: id, estado: EstadoProcesoIA.PROCESADO, id: { in: hojas.map((h) => h.id) } },
+        where: { importacionId: id, estado: EstadoProcesoIA.PROCESADO, id: { in: [...hojas.map((h) => h.id), ...creadas] } },
         data: { estado: EstadoProcesoIA.CONFIRMADO },
+      });
+      // Un torneo que la organización dejó sin crear, o que ya existía, queda descartado.
+      await tx.hojaImportacion.updateMany({
+        where: { importacionId: id, estado: EstadoProcesoIA.PROCESADO, id: { in: hojasDeTorneos.map((h) => h.id).filter((hojaId) => !creadas.has(hojaId)) } },
+        data: { estado: EstadoProcesoIA.DESCARTADO },
       });
     }
 
     return resultado;
-  }, { timeout: 30_000 });
+  }, { timeout: 90_000 });
 }
 
 // Confirma lo que se crea en el circuito (o la categoría de una hoja que no la decía) y aplica las
 // filas seguras. Es la única pregunta antes de importar (decisión 118).
-export async function aplicarImportacion(slug: string, usuarioId: number, id: number, { categorias = {} }: DatosAplicarImportacion) {
+export async function aplicarImportacion(slug: string, usuarioId: number, id: number, { categorias = {}, torneos }: DatosAplicarImportacion) {
   const organizacionId = await organizacionAdministrada(slug, usuarioId);
   const importacion = await importacionDe(organizacionId, id);
-  // Un lote que trae solo planillas de zonas no tiene nada que aplicar: queda como está.
-  if (hojasDe(importacion).some(delRanking)) await aplicarEnUnaTransaccion(organizacionId, id, categorias, null);
+  // Un lote que trae solo planillas de zonas no tiene nada que aplicar: se confirma.
+  if (hojasDe(importacion).some(delRanking)) await aplicarEnUnaTransaccion(organizacionId, id, categorias, null, torneos ?? null);
   return vista(await importacionDe(organizacionId, id));
 }
 
@@ -713,13 +848,17 @@ export async function confirmarImportacion(
   slug: string,
   usuarioId: number,
   id: number,
-  { decisiones, categorias = {} }: DatosConfirmarImportacion,
+  { decisiones, categorias = {}, torneos = {} }: DatosConfirmarImportacion,
 ): Promise<ResultadoConfirmacion> {
   const organizacionId = await organizacionAdministrada(slug, usuarioId);
   const importacion = await importacionDe(organizacionId, id);
-  // Un lote que trae solo planillas de zonas no tiene nada que confirmar: no crea nada y no cambia de estado.
-  if (!hojasDe(importacion).some(delRanking)) return { creados: 0, vinculados: 0, excluidos: 0, movimientosCreados: 0, movimientosSalteados: 0 };
-  return aplicarEnUnaTransaccion(organizacionId, id, categorias, decisiones);
+  // Un lote ya confirmado o sin nada que crear (planillas de zonas leídas con error) no cambia de estado.
+  const hojas = hojasDe(importacion);
+  const hayTorneos = hojas.some((h) => esDeZonas(h) && h.estado === EstadoProcesoIA.PROCESADO);
+  if (!hojas.some(delRanking) && !hayTorneos) {
+    return { creados: 0, vinculados: 0, excluidos: 0, movimientosCreados: 0, movimientosSalteados: 0, torneosCreados: 0 };
+  }
+  return aplicarEnUnaTransaccion(organizacionId, id, categorias, decisiones, torneos);
 }
 
 // Como lo seguro se aplica sin que nadie lo mire, la importación entera se puede deshacer (decisión
