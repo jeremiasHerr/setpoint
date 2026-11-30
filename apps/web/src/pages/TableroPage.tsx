@@ -6,7 +6,7 @@ import {
   type Tablero,
 } from '@setpoint/shared';
 import { useState, type ReactNode } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Boton } from '../components/Boton';
 import { Confirmacion } from '../components/Confirmacion';
 import { Numero } from '../components/Numero';
@@ -17,7 +17,7 @@ import { NOMBRE_DEL_PRINCIPAL } from '../features/cuadros/cuadro';
 import { BotonCopiarLink } from '../features/inicio/BotonCopiarLink';
 import { BarrasDelTorneo } from '../features/tablero/BarrasDelTorneo';
 import { LoQueFalta } from '../features/tablero/LoQueFalta';
-import { elDia } from '../features/tablero/tablero';
+import { elDia, elDiaYMes } from '../features/tablero/tablero';
 import { useCerrarZonas, useTablero } from '../features/tablero/useTablero';
 import { EncabezadoDelTorneo } from '../features/torneos/EncabezadoDelTorneo';
 import { ZonaPorZona } from '../features/tablero/ZonaPorZona';
@@ -168,6 +168,23 @@ function Contenido({ sesion, tablero }: { sesion: Sesion; tablero: Tablero }) {
         <div className="flex flex-col gap-[7px]">
           <h1 className="text-[28px] font-display font-semibold tracking-[-0.02em]">{titulo}</h1>
           <p className="text-[15px] text-pizarra-500">{bajada(tablero)}</p>
+          {tablero.importacion && (
+            <p className="flex min-w-0 max-w-full items-baseline gap-1 text-[15px] text-pizarra-500">
+              <span className="shrink-0">
+                Importado el <Numero>{elDiaYMes(tablero.importacion.fecha)}</Numero> desde
+              </span>
+              <span className="min-w-0 truncate" title={tablero.importacion.archivo}>
+                {tablero.importacion.archivo}
+              </span>
+              <span className="shrink-0">·</span>
+              <Link
+                to={`/padron/importar?id=${tablero.importacion.id}`}
+                className="shrink-0 rounded-sm text-noche underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
+              >
+                Ver la importación
+              </Link>
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-[9px]">
           <BotonCopiarLink ruta={`/torneos/${torneoId}/en-vivo`} className="" />

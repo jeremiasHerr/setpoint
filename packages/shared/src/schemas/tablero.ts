@@ -61,6 +61,8 @@ export type ZonaDelTablero = {
   partidos: PartidoDelTablero[];
 };
 
+export type ImportacionDelTablero = { id: number; fecha: string; archivo: string };
+
 export type Tablero = {
   torneoId: number;
   // "Primavera 2026 · Tercera"
@@ -76,6 +78,9 @@ export type Tablero = {
   completarCampeonato: boolean;
   // Rondas de cada cuadro, para nombrarlas ("semis"). Vacío antes de cerrar las zonas.
   rondas: Partial<Record<ClaveCuadro, number>>;
+  // La importación de la que salió el torneo (decisión 165): su fecha de confirmación, en ISO, y el
+  // archivo de sus zonas. null si no se importó o la importación ya se deshizo.
+  importacion: ImportacionDelTablero | null;
   // El plazo que corre: el de la fase de grupos, o el de la ronda de cuadro más atrasada.
   // null si no hay nada pendiente o el torneo no tiene plazo cargado.
   plazo: { fechaLimite: string; dias: number } | null;

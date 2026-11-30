@@ -310,7 +310,7 @@ Pantalla central durante el torneo, en `/torneos/:id/tablero`. Reemplaza el trab
 - **Zona por zona:** la matriz de resultados de una zona y su tabla, con la misma cuenta que las posiciones, y quién está clasificando a cada cuadro
 - Con todos los partidos de zona resueltos, **cerrar las zonas**, que arma los cuadros (§11)
 
-**En los cuadros**, el tablero muestra lo mismo por ronda de cada cuadro, sin la sección de zonas, y con las finales jugadas ofrece **cerrar el torneo** (§12, [decisión 061](decisiones/061-tablero-en-los-cuadros.md)).
+**En los cuadros**, el tablero muestra lo mismo por ronda de cada cuadro, sin la sección de zonas, y con las finales jugadas ofrece **cerrar el torneo** (§12, [decisión 061](decisiones/061-tablero-en-los-cuadros.md)). Si el torneo salió de una importación, debajo del título dice «Importado el 30/11 desde 11-zonas-tercera.pdf» y «Ver la importación» lleva a ella, para deshacerla ([decisión 165](decisiones/165-importar-un-torneo-en-curso.md)).
 
 | Endpoint | Qué hace |
 |---|---|
