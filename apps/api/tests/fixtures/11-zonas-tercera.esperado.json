@@ -1,0 +1,221 @@
+{
+  "tipo": "zonas",
+  "titulo": "TORNEO POLENTA VERANO 2026 - TERCERA",
+  "categoria": "Tercera",
+  "etapa": "Verano",
+  "anio": 2026,
+  "edicion": "Verano 2026",
+  "mejoresTerceros": true,
+  "mejoresCuartos": true,
+  "zonas": [
+    {
+      "letra": "A",
+      "estado": "segura",
+      "puestos": [
+        1,
+        3,
+        4,
+        2
+      ],
+      "jugadores": [
+        {
+          "nombre": "Matías",
+          "apellido": "Ibáñez"
+        },
+        {
+          "nombre": "Ignacio",
+          "apellido": "Peñalva"
+        },
+        {
+          "nombre": "Lautaro",
+          "apellido": "Quiroga"
+        },
+        {
+          "nombre": "Bruno",
+          "apellido": "Montenegro"
+        }
+      ],
+      "motivos": []
+    },
+    {
+      "letra": "B",
+      "estado": "segura",
+      "puestos": [
+        1,
+        4,
+        3,
+        2
+      ],
+      "jugadores": [
+        {
+          "nombre": "Facundo",
+          "apellido": "Villalba"
+        },
+        {
+          "nombre": "Tomás",
+          "apellido": "Castaño"
+        },
+        {
+          "nombre": "Emiliano",
+          "apellido": "Echeverría"
+        },
+        {
+          "nombre": "Gonzalo",
+          "apellido": "Lucero"
+        }
+      ],
+      "motivos": []
+    },
+    {
+      "letra": "C",
+      "estado": "segura",
+      "puestos": [
+        4,
+        1,
+        2,
+        3
+      ],
+      "jugadores": [
+        {
+          "nombre": "Santiago",
+          "apellido": "Barrionuevo"
+        },
+        {
+          "nombre": "Ezequiel",
+          "apellido": "Zabala"
+        },
+        {
+          "nombre": "Maximiliano",
+          "apellido": "Olmedo"
+        },
+        {
+          "nombre": "Agustín",
+          "apellido": "Cabrera"
+        }
+      ],
+      "motivos": []
+    },
+    {
+      "letra": "D",
+      "estado": "segura",
+      "puestos": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "jugadores": [
+        {
+          "nombre": "Joel",
+          "apellido": "Soria"
+        },
+        {
+          "nombre": "Ramiro",
+          "apellido": "Benítez"
+        },
+        {
+          "nombre": "Valentín",
+          "apellido": "Arriaga"
+        },
+        {
+          "nombre": "Nahuel",
+          "apellido": "Palacios"
+        }
+      ],
+      "motivos": []
+    },
+    {
+      "letra": "E",
+      "estado": "segura",
+      "puestos": [
+        1,
+        4,
+        2,
+        3
+      ],
+      "jugadores": [
+        {
+          "nombre": "Lisandro",
+          "apellido": "Ríos Pereyra"
+        },
+        {
+          "nombre": "Elías",
+          "apellido": "Figueroa"
+        },
+        {
+          "nombre": "Cristian",
+          "apellido": "Gallardo"
+        },
+        {
+          "nombre": "Alan",
+          "apellido": "Heredia"
+        }
+      ],
+      "motivos": []
+    },
+    {
+      "letra": "F",
+      "estado": "para_revisar",
+      "puestos": [
+        2,
+        4,
+        1,
+        3
+      ],
+      "jugadores": [
+        {
+          "nombre": "Franco",
+          "apellido": "Ledesma"
+        },
+        {
+          "nombre": "Mauro",
+          "apellido": "Maidana"
+        },
+        {
+          "nombre": "Rodrigo",
+          "apellido": "Navarrete"
+        },
+        {
+          "nombre": "Esteban",
+          "apellido": "Orellana"
+        }
+      ],
+      "motivos": [
+        "3:-:difSets",
+        "-:-:difSets"
+      ]
+    },
+    {
+      "letra": "G",
+      "estado": "para_revisar",
+      "puestos": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "jugadores": [
+        {
+          "nombre": "Hernán",
+          "apellido": "Pacheco"
+        },
+        {
+          "nombre": "Leandro",
+          "apellido": "Rinaldi"
+        },
+        {
+          "nombre": "Damián",
+          "apellido": "Roca Beltrán"
+        },
+        {
+          "nombre": "Ariel",
+          "apellido": "Tapia"
+        }
+      ],
+      "motivos": [
+        "1:-:partidosGanados",
+        "-:-:partidosGanados"
+      ]
+    }
+  ]
+}

@@ -49,13 +49,31 @@ export function conElResultado<P extends PartidoDeLaTabla>(partidos: P[], nuevo:
   return partidos.map((p) => (p.jugadorAId === nuevo.jugadorAId && p.jugadorBId === nuevo.jugadorBId ? nuevo : p));
 }
 
+// Un set terminado: a 6 con dos de diferencia, 7-5 o 7-6, o el super tie-break a 10.
+function setTerminado({ gamesA, gamesB, esSuperTieBreak }: SetDelPartido) {
+  const [mas, menos] = [Math.max(gamesA, gamesB), Math.min(gamesA, gamesB)];
+  if (esSuperTieBreak) return mas >= 10 && mas > menos;
+  return (mas === 6 && menos <= 4) || (mas === 7 && (menos === 5 || menos === 6));
+}
+
+// Un marcador que cierra el partido a favor de quien siguió: todos los sets terminados y él con más.
+function cierraElPartido(partido: PartidoDeLaTabla) {
+  if (partido.sets.length === 0 || !partido.sets.every(setTerminado)) return false;
+  const deA = partido.sets.filter((s) => s.gamesA > s.gamesB).length;
+  const deB = partido.sets.length - deA;
+  return partido.ganadorId === partido.jugadorAId ? deA > deB : deB > deA;
+}
+
 // El W.O. se computa 6-0 6-0 a favor del rival (02-dominio.md §8.5). No se guardan sets:
 // se arman acá a partir del estado y del ganador (decisión 016). El abandono cuenta igual
-// (decisión 059); si es de antes de esa decisión y guardó lo que se jugó, eso no cuenta.
+// (decisión 059). Un abandono importado se guarda completado como lo cuenta la planilla (decisión
+// 166) y se cuenta con esos sets, pero solo si cierran el partido: los abandonos cargados antes de la
+// 059 guardaron el marcador hasta el abandono ("6-3 2-1"), que nunca contó y no tiene que empezar a contar.
 function setsDelResultado(partido: PartidoDeLaTabla): SetDelPartido[] {
   // Doble W.O.: los dos pierden 0-6 0-6. Se suma aparte, porque un set siempre tiene un ganador.
   if (partido.estado === 'DOBLE_WALKOVER') return [];
   if (partido.estado !== 'WALKOVER' && partido.estado !== 'ABANDONO') return partido.sets;
+  if (partido.estado === 'ABANDONO' && cierraElPartido(partido)) return partido.sets;
   const ganaA = partido.ganadorId === partido.jugadorAId;
   const set = { gamesA: ganaA ? 6 : 0, gamesB: ganaA ? 0 : 6, esSuperTieBreak: false };
   return [set, set];

@@ -71,6 +71,25 @@ describe('estadisticasDeZona', () => {
     expect(deJugador(1, partidos)).toMatchObject({ partidosJugados: 1, partidosGanados: 0, setsGanados: 0, setsPerdidos: 2, gamesGanados: 0, gamesPerdidos: 12 });
   });
 
+  it('computa el abandono sin sets como un W.O., y con sets (de una importación) como un partido jugado (decisión 166)', () => {
+    const sinSets: PartidoDeLaTabla = { jugadorAId: 1, jugadorBId: 2, ganadorId: 2, estado: 'ABANDONO', sets: [] };
+    expect(deJugador(2, [sinSets])).toMatchObject({ partidosGanados: 1, setsGanados: 2, gamesGanados: 12, gamesPerdidos: 0 });
+
+    // "6/3 4/6 Wo" y siguió el 2: sus sets completados son 6/3 4/6 y un super tie-break 0-10.
+    const completado: PartidoDeLaTabla = { ...jugado(1, 2, '6-3 4-6 [0-10]'), estado: 'ABANDONO' };
+    expect(deJugador(2, [completado])).toMatchObject({ partidosGanados: 1, setsGanados: 2, setsPerdidos: 1, gamesGanados: 10, gamesPerdidos: 10 });
+    expect(deJugador(1, [completado])).toMatchObject({ partidosGanados: 0, setsGanados: 1, setsPerdidos: 2 });
+  });
+
+  it('un abandono de antes de la 059, con el marcador hasta el abandono, sigue contando como un W.O.', () => {
+    // "6-3 2-1" y siguió el 1: el segundo set no terminó, así que no cierra el partido.
+    const parcial: PartidoDeLaTabla = { ...jugado(1, 2, '6-3 2-1'), estado: 'ABANDONO' };
+    expect(deJugador(1, [parcial])).toMatchObject({ partidosGanados: 1, setsGanados: 2, setsPerdidos: 0, gamesGanados: 12, gamesPerdidos: 0 });
+    // Abandonó antes del super tie-break, con un set para cada uno: tampoco cierra.
+    const sinDefinir: PartidoDeLaTabla = { ...jugado(1, 2, '6-3 4-6'), estado: 'ABANDONO', ganadorId: 2 };
+    expect(deJugador(2, [sinDefinir])).toMatchObject({ setsGanados: 2, gamesGanados: 12, gamesPerdidos: 0 });
+  });
+
   it('computa el doble W.O. como 0-6 0-6 para los dos, sin partido ganado (decisión 135)', () => {
     const partidos: PartidoDeLaTabla[] = [{ jugadorAId: 1, jugadorBId: 2, ganadorId: null, estado: 'DOBLE_WALKOVER', sets: [] }];
     const perdioLosDosSets = { partidosJugados: 1, partidosGanados: 0, setsGanados: 0, setsPerdidos: 2, gamesGanados: 0, gamesPerdidos: 12 };

@@ -25,7 +25,7 @@ export class PdfSinTexto extends Error {
   }
 }
 
-async function trozosDelPdf(archivo: Buffer): Promise<Trozo[]> {
+export async function trozosDelPdf(archivo: Buffer): Promise<Trozo[]> {
   const pdf = await getDocumentProxy(new Uint8Array(archivo));
   const trozos: Trozo[] = [];
   try {
@@ -46,7 +46,7 @@ async function trozosDelPdf(archivo: Buffer): Promise<Trozo[]> {
 
 // Los renglones de arriba hacia abajo, página por página, cada uno con sus celdas de izquierda a
 // derecha.
-function renglones(trozos: Trozo[]): Trozo[][] {
+export function renglones(trozos: Trozo[]): Trozo[][] {
   const ordenados = [...trozos].sort((a, b) => a.pagina - b.pagina || b.y - a.y || a.x0 - b.x0);
   const lineas: Trozo[][] = [];
   for (const trozo of ordenados) {

@@ -4,6 +4,7 @@ export * from './schemas/jugador';
 export * from './schemas/torneo';
 export * from './schemas/torneo-publico';
 export * from './schemas/importacion';
+export * from './schemas/importacion-zonas';
 export * from './schemas/sorteo';
 export * from './schemas/posiciones';
 export * from './schemas/inscripciones';

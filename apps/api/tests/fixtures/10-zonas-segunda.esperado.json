@@ -1,0 +1,253 @@
+{
+  "tipo": "zonas",
+  "titulo": "TORNEO POLENTA VERANO 2026 - SEGUNDA",
+  "categoria": "Segunda",
+  "etapa": "Verano",
+  "anio": 2026,
+  "edicion": "Verano 2026",
+  "mejoresTerceros": false,
+  "mejoresCuartos": false,
+  "zonas": [
+    {
+      "letra": "A",
+      "estado": "segura",
+      "puestos": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "jugadores": [
+        {
+          "nombre": "Ignacio",
+          "apellido": "Ibáñez"
+        },
+        {
+          "nombre": "Lautaro",
+          "apellido": "Peñalva"
+        },
+        {
+          "nombre": "Bruno",
+          "apellido": "Quiroga"
+        },
+        {
+          "nombre": "Facundo",
+          "apellido": "Montenegro"
+        }
+      ],
+      "motivos": []
+    },
+    {
+      "letra": "B",
+      "estado": "segura",
+      "puestos": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "jugadores": [
+        {
+          "nombre": "Tomás",
+          "apellido": "Villalba"
+        },
+        {
+          "nombre": "Emiliano",
+          "apellido": "Castaño"
+        },
+        {
+          "nombre": "Gonzalo",
+          "apellido": "Echeverría"
+        },
+        {
+          "nombre": "Santiago",
+          "apellido": "Lucero"
+        }
+      ],
+      "motivos": []
+    },
+    {
+      "letra": "C",
+      "estado": "segura",
+      "puestos": [
+        4,
+        3,
+        2,
+        1
+      ],
+      "jugadores": [
+        {
+          "nombre": "Maximiliano",
+          "apellido": "Barrionuevo"
+        },
+        {
+          "nombre": "Agustín",
+          "apellido": "Zabala"
+        },
+        {
+          "nombre": "Joel",
+          "apellido": "Olmedo"
+        },
+        {
+          "nombre": "Ramiro",
+          "apellido": "Cabrera"
+        }
+      ],
+      "motivos": []
+    },
+    {
+      "letra": "D",
+      "estado": "para_revisar",
+      "puestos": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "jugadores": [
+        {
+          "nombre": "Valentín",
+          "apellido": "Soria"
+        },
+        {
+          "nombre": "Nahuel",
+          "apellido": "Benítez"
+        },
+        {
+          "nombre": "Lisandro",
+          "apellido": "Arriaga"
+        },
+        {
+          "nombre": "Elías",
+          "apellido": "Palacios"
+        }
+      ],
+      "motivos": [
+        "1:-:difSets",
+        "-:-:difSets"
+      ]
+    },
+    {
+      "letra": "E",
+      "estado": "segura",
+      "puestos": [
+        1,
+        3,
+        4,
+        2
+      ],
+      "jugadores": [
+        {
+          "nombre": "Cristian",
+          "apellido": "Ríos Pereyra"
+        },
+        {
+          "nombre": "Alan",
+          "apellido": "Figueroa"
+        },
+        {
+          "nombre": "Franco",
+          "apellido": "Gallardo"
+        },
+        {
+          "nombre": "Mauro",
+          "apellido": "Heredia"
+        }
+      ],
+      "motivos": []
+    },
+    {
+      "letra": "F",
+      "estado": "para_revisar",
+      "puestos": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "jugadores": [
+        {
+          "nombre": "Esteban",
+          "apellido": "Ledesma"
+        },
+        {
+          "nombre": "Hernán",
+          "apellido": "Maidana"
+        },
+        {
+          "nombre": "Damián",
+          "apellido": "Navarrete"
+        },
+        {
+          "nombre": "Néstor",
+          "apellido": "Orellana"
+        }
+      ],
+      "motivos": [
+        "2:-:puesto",
+        "3:-:puesto"
+      ]
+    },
+    {
+      "letra": "G",
+      "estado": "segura",
+      "puestos": [
+        1,
+        3,
+        4,
+        2
+      ],
+      "jugadores": [
+        {
+          "nombre": "Oscar",
+          "apellido": "Pacheco"
+        },
+        {
+          "nombre": "Patricio",
+          "apellido": "Rinaldi"
+        },
+        {
+          "nombre": "Sebastián",
+          "apellido": "Roca Beltrán"
+        },
+        {
+          "nombre": "Gerardo",
+          "apellido": "Tapia"
+        }
+      ],
+      "motivos": []
+    },
+    {
+      "letra": "H",
+      "estado": "para_revisar",
+      "puestos": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "jugadores": [
+        {
+          "nombre": "Ulises",
+          "apellido": "Urquiza"
+        },
+        {
+          "nombre": "Iván",
+          "apellido": "Vergara"
+        },
+        {
+          "nombre": "Cecilio",
+          "apellido": "Yáñez"
+        },
+        {
+          "nombre": "Teodoro",
+          "apellido": "Zárate"
+        }
+      ],
+      "motivos": [
+        "2:-:difGames",
+        "-:-:difGames"
+      ]
+    }
+  ]
+}
