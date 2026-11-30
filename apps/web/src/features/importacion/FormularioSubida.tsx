@@ -106,7 +106,8 @@ export function FormularioSubida({ categorias, enviando, error, alSubir }: Props
               </ul>
             )}
             <p id="importacion-ayuda" className="text-[13px] text-pizarra-500">
-              .xlsx, .xls, .csv o un PDF exportado de la planilla · hasta {ARCHIVOS_MAXIMOS} archivos de 2 MB
+              .xlsx, .xls, .csv o un PDF exportado de la planilla · hasta {ARCHIVOS_MAXIMOS} archivos de 2 MB. También podés subir el
+              PDF con las zonas de un torneo en curso: se crea el torneo con sus resultados.
             </p>
           </div>
         ) : (
