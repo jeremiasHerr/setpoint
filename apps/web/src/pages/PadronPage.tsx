@@ -134,8 +134,10 @@ function Padron({ sesion }: { sesion: Sesion }) {
           </p>
         </div>
         {!cargando && (
-          <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-2.5">
-            <Boton className="w-full whitespace-nowrap sm:w-auto" onClick={() => navegar('/padron/importar')}>
+          // Desde lg, los dos botones miden juntos lo mismo que el panel de abajo (340 px, la columna de
+          // la grilla): uno al lado del otro, del mismo ancho, alineados con sus bordes.
+          <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-2.5 lg:grid lg:w-[340px] lg:grid-cols-2 lg:gap-2">
+            <Boton className="w-full whitespace-nowrap sm:w-auto lg:w-full lg:px-3" onClick={() => navegar('/padron/importar')}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-[15px]" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
                 <path d="M7 10l5 5 5-5" />
@@ -143,7 +145,7 @@ function Padron({ sesion }: { sesion: Sesion }) {
               </svg>
               Importar planilla
             </Boton>
-            <Boton variante="organizador" className="w-full whitespace-nowrap sm:w-auto" onClick={agregarJugador}>
+            <Boton variante="organizador" className="w-full whitespace-nowrap sm:w-auto lg:w-full lg:px-3" onClick={agregarJugador}>
               <IconoMas className="size-[15px] stroke-[2.2]" />
               Agregar jugador
             </Boton>

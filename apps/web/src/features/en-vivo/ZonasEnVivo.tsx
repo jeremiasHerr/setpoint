@@ -85,11 +85,13 @@ function TablaDeZona({ zona, slug, vuelta, consuelo, usaRanking, mejores }: { zo
 // Los terceros (o el puesto que siga) de todas las zonas, en el orden en que se comparan para completar el
 // Campeonato (decisión 164): las mismas columnas que una zona, y los que entran, marcados como los
 // clasificados. Es la tabla que ya publica POLENTA como "Mejores terceros". Viene ordenada de la API.
+// Es una celda más de la grilla de las zonas, con su mismo ancho: ocupa el lugar que queda al lado de la
+// última zona. Si la fila es más alta, la nota de abajo queda al pie, alineada con las zonas de al lado.
 function TablaDeMejores({ mejores, slug, vuelta }: { mejores: MejoresDelPuestoSiguiente; slug: string; vuelta: VueltaDeLaFicha }) {
   const grilla = 'grid grid-cols-[minmax(0,1fr)_28px_40px_56px] items-center sm:grid-cols-[minmax(0,1fr)_36px_52px_64px]';
   const puesto = puestoSiguiente(mejores.puesto - 1);
   return (
-    <Tarjeta className="overflow-hidden md:max-w-[480px]">
+    <Tarjeta className="flex flex-col overflow-hidden">
       <div className="flex flex-col gap-0.5 border-b border-linea px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <h3 className="text-[17px] font-semibold tracking-[-0.02em]">Mejores {puesto.plural}</h3>
         <span className="text-xs text-pizarra-500">
@@ -132,7 +134,7 @@ function TablaDeMejores({ mejores, slug, vuelta }: { mejores: MejoresDelPuestoSi
         );
       })}
 
-      <div className="flex flex-col gap-1 bg-niebla px-4 py-3">
+      <div className="mt-auto flex flex-col gap-1 bg-niebla px-4 py-3">
         <p className="text-[13px] text-pizarra-500">
           Se comparan entre zonas con los resultados de ahora: puede cambiar hasta que terminen todas.
         </p>
@@ -196,7 +198,8 @@ function PartidoDeZona({ partido }: { partido: PartidoEnVivo }) {
   );
 }
 
-// Cuántas columnas lleva la grilla para que las filas queden parejas y ninguna zona quede sola.
+// Cuántas columnas lleva la grilla para que las filas queden parejas y ninguna zona quede sola. Cuenta
+// también la tabla de los mejores terceros, que es una celda más.
 // La tabla de una zona necesita unos 300 px, así que cuatro columnas solo entran desde 2xl (1536 px);
 // en xl (1280 px) cuatro zonas van de a dos. Con cantidad impar no hay dos columnas que cierren
 // la fila, y la última queda sola en media fila; solo en el ancho mayor se completa con tres o cuatro columnas.
@@ -244,7 +247,7 @@ export function ZonasEnVivo({ torneo, slug }: { torneo: TorneoEnVivo; slug: stri
         {primeros} a {NOMBRE_DEL_PRINCIPAL}
         {consuelo}.{torneo.hayCuadros && ' Las zonas ya terminaron: así quedaron.'}
       </p>
-      <div className={`grid gap-4 ${columnasParaZonas(torneo.zonas.length)}`}>
+      <div className={`grid gap-4 ${columnasParaZonas(torneo.zonas.length + (torneo.mejoresDelPuestoSiguiente ? 1 : 0))}`}>
         {torneo.zonas.map((zona) => (
           <TablaDeZona
             key={zona.grupo}
@@ -256,10 +259,8 @@ export function ZonasEnVivo({ torneo, slug }: { torneo: TorneoEnVivo; slug: stri
             mejores={{ entran, clasificanPorGrupo: torneo.clasificanPorGrupo }}
           />
         ))}
+        {torneo.mejoresDelPuestoSiguiente && <TablaDeMejores mejores={torneo.mejoresDelPuestoSiguiente} slug={slug} vuelta={vuelta} />}
       </div>
-      {torneo.mejoresDelPuestoSiguiente && (
-        <TablaDeMejores mejores={torneo.mejoresDelPuestoSiguiente} slug={slug} vuelta={vuelta} />
-      )}
     </section>
   );
 }
