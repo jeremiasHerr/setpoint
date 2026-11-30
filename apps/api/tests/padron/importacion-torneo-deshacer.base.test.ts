@@ -23,7 +23,7 @@ describe.skipIf(!process.env.DATABASE_URL)('deshacer la importación de un torne
     () => false,
   );
   const it = conectada ? base : base.skip;
-  const { confirmarImportacion, deshacerImportacion } = await import('../../src/modules/padron/importacion/importaciones.service');
+  const { confirmarImportacion, deshacerImportacion, listarImportaciones, obtenerImportacion, simularDeshacer } = await import('../../src/modules/padron/importacion/importaciones.service');
 
   const marca = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
   let admin: number;
@@ -149,5 +149,68 @@ describe.skipIf(!process.env.DATABASE_URL)('deshacer la importación de un torne
     const resultado = await deshacerImportacion(slug, admin, id);
 
     expect(resultado.torneosQueQuedan).toMatchObject([{ id: torneo.id, motivo: 'ya tiene pagos reales' }]);
+  });
+
+  it('la simulación dice lo mismo que deshacer, sin escribir nada: con un torneo sin actividad', async () => {
+    const { slug, organizacionId, id } = await importada('simula-sin');
+
+    const simulado = await simularDeshacer(slug, admin, id);
+
+    expect(await prisma.torneo.count({ where: { organizacionId } })).toBe(1);
+    expect(await prisma.jugador.count({ where: { organizacionId } })).toBe(28);
+    expect((await prisma.importacionPadron.findUniqueOrThrow({ where: { id } })).deshechaEn).toBeNull();
+    expect(await deshacerImportacion(slug, admin, id)).toEqual(simulado);
+    expect(simulado.torneosBorrados).toHaveLength(1);
+    expect(simulado.jugadoresBorrados).toBe(27);
+  });
+
+  it('la simulación dice lo mismo que deshacer, con un torneo con actividad', async () => {
+    const { slug, id, torneo } = await importada('simula-con');
+    await prisma.torneo.update({ where: { id: torneo.id }, data: { gruposCerrados: true } });
+
+    const simulado = await simularDeshacer(slug, admin, id);
+
+    expect(simulado.torneosQueQuedan).toMatchObject([{ id: torneo.id, motivo: 'ya se cerraron las zonas' }]);
+    expect(await deshacerImportacion(slug, admin, id)).toEqual(simulado);
+  });
+
+  it('no se simula deshacer lo que ya se deshizo', async () => {
+    const { slug, id } = await importada('simula-deshecha');
+    await deshacerImportacion(slug, admin, id);
+
+    await expect(simularDeshacer(slug, admin, id)).rejects.toMatchObject({ codigo: 'IMPORTACION_NO_APLICADA' });
+  });
+
+  it('el torneo creado trae sus cifras', async () => {
+    const { slug, id, torneo } = await importada('cifras');
+
+    const [creado] = (await obtenerImportacion(slug, admin, id)).torneosCreados;
+
+    const resueltos = await prisma.partido.count({ where: { torneoId: torneo.id, estado: { in: ['JUGADA', 'WALKOVER', 'ABANDONO', 'DOBLE_WALKOVER'] } } });
+    const abiertos = await prisma.partido.findMany({ where: { torneoId: torneo.id, estado: { notIn: ['JUGADA', 'WALKOVER', 'ABANDONO', 'DOBLE_WALKOVER', 'CANCELADA'] } } });
+    expect(creado).toMatchObject({ id: torneo.id, nombre: 'Verano 2026', categoria: 'Tercera', inscriptos: 28, jugadoresNuevos: 27 });
+    expect(creado.conResultado).toBe(resueltos);
+    expect(creado.conResultado).toBeGreaterThan(0);
+    expect(creado.paraJugar).toBe(abiertos.length);
+    const limite = abiertos.map((p) => p.fechaLimite?.getTime() ?? 0).sort((a, b) => b - a)[0];
+    expect(creado.fechaLimite).toBe(limite ? new Date(limite).toISOString() : null);
+  });
+
+  it('el historial trae las importaciones de la organización, de la más nueva a la más vieja, y no las de otra', async () => {
+    const primera = await importada('historial-a');
+    const segunda = await importada('historial-b');
+    await deshacerImportacion(segunda.slug, admin, segunda.id);
+    // La segunda organización no ve las de la primera.
+    const { id: otraId } = await prisma.importacionPadron.create({
+      data: { organizacionId: segunda.organizacionId, archivoNombre: 'Ranking.xlsx', estado: 'ERROR' },
+    });
+
+    const historial = await listarImportaciones(segunda.slug, admin);
+
+    expect(historial.map((i) => i.id)).toEqual([otraId, segunda.id]);
+    expect(historial[0]).toMatchObject({ estado: 'con_error', archivoNombre: 'Ranking.xlsx', jugadores: 0, torneos: 0 });
+    expect(historial[1]).toMatchObject({ estado: 'deshecha', jugadores: 0, torneos: 0, movimientos: 0 });
+    const delPrimera = await listarImportaciones(primera.slug, admin);
+    expect(delPrimera).toMatchObject([{ id: primera.id, estado: 'confirmada', jugadores: 27, torneos: 1, archivoNombre: 'Zonas Verano 2026.pdf' }]);
   });
 });

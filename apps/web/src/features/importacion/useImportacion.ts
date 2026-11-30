@@ -6,11 +6,31 @@ import {
   descartarImportacion,
   deshacerImportacion,
   leerHojaSalteada,
+  listarImportaciones,
   obtenerImportacion,
+  simularDeshacer,
   subirPlanilla,
 } from './api';
 
 const clave = (slug: string, id: number | null) => ['importacion', slug, id];
+
+// Las últimas importaciones, para la sección de Jugadores. Se vuelve a pedir al volver: lo que se hace en
+// la pantalla de importar cambia la lista.
+export function useHistorialDeImportaciones(slug: string) {
+  return useQuery({ queryKey: ['importaciones', slug], queryFn: () => listarImportaciones(slug), retry: false });
+}
+
+// Lo que borraría deshacer: se pide al abrir el aviso, y no se guarda, porque lo que pasó desde entonces
+// cambia la respuesta.
+export function useSimulacionDeDeshacer(slug: string, id: number, abierta: boolean) {
+  return useQuery({
+    queryKey: [...clave(slug, id), 'deshacer'],
+    queryFn: () => simularDeshacer(slug, id),
+    enabled: abierta,
+    gcTime: 0,
+    retry: false,
+  });
+}
 
 export function useImportacion(slug: string, id: number | null) {
   return useQuery({

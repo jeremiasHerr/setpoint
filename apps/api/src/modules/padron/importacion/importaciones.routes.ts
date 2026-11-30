@@ -16,7 +16,9 @@ import {
   descartarImportacion,
   deshacerImportacion,
   leerHojaSalteada,
+  listarImportaciones,
   obtenerImportacion,
+  simularDeshacer,
 } from './importaciones.service';
 
 const TAMANIO_MAXIMO = 2 * 1024 * 1024;
@@ -103,6 +105,12 @@ importacionesRouter.post(
   },
 );
 
+// Las últimas importaciones, para volver a una desde Jugadores (decisión 171).
+importacionesRouter.get('/', async (req, res) => {
+  const { slug } = req.params as { slug: string };
+  res.json(await listarImportaciones(slug, res.locals.usuarioId));
+});
+
 importacionesRouter.get('/:id', async (req, res) => {
   const { slug, id } = req.params as { slug: string; id: string };
   res.json(await obtenerImportacion(slug, res.locals.usuarioId, Number(id)));
@@ -122,6 +130,12 @@ importacionesRouter.post('/:id/confirmar', validar(confirmarImportacionSchema), 
 importacionesRouter.post('/:id/descartar', async (req, res) => {
   const { slug, id } = req.params as { slug: string; id: string };
   res.json(await descartarImportacion(slug, res.locals.usuarioId, Number(id)));
+});
+
+// Lo que haría deshacer, sin hacerlo (decisión 171).
+importacionesRouter.get('/:id/deshacer', async (req, res) => {
+  const { slug, id } = req.params as { slug: string; id: string };
+  res.json(await simularDeshacer(slug, res.locals.usuarioId, Number(id)));
 });
 
 importacionesRouter.post('/:id/deshacer', async (req, res) => {

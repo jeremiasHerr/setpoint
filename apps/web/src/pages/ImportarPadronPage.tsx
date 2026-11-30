@@ -12,12 +12,12 @@ import { nombreCuadroConsuelo } from '@setpoint/shared';
 import { Fragment, useMemo, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Aviso, MensajeError } from '../components/Aviso';
-import { Boton } from '../components/Boton';
+import { Boton, BotonLink } from '../components/Boton';
 import { Campo } from '../components/Campo';
 import { EncabezadoOrganizador } from '../components/EncabezadoOrganizador';
 import { Migas } from '../components/Migas';
 import { Esqueleto } from '../components/Esqueleto';
-import { Numero } from '../components/Numero';
+import { ConCifras, Numero } from '../components/Numero';
 import { Tarjeta } from '../components/Tarjeta';
 import { leerSesion, type Sesion } from '../features/auth/sesion';
 import { useCerrarSesion } from '../features/auth/useCerrarSesion';
@@ -44,7 +44,9 @@ import {
   type EleccionDeTorneo,
   type EleccionesDeTorneos,
 } from '../features/importacion/decisiones';
+import { BotonCopiarLink } from '../features/inicio/BotonCopiarLink';
 import { DeshacerImportacion } from '../features/importacion/DeshacerImportacion';
+import { fechaLimite } from '../features/importacion/historial';
 import { EstadoProcesando } from '../features/importacion/EstadoProcesando';
 import { COLUMNAS, FilaImportacion, SOLO_COMPU } from '../features/importacion/FilaImportacion';
 import { FormularioSubida, type Subida } from '../features/importacion/FormularioSubida';
@@ -719,6 +721,19 @@ function loQueDecidiste({ creados, vinculados, excluidos }: ResultadoConfirmacio
   ));
 }
 
+// Lo que quedó adentro de un torneo creado: "28 inscriptos · 39 resultados · 3 partidos para jugar hasta
+// el 14/12 · 25 jugadores nuevos". Sin partidos para jugar, esa parte no va; sin jugadores nuevos, tampoco.
+function cifrasDelTorneo(t: Importacion['torneosCreados'][number]) {
+  const partes = [
+    `${t.inscriptos} ${t.inscriptos === 1 ? 'inscripto' : 'inscriptos'}`,
+    `${t.conResultado} ${t.conResultado === 1 ? 'resultado' : 'resultados'}`,
+    t.paraJugar > 0 &&
+      `${t.paraJugar} ${t.paraJugar === 1 ? 'partido' : 'partidos'} para jugar${t.fechaLimite ? ` hasta el ${fechaLimite(t.fechaLimite)}` : ''}`,
+    t.jugadoresNuevos > 0 && `${t.jugadoresNuevos} ${t.jugadoresNuevos === 1 ? 'jugador nuevo' : 'jugadores nuevos'}`,
+  ];
+  return partes.filter((parte) => parte !== false).join(' · ');
+}
+
 // Cómo terminó: confirmada, deshecha, descartada o con error. Si terminó en error, el motivo.
 function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtro }: PropsFinal) {
   const descartar = useDescartarImportacion(slug, importacion.id);
@@ -760,15 +775,23 @@ function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtr
             )}
           </div>
           {creados.length > 0 && (
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-3">
               {creados.map((t) => (
-                <li key={t.id}>
-                  <Link
-                    to={`/torneos/${t.id}/tablero`}
-                    className="rounded-control text-[15px] font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
-                  >
-                    Abrir el tablero de {t.nombre} · {t.categoria}
-                  </Link>
+                <li key={t.id} className="flex flex-col gap-3 rounded-tarjeta border border-linea p-4">
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-[15px] font-semibold">
+                      <ConCifras>{`${t.nombre} · ${t.categoria}`}</ConCifras>
+                    </h3>
+                    <p className="text-sm leading-normal text-pizarra-500">
+                      <ConCifras>{cifrasDelTorneo(t)}</ConCifras>
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    <BotonLink to={`/torneos/${t.id}/tablero`} variante="principal">
+                      Abrir el tablero
+                    </BotonLink>
+                    <BotonCopiarLink ruta={`/torneos/${t.id}/en-vivo`} texto="Copiar el link del torneo en vivo" className="" />
+                  </div>
                 </li>
               ))}
             </ul>

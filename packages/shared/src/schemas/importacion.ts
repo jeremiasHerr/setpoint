@@ -92,6 +92,19 @@ export type HojaImportada = {
   conteos: ConteosImportacion;
 };
 
+export type TorneoCreado = {
+  id: number;
+  nombre: string;
+  categoria: string;
+  inscriptos: number;
+  conResultado: number;
+  // Los partidos que quedan por jugar, y hasta cuándo: la fecha límite más lejana, o null si no queda ninguno.
+  paraJugar: number;
+  fechaLimite: string | null;
+  // Los jugadores que dio de alta esta importación y están inscriptos en el torneo.
+  jugadoresNuevos: number;
+};
+
 export type Importacion = {
   id: number;
   // El del archivo, o "3 archivos".
@@ -109,8 +122,9 @@ export type Importacion = {
   // Las hojas de zonas de un torneo en curso, aparte de las de ranking: no tienen filas que revisar, y
   // al confirmar crean el torneo con sus partidos.
   torneos: TorneoDetectado[];
-  // Los torneos que creó esta importación, para abrir su tablero.
-  torneosCreados: { id: number; nombre: string; categoria: string }[];
+  // Los torneos que creó esta importación, con lo que quedó adentro (decisión 171): para el final y para
+  // abrir su tablero.
+  torneosCreados: TorneoCreado[];
   // La suma de las hojas leídas.
   conteos: ConteosImportacion;
   // Por excepción (decisión 118): las filas que se importan solas y las que van a revisión.
@@ -141,4 +155,17 @@ export type ResultadoDeshacer = {
   torneosQueQuedan: (TorneoDeshecho & { motivo: string })[];
   jugadoresBorrados: number;
   jugadoresQueQuedan: number;
+};
+
+// Una fila del historial de importaciones de Jugadores (decisión 171): qué creó, lo que todavía existe, y
+// en qué quedó.
+export type EstadoDelHistorial = 'en_revision' | 'aplicada' | 'confirmada' | 'deshecha' | 'descartada' | 'con_error';
+export type ImportacionDelHistorial = {
+  id: number;
+  creadoEn: string;
+  archivoNombre: string;
+  estado: EstadoDelHistorial;
+  jugadores: number;
+  movimientos: number;
+  torneos: number;
 };

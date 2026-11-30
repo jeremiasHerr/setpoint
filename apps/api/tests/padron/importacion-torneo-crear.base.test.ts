@@ -172,7 +172,7 @@ describe.skipIf(!process.env.DATABASE_URL)('crear el torneo en curso al confirma
     // La importación queda confirmada y dice qué creó.
     const vista = await obtenerImportacion(slug, admin, id);
     expect(vista.estado).toBe('CONFIRMADO');
-    expect(vista.torneosCreados).toEqual([{ id: torneo.id, nombre: 'Verano 2026', categoria: 'Tercera' }]);
+    expect(vista.torneosCreados).toMatchObject([{ id: torneo.id, nombre: 'Verano 2026', categoria: 'Tercera' }]);
     expect((await prisma.hojaImportacion.findUniqueOrThrow({ where: { id: hoja } })).estado).toBe('CONFIRMADO');
   });
 
