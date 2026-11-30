@@ -91,7 +91,7 @@ export function marcadorDelLado(partido: PartidoDelCuadro, lado: Lado, abierta: 
   if (!tieneResultado(partido)) return '—';
   const esGanador = partido.ganadorId === (lado === 'A' ? partido.jugadorA : partido.jugadorB)?.jugadorId;
   if (partido.estado === 'walkover') return esGanador ? 'W.O.' : '';
-  // Desde la decisión 059 el abandono no tiene sets; uno de antes puede traer lo que se jugó.
+  // Desde la decisión 059 el abandono no tiene sets; uno importado trae los completados (166).
   if (partido.estado === 'abandono' && (!abierta || partido.sets.length === 0)) return esGanador ? 'ab.' : '';
 
   const propios = (set: PartidoDelCuadro['sets'][number]) => (lado === 'A' ? set.gamesA : set.gamesB);
