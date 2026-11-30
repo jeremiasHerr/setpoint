@@ -97,6 +97,15 @@ export function InicioConTorneos({ torneos, slug, primerosPasos }: Props) {
           cantidad={enJuego.length}
           ayuda="Del sorteo al cierre"
           vacia="Cuando confirmes un sorteo, el torneo pasa acá."
+          pie={
+            <Link
+              to="/padron/importar?para=torneo"
+              className="flex min-h-[72px] items-center justify-center gap-2 rounded-tarjeta border-[1.5px] border-dashed border-pizarra-400 text-sm font-medium text-white hover:border-white"
+            >
+              <IconoMas className="size-[13px] stroke-[2.4]" />
+              Importar un torneo que ya empezó
+            </Link>
+          }
         >
           {enJuego.map((torneo) => (
             <TarjetaTorneoEnJuego key={torneo.id} torneo={torneo} />
