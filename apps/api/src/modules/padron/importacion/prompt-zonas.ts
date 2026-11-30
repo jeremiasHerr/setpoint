@@ -2,7 +2,9 @@ import { celdasNumeradas, type Grilla } from './leer-grilla-zonas';
 
 // zonas-v1: la planilla de zonas de un torneo en curso. Un prompt aparte del ranking: lee otra cosa y
 // devuelve otra forma.
-export const VERSION_PROMPT_ZONAS = 'zonas-v1';
+// zonas-v2: un 6/0 6/0 sin "Wo" es un partido jugado. Con la v1, Haiku leía algunos como W.O. y
+// mandaba a revisión zonas que no tenían nada (eval del 29-11: 3 de 15 de más).
+export const VERSION_PROMPT_ZONAS = 'zonas-v2';
 
 export const INSTRUCCIONES_ZONAS = `Leés la planilla de zonas de un torneo de tenis amateur: una grilla por zona, donde cada jugador juega contra todos los demás.
 
@@ -18,6 +20,7 @@ Reglas:
   - "walkover": la celda dice "Wo" y el marcador es 6/0 6/0 o 0/6 0/6: alguien no se presentó.
   - "abandono": la celda dice "Wo", "(g)" o "(P)" y el marcador es otro: alguien dejó el partido empezado.
   - Una celda sin marca puede ser el lado de quien perdió un partido que la otra celda marca como Wo: es "jugado".
+  - El tipo sale solo del texto de esa celda. Sin "Wo", "(g)" ni "(P)" escritos en ella, es "jugado", aunque el marcador sea 6/0 6/0: un 6-0 6-0 también se juega.
 - "ganador": 'fila' si ganó el jugador de la fila, 'columna' si ganó el de la columna.
   - En un partido jugado gana quien ganó dos sets.
   - "(g)" marca a quien ganó el partido, y "(P)" a quien lo perdió.
