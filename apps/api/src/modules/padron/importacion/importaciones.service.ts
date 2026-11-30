@@ -12,6 +12,7 @@ import type {
   ResultadoDeshacer,
   TorneoDetectado,
 } from '@setpoint/shared';
+import { puntosVigentes } from '../../ranking/ranking';
 import { reservarUsoIA, registrarTokensIA } from '../../../lib/limite-ia';
 import { DEL_PADRON, DEL_PADRON_ACTIVOS } from '../../../lib/padron';
 import { organizacionAdministrada } from '../../../lib/permisos';
@@ -146,7 +147,7 @@ async function loQueSeCrea(organizacionId: number, hojas: HojaLeida[]): Promise<
 // las zonas que coincide con ellos se vincula cuando se confirma.
 type ContextoDeTorneos = {
   padron: PersonaDelPadron[];
-  torneos: { edicion: string; categoria: string }[];
+  torneos: { id: number; edicion: string; categoria: string }[];
 };
 
 // Cómo se ve un torneo detectado antes de crearlo: si se puede, con qué valores, qué partidos quedan
@@ -154,7 +155,9 @@ type ContextoDeTorneos = {
 function detallarTorneo(torneo: TorneoLeido, archivoNombre: string, error: string | null, { padron, torneos }: ContextoDeTorneos) {
   const edicion = edicionDelTorneo(torneo, archivoNombre);
   const categoria = torneo.categoria?.trim().toLowerCase() ?? null;
-  const yaExiste = categoria !== null && torneos.some((t) => t.edicion.toLowerCase() === edicion.toLowerCase() && t.categoria.toLowerCase() === categoria);
+  // Los que ya hay con esa edición, en cualquier categoría: con la categoría elegida a mano también chocan.
+  const yaExisten = torneos.filter((t) => t.edicion.toLowerCase() === edicion.toLowerCase()).map((t) => ({ categoria: t.categoria, id: t.id }));
+  const yaExiste = categoria !== null && yaExisten.some((t) => t.categoria.toLowerCase() === categoria);
   const impedimento = error
     ? 'No se pudo leer la planilla'
     : yaExiste
@@ -172,7 +175,7 @@ function detallarTorneo(torneo: TorneoLeido, archivoNombre: string, error: strin
       if (e.tipo === 'vincular') jugadoresDelTorneo.vinculados++;
       else if (e.tipo === 'crear') jugadoresDelTorneo.nuevos++;
       else {
-        const candidatos = e.candidatos.filter((c) => c.id > 0);
+        const candidatos = e.candidatos.filter((c) => c.id > 0).map((c) => ({ ...c, ultimoTorneo: null, puntos: null }));
         jugadoresDelTorneo.aRevisar.push({ clave: claveDeJugador(z, f), enLaPlanilla: jugador.enLaPlanilla, zona: letraDe(z), motivo: e.motivo, candidatos });
       }
     }),
@@ -180,10 +183,14 @@ function detallarTorneo(torneo: TorneoLeido, archivoNombre: string, error: strin
 
   return {
     yaExiste,
+    yaExisten,
     impedimento,
     porDefecto: valoresPorDefecto(torneo),
     partidosSinResultado: {
       sinJugar: partidos.filter((p) => p.sinJugar).length,
+      noSeJugaron: partidos
+        .filter((p) => p.sinJugar)
+        .map((p) => ({ zona: letraDe(p.zona), jugadores: [nombreDe(p.zona, p.i), nombreDe(p.zona, p.j)] as [string, string], motivo: p.motivo! })),
       noSePudieron: partidos
         .filter((p) => p.resultado === null && !p.sinJugar)
         .map((p) => ({ zona: letraDe(p.zona), jugadores: [nombreDe(p.zona, p.i), nombreDe(p.zona, p.j)] as [string, string], motivo: p.motivo! })),
@@ -204,7 +211,7 @@ async function torneosDetectados(organizacionId: number, hojas: HojaLeida[]): Pr
       where: { organizacionId, ...DEL_PADRON_ACTIVOS },
       select: { id: true, nombre: true, apellido: true, categoria: { select: { nombre: true } } },
     }),
-    prisma.torneo.findMany({ where: { organizacionId }, select: { edicion: true, nombre: true, categoria: { select: { nombre: true } } } }),
+    prisma.torneo.findMany({ where: { organizacionId }, select: { id: true, edicion: true, nombre: true, categoria: { select: { nombre: true } } } }),
     prisma.categoria.findMany({ where: { organizacionId }, select: { id: true, nombre: true } }),
   ]);
   const nombreDeCategoria = new Map(todasLasCategorias.map((c) => [c.id, c.nombre]));
@@ -221,12 +228,12 @@ async function torneosDetectados(organizacionId: number, hojas: HojaLeida[]): Pr
   );
   const contexto: ContextoDeTorneos = {
     padron: [...jugadores.map((j) => ({ id: j.id, nombre: j.nombre, apellido: j.apellido, categoria: j.categoria?.nombre ?? null })), ...porCrear],
-    torneos: torneosDelCircuito.map((t) => ({ edicion: t.edicion ?? t.nombre, categoria: t.categoria.nombre })),
+    torneos: torneosDelCircuito.map((t) => ({ id: t.id, edicion: t.edicion ?? t.nombre, categoria: t.categoria.nombre })),
   };
 
   const existe = (nombres: { nombre: string }[], buscado: string | null | undefined) =>
     buscado ? nombres.some((n) => n.nombre.toLowerCase() === buscado.trim().toLowerCase()) : false;
-  return deZonas.map(({ id, archivoNombre, estado, resumen }) => {
+  const detectados = deZonas.map(({ id, archivoNombre, estado, resumen }): TorneoDetectado => {
     const torneo = resumen.torneo ?? { ...torneoSinZonas, titulo: '' };
     const error = resumen.error ?? null;
     return {
@@ -240,6 +247,54 @@ async function torneosDetectados(organizacionId: number, hojas: HojaLeida[]): Pr
       ...detallarTorneo(torneo, archivoNombre, error, contexto),
     };
   });
+  return conDatosDeLosCandidatos(organizacionId, detectados);
+}
+
+// A cada candidato de los jugadores a revisar, lo que ayuda a distinguirlo de otro parecido: el último
+// torneo donde tuvo una inscripción paga y, si el circuito lleva ranking, sus puntos vigentes en su
+// categoría (la misma cuenta del ranking). Una consulta por cada cosa, no una por candidato.
+async function conDatosDeLosCandidatos(organizacionId: number, torneos: TorneoDetectado[]): Promise<TorneoDetectado[]> {
+  const ids = [...new Set(torneos.flatMap((t) => t.jugadoresDelTorneo.aRevisar.flatMap((j) => j.candidatos.map((c) => c.id))))];
+  if (ids.length === 0) return torneos;
+
+  const [organizacion, inscripciones, jugadores] = await Promise.all([
+    prisma.organizacion.findUniqueOrThrow({ where: { id: organizacionId }, select: { usaRanking: true } }),
+    prisma.inscripcion.findMany({
+      where: { jugadorId: { in: ids }, estado: 'PAGADA', torneo: { organizacionId } },
+      orderBy: [{ creadoEn: 'desc' }, { id: 'desc' }],
+      select: { jugadorId: true, torneo: { select: { nombre: true } } },
+    }),
+    prisma.jugador.findMany({ where: { id: { in: ids }, organizacionId }, select: { id: true, categoriaId: true } }),
+  ]);
+  const ultimo = new Map<number, string>();
+  for (const i of inscripciones) if (!ultimo.has(i.jugadorId)) ultimo.set(i.jugadorId, i.torneo.nombre);
+
+  // Los movimientos de cada jugador, solo los de su categoría: cada una tiene su ranking.
+  const categoriaDe = new Map(jugadores.map((j) => [j.id, j.categoriaId]));
+  const puntos = new Map<number, number>();
+  if (organizacion.usaRanking) {
+    const movimientos = await prisma.movimientoRanking.findMany({
+      where: { organizacionId, jugadorId: { in: ids } },
+      select: { id: true, jugadorId: true, categoriaId: true, etapaId: true, puntos: true, fecha: true },
+    });
+    const porCategoria = new Map<number, typeof movimientos>();
+    for (const m of movimientos) {
+      if (m.categoriaId !== categoriaDe.get(m.jugadorId)) continue;
+      porCategoria.set(m.categoriaId, [...(porCategoria.get(m.categoriaId) ?? []), m]);
+    }
+    for (const delaCategoria of porCategoria.values()) for (const [id, p] of puntosVigentes(delaCategoria)) puntos.set(id, p);
+  }
+
+  return torneos.map((t) => ({
+    ...t,
+    jugadoresDelTorneo: {
+      ...t.jugadoresDelTorneo,
+      aRevisar: t.jugadoresDelTorneo.aRevisar.map((j) => ({
+        ...j,
+        candidatos: j.candidatos.map((c) => ({ ...c, ultimoTorneo: ultimo.get(c.id) ?? null, puntos: organizacion.usaRanking ? (puntos.get(c.id) ?? 0) : null })),
+      })),
+    },
+  }));
 }
 
 // Una planilla de zonas que no se pudo leer: sin zonas, con el motivo en la hoja.
@@ -778,6 +833,7 @@ async function aplicarEnUnaTransaccion(
       'categoria',
       organizacionId,
       sinRepetir([...categoriaDe.values(), ...delTorneo.flatMap((h) => h.resumen.torneo?.categoria ?? [])]),
+      // Una categoría que eligió la organización ya está en el circuito: no se crea (decisión 170).
     );
     const etapaIds = await asegurarEnElCircuito(
       tx,

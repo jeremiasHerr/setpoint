@@ -65,6 +65,17 @@ export type CeldaLeida = z.infer<typeof celdaLeidaSchema>;
 export type JugadorLeido = z.infer<typeof jugadorLeidoSchema>;
 export type RespuestaZonas = z.infer<typeof respuestaZonasSchema>;
 
+// Cómo se llama la edición: la que detectó la IA o, si la planilla no la dice, el torneo del calendario
+// y el año, o el título.
+export function edicionDelTorneo(
+  torneo: { edicion: string | null; etapa: string | null; anio: number | null; titulo: string },
+  archivoNombre: string,
+) {
+  if (torneo.edicion) return torneo.edicion;
+  if (torneo.etapa && torneo.anio) return `${torneo.etapa} ${torneo.anio}`;
+  return torneo.titulo || archivoNombre.replace(/\.[^.]+$/, '');
+}
+
 // --- Lo que elige la organización al confirmar, por torneo detectado ---
 
 const entero = (min: number, max: number) =>
@@ -81,6 +92,10 @@ export const configDelTorneoSchema = z.object({
   tieneComplementaria: z.boolean().optional(),
   completarCampeonato: z.boolean().optional(),
   zonasHasta: z.iso.date('Fecha inválida').nullable().optional(),
+  // Solo si la planilla no los dice (decisión 170): la categoría del circuito, y el torneo del calendario
+  // o null si no es de ninguno. Lo que la planilla sí dice no se cambia.
+  categoria: z.string().trim().min(1).max(80).nullable().optional(),
+  etapa: z.string().trim().min(1).max(80).nullable().optional(),
   plazoPorRondaDias: entero(1, 30).optional(),
   plazoGruposDias: entero(1, 90).optional(),
   jugadores: z.record(z.string(), eleccionDeJugadorSchema).default({}),
@@ -99,6 +114,10 @@ export type ValoresDelTorneo = {
   tieneComplementaria: boolean;
   completarCampeonato: boolean;
   zonasHasta: string | null;
+  // La categoría y el torneo del calendario que se eligieron a mano porque la planilla no los dice (decisión
+  // 170). null vale lo que dice la planilla.
+  categoria: string | null;
+  etapa: string | null;
   plazoPorRondaDias: number;
   plazoGruposDias: number;
 };
@@ -113,7 +132,16 @@ export type PartidoSinResultado = {
   motivo: string;
 };
 
-export type CandidatoDeJugador = { id: number; nombre: string; apellido: string; categoria: string | null };
+export type CandidatoDeJugador = {
+  id: number;
+  nombre: string;
+  apellido: string;
+  categoria: string | null;
+  // El nombre del último torneo en el que tuvo una inscripción paga, para distinguir a dos parecidos.
+  ultimoTorneo: string | null;
+  // Sus puntos en el ranking vigente de su categoría. null si la organización no usa ranking.
+  puntos: number | null;
+};
 
 // Un jugador de las zonas que no se pudo emparejar solo con el padrón: hay que elegir a quién
 // corresponde, o que es nuevo. `clave` es la que va en `ConfigDelTorneo.jugadores`.
@@ -208,11 +236,19 @@ export type TorneoDetectado = {
   // Lo que sigue sale de la base y de lo que se va a crear: no se guarda en la hoja.
   // Si ya hay un torneo con esa edición y esa categoría. Confirmar no lo crea.
   yaExiste: boolean;
+  // Los torneos que ya existen con esa edición, en cualquier categoría: la web sabe si el que se crea
+  // chocaría también cuando la categoría se elige a mano (decisión 170).
+  yaExisten: { categoria: string; id: number }[];
   // Por qué no se puede crear, si no se puede (incluye `yaExiste`). null si se puede.
   impedimento: string | null;
   porDefecto: ValoresDelTorneo;
   // Los partidos que se crean sin resultado: los que no se jugaron y los que no se pudieron cargar.
-  partidosSinResultado: { sinJugar: number; noSePudieron: PartidoSinResultado[] };
+  partidosSinResultado: {
+    sinJugar: number;
+    // Los mismos que cuenta `sinJugar`, uno por uno y con su zona, para mostrarlos en la zona (decisión 170).
+    noSeJugaron: PartidoSinResultado[];
+    noSePudieron: PartidoSinResultado[];
+  };
   // Cómo se emparejan los jugadores de las zonas con el padrón.
   jugadoresDelTorneo: { vinculados: number; nuevos: number; aRevisar: JugadorARevisar[] };
 };

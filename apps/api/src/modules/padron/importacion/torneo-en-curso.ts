@@ -4,6 +4,7 @@
 import { EstadoPartido, EstadoTorneo, FasePartido, TerceroSet } from '@prisma/client';
 import {
   coincideConElNombre,
+  edicionDelTorneo,
   entranAlCampeonatoPorElPuestoSiguiente,
   letrasDeZonas,
   type ConfigDelTorneo,
@@ -207,6 +208,8 @@ export function valoresPorDefecto(torneo: Pick<TorneoDetectado, 'zonas' | 'mejor
     tieneComplementaria: true,
     completarCampeonato: torneo.mejoresTerceros && entranAlCampeonatoPorElPuestoSiguiente(tamanosDe(torneo), clasificanPorGrupo, true) > 0,
     zonasHasta: null,
+    categoria: null,
+    etapa: null,
     plazoPorRondaDias: 7,
     plazoGruposDias: 21,
   };
@@ -220,24 +223,21 @@ export function resolverValores(porDefecto: ValoresDelTorneo, config: Partial<Co
     tieneComplementaria: config?.tieneComplementaria ?? porDefecto.tieneComplementaria,
     completarCampeonato: config?.completarCampeonato ?? porDefecto.completarCampeonato,
     zonasHasta: config?.zonasHasta ?? null,
+    categoria: config?.categoria ?? null,
+    etapa: config?.etapa ?? null,
     plazoPorRondaDias: config?.plazoPorRondaDias ?? porDefecto.plazoPorRondaDias,
     plazoGruposDias: config?.plazoGruposDias ?? porDefecto.plazoGruposDias,
   };
 }
 
-// Cómo se llama la edición: la que detectó la IA o, si la planilla no la dice, el torneo del calendario
-// y el año, o el título.
-export function edicionDelTorneo(torneo: Pick<TorneoDetectado, 'edicion' | 'etapa' | 'anio' | 'titulo'>, archivoNombre: string) {
-  if (torneo.edicion) return torneo.edicion;
-  if (torneo.etapa && torneo.anio) return `${torneo.etapa} ${torneo.anio}`;
-  return torneo.titulo || archivoNombre.replace(/\.[^.]+$/, '');
-}
+// Cómo se llama la edición: la cuenta es la misma que hace la web (está en packages/shared).
+export { edicionDelTorneo };
 
 // Lo que impide crear el torneo, de lo que se sabe de la planilla; null si se puede. Que ya exista se
 // dice aparte, porque confirmar lo saltea sin frenar al resto.
-export function impedimentoDelTorneo(torneo: Pick<TorneoDetectado, 'categoria' | 'zonas'>, error: string | null): string | null {
+// Que la planilla no diga la categoría no impide: la organización la elige (decisión 170).
+export function impedimentoDelTorneo(torneo: Pick<TorneoDetectado, 'zonas'>, error: string | null): string | null {
   if (error) return 'No se pudo leer la planilla';
-  if (!torneo.categoria) return 'La planilla no dice la categoría';
   if (torneo.zonas.length === 0) return 'La planilla no tiene zonas';
   if (torneo.zonas.length > 32) return 'Son más de 32 zonas';
   const chicas = torneo.zonas.filter((z) => z.jugadores.length < 3 || z.jugadores.length > 4);

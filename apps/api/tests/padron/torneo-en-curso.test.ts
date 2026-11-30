@@ -236,6 +236,8 @@ describe('valores del torneo', () => {
       clasificanPorGrupo: 2,
       tieneComplementaria: true,
       completarCampeonato: true,
+      categoria: null,
+      etapa: null,
       zonasHasta: null,
       plazoPorRondaDias: 7,
       plazoGruposDias: 21,
@@ -272,8 +274,7 @@ describe('valores del torneo', () => {
     const torneo = await torneoDelFixture('11-zonas-tercera.pdf');
     expect(impedimentoDelTorneo(torneo, null)).toBeNull();
     expect(impedimentoDelTorneo(torneo, 'no se pudo leer')).toBe('No se pudo leer la planilla');
-    expect(impedimentoDelTorneo({ ...torneo, categoria: null }, null)).toBe('La planilla no dice la categoría');
-    expect(impedimentoDelTorneo({ ...torneo, zonas: [] }, null)).toBe('La planilla no tiene zonas');
+        expect(impedimentoDelTorneo({ ...torneo, zonas: [] }, null)).toBe('La planilla no tiene zonas');
     const chica = structuredClone(torneo);
     chica.zonas[0].jugadores.pop();
     chica.zonas[0].jugadores.pop();

@@ -1,4 +1,15 @@
-import type { ConfigDeTorneos, DecisionImportacion, FilaPropuesta, HojaImportada, Importacion, TorneoDetectado, ValoresDelTorneo } from '@setpoint/shared';
+import {
+  calcularFormato,
+  edicionDelTorneo,
+  type ConfigDeTorneos,
+  type DecisionImportacion,
+  type FilaPropuesta,
+  type HojaImportada,
+  type Importacion,
+  type TorneoDetectado,
+  type ValoresDelTorneo,
+} from '@setpoint/shared';
+import { hoy } from '../torneos/texto';
 
 // Por hoja y fila: cada hoja del lote tiene sus filas (decisión 012).
 export type Decisiones = Record<string, DecisionImportacion>;
@@ -83,8 +94,17 @@ export function casillerosLeidos(propuesta: FilaPropuesta[]) {
 export type EleccionDeTorneo = ValoresDelTorneo & { jugadores: Record<string, 'nuevo' | number> };
 export type EleccionesDeTorneos = Record<number, EleccionDeTorneo>;
 
-// Se puede crear si se leyó, y no hay nada que lo impida (incluye que ya exista).
-export const sePuedeCrearTorneo = (t: TorneoDetectado) => t.estado === 'PROCESADO' && t.error === null && t.impedimento === null;
+// El torneo que ya existe con esta edición y la categoría elegida (o la que dice la planilla), si hay uno:
+// no se crea otro encima (decisión 170).
+export function torneoQueYaExiste(t: TorneoDetectado, e?: Pick<EleccionDeTorneo, 'categoria'>) {
+  const categoria = (e?.categoria ?? t.categoria)?.trim().toLowerCase();
+  return categoria ? (t.yaExisten.find((x) => x.categoria.toLowerCase() === categoria) ?? null) : null;
+}
+
+// Se puede crear si se leyó, no hay nada que lo impida y no existe ya. Que ya exista no es un impedimento
+// de la planilla sino de lo elegido: la categoría se puede cambiar.
+export const sePuedeCrearTorneo = (t: TorneoDetectado, e?: Pick<EleccionDeTorneo, 'categoria'>) =>
+  t.estado === 'PROCESADO' && t.error === null && (t.impedimento === null || t.yaExiste) && torneoQueYaExiste(t, e) === null;
 
 export const eleccionInicial = (t: TorneoDetectado): EleccionDeTorneo => ({
   ...t.porDefecto,
@@ -99,29 +119,79 @@ export const eleccionDe = (t: TorneoDetectado, elecciones: EleccionesDeTorneos) 
 
 // Los torneos que se van a crear con lo que se eligió.
 export const torneosACrear = (importacion: Importacion, elecciones: EleccionesDeTorneos) =>
-  importacion.torneos.filter((t) => sePuedeCrearTorneo(t) && eleccionDe(t, elecciones).crear);
+  importacion.torneos.filter((t) => sePuedeCrearTorneo(t, eleccionDe(t, elecciones)) && eleccionDe(t, elecciones).crear);
 
-// Qué falta elegir para poder crear los torneos, o null si no falta nada.
-export function loQueFaltaDeLosTorneos(importacion: Importacion, elecciones: EleccionesDeTorneos) {
-  for (const t of torneosACrear(importacion, elecciones)) {
-    const e = eleccionDe(t, elecciones);
-    const sinElegir = t.jugadoresDelTorneo.aRevisar.filter((j) => e.jugadores[j.clave] === undefined);
-    if (sinElegir.length > 0) {
-      return sinElegir.length === 1
-        ? `Falta elegir quién es ${sinElegir[0].enLaPlanilla}`
-        : `Falta elegir quiénes son ${sinElegir.length} jugadores`;
-    }
-    if (partidosParaJugar(t) > 0 && !e.zonasHasta) return 'Falta elegir hasta cuándo se juegan las zonas';
+// Del circuito, lo que hace falta para elegir la categoría y el torneo del calendario de un torneo importado.
+export type CircuitoDelTorneo = { categorias: string[]; etapas: string[]; usaRanking: boolean; puntosCampeon: number };
+
+// Lo que falta elegir de un torneo para poder crearlo, de a una cosa. `texto` es lo que dice la caja
+// «Antes de crearlo», `pie` lo que dice el pie de la página, y `campo` el id del campo al que lleva.
+export type LoQueFalta = { texto: string; pie: string; campo: string };
+
+export function faltaDelTorneo(t: TorneoDetectado, e: EleccionDeTorneo): LoQueFalta[] {
+  const falta: LoQueFalta[] = [];
+  const id = `torneo-${t.hojaId}`;
+
+  if (!t.categoria && !e.categoria) falta.push({ texto: 'Elegí la categoría', pie: 'Falta elegir la categoría', campo: `${id}-categoria` });
+
+  const sinElegir = t.jugadoresDelTorneo.aRevisar.filter((j) => e.jugadores[j.clave] === undefined);
+  if (sinElegir.length > 0) {
+    const otros = sinElegir.length - 1;
+    falta.push({
+      texto: `Elegí quién es ${sinElegir[0].enLaPlanilla}${otros > 0 ? `, y ${otros} más` : ''}`,
+      pie: sinElegir.length === 1 ? `Falta elegir quién es ${sinElegir[0].enLaPlanilla}` : `Falta elegir quiénes son ${sinElegir.length} jugadores`,
+      campo: `${id}-jugador-${sinElegir[0].clave}`,
+    });
   }
-  return null;
+
+  if (partidosParaJugar(t) > 0 && (!e.zonasHasta || e.zonasHasta < hoy())) {
+    falta.push({
+      texto: e.zonasHasta ? 'Elegí una fecha de hoy en adelante para las zonas' : 'Elegí hasta cuándo se juegan las zonas',
+      pie: e.zonasHasta ? 'Falta elegir una fecha de hoy en adelante para las zonas' : 'Falta elegir hasta cuándo se juegan las zonas',
+      campo: `${id}-hasta`,
+    });
+  }
+  return falta;
 }
+
+// Todo lo que falta para crear los torneos que se van a crear, torneo por torneo. Vacía si no falta nada.
+export const loQueFaltaDeLosTorneos = (importacion: Importacion, elecciones: EleccionesDeTorneos): LoQueFalta[] =>
+  torneosACrear(importacion, elecciones).flatMap((t) => faltaDelTorneo(t, eleccionDe(t, elecciones)));
+
+// Suma días a 'AAAA-MM-DD' en UTC, para que no se corra por zona horaria.
+function sumarDias(dia: string, dias: number) {
+  const fecha = new Date(`${dia}T00:00:00.000Z`);
+  fecha.setUTCDate(fecha.getUTCDate() + dias);
+  return fecha.toISOString().slice(0, 10);
+}
+
+// El día que arrancaron las zonas: el plazo cuenta hacia atrás desde «Las zonas se juegan hasta». null sin esa fecha.
+export const inicioDeLasZonas = (e: Pick<EleccionDeTorneo, 'zonasHasta' | 'plazoGruposDias'>) =>
+  e.zonasHasta ? sumarDias(e.zonasHasta, -(e.plazoGruposDias - 1)) : null;
+
+// Cómo queda el torneo con lo elegido: la misma cuenta de Nuevo torneo. Las zonas terminan el día de
+// «Las zonas se juegan hasta», y de ahí cuentan los cuadros.
+export const formatoDelTorneo = (t: TorneoDetectado, e: EleccionDeTorneo) =>
+  calcularFormato({
+    cantidadGrupos: t.zonas.length,
+    clasificanPorGrupo: e.clasificanPorGrupo,
+    tieneComplementaria: e.tieneComplementaria,
+    completarCampeonato: e.completarCampeonato,
+    plazoGruposDias: e.plazoGruposDias,
+    plazoPorRondaDias: e.plazoPorRondaDias,
+    fechaInicio: inicioDeLasZonas(e),
+  });
+
+// "Verano 2026 · Tercera", como se va a llamar el torneo.
+export const nombreDelTorneo = (t: TorneoDetectado, categoria: string | null) =>
+  [edicionDelTorneo(t, t.archivoNombre), categoria].filter(Boolean).join(' · ');
 
 // Lo que viaja a la API, por id de hoja.
 export function aConfigDeTorneos(importacion: Importacion, elecciones: EleccionesDeTorneos): ConfigDeTorneos {
   return Object.fromEntries(
     importacion.torneos.map((t) => {
       const e = eleccionDe(t, elecciones);
-      return [String(t.hojaId), { ...e, crear: e.crear && sePuedeCrearTorneo(t) }];
+      return [String(t.hojaId), { ...e, crear: e.crear && sePuedeCrearTorneo(t, e) }];
     }),
   );
 }
