@@ -81,6 +81,15 @@ describe('estadisticasDeZona', () => {
     expect(deJugador(1, [completado])).toMatchObject({ partidosGanados: 0, setsGanados: 1, setsPerdidos: 2 });
   });
 
+  it('un abandono de antes de la 059, con el marcador hasta el abandono, sigue contando como un W.O.', () => {
+    // "6-3 2-1" y siguió el 1: el segundo set no terminó, así que no cierra el partido.
+    const parcial: PartidoDeLaTabla = { ...jugado(1, 2, '6-3 2-1'), estado: 'ABANDONO' };
+    expect(deJugador(1, [parcial])).toMatchObject({ partidosGanados: 1, setsGanados: 2, setsPerdidos: 0, gamesGanados: 12, gamesPerdidos: 0 });
+    // Abandonó antes del super tie-break, con un set para cada uno: tampoco cierra.
+    const sinDefinir: PartidoDeLaTabla = { ...jugado(1, 2, '6-3 4-6'), estado: 'ABANDONO', ganadorId: 2 };
+    expect(deJugador(2, [sinDefinir])).toMatchObject({ setsGanados: 2, gamesGanados: 12, gamesPerdidos: 0 });
+  });
+
   it('computa el doble W.O. como 0-6 0-6 para los dos, sin partido ganado (decisión 135)', () => {
     const partidos: PartidoDeLaTabla[] = [{ jugadorAId: 1, jugadorBId: 2, ganadorId: null, estado: 'DOBLE_WALKOVER', sets: [] }];
     const perdioLosDosSets = { partidosJugados: 1, partidosGanados: 0, setsGanados: 0, setsPerdidos: 2, gamesGanados: 0, gamesPerdidos: 12 };
