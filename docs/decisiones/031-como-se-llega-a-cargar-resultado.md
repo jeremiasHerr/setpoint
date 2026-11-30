@@ -1,6 +1,6 @@
 # 031 — Cargar resultado se abre desde el Sorteo de zonas y el partido se elige adentro
 
-**Estado:** aceptada — 16 de octubre de 2026. La entrada desde el Sorteo está reemplazada por la [decisión 063](063-entrada-al-tablero.md): ahora se entra desde el tablero. La elección del partido está reemplazada por la [decisión 070](070-elegir-el-partido-desde-el-cuadro.md). La ruta sigue igual.
+**Estado:** aceptada — 16 de octubre de 2026. La entrada desde el Sorteo está reemplazada por la [decisión 063](063-entrada-al-tablero.md): ahora se entra desde el tablero. La elección del partido está reemplazada por la [decisión 070](070-elegir-el-partido-desde-el-cuadro.md). La ruta sigue igual. Reemplazada en parte por la [decisión 172](172-la-carga-se-abre-junto-al-partido.md): sin partido en la ruta ya no se abre el primero sin resultado, no se abre nada.
 
 ## Contexto
 

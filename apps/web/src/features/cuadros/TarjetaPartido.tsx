@@ -1,7 +1,7 @@
 import type { JugadorDelCuadro, PartidoDelCuadro } from '@setpoint/shared';
 import { useState } from 'react';
-import { ConCifras } from '../../components/Numero';
-import { cuandoSeJuega, marcadorDelLado, tieneResultado, type Destacado } from './cuadro';
+import { ConCifras, Numero } from '../../components/Numero';
+import { cuandoSeJuega, gamesPorSet, marcadorDelLado, tieneResultado, type Destacado } from './cuadro';
 
 // Para elegir un partido desde el cuadro (Cargar resultado): tocarlo lo elige en vez de abrirlo.
 export type Eleccion = {
@@ -38,6 +38,7 @@ export function TarjetaPartido({ partido, destacado, eleccion, completo = false,
   return (
     <button
       type="button"
+      data-partido={partido.id}
       aria-expanded={eleccion || completo ? undefined : abierta}
       aria-current={elegido ? 'true' : undefined}
       disabled={eleccion !== undefined && sinJugadores}
@@ -90,6 +91,7 @@ function Fila({ partido, lado, abierta, destacado, completo }: PropsFila) {
   const jugado = tieneResultado(partido);
   const gano = jugado && jugador !== null && partido.ganadorId === jugador.jugadorId;
   const perdio = jugado && !gano;
+  const porSet = abierta ? gamesPorSet(partido, lado) : null;
 
   const fondo = gano ? 'bg-lona-fondo' : '';
   const separador = lado === 'B' ? 'border-t border-linea-suave' : '';
@@ -103,7 +105,18 @@ function Fila({ partido, lado, abierta, destacado, completo }: PropsFila) {
       >
         {jugador ? (completo ? `${jugador.nombre} ${jugador.apellido}` : jugador.apellido) : 'a definir'}
       </span>
-      <ConCifras className={`shrink-0 text-xs ${gano ? 'font-semibold' : 'text-pizarra-450'}`}>{marcadorDelLado(partido, lado, abierta)}</ConCifras>
+      {porSet ? (
+        // Cada set en su celda de ancho fijo: así el 8 de "6 3 8" queda arriba del 10 de "2 6 10".
+        <span className={`flex shrink-0 gap-1.5 text-xs ${gano ? 'font-semibold' : 'text-pizarra-450'}`}>
+          {porSet.map((games, i) => (
+            <Numero key={i} className="w-[2ch] text-right">
+              {games}
+            </Numero>
+          ))}
+        </span>
+      ) : (
+        <ConCifras className={`shrink-0 text-xs ${gano ? 'font-semibold' : 'text-pizarra-450'}`}>{marcadorDelLado(partido, lado, abierta)}</ConCifras>
+      )}
     </span>
   );
 }

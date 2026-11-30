@@ -88,6 +88,13 @@ type Lado = 'A' | 'B';
 
 // Lo que va a la derecha de cada jugador en la tarjeta. En el cuadro, los sets ganados (design.md
 // §8); abierta, los games de cada set. Un W.O. y un abandono lo dicen del lado del ganador.
+// Los games de cada set de un lado, para mostrarlos en columnas que se alinean con las del rival.
+// null si el partido no tiene sets: sin resultado, W.O. o abandono sin sets (decisión 059).
+export function gamesPorSet(partido: PartidoDelCuadro, lado: Lado): number[] | null {
+  if (!tieneResultado(partido) || partido.estado === 'walkover' || partido.sets.length === 0) return null;
+  return partido.sets.map((set) => (lado === 'A' ? set.gamesA : set.gamesB));
+}
+
 export function marcadorDelLado(partido: PartidoDelCuadro, lado: Lado, abierta: boolean): string {
   if (!tieneResultado(partido)) return '—';
   const esGanador = partido.ganadorId === (lado === 'A' ? partido.jugadorA : partido.jugadorB)?.jugadorId;

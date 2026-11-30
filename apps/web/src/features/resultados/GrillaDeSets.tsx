@@ -40,11 +40,10 @@ export function GrillaDeSets({ sistema, nombres, sets: escritos, problemas, gana
   const sets = bloqueada ? columnas.map(() => VACIO) : escritos;
   const conTieBreak = columnas.map((columna, i) => llevaTieBreak(sets[i], columna, sistema));
   const filaDeMensajes = conTieBreak.some(Boolean) ? 5 : 4;
-  // En el celular el nombre se lleva lo que sobra y no hay columna final para los mensajes, que igual
-  // van de su columna al final. Los casilleros son angostos para que entre el apellido: siguen
-  // teniendo 56 de alto. En escritorio, la última columna flexible les deja lugar a los mensajes.
-  const escritorio = ['minmax(0,200px)', ...columnas.map((c) => (c.esSuperTieBreak ? '118px' : '84px')), 'minmax(0,1fr)'].join(' ');
-  const celular = ['minmax(0,1fr)', ...columnas.map((c) => (c.esSuperTieBreak ? '64px' : '52px'))].join(' ');
+  // Va en el panel junto al partido o en su modal (decisión 172): el nombre se lleva lo que sobra y
+  // los casilleros son angostos. En el celular, un poco más, para que entre el apellido.
+  const columnasDeLaFila = ['minmax(0,1fr)', ...columnas.map((c) => (c.esSuperTieBreak ? '92px' : '60px'))].join(' ');
+  const columnasDelCelular = ['minmax(0,1fr)', ...columnas.map((c) => (c.esSuperTieBreak ? '92px' : '52px'))].join(' ');
 
   // Cada mensaje va debajo de su set, en una fila propia: desde esa columna hasta el final.
   const mensajes = columnas.flatMap((_, i) =>
@@ -57,8 +56,8 @@ export function GrillaDeSets({ sistema, nombres, sets: escritos, problemas, gana
 
   return (
     <div
-      className="grid items-center gap-x-1.5 gap-y-2.5 grid-cols-(--celular) sm:gap-x-3.5 sm:grid-cols-(--escritorio)"
-      style={{ '--celular': celular, '--escritorio': escritorio } as CSSProperties}
+      className="grid grid-cols-(--celular) items-center gap-x-2 gap-y-2.5 sm:grid-cols-(--columnas)"
+      style={{ '--columnas': columnasDeLaFila, '--celular': columnasDelCelular } as CSSProperties}
     >
       {nombres.map((nombre, j) => {
         const lado = j === 0 ? 'A' : 'B';
@@ -66,7 +65,7 @@ export function GrillaDeSets({ sistema, nombres, sets: escritos, problemas, gana
         return (
           <div key={lado} className="flex min-w-0 items-center gap-2.5" style={{ gridColumn: 1, gridRow: j + 2 }}>
             <span className={`size-[7px] shrink-0 rounded-full ${ganador === lado ? 'bg-lona-texto' : 'bg-linea'}`} />
-            <span className={`truncate text-[15px] sm:text-lg ${perdio ? 'font-medium text-pizarra-700' : 'font-semibold'}`}>{nombre}</span>
+            <span className={`truncate text-[15px] ${perdio ? 'font-medium text-pizarra-700' : 'font-semibold'}`}>{nombre}</span>
           </div>
         );
       })}
@@ -84,7 +83,7 @@ export function GrillaDeSets({ sistema, nombres, sets: escritos, problemas, gana
         const campo = (gridRow: number) => ({ gridColumn: i + 2, gridRow });
         return (
           <Fragment key={i}>
-            <span className="text-center text-[12.5px] font-medium leading-[13px] text-noche" style={campo(1)}>
+            <span className="whitespace-nowrap text-center text-[12.5px] font-medium leading-[13px] text-noche" style={campo(1)}>
               {columna.rotulo}
             </span>
             {(['gamesA', 'gamesB'] as const).map((games, j) => (
@@ -96,7 +95,7 @@ export function GrillaDeSets({ sistema, nombres, sets: escritos, problemas, gana
                 value={set[games]}
                 disabled={bloqueada}
                 alCambiar={(valor) => alCambiar(i, games, valor)}
-                className="h-14 w-full rounded-control text-[19px] sm:text-[22px]"
+                className="h-[52px] w-full rounded-control text-[20px]"
                 style={campo(j + 2)}
               />
             ))}
@@ -104,14 +103,14 @@ export function GrillaDeSets({ sistema, nombres, sets: escritos, problemas, gana
               <div className="flex items-center justify-between" style={campo(4)}>
                 {(['tieBreakA', 'tieBreakB'] as const).map((puntos, j) => (
                   <Fragment key={puntos}>
-                    {j === 1 && <span className="text-xs text-pizarra-450 sm:text-base">-</span>}
+                    {j === 1 && <span className="text-xs text-pizarra-450">-</span>}
                     <CampoNumerico
                       aria-label={`Tie-break del ${columna.rotulo}, ${nombres[j]}`}
                       aria-invalid={problemas.tieBreaks[i] !== null}
                       aria-describedby={describe(`problema-tie-break-${i}`)}
                       value={set[puntos]}
                       alCambiar={(valor) => alCambiar(i, puntos, valor)}
-                      className="h-10 w-6 rounded-lg text-[13px] sm:w-[37px] sm:text-[15px]"
+                      className="h-10 w-6 rounded-lg text-[13px]"
                     />
                   </Fragment>
                 ))}
