@@ -26,7 +26,7 @@ Con la 059 en la importación, la Dif SET y la Dif game de esas filas no coincid
 
 Opción A.
 
-- **En la cuenta:** un partido `ABANDONO` **con sets guardados** se cuenta con esos sets y su ganador, igual que uno jugado. Un `ABANDONO` **sin sets** sigue como en la 059: 6-0 6-0, que es lo que guardan *Cargar resultado* y la app. Esos dos no cambian.
+- **En la cuenta:** un partido `ABANDONO` **con sets que cierran el partido** (todos terminados y el que siguió con más) se cuenta con esos sets y su ganador, igual que uno jugado. Cualquier otro `ABANDONO` sigue como en la 059: 6-0 6-0. Eso incluye el que no tiene sets, que es lo que guardan *Cargar resultado* y la app, y el de antes de la 059, que guardó el marcador hasta el abandono («6-3 2-1») y nunca contó: tampoco empieza a contar ahora.
 - **En la importación**, la auditoría decide para cada cruce con abandono cómo se guarda:
   - Si la forma «completar» explica la fila de alguno de los dos jugadores (la Dif SET y la Dif game juntas), el partido se guarda como `ABANDONO` **con los sets completados**. Así la cuenta del sistema da lo mismo que la planilla.
   - Cómo se completa: el set sin terminar, a favor de quien siguió, a 6 contra los games del otro (7-5 o 7-6 si el otro tenía 5 o 6); si después quedan un set para cada uno, se agrega el super tie-break 10-0 para quien siguió; si el abandono fue en el primer set, se agrega un segundo set 6-0 para quien siguió.
@@ -48,4 +48,4 @@ Opción A.
 - **Conviven dos reglas.** El mismo abandono cuenta distinto si se importó que si se cargó a mano.
 - **La ficha muestra el marcador completado**, no el que había cuando se abandonó: «6/3 2/0 Wo» figura como 6-3 6-0.
 - **Si la planilla contó solo lo jugado**, eso no se puede guardar como sets, y el abandono queda como W.O. con aviso.
-- **Los abandonos de antes de la 059 que traen sets** (ver la 059) ahora también cuentan con esos sets en las tablas, porque la regla es «con sets, se cuenta con sets».
+- **La regla mira el marcador, no de dónde vino.** Un abandono cargado de otra forma con un marcador que cierra el partido también contaría con sus sets. Hoy no hay cómo cargarlo: *Cargar resultado* y la app guardan el abandono sin sets.
