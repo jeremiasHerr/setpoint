@@ -44,3 +44,9 @@ const hora = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digi
 export function elDiaYHora(fechaHora: string) {
   return `${elDiaCorto(fechaHora)} · ${hora.format(new Date(fechaHora))}`;
 }
+
+// '2026-12-21' -> '21/12', para las fechas de un cronograma en una línea.
+export function diaYMes(dia: string) {
+  const [, mes, numero] = dia.split('-').map(Number);
+  return `${numero}/${mes}`;
+}

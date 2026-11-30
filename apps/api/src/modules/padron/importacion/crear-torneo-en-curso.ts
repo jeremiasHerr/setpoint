@@ -53,20 +53,26 @@ export async function crearTorneoEnCurso(
   const prefijo = `torneos.${hojaId}`;
   const edicion = edicionDelTorneo(torneo, archivoNombre);
 
-  const categoria = torneo.categoria
-    ? await tx.categoria.findFirst({
-        where: { organizacionId, activa: true, suelta: false, nombre: { equals: torneo.categoria.trim(), mode: 'insensitive' } },
-        select: { id: true, nombre: true },
-      })
-    : null;
+  // La que dice la planilla, o la que eligió la organización cuando no la dice (decisión 170).
+  const elegidaAMano = !torneo.categoria && !!config?.categoria;
+  const nombreDeCategoria = (torneo.categoria ?? config?.categoria)?.trim() || null;
+  const nombreDeEtapa = (torneo.etapa ?? config?.etapa)?.trim() || null;
+  if (!nombreDeCategoria) throw new ErrorHttp(400, 'DATOS_INVALIDOS', { [`${prefijo}.categoria`]: 'Elegí la categoría' });
+  const categoria = await tx.categoria.findFirst({
+    where: { organizacionId, activa: true, suelta: false, nombre: { equals: nombreDeCategoria, mode: 'insensitive' } },
+    select: { id: true, nombre: true },
+  });
   if (categoria) {
     const existente = await tx.torneo.findFirst({
       where: { organizacionId, categoriaId: categoria.id, edicion: { equals: edicion, mode: 'insensitive' } },
       select: { id: true },
     });
-    if (existente) return null;
+    // Si la planilla trae la categoría, confirmar lo deja afuera sin frenar al resto. Si la eligió la
+    // organización a mano, pidió crear algo que ya existe: es un error.
+    if (existente && !elegidaAMano) return null;
+    if (existente) throw new ErrorHttp(409, 'TORNEO_NO_SE_PUEDE_CREAR', { [prefijo]: `Ya existe ${edicion} · ${categoria.nombre}` });
   }
-  const impedimento = impedimentoDelTorneo(torneo, null) ?? (categoria ? null : 'La categoría de la planilla no está en el circuito');
+  const impedimento = impedimentoDelTorneo(torneo, null) ?? (categoria ? null : 'La categoría no está en el circuito');
   if (impedimento || !categoria) throw new ErrorHttp(409, 'TORNEO_NO_SE_PUEDE_CREAR', { [prefijo]: impedimento ?? 'No se puede crear el torneo' });
 
   const valores = resolverValores(valoresPorDefecto(torneo), config);
@@ -146,7 +152,7 @@ export async function crearTorneoEnCurso(
   const datos = convocatoriaSchema.safeParse({
     nombre: edicion,
     suelto: false,
-    etapa: organizacion.usaRanking ? torneo.etapa : null,
+    etapa: organizacion.usaRanking ? nombreDeEtapa : null,
     categorias: [{ categoria: categoria.nombre, cupo: Math.max(todos.length, 2) }],
     cantidadGrupos: torneo.zonas.length,
     clasificanPorGrupo: valores.clasificanPorGrupo,

@@ -39,6 +39,7 @@ import {
   soloZonas,
   textoDeArchivoRepetido,
   torneosACrear,
+  type CircuitoDelTorneo,
   type Decisiones,
   type EleccionDeTorneo,
   type EleccionesDeTorneos,
@@ -142,6 +143,12 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   const torneos: PropsTorneos = {
     elecciones,
     nombreConsuelo: nombreCuadroConsuelo(circuito.data?.nombreCuadroConsuelo),
+    circuito: {
+      categorias: circuito.data?.categorias ?? [],
+      etapas: circuito.data?.etapas ?? [],
+      usaRanking: circuito.data?.usaRanking ?? false,
+      puntosCampeon: circuito.data?.puntos.campeon ?? 0,
+    },
     alCambiar: (torneo, cambio) => setElecciones((e) => ({ ...e, [torneo.hojaId]: { ...eleccionDe(torneo, e), ...cambio } })),
   };
 
@@ -341,8 +348,12 @@ type PropsTorneos = {
   elecciones: EleccionesDeTorneos;
   // Cómo llama el circuito a su cuadro consuelo.
   nombreConsuelo: string;
+  circuito: CircuitoDelTorneo;
   alCambiar: (torneo: DatosDelTorneo, cambio: Partial<EleccionDeTorneo>) => void;
 };
+
+// Lo primero que falta para crear los torneos, para el pie: el resto está en la caja de cada torneo.
+const primeraFalta = (importacion: Importacion, elecciones: EleccionesDeTorneos) => loQueFaltaDeLosTorneos(importacion, elecciones)[0]?.pie ?? null;
 
 // "el torneo" o "los 2 torneos".
 const losTorneos = (n: number) => (n === 1 ? 'el torneo' : `los ${n} torneos`);
@@ -359,6 +370,7 @@ function TorneosEnJuego({ importacion, torneos }: { importacion: Importacion; to
           torneo={t}
           eleccion={eleccionDe(t, torneos.elecciones)}
           nombreConsuelo={torneos.nombreConsuelo}
+          circuito={torneos.circuito}
           alCambiar={(cambio) => torneos.alCambiar(t, cambio)}
         />
       ))}
@@ -373,7 +385,7 @@ function SoloTorneos({ slug, importacion, torneos, alDescartar, alConfirmar }: P
   const descartar = useDescartarImportacion(slug, importacion.id);
   const confirmar = useConfirmarImportacion(slug, importacion.id);
   const aCrear = torneosACrear(importacion, torneos.elecciones);
-  const falta = loQueFaltaDeLosTorneos(importacion, torneos.elecciones);
+  const falta = primeraFalta(importacion, torneos.elecciones);
   const enviando = descartar.isPending || confirmar.isPending;
 
   return (
@@ -435,7 +447,7 @@ function AntesDeImportar({ slug, importacion, torneos, alDescartar }: PropsAntes
   const creaAlgo = crea.categorias.length > 0 || crea.etapas.length > 0;
   // Los torneos se crean con la última tanda: si quedan jugadores por revisar, cuando se confirmen.
   const creaLosTorneos = aCrear.length > 0 && conteos.aRevisar === 0;
-  const faltaDelTorneo = creaLosTorneos ? loQueFaltaDeLosTorneos(importacion, torneos.elecciones) : null;
+  const faltaDelTorneo = creaLosTorneos ? primeraFalta(importacion, torneos.elecciones) : null;
 
   const base =
     seguras.length > 0
@@ -532,7 +544,7 @@ function RevisarDudosas({ slug, importacion, padron, torneos, alConfirmar, alDes
   const [abiertas, setAbiertas] = useState(() => new Set<number>());
   const { importadas } = filasDe(importacion);
   const aCrear = torneosACrear(importacion, torneos.elecciones);
-  const faltaDelTorneo = loQueFaltaDeLosTorneos(importacion, torneos.elecciones);
+  const faltaDelTorneo = primeraFalta(importacion, torneos.elecciones);
 
   function cambiar(decision: DecisionImportacion) {
     confirmar.reset();

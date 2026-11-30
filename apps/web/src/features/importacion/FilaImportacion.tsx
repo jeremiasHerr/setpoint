@@ -2,6 +2,7 @@ import type { AccionImportacion, DecisionImportacion, FilaPropuesta, JugadorPadr
 import { Numero } from '../../components/Numero';
 import { Selector } from '../../components/Selector';
 import { casillerosComoTexto } from './decisiones';
+import { OpcionDeJugador } from './OpcionDeJugador';
 
 // Mismas columnas que el encabezado de la tabla en ImportarPadronPage. En el celular, dos: la fila
 // con su jugador abajo, y qué pasa; los casilleros no entran y se ven al abrir la fila en la compu.
@@ -136,20 +137,20 @@ export function FilaImportacion({
 
       <div className="flex flex-wrap gap-3">
         {sugerido && (
-          <Opcion
+          <OpcionDeJugador
             elegida={decision.accion === 'vincular' && decision.jugadorId === sugerido.id}
             onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'vincular', jugadorId: sugerido.id })}
             titulo={nombreDe(sugerido)}
             detalle={descripcion(sugerido)}
           />
         )}
-        <Opcion
+        <OpcionDeJugador
           elegida={decision.accion === 'crear'}
           onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'crear' })}
           titulo={sugerido ? 'Es otro, darlo de alta' : 'Darlo de alta'}
           detalle={`como ${nombreDe(fila)}`}
         />
-        <Opcion
+        <OpcionDeJugador
           elegida={decision.accion === 'excluir'}
           onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'excluir' })}
           titulo="No importarlo"
@@ -211,33 +212,4 @@ function JugadorDestino({
 // "Tercera · 24 partidos · desde 2023", para distinguir a dos jugadores parecidos.
 function descripcion(j: JugadorPadron) {
   return [j.categoria ?? 'sin categoría', `${j.partidos} partidos`, `desde ${new Date(j.creadoEn).getFullYear()}`].join(' · ');
-}
-
-type PropsOpcion = { elegida: boolean; onClick: () => void; titulo: string; detalle: string };
-
-function Opcion({ elegida, onClick, titulo, detalle }: PropsOpcion) {
-  return (
-    <button
-      type="button"
-      aria-pressed={elegida}
-      onClick={onClick}
-      className={`flex min-w-[220px] flex-1 items-center justify-between gap-3 rounded-xl bg-papel px-[15px] py-[13px] text-left ${
-        elegida ? 'border-2 border-noche' : 'border border-linea hover:bg-niebla'
-      }`}
-    >
-      <span className="flex flex-col gap-[3px]">
-        <span className={`text-[15px] ${elegida ? 'font-semibold' : 'font-medium'}`}>{titulo}</span>
-        <span className="text-[13px] text-pizarra-500">{detalle}</span>
-      </span>
-      {elegida ? (
-        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-noche">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="size-3 text-lona" aria-hidden="true">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-        </span>
-      ) : (
-        <span className="size-5 shrink-0 rounded-full border border-borde-campo" aria-hidden="true" />
-      )}
-    </button>
-  );
 }

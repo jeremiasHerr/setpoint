@@ -183,6 +183,9 @@ describe.skipIf(!process.env.DATABASE_URL)('crear el torneo en curso al confirma
 
     const vista = await obtenerImportacion(slug, admin, id);
     expect(vista.torneos[0].partidosSinResultado).toMatchObject({ sinJugar: 1, noSePudieron: [] });
+    // El mismo partido, con su zona y su motivo, para mostrarlo en la zona.
+    expect(vista.torneos[0].partidosSinResultado.noSeJugaron).toHaveLength(1);
+    expect(vista.torneos[0].partidosSinResultado.noSeJugaron[0]).toMatchObject({ zona: 'A', motivo: 'Todavía no se jugó' });
 
     await confirmarImportacion(slug, admin, id, { decisiones: [], torneos: { [hoja]: { crear: true, zonasHasta: FUTURO, plazoGruposDias: 21, jugadores: {} } } });
 
@@ -256,7 +259,7 @@ describe.skipIf(!process.env.DATABASE_URL)('crear el torneo en curso al confirma
     expect(detectado.jugadoresDelTorneo.aRevisar).toHaveLength(1);
     const [dudoso] = detectado.jugadoresDelTorneo.aRevisar;
     expect(dudoso).toMatchObject({ enLaPlanilla: 'Quiroga Lautaro', zona: 'A', clave: '0.2' });
-    expect(dudoso.candidatos).toEqual([{ id: otroQuiroga.id, nombre: 'Carlos', apellido: 'Quiroga', categoria: 'Tercera' }]);
+    expect(dudoso.candidatos).toEqual([{ id: otroQuiroga.id, nombre: 'Carlos', apellido: 'Quiroga', categoria: 'Tercera', ultimoTorneo: null, puntos: null }]);
     expect(detectado.impedimento).toBeNull();
 
     // Sin elegir, el torneo no se puede confirmar: un error de campo, y no se crea nada.
@@ -297,11 +300,12 @@ describe.skipIf(!process.env.DATABASE_URL)('crear el torneo en curso al confirma
 
   it('un torneo que ya existe no se crea: la vista lo dice y confirmar lo deja afuera', async () => {
     const { slug, organizacionId, categoriaId, id, hoja } = await lote('existe');
-    await prisma.torneo.create({ data: { organizacionId, categoriaId, nombre: 'verano 2026', edicion: 'verano 2026', cupo: 16, cantidadGrupos: 4 } });
+    const existente = await prisma.torneo.create({ data: { organizacionId, categoriaId, nombre: 'verano 2026', edicion: 'verano 2026', cupo: 16, cantidadGrupos: 4 } });
 
     const [detectado] = (await obtenerImportacion(slug, admin, id)).torneos;
     expect(detectado.yaExiste).toBe(true);
     expect(detectado.impedimento).toBe('Ya existe el torneo Verano 2026 · Tercera');
+    expect(detectado.yaExisten).toEqual([{ categoria: 'Tercera', id: existente.id }]);
 
     const resultado = await confirmarImportacion(slug, admin, id, { decisiones: [] });
 
@@ -312,6 +316,71 @@ describe.skipIf(!process.env.DATABASE_URL)('crear el torneo en curso al confirma
     expect(vista.estado).toBe('CONFIRMADO');
     expect(vista.torneosCreados).toEqual([]);
     expect((await prisma.hojaImportacion.findUniqueOrThrow({ where: { id: hoja } })).estado).toBe('DESCARTADO');
+  });
+
+  it('los candidatos traen su último torneo con inscripción paga y sus puntos en el ranking de su categoría', async () => {
+    const { slug, organizacionId, categoriaId, id } = await lote('candidatos', { usaRanking: true });
+    const etapa = await prisma.etapa.create({ data: { organizacionId, nombre: 'Verano', orden: 0 } });
+    const quiroga = await jugador(organizacionId, categoriaId, 'Carlos', 'Quiroga');
+    const otraCategoria = await prisma.categoria.create({ data: { organizacionId, nombre: 'Segunda', orden: 1 } });
+    // Dos torneos con inscripción paga: vale el más reciente. Y una sin pagar, que no cuenta.
+    const viejo = await prisma.torneo.create({ data: { organizacionId, categoriaId, nombre: 'Otoño 2025', edicion: 'Otoño 2025', cupo: 16, cantidadGrupos: 4 } });
+    const nuevo = await prisma.torneo.create({ data: { organizacionId, categoriaId, nombre: 'Invierno 2026', edicion: 'Invierno 2026', cupo: 16, cantidadGrupos: 4 } });
+    const sinPagar = await prisma.torneo.create({ data: { organizacionId, categoriaId, nombre: 'Primavera 2026', edicion: 'Primavera 2026', cupo: 16, cantidadGrupos: 4 } });
+    await prisma.inscripcion.create({ data: { torneoId: viejo.id, jugadorId: quiroga.id, estado: 'PAGADA', creadoEn: new Date('2025-04-01') } });
+    await prisma.inscripcion.create({ data: { torneoId: nuevo.id, jugadorId: quiroga.id, estado: 'PAGADA', creadoEn: new Date('2026-06-01') } });
+    await prisma.inscripcion.create({ data: { torneoId: sinPagar.id, jugadorId: quiroga.id, estado: 'PENDIENTE_PAGO', creadoEn: new Date('2026-10-01') } });
+    // Puntos de su categoría, y unos de otra que no cuentan.
+    await prisma.movimientoRanking.createMany({
+      data: [
+        { organizacionId, categoriaId, jugadorId: quiroga.id, etapaId: etapa.id, puntos: 50, motivo: 'IMPORTACION_INICIAL', fecha: new Date('2025-01-01') },
+        { organizacionId, categoriaId: otraCategoria.id, jugadorId: quiroga.id, etapaId: etapa.id, puntos: 100, motivo: 'IMPORTACION_INICIAL', fecha: new Date('2025-01-01') },
+      ],
+    });
+
+    const [detectado] = (await obtenerImportacion(slug, admin, id)).torneos;
+
+    expect(detectado.jugadoresDelTorneo.aRevisar[0].candidatos).toEqual([
+      { id: quiroga.id, nombre: 'Carlos', apellido: 'Quiroga', categoria: 'Tercera', ultimoTorneo: 'Invierno 2026', puntos: 50 },
+    ]);
+  });
+
+  it('sin la categoría ni el torneo del calendario en la planilla, se crea con los que elige la organización', async () => {
+    const leido = await torneoDeTercera();
+    const sinDatos: TorneoLeido = { ...leido, categoria: null, etapa: null };
+    const { slug, organizacionId, categoriaId, id, hoja } = await lote('elegidas', { usaRanking: true, torneo: sinDatos });
+    const segunda = await prisma.categoria.create({ data: { organizacionId, nombre: 'Segunda', orden: 1 } });
+    const etapa = await prisma.etapa.create({ data: { organizacionId, nombre: 'Verano', orden: 0 } });
+
+    // La vista no lo frena: lo que falta es elegir.
+    const [detectado] = (await obtenerImportacion(slug, admin, id)).torneos;
+    expect(detectado.impedimento).toBeNull();
+
+    // Sin elegir la categoría, un error de campo y no se crea nada.
+    const error = await confirmarImportacion(slug, admin, id, { decisiones: [], torneos: { [hoja]: { crear: true, jugadores: {} } } }).catch((e) => e);
+    expect(error).toMatchObject({ estado: 400, campos: { [`torneos.${hoja}.categoria`]: 'Elegí la categoría' } });
+    expect(await prisma.torneo.count({ where: { organizacionId } })).toBe(0);
+
+    await confirmarImportacion(slug, admin, id, { decisiones: [], torneos: { [hoja]: { crear: true, categoria: 'Segunda', etapa: 'Verano', jugadores: {} } } });
+    const torneo = await prisma.torneo.findFirstOrThrow({ where: { organizacionId } });
+    expect(torneo).toMatchObject({ categoriaId: segunda.id, etapaId: etapa.id });
+    expect(torneo.categoriaId).not.toBe(categoriaId);
+  });
+
+  it('con la categoría elegida a mano, un torneo que ya existe da 409 y no se crea otro', async () => {
+    const leido = await torneoDeTercera();
+    const { slug, organizacionId, categoriaId, id, hoja } = await lote('elegida-existe', { torneo: { ...leido, categoria: null } });
+    const existente = await prisma.torneo.create({ data: { organizacionId, categoriaId, nombre: 'Verano 2026', edicion: 'Verano 2026', cupo: 16, cantidadGrupos: 4 } });
+
+    // La vista dice qué torneos hay con esa edición, para saberlo antes de elegir la categoría.
+    const [detectado] = (await obtenerImportacion(slug, admin, id)).torneos;
+    expect(detectado.yaExisten).toEqual([{ categoria: 'Tercera', id: existente.id }]);
+    expect(detectado.yaExiste).toBe(false);
+
+    const error = await confirmarImportacion(slug, admin, id, { decisiones: [], torneos: { [hoja]: { crear: true, categoria: 'Tercera', jugadores: {} } } }).catch((e) => e);
+    expect(error).toMatchObject({ estado: 409, campos: { [`torneos.${hoja}`]: 'Ya existe Verano 2026 · Tercera' } });
+    expect(await prisma.torneo.count({ where: { organizacionId } })).toBe(1);
+    expect(await prisma.jugador.count({ where: { organizacionId } })).toBe(0);
   });
 
   it('un torneo que la organización deja sin crear no se crea y no frena el resto', async () => {
