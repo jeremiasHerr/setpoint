@@ -130,6 +130,18 @@ describe('planificarPartidos con la planilla de Tercera', () => {
     }
   });
 
+  it('un W.O. marcado solo del lado del ganador se guarda como W.O., aunque la fila sea la del que perdió', async () => {
+    const torneo = await torneoDelFixture('11-zonas-tercera.pdf');
+    const partidos = planificarPartidos(torneo, idDe, terceroSetDelTorneo(torneo));
+    // La Tercera tiene 9 W.O. y un abandono ("6/3 4/6 Wo"). Antes, los W.O. con la marca solo en la celda
+    // del ganador se guardaban como un jugado 0-6 0-6 cuando la fila del que perdió iba primero.
+    expect(partidos.filter((p) => p.resultado?.tipo === 'walkover')).toHaveLength(9);
+    expect(partidos.filter((p) => p.resultado?.tipo === 'abandono')).toHaveLength(1);
+    // Zona E: la fila 1 no se presentó contra la fila 2, y su celda dice "0/6 0/6", sin la marca.
+    const cruce = partidos.find((p) => p.zona === 4 && p.i === 1 && p.j === 2)!;
+    expect(cruce.resultado).toEqual({ tipo: 'walkover', ganadorId: idDe(4, 2) });
+  });
+
   it('orienta los sets desde el jugador de la fila, y darVuelta los pasa al otro', async () => {
     const torneo = await torneoDelFixture('11-zonas-tercera.pdf');
     const [primero] = planificarPartidos(torneo, idDe, TerceroSet.SUPER_TIEBREAK);
