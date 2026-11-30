@@ -164,6 +164,12 @@ Todos exigen sesión y solo responden a administradores de esa organización.
 
 **El teléfono solo sale por estos endpoints.** Ninguna respuesta pública lo incluye.
 
+### Importar un torneo en curso (F03)
+
+Si el circuito ya está jugando un torneo, además del ranking se sube el PDF de sus zonas ([06-ia.md](06-ia.md) §1). La revisión muestra cada zona leída: las que pasan los controles entran solas, y en las que no se ve la planilla al lado de lo que calcula el sistema. Si quedan partidos sin resultado, pide «Las zonas se juegan hasta…». Al confirmar, en la misma transacción que el ranking, se crea el torneo en grupos en curso, con sus inscriptos, zonas y resultados, y se sigue desde el tablero ([decisión 165](decisiones/165-importar-un-torneo-en-curso.md)).
+
+**Deshacer** borra también los torneos creados, si nadie los tocó después: un resultado cargado, una fecha coordinada, un pago real o el cierre de zonas hacen que el torneo quede. El resultado nombra los torneos borrados y los que quedaron, con el motivo.
+
 ### API de la importación desde planilla (F03)
 
 Mismas reglas de acceso que el padrón. El diseño de la extracción está en [06-ia.md](06-ia.md) §1.
@@ -174,7 +180,7 @@ Mismas reglas de acceso que el padrón. El diseño de la extracción está en [0
 | `GET /api/organizaciones/:slug/importaciones/:id` | Propuesta, problemas de la auditoría y conteos (existentes, nuevos, dudosos, con problemas). Cada fila dice si se importa sola o por qué va a revisión, y si ya se aplicó; el lote, cuántas son seguras y cuántas van a revisión |
 | `POST /api/organizaciones/:slug/importaciones/:id/aplicar` | Confirma lo que se crea en el circuito (categorías, torneos del calendario, encender el ranking) y la categoría de las hojas que no la decían, y aplica las filas seguras. Si no hay nada de eso que preguntar, la subida lo hace sola ([decisión 118](decisiones/118-importacion-por-excepcion.md)) |
 | `POST /api/organizaciones/:slug/importaciones/:id/confirmar` | Una decisión por cada fila a revisar: `vincular` con un jugador del padrón, `crear` uno nuevo o `excluir`. Las seguras no llevan decisión: si todavía no se aplicaron, se aplican en la misma transacción. Deja la importación `CONFIRMADO` |
-| `POST /api/organizaciones/:slug/importaciones/:id/deshacer` | Borra los movimientos de la importación y los jugadores que creó, salvo los que ya tienen una cuenta, inscripciones, partidos o puntos de otro origen. Lo que se creó en el circuito queda. Pasa a `DESCARTADO` |
+| `POST /api/organizaciones/:slug/importaciones/:id/deshacer` | Borra los movimientos de la importación, los torneos que creó si no tuvieron actividad después, y los jugadores que creó, salvo los que ya tienen una cuenta, inscripciones, partidos o puntos de otro origen. Los torneos con actividad quedan, y la respuesta dice cuáles y por qué ([decisión 165](decisiones/165-importar-un-torneo-en-curso.md)). Lo que se creó en el circuito queda. Pasa a `DESCARTADO` |
 | `POST /api/organizaciones/:slug/importaciones/:id/descartar` | Pasa a `DESCARTADO` sin guardar nada. Si ya se aplicó algo, devuelve `409 IMPORTACION_APLICADA`: hay que deshacerla |
 
 **La propuesta se lee de la base, no del cliente.** El cliente solo manda las decisiones. Así no puede cargar puntos que la IA no extrajo ni la auditoría revisó.

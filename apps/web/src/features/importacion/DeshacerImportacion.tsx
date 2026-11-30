@@ -41,6 +41,7 @@ export function DeshacerImportacion({ slug, id, grande = false, alDeshacer }: Pr
         consecuencias={[
           'Se borran todos los puntos que cargó esta importación.',
           'Se borran del padrón los jugadores que dio de alta, salvo los que ya se inscribieron, jugaron o tienen cuenta.',
+          'Se borran los torneos que creó, con sus inscripciones y partidos, si nadie los tocó después. Si ya tienen resultados cargados, fechas, pagos o las zonas cerradas, quedan.',
           'Las categorías y los torneos del calendario que creó quedan en tu circuito.',
         ]}
         accion="Deshacer la importación"

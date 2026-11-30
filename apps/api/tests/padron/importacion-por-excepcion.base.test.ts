@@ -153,7 +153,7 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación por excepción, cont
     await prisma.jugador.updateMany({ where: { organizacionId, apellido: 'Luna' }, data: { usuarioId } });
 
     await expect(descartarImportacion(slug, admin, id)).rejects.toMatchObject({ codigo: 'IMPORTACION_APLICADA' });
-    expect(await deshacerImportacion(slug, admin, id)).toEqual({ movimientosBorrados: 3, jugadoresBorrados: 1, jugadoresQueQuedan: 1 });
+    expect(await deshacerImportacion(slug, admin, id)).toEqual({ movimientosBorrados: 3, torneosBorrados: [], torneosQueQuedan: [], jugadoresBorrados: 1, jugadoresQueQuedan: 1 });
 
     const apellidos = (await prisma.jugador.findMany({ where: { organizacionId }, orderBy: { apellido: 'asc' } })).map((j) => j.apellido);
     expect(apellidos).toEqual(['Luna', 'Pérez', 'Ruiz']);

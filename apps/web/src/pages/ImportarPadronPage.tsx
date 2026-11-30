@@ -705,7 +705,8 @@ function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtr
             <p className="text-[15px] leading-normal text-pizarra-500">
               {deshecha ? (
                 <>
-                  Se borraron {cuantos(deshecha.movimientosBorrados, 'casillero', 'casilleros')} y{' '}
+                  Se borraron {cuantos(deshecha.movimientosBorrados, 'casillero', 'casilleros')},{' '}
+                  {cuantos(deshecha.torneosBorrados.length, 'torneo', 'torneos')} y{' '}
                   {cuantos(deshecha.jugadoresBorrados, 'jugador', 'jugadores')} que había dado de alta.
                   {deshecha.jugadoresQueQuedan > 0 && (
                     <>
@@ -722,9 +723,32 @@ function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtr
                   )}
                 </>
               ) : (
-                'Se borraron sus puntos y los jugadores que había dado de alta.'
+                'Se borraron sus puntos, los torneos sin actividad y los jugadores que había dado de alta.'
               )}
             </p>
+            {deshecha && deshecha.torneosBorrados.length > 0 && (
+              <p className="text-[15px] leading-normal text-pizarra-500">
+                Torneos borrados: {deshecha.torneosBorrados.map((t) => `${t.nombre} · ${t.categoria}`).join(', ')}.
+              </p>
+            )}
+            {deshecha && deshecha.torneosQueQuedan.length > 0 && (
+              <>
+                <p className="text-[15px] leading-normal text-pizarra-500">
+                  {deshecha.torneosQueQuedan.length === 1 ? 'Un torneo quedó' : 'Estos torneos quedaron'} para no perder lo que se
+                  hizo después de la importación:
+                </p>
+                <ul className="flex flex-col gap-1 text-[15px] leading-normal text-pizarra-500">
+                  {deshecha.torneosQueQuedan.map((t) => (
+                    <li key={t.id}>
+                      <span className="font-medium text-noche">
+                        {t.nombre} · {t.categoria}
+                      </span>{' '}
+                      quedó: {t.motivo}.
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
           <Boton variante="organizador" className="self-start" onClick={alSubirOtro}>
             Subir otro archivo
