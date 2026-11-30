@@ -15,16 +15,29 @@ function limpiarCelda(valor: unknown): Celda {
     return texto === "" ? null : texto;
 }
 
+// xlsx lee un CSV como Windows-1252, y un CSV en UTF-8 sale con «MartÃ­n». Se decodifica antes: UTF-8 si
+// es válido (sin el BOM) y, si no, Latin-1, que es como guarda Excel en español.
+function abrirLibro(archivo: Buffer, nombreArchivo?: string): XLSX.WorkBook {
+    if (!nombreArchivo || !/\.csv$/i.test(nombreArchivo)) return XLSX.read(archivo, {type: "buffer"});
+    let texto: string;
+    try {
+        texto = new TextDecoder("utf-8", { fatal: true }).decode(archivo);
+    } catch {
+        texto = archivo.toString("latin1");
+    }
+    return XLSX.read(texto.replace(/^\uFEFF/, ""), {type: "string"});
+}
+
 // La primera hoja del libro, con su nombre: muchas veces es la categoría ("Tercera").
-export function leerHoja(archivo: Buffer): { nombre: string; filas: FilaPlanilla[] } {
-    const libro = XLSX.read(archivo, {type: "buffer"});
+export function leerHoja(archivo: Buffer, nombreArchivo?: string): { nombre: string; filas: FilaPlanilla[] } {
+    const libro = abrirLibro(archivo, nombreArchivo);
     const nombre = libro.SheetNames[0];
     return { nombre, filas: filasDeLaHoja(libro.Sheets[nombre]) };
 }
 
 // Todas las hojas con datos, en el orden del libro: cada una se procesa por separado (decisión 012).
-export function leerHojas(archivo: Buffer): { nombre: string; filas: FilaPlanilla[] }[] {
-    const libro = XLSX.read(archivo, {type: "buffer"});
+export function leerHojas(archivo: Buffer, nombreArchivo?: string): { nombre: string; filas: FilaPlanilla[] }[] {
+    const libro = abrirLibro(archivo, nombreArchivo);
     return libro.SheetNames
         .map((nombre) => ({ nombre, filas: filasDeLaHoja(libro.Sheets[nombre]) }))
         .filter((hoja) => hoja.filas.length > 0);
