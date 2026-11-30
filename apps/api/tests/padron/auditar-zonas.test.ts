@@ -43,13 +43,18 @@ describe('auditarZonas con los PDF de POLENTA', () => {
     expect(estados(await leerFixture('11-zonas-tercera.pdf'))).toEqual(['A:segura', 'B:segura', 'C:segura', 'D:segura', 'E:segura', 'F:revisar', 'G:revisar']);
   });
 
-  it('Tercera F: la Dif SET de la zona no suma cero, y quien pierde un abandono "6/3 4/6 Wo" sale de los partidos ganados', async () => {
+  it('Tercera F: el abandono "6/3 4/6 Wo" se guarda completado, y la Dif SET de la fila 3 y la de la zona no cierran', async () => {
     const g = await leerFixture('11-zonas-tercera.pdf');
     const f = auditar(g).zonas[5];
-    // La fila 3 cuenta el abandono de dos formas: la Dif SET como lo guarda el sistema y la Dif game completándolo,
-    // que es como lo cuenta la fila del rival. Se marca la Dif SET: completando daría -3.
-    expect(f.problemas.map((p) => `${p.fila ?? '-'}:${p.total}:${p.planilla}/${p.sistema}/${p.esperado}`)).toEqual(['3:difSets:-2/-2/-3', '-:difSets:1/0/null']);
-    expect(f.problemas[0].detalle).toContain('contó el abandono de dos formas distintas en la misma fila');
+    // La fila 1 (Maidana) cuenta el abandono completándolo (-5 / -24), así que se guarda completado: 6/3 4/6 y el
+    // super tie-break 10-0 para quien siguió. La fila 3 dice -2 y da -3: un problema como cualquier otro.
+    expect(f.problemas.map((p) => `${p.fila ?? '-'}:${p.total}:${p.planilla}/${p.sistema}`)).toEqual(['3:difSets:-2/-3', '-:difSets:1/0']);
+    expect(f.problemas[0].detalle).toBe('La Dif SET no coincide con los resultados');
+    const comoTexto = (sets?: { propios: number; rival: number; superTieBreak: boolean }[] | null) => sets?.map((s) => `${s.propios}/${s.rival}${s.superTieBreak ? 'S' : ''}`);
+    expect(comoTexto(f.celdas[3][1]?.setsAGuardar)).toEqual(['3/6', '6/4', '10/0S']);
+    expect(comoTexto(f.celdas[1][3]?.setsAGuardar)).toEqual(['6/3', '4/6', '0/10S']);
+    // Los W.O. siguen sin sets.
+    expect(f.celdas.flat().filter((c) => c?.tipo === 'walkover' && c.setsAGuardar)).toEqual([]);
     // La celda no dice quién siguió: ganó el jugador de la fila 3, el que suma el partido que falta.
     expect(f.celdas[3][1]?.ganador).toBe('fila');
     expect(f.celdas[1][3]?.ganador).toBe('columna');
@@ -80,11 +85,23 @@ describe('auditarZonas con los PDF de POLENTA', () => {
     expect(estados(await leerFixture('10-zonas-segunda.pdf'))).toEqual(['A:segura', 'B:segura', 'C:segura', 'D:revisar', 'E:segura', 'F:revisar', 'G:segura', 'H:revisar']);
   });
 
-  it('Segunda D: un abandono "(g)/(P)" y una Dif SET imposible', async () => {
+  it('Segunda B: el abandono "6/3 2/0 Wo" se guarda completado y la zona entra sola', async () => {
+    const g = await leerFixture('10-zonas-segunda.pdf');
+    const b = auditar(g).zonas[1];
+    expect(b.estado).toBe('segura');
+    expect(b.celdas[1][2]?.setsAGuardar?.map((s) => `${s.propios}/${s.rival}`)).toEqual(['6/3', '6/0']);
+  });
+
+  it('Segunda D: un abandono "(g)/(P)" que ninguna fila cuenta completándolo se guarda sin sets', async () => {
     const g = await leerFixture('10-zonas-segunda.pdf');
     const d = auditar(g).zonas[3];
+    // Una fila cuenta solo lo jugado y la otra está mal: se guarda como un W.O. (059) y las filas quedan marcadas.
+    expect(d.celdas.flat().filter((c) => c?.setsAGuardar)).toEqual([]);
     expect(d.problemas).toEqual([
-      expect.objectContaining({ fila: 1, total: 'difSets', planilla: '-1', sistema: '2', esperado: '3' }),
+      expect.objectContaining({ fila: 0, total: 'difSets', planilla: '5', sistema: '6' }),
+      expect.objectContaining({ fila: 0, total: 'difGames', planilla: '12', sistema: '25' }),
+      expect.objectContaining({ fila: 1, total: 'difSets', planilla: '-1', sistema: '2' }),
+      expect.objectContaining({ fila: 1, total: 'difGames', planilla: '20', sistema: '7' }),
       expect.objectContaining({ fila: null, total: 'difSets', planilla: '-4', sistema: '0' }),
     ]);
     // El texto dice quién ganó: "(g)" gana, "(P)" pierde.
@@ -295,12 +312,12 @@ describe('auditarZonas, problemas de toda la respuesta', () => {
   });
 });
 
-describe('auditarZonas, el abandono contado de las tres formas', () => {
+describe('auditarZonas, el abandono importado (decisión 166)', () => {
   // Ana le gana a Eva por abandono ("6/3 2/0 Wo": Ana ganaba y Eva dejó) y a Lía por 6/2 6/2; Eva le gana a Lía
   // por 6/4 6/4. Los totales de Ana y Eva cambian según cómo se cuente el abandono:
-  //   sistema (6-0 6-0):  Ana +4 sets y +20 games, Eva 0 y -8
-  //   completar el set:   Ana +4 y +17,            Eva 0 y -5
-  //   solo lo jugado:     Ana +3 y +13,            Eva +1 y -1
+  //   sin sets (6-0 6-0):  Ana +4 sets y +20 games, Eva 0 y -8
+  //   completar el set:    Ana +4 y +17,            Eva 0 y -5
+  //   solo lo jugado:      Ana +3 y +13,            Eva +1 y -1
   const JUGADORES = ['Ana Pérez', 'Eva Ruiz', 'Lía Soto'];
   const CELDAS = [
     [null, '6/3 2/0 Wo', '6/2 6/2'],
@@ -308,29 +325,54 @@ describe('auditarZonas, el abandono contado de las tres formas', () => {
     ['2/6 2/6', '4/6 4/6', null],
   ];
   const zona = (ana: string[], eva: string[]) => grillaDeUnaZona(JUGADORES, CELDAS, [ana, eva, ['0', '-4', '-12', '3']]);
+  const marcador = (sets: { propios: number; rival: number }[] | null | undefined) => sets?.map((s) => `${s.propios}/${s.rival}`).join(' ');
+  const resumen = (problemas: { fila: number | null; total: string | null; planilla: string | null; sistema: string | null }[]) =>
+    problemas.map((p) => `${p.fila ?? '-'}:${p.total}:${p.planilla}/${p.sistema}`);
 
-  it('se acepta contado como lo guarda el sistema (decisión 059)', () => {
-    const a = auditar(zona(['2', '4', '20', '1'], ['1', '0', '-8', '2'])).zonas[0];
-    expect(a.problemas).toEqual([]);
-    // Lo que se guarda es lo del sistema, aunque la planilla lo cuente distinto.
-    expect(a.jugadores.map((j) => j.sistema.difGames)).toEqual([20, -8, -12]);
-  });
-
-  it('se acepta completando lo que faltaba a favor de quien siguió', () => {
+  it('si la planilla lo completó a favor de quien siguió, se guarda completado', () => {
     const a = auditar(zona(['2', '4', '17', '1'], ['1', '0', '-5', '2'])).zonas[0];
     expect(a.problemas).toEqual([]);
+    expect(a.jugadores.map((j) => j.sistema.difGames)).toEqual([17, -5, -12]);
+    // Los sets a guardar van desde el lado de cada celda.
+    expect(marcador(a.celdas[0][1]?.setsAGuardar)).toBe('6/3 6/0');
+    expect(marcador(a.celdas[1][0]?.setsAGuardar)).toBe('3/6 0/6');
+    expect(a.celdas[0][2]?.setsAGuardar).toBeNull();
+  });
+
+  it('basta con que lo completado explique a uno de los dos: el otro queda con un problema normal', () => {
+    const a = auditar(zona(['2', '4', '17', '1'], ['1', '0', '-8', '2'])).zonas[0];
+    expect(marcador(a.celdas[0][1]?.setsAGuardar)).toBe('6/3 6/0');
+    expect(resumen(a.problemas)).toEqual(['1:difGames:-8/-5', '-:difGames:-3/0']);
+  });
+
+  it('si la planilla lo cuenta como el sistema sin sets (6-0 6-0), se guarda sin sets y no es un problema', () => {
+    const a = auditar(zona(['2', '4', '20', '1'], ['1', '0', '-8', '2'])).zonas[0];
+    expect(a.problemas).toEqual([]);
+    expect(a.celdas[0][1]?.setsAGuardar).toBeNull();
     expect(a.jugadores.map((j) => j.sistema.difGames)).toEqual([20, -8, -12]);
   });
 
-  it('se acepta contando solo lo jugado', () => {
+  it('si la planilla contó solo lo jugado, no se completa: se guarda sin sets y las filas quedan marcadas', () => {
     const a = auditar(zona(['2', '3', '13', '1'], ['1', '1', '-1', '2'])).zonas[0];
-    expect(a.problemas).toEqual([]);
+    expect(a.celdas[0][1]?.setsAGuardar).toBeNull();
     expect(a.jugadores.map((j) => j.sistema.difSets)).toEqual([4, 0, -4]);
+    expect(resumen(a.problemas)).toEqual(['0:difSets:3/4', '0:difGames:13/20', '1:difSets:1/0', '1:difGames:-1/-8']);
   });
 
-  it('un total que no es de ninguna de las tres formas va a revisión', () => {
+  it('un total que no es de ninguna forma va a revisión', () => {
     const a = auditar(zona(['2', '4', '18', '1'], ['1', '0', '-8', '2'])).zonas[0];
-    expect(a.problemas.map((p) => `${p.fila ?? '-'}:${p.total}:${p.planilla}/${p.sistema}`)).toEqual(['0:difGames:18/20', '-:difGames:-2/0']);
+    expect(resumen(a.problemas)).toEqual(['0:difGames:18/20', '-:difGames:-2/0']);
+  });
+
+  it('el abandono en el primer set se completa con el segundo 6-0 y el del tercero no se completa', () => {
+    // "4/2 Wo": Ana siguió. Se completa 6/2 6/0.
+    const g = grillaDeUnaZona(
+      ['Ana Pérez', 'Eva Ruiz'],
+      [[null, '4/2 Wo'], ['2/4 Wo', null]],
+      [['1', '2', '10', '1'], ['0', '-2', '-8', '2']],
+    );
+    const a = auditar(g).zonas[0];
+    expect(marcador(a.celdas[0][1]?.setsAGuardar)).toBe('6/2 6/0');
   });
 
   it('el ganador sin marca sale de los partidos ganados, sin que el modelo lo diga', () => {

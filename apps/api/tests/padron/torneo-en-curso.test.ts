@@ -12,6 +12,7 @@ import { armarTorneo, type TorneoLeido } from '../../src/modules/padron/importac
 import {
   armarZonas,
   darVuelta,
+  setsDelAbandonoDesde,
   edicionDelTorneo,
   emparejar,
   impedimentoDelTorneo,
@@ -137,6 +138,11 @@ describe('planificarPartidos con la planilla de Tercera', () => {
     // del ganador se guardaban como un jugado 0-6 0-6 cuando la fila del que perdió iba primero.
     expect(partidos.filter((p) => p.resultado?.tipo === 'walkover')).toHaveLength(9);
     expect(partidos.filter((p) => p.resultado?.tipo === 'abandono')).toHaveLength(1);
+    // La auditoría completó el abandono (decisión 166): se guarda con sus 3 sets, desde la fila 1; los W.O. no.
+    const [abandono] = partidos.filter((p) => p.resultado?.tipo === 'abandono');
+    expect(abandono.setsDelAbandono.map((s) => [s.gamesA, s.gamesB, s.esSuperTieBreak])).toEqual([[6, 3, false], [4, 6, false], [0, 10, true]]);
+    expect(setsDelAbandonoDesde(abandono, false).map((s) => [s.gamesA, s.gamesB])).toEqual([[3, 6], [6, 4], [10, 0]]);
+    expect(partidos.filter((p) => p.resultado?.tipo !== 'abandono' && p.setsDelAbandono.length > 0)).toEqual([]);
     // Zona E: la fila 1 no se presentó contra la fila 2, y su celda dice "0/6 0/6", sin la marca.
     const cruce = partidos.find((p) => p.zona === 4 && p.i === 1 && p.j === 2)!;
     expect(cruce.resultado).toEqual({ tipo: 'walkover', ganadorId: idDe(4, 2) });
@@ -161,8 +167,8 @@ describe('planificarPartidos con la planilla de Tercera', () => {
   it('un cruce sin jugar queda sin resultado, y se cuenta aparte de los que no se pudieron cargar', async () => {
     const torneo = structuredClone(await torneoDelFixture('11-zonas-tercera.pdf'));
     // El cruce 0-1 de la zona A no se jugó.
-    torneo.zonas[0].celdas[0][1] = { texto: '', tipo: 'sin_jugar', sets: [], ganador: null, problema: null };
-    torneo.zonas[0].celdas[1][0] = { texto: '', tipo: 'sin_jugar', sets: [], ganador: null, problema: null };
+    torneo.zonas[0].celdas[0][1] = { texto: '', tipo: 'sin_jugar', sets: [], setsAGuardar: null, ganador: null, problema: null };
+    torneo.zonas[0].celdas[1][0] = { texto: '', tipo: 'sin_jugar', sets: [], setsAGuardar: null, ganador: null, problema: null };
     // El cruce 0-2 tiene un problema de celda: no se carga.
     torneo.zonas[0].celdas[0][2]!.problema = 'Los dos lados del cruce no cuentan lo mismo';
 
@@ -177,7 +183,7 @@ describe('planificarPartidos con la planilla de Tercera', () => {
 
   it('un lado lleno y el otro no es un problema de celda: queda sin resultado', async () => {
     const torneo = structuredClone(await torneoDelFixture('11-zonas-tercera.pdf'));
-    torneo.zonas[0].celdas[1][0] = { texto: '', tipo: 'sin_jugar', sets: [], ganador: null, problema: 'La celda está vacía y la de enfrente tiene un resultado' };
+    torneo.zonas[0].celdas[1][0] = { texto: '', tipo: 'sin_jugar', sets: [], setsAGuardar: null, ganador: null, problema: 'La celda está vacía y la de enfrente tiene un resultado' };
 
     const partidos = planificarPartidos(torneo, idDe, TerceroSet.SUPER_TIEBREAK);
 

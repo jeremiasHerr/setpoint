@@ -57,7 +57,7 @@ describe.skipIf(!process.env.DATABASE_URL)('crear el torneo en curso al confirma
 
   // Deja un cruce de la zona A sin jugar, de los dos lados.
   const sinJugarElCruce = (torneo: TorneoLeido, i: number, j: number) => {
-    for (const [a, b] of [[i, j], [j, i]] as const) torneo.zonas[0].celdas[a][b] = { texto: '', tipo: 'sin_jugar', sets: [], ganador: null, problema: null };
+    for (const [a, b] of [[i, j], [j, i]] as const) torneo.zonas[0].celdas[a][b] = { texto: '', tipo: 'sin_jugar', sets: [], setsAGuardar: null, ganador: null, problema: null };
   };
 
   const hojaDeRanking = {
@@ -118,7 +118,7 @@ describe.skipIf(!process.env.DATABASE_URL)('crear el torneo en curso al confirma
     expect(resultado).toMatchObject({ torneosCreados: 1 });
     const torneo = await prisma.torneo.findFirstOrThrow({
       where: { organizacionId },
-      include: { inscripciones: { include: { pago: true } }, partidos: { include: { sets: true } }, categoria: true },
+      include: { inscripciones: { include: { pago: true } }, partidos: { include: { sets: { orderBy: { numero: 'asc' } } } }, categoria: true },
     });
     expect(torneo).toMatchObject({
       nombre: 'Verano 2026',
@@ -153,14 +153,18 @@ describe.skipIf(!process.env.DATABASE_URL)('crear el torneo en curso al confirma
     expect([...new Set(torneo.inscripciones.map((i) => i.grupo))].sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
     expect(torneo.inscripciones.map((i) => i.posicionSiembra).sort((a, b) => a! - b!)).toEqual(Array.from({ length: 28 }, (_, k) => k + 1));
 
-    // Los partidos: 42, todos con resultado, y el W.O. y el abandono sin sets guardados.
+    // Los partidos: 42, todos con resultado, el W.O. sin sets guardados y el abandono con los completados (decisión 166).
     expect(torneo.partidos).toHaveLength(42);
     expect(torneo.partidos.every((p) => p.fechaLimite === null && p.ganadorId !== null)).toBe(true);
     const porEstado = (estado: string) => torneo.partidos.filter((p) => p.estado === estado);
     expect(porEstado('JUGADA').length).toBeGreaterThan(30);
     expect(porEstado('JUGADA').every((p) => p.sets.length >= 2)).toBe(true);
-    expect(porEstado('ABANDONO').length).toBeGreaterThan(0);
-    for (const p of [...porEstado('ABANDONO'), ...porEstado('WALKOVER')]) expect(p.sets).toHaveLength(0);
+    for (const p of porEstado('WALKOVER')) expect(p.sets).toHaveLength(0);
+    // El abandono "6/3 4/6 Wo" de la zona F: sets completados con el super tie-break 10-0 para quien siguió.
+    const [abandono] = porEstado('ABANDONO');
+    expect(porEstado('ABANDONO')).toHaveLength(1);
+    expect(abandono.sets.map((s) => s.esSuperTieBreak)).toEqual([false, false, true]);
+    expect(abandono.sets.map((s) => [s.gamesA, s.gamesB].sort((a, b) => a - b))).toEqual([[3, 6], [4, 6], [0, 10]]);
     // Un 3er set es un super tie-break.
     const conTercero = porEstado('JUGADA').find((p) => p.sets.length === 3)!;
     expect(conTercero.sets[2].esSuperTieBreak).toBe(true);

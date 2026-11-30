@@ -141,9 +141,6 @@ export type ProblemaDeZona = {
   planilla: string | null;
   // Lo que calcula el sistema, que es lo que se guarda; null si no aplica.
   sistema: string | null;
-  // Solo en filas con un abandono, si difiere de `sistema`: lo que diría la planilla contada de la forma
-  // más cercana (completando el set, o solo lo jugado).
-  esperado: string | null;
 };
 
 export type CeldaDeZona = {
@@ -151,6 +148,9 @@ export type CeldaDeZona = {
   texto: string;
   tipo: TipoDeCelda;
   sets: SetLeido[];
+  // Solo en un abandono que se guarda con los sets completados a favor de quien siguió (decisión 166),
+  // desde el jugador de la fila. null si se guarda como cualquier otro partido.
+  setsAGuardar: SetLeido[] | null;
   ganador: 'fila' | 'columna' | null;
   // Por qué esta celda tiene un problema, si lo tiene.
   problema: string | null;

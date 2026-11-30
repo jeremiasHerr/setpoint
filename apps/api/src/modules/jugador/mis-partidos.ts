@@ -63,7 +63,7 @@ export function instancia(
 }
 
 // El marcador desde el lado del jugador. El W.O. y el abandono no guardan sets (decisiones 016 y
-// 059); un abandono de antes de la 059 puede traer lo que se jugó. También lo usa la ficha (F17).
+// 059); uno importado trae los sets completados (166). También lo usa la ficha (F17).
 export function marcador(p: Pick<PartidoLeido, 'estado' | 'sets'>, esA: boolean) {
   if (p.estado === 'WALKOVER') return 'W.O.';
   if (p.estado === 'DOBLE_WALKOVER') return 'W.O. doble';
