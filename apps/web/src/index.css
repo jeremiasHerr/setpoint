@@ -24,11 +24,13 @@
   --color-papel: #FFFFFF;
   --color-cal: #E9E2D6;
 
-  /* La lona: la acción del jugador, lo ganado y lo que clasifica. La pelota, solo en el logo. */
-  --color-lona: #62BB78;
-  --color-lona-borde: #93D2A3;
-  --color-lona-fondo: #E4F8E7;
-  --color-lona-texto: #1B6236;
+  /* La lona: lo ganado, lo que clasifica y lo que se cobra. Es lima, el color del logo (decisión
+     173): como relleno lleva texto noche encima, y como texto o punto sobre papel va en noche,
+     porque el lima sobre blanco no se lee (1,2:1). */
+  --color-lona: #CDF546;
+  --color-lona-borde: #CDF546;
+  --color-lona-fondo: #F0FCC8;
+  --color-lona-texto: #101A2C;
   --color-pelota: #CDF546;
 
   /* Estados: con fecha, vencido y los dos cuadros. */
