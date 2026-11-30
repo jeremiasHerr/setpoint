@@ -24,7 +24,7 @@ Todo el sistema sale de que hay dos personas usando esto en situaciones opuestas
 ## 2. Principios
 
 1. **La atmósfera vive en un solo lugar.** El club de noche, cuando se prenden las luces, pintado y enmarcado, está en el hero de la landing y en ningún otro lado. El producto es claro, sobrio y denso: fondo blanco (`papel`) en las pantallas del organizador y niebla en las públicas, tarjetas papel, bordes de 1px. Arriba, una banda `noche-900` marca de quién es la pantalla: la barra del organizador y, en las páginas públicas, la banda del circuito ([decisión 158](decisiones/158-banda-del-circuito.md)). Es una superficie lisa, sin pintura ni textura: la atmósfera sigue siendo solo de la landing.
-2. **El color dice un estado, no decora.** La lona es lo ganado, lo que clasifica y lo que se cobra. El azul es "con fecha" y "en curso", el amarillo "en preparación", el rojo "vencido", el ámbar y el petróleo los dos cuadros. La pelota es solo el logo. La acción no lleva color: el botón principal va en tinta, en el noche de la barra. Si un color aparece por adorno, algo está mal.
+2. **El color dice un estado, no decora.** La lona, en lima, es lo ganado, lo que clasifica y lo que se cobra. El azul es "con fecha" y "en curso", el amarillo "en preparación", el rojo "vencido", el ámbar y el petróleo los dos cuadros. La lona es el mismo lima del logo ([decisión 173](decisiones/173-la-lona-pasa-a-lima.md)). La acción no lleva color: el botón principal va en tinta, en el noche de la barra. Si un color aparece por adorno, algo está mal.
 3. **Un objeto gráfico, repetido.** La barra de marcas es la misma en el tablero, en la landing, en el inicio y en el cupo de inscripciones, y es también el logo. La matriz de zona es la misma para el jugador y para el organizador. Nadie tiene que aprender dos lenguajes.
 4. **El número se lee antes que la etiqueta.** Todo dato numérico va en mono y con más peso visual que su rótulo.
 5. **Decir qué va a pasar antes de que pase.** Antes de guardar un resultado, la pantalla dice quién queda primero y quién va al cuadro consuelo. Antes de pagar, dice que el lugar se reserva 15 minutos.
@@ -53,11 +53,11 @@ Todo el sistema sale de que hay dos personas usando esto en situaciones opuestas
 | `niebla` | `#F4F5F8` | Fondo de las páginas públicas, encabezado de tabla, pie de tarjeta |
 | `papel` | `#FFFFFF` | Tarjetas, tablas, campos y botones secundarios. El texto sobre noche es blanco, el mismo valor |
 | `cal` | `#E9E2D6` | Texto de la bajada sobre la pintura y sobre `noche-900` |
-| `lona` | `#62BB78` | Relleno de progreso y marcadores sobre noche |
-| `lona-borde` | `#93D2A3` | Anillo del partido elegido |
-| `lona-fondo` | `#E4F8E7` | Celda ganada, chip "nueva", fila tuya |
-| `lona-texto` | `#1B6236` | La lona como texto o punto sobre papel: clasifica, pagada, ganador; interruptor prendido |
-| `pelota` | `#CDF546` | **Solo** la barra levantada del logo sobre noche y una pelota dibujada |
+| `lona` | `#CDF546` | Lima. Relleno de progreso y marcadores, con texto noche encima; marcas sobre noche |
+| `lona-borde` | `#CDF546` | Anillo del partido elegido, junto a su borde noche |
+| `lona-fondo` | `#F0FCC8` | Lima claro. Celda ganada, chip "nueva", fila tuya |
+| `lona-texto` | `#101A2C` | La lona como texto o punto sobre papel (clasifica, pagada, ganador): va en noche, porque el lima sobre blanco no se lee |
+| `pelota` | `#CDF546` | La barra levantada del logo sobre noche y una pelota dibujada. Es el mismo valor que `lona` |
 | `azul` | `#3567D6` | Marca "con fecha" o "en curso" |
 | `azul-texto` | `#2A55BC` | Chip de fecha |
 | `azul-fondo` | `#E5EDFE` | Fondo del chip de fecha, columna En juego |
@@ -78,14 +78,14 @@ Todo el sistema sale de que hay dos personas usando esto en situaciones opuestas
 
 ### Reglas
 
-- **La pelota no es el acento.** Sobre papel no se ve (1,2:1) y sobre el cielo de la pintura peleaba con todo. Queda para el logo y para una pelota dibujada.
-- **La lona tiene dos caras.** Como relleno de una marca (`lona`) lleva texto `noche-900` encima (7,93:1). Como texto o punto sobre papel va `lona-texto` (7,38:1). Sobre noche, un punto o una barra van en `lona`.
+- **El lima no es texto sobre claro.** Sobre papel da 1,25:1. Va como relleno, con texto noche encima, o sobre noche; como texto o punto sobre papel, la lona va en noche ([decisión 173](decisiones/173-la-lona-pasa-a-lima.md)).
+- **La lona tiene dos caras.** Como relleno de una marca (`lona`, lima) lleva texto `noche-900` encima (14,94:1). Como texto o punto sobre papel va `lona-texto`, que es noche (17,41:1). Sobre noche, un punto o una barra van en `lona` (13,89:1). Una marca lima sobre papel se distingue por el tono, pero no llega al 3:1 de un gráfico: si tiene que leerse sola, lleva texto o borde noche.
 - **El botón principal es `noche-900` con texto blanco** (18,72:1), el mismo noche de la barra: el color queda para los estados. Sobre una superficie noche va dado vuelta, `papel` con texto `noche-900` ([decisión 115](decisiones/115-boton-principal-noche.md)).
 - **Las columnas del inicio son recuadros `noche`** de radio 20, con las tarjetas de los torneos en `papel` adentro, sobre el fondo blanco de la página. El estado lo dice la marca de 9 px del título: En preparación en `amarillo-claro` (punteada), Inscripción en `lona`, En juego en `azul-claro` y Terminados en `pizarra-400`. Sobre noche van en blanco el título, la columna vacía y "Armar el próximo torneo"; la ayuda va en `pizarra-400` y el contador es una píldora `noche-2` con borde `borde-noche` ([decisión 123](decisiones/123-inicio-en-noche-y-rotulos-sin-mono.md)).
 - **El rojo solo significa vencimiento.** No se usa para "error de formulario" ni para eliminar. Un partido que venció sin jugarse es lo único urgente del sistema.
 - **La derrota se dibuja en pizarra, no en rojo.** En tablas y matrices, el ganador va en `noche` con peso 600 y el perdedor en `pizarra-450`.
 - **Sobre noche, los números van en blanco.** El lima de antes sobre las tarjetas oscuras pasa a blanco: la fecha del próximo partido, los puntos propios, la conciliación.
-- **Contrastes verificados:** `noche` sobre `niebla` 15,97:1 y sobre papel 17,41:1. `pizarra-500` sobre papel 7,61:1. `pizarra-450` sobre papel 6,14:1, sobre niebla 5,63:1 y sobre `cal` 4,77:1. `amarillo-claro`, `lona`, `azul-claro` y `pizarra-400` sobre noche, 6,9:1, 7,2:1, 5,3:1 y 7,00:1. `pizarra-400` sobre noche 7,00:1. Blanco sobre `noche-2` 14,91:1. `cal` sobre `noche-900` 14,55:1. `azul-texto` sobre `azul-fondo` 5,72:1. `rojo-texto` sobre `rojo-fondo` 5,23:1. `ambar` y `petroleo` sobre sus fondos, 5,66:1 y 6,28:1. `borde-campo` sobre papel 3,2:1, el mínimo para el borde de un control.
+- **Contrastes verificados:** `noche` sobre `niebla` 15,97:1 y sobre papel 17,41:1. `pizarra-500` sobre papel 7,61:1. `pizarra-450` sobre papel 6,14:1, sobre niebla 5,63:1 y sobre `cal` 4,77:1. `amarillo-claro`, `lona`, `azul-claro` y `pizarra-400` sobre noche, 6,9:1, 13,89:1, 5,3:1 y 7,00:1. `noche` sobre `lona-fondo` 16,14:1. `pizarra-400` sobre noche 7,00:1. Blanco sobre `noche-2` 14,91:1. `cal` sobre `noche-900` 14,55:1. `azul-texto` sobre `azul-fondo` 5,72:1. `rojo-texto` sobre `rojo-fondo` 5,23:1. `ambar` y `petroleo` sobre sus fondos, 5,66:1 y 6,28:1. `borde-campo` sobre papel 3,2:1, el mínimo para el borde de un control.
 
 ---
 
@@ -169,7 +169,7 @@ El mono es lo que da el acabado de producto y lo que hace que las tablas queden 
 Las marcas de una zona: tres barras de partido jugado y la cuarta, levantada, que es el set point ([decisión 104](decisiones/104-logo-marcas.md), con el dibujo de la [105](decisiones/105-sistema-visual-ultima-luz.md)). Al lado, "Setpoint" en Display 600 con tracking −0.02em. Así se escribe la marca en todo texto, con una sola mayúscula ([decisión 108](decisiones/108-la-marca-se-escribe-setpoint.md)). El ícono es un poco más alto que las mayúsculas (1,1em): 18px de texto en el producto y 24 en la landing.
 
 - **Sobre noche:** las barras en blanco y la levantada en `pelota`.
-- **Sobre claro:** las barras en `noche` y la levantada en `lona`, porque la pelota no se ve sobre papel.
+- **Sobre claro:** todas las barras en `noche`, también la levantada, porque el lima no se ve sobre papel ([decisión 173](decisiones/173-la-lona-pasa-a-lima.md)).
 - **Ícono** (favicon, app): un cuadrado `noche-900` con radio 14/64 y la marca adentro, con la versión sobre noche. En el ícono adaptable de Android la marca va a dos tercios, por el recorte del sistema.
 - **Splash de la app:** fondo `noche-900` y la marca sola, sin recuadro, en la versión sobre noche ([decisión 107](decisiones/107-splash-en-noche.md)).
 - **Al pasar el mouse**, el set point recorre la zona: el acento arranca en la primera barra, la levanta y pasa a la siguiente, hasta volver a la última, en un segundo. Corre completa aunque el mouse se vaya enseguida, y no vuelve a arrancar hasta terminar. Responde a una acción, como toda animación fuera del demo de la landing, y con "reducir movimiento" no se mueve.
@@ -224,7 +224,7 @@ Alto 56 en móvil y 48 en escritorio, radio 8, fondo `papel`, borde 1px `borde-c
 
 ### Interruptor
 
-40×24, bolita de 18 en `papel`. **Prendido:** fondo `lona-texto`. **Apagado:** fondo `pizarra-400`. Los dos estados se distinguen de un vistazo sobre papel y sobre niebla, por color y por la posición de la bolita.
+40×24, bolita de 18. **Prendido:** fondo `lona` (lima) y bolita `noche`. **Apagado:** fondo `pizarra-400` y bolita `papel`. Los dos estados se distinguen de un vistazo sobre papel y sobre niebla, por la bolita, su color y su posición ([decisión 173](decisiones/173-la-lona-pasa-a-lima.md)).
 
 ### Tarjeta noche
 
@@ -466,10 +466,10 @@ La web usa Tailwind 4: los tokens están en el bloque `@theme` de `apps/web/src/
   --color-niebla: #F4F5F8;
   --color-papel: #FFFFFF;
   --color-cal: #E9E2D6;
-  --color-lona: #62BB78;
-  --color-lona-borde: #93D2A3;
-  --color-lona-fondo: #E4F8E7;
-  --color-lona-texto: #1B6236;
+  --color-lona: #CDF546;
+  --color-lona-borde: #CDF546;
+  --color-lona-fondo: #F0FCC8;
+  --color-lona-texto: #101A2C;
   --color-pelota: #CDF546;
   --color-azul: #3567D6;
   --color-azul-texto: #2A55BC;
@@ -504,7 +504,7 @@ El texto sobre noche usa el `text-white` de Tailwind: es el mismo valor que `pap
 
 ### Tokens en React Native
 
-La app tiene su copia de los tokens en `apps/mobile/src/lib/tokens.ts`, con los mismos valores que `apps/web/src/index.css` ([decisión 034](decisiones/034-tokens-de-la-app.md)), en camelCase: `colores.noche`, `colores.pizarra500`, `colores.lonaFondo`. Si cambia un valor de este documento, cambia en los dos archivos. Los estilos se escriben con `StyleSheet` y esos tokens ([decisión 035](decisiones/035-estilos-de-la-app.md)).
+La app tiene su copia de los tokens en `apps/mobile/src/lib/tokens.ts`, con los mismos valores que `apps/web/src/index.css` ([decisión 034](decisiones/034-tokens-de-la-app.md)), en camelCase: `colores.noche`, `colores.pizarra500`, `colores.lonaFondo`. Si cambia un valor de este documento, cambia en los dos archivos. Excepción, hasta el próximo APK: la lona de la app sigue en verde ([decisión 173](decisiones/173-la-lona-pasa-a-lima.md)). Los estilos se escriben con `StyleSheet` y esos tokens ([decisión 035](decisiones/035-estilos-de-la-app.md)).
 
 - **Las fuentes van dentro de la app**, porque en el celular no hay Google Fonts. Salen de los paquetes `@expo-google-fonts/instrument-sans`, `@expo-google-fonts/geist-mono` y `@expo-google-fonts/funnel-display`, se cargan con `useFonts` en `src/app/_layout.tsx` y la splash espera a que estén. Es en tiempo de ejecución y no con el plugin de `expo-font` porque Expo Go no lee el plugin. Newsreader no está en la app: es solo de la landing.
 - **El peso se elige con la familia, nunca con `fontWeight`.** En Android cada peso es una fuente aparte: `fontFamily: fuentes.display[600]`, no `fontWeight: '600'`.

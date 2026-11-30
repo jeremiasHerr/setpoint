@@ -7,10 +7,10 @@ type Props = {
 };
 
 // Las marcas de una zona: tres partidos jugados y el último, levantado, es el set point (decisión
-// 105). Sobre noche, las barras van en blanco y la levantada en pelota; sobre claro, en noche y lona,
-// porque la pelota no se ve sobre el papel.
+// 105). Sobre noche, las barras van en blanco y la levantada en pelota; sobre claro, todas en noche,
+// porque la pelota no se ve sobre el papel (decisión 173).
 //
-// Al pasar el mouse, el verde arranca en la primera barra y recorre las cuatro hasta volver a la
+// Al pasar el mouse, el acento arranca en la primera barra y recorre las cuatro hasta volver a la
 // última: es la única animación del logo, y solo responde al mouse (design.md §6, Logo). Corre
 // completa aunque el mouse se vaya enseguida, y no vuelve a arrancar hasta terminar: atada al hover,
 // se cortaba a la mitad al cruzar el logo rápido.
@@ -26,7 +26,7 @@ export function Logo({ sobreNoche = false, grande = false }: Props) {
       onMouseEnter={alEntrar}
       className={`inline-flex items-baseline gap-[0.38em] font-display font-semibold tracking-[-0.02em] ${
         grande ? 'text-2xl' : 'text-lg'
-      } ${sobreNoche ? 'text-white [--logo-acento:var(--color-pelota)]' : 'text-noche [--logo-acento:var(--color-lona)]'}`}
+      } ${sobreNoche ? 'text-white [--logo-acento:var(--color-pelota)]' : 'text-noche [--logo-acento:var(--color-noche)]'}`}
     >
       {/* El ícono, un poco más alto que las mayúsculas: se lee como marca y no como una letra más. */}
       <svg viewBox="0 0 63 53" className="h-[1.1em] w-[1.31em] shrink-0" aria-hidden="true" focusable="false">
