@@ -17,6 +17,7 @@ import {
   armarZonas,
   claveDeJugador,
   darVuelta,
+  setsDelAbandonoDesde,
   edicionDelTorneo,
   emparejar,
   impedimentoDelTorneo,
@@ -187,7 +188,10 @@ export async function crearTorneoEnCurso(
     const partido = partidos.find((x) => (x.jugadorAId === idI && x.jugadorBId === idJ) || (x.jugadorAId === idJ && x.jugadorBId === idI));
     if (!partido) throw new Error(`No se creó el partido entre ${idI} y ${idJ}`);
     const resultado = partido.jugadorAId === idI ? p.resultado : darVuelta(p.resultado);
-    await guardarResultadoDelPartido(tx, partido.id, resultadoAGuardar(reglas, partido, resultado));
+    const aGuardar = resultadoAGuardar(reglas, partido, resultado);
+    // Un abandono que la auditoría completó se guarda con sus sets (decisión 166); el resto, como siempre.
+    const sets = p.setsDelAbandono.length > 0 ? setsDelAbandonoDesde(p, partido.jugadorAId === idI) : aGuardar.sets;
+    await guardarResultadoDelPartido(tx, partido.id, { ...aGuardar, sets });
     conResultado++;
   }
 

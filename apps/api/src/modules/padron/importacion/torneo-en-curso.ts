@@ -92,6 +92,9 @@ export type PartidoPlanificado = {
   // El resultado desde el jugador i (sets con games A = los de i), validado con las reglas del torneo.
   // null si se crea sin resultado.
   resultado: DatosResultado | null;
+  // Solo en un abandono que la auditoría decidió completar (decisión 166): los sets que se guardan, desde
+  // el jugador i, ya validados como si se hubieran jugado. Vacío si se guarda sin sets (decisión 059).
+  setsDelAbandono: Marcador[];
   // Por qué no tiene resultado, si no lo tiene.
   motivo: string | null;
   sinJugar: boolean;
@@ -124,7 +127,7 @@ export function planificarPartidos(
       for (let j = i + 1; j < zona.jugadores.length; j++) {
         const [a, b] = [zona.celdas[i]?.[j] ?? null, zona.celdas[j]?.[i] ?? null];
         const base = { zona: z, i, j };
-        const sinResultado = (motivo: string, sinJugar = false): PartidoPlanificado => ({ ...base, resultado: null, motivo, sinJugar });
+        const sinResultado = (motivo: string, sinJugar = false): PartidoPlanificado => ({ ...base, resultado: null, setsDelAbandono: [], motivo, sinJugar });
 
         if (!a || !b) {
           planificados.push(sinResultado('La planilla no tiene la celda de este cruce'));
@@ -143,6 +146,7 @@ export function planificarPartidos(
         const ganadorFila = a.ganador === 'fila' ? i : a.ganador === 'columna' ? j : b.ganador === 'fila' ? j : b.ganador === 'columna' ? i : null;
         const [idI, idJ] = [idDe(z, i), idDe(z, j)];
         let datos: DatosResultado;
+        let setsDelAbandono: Marcador[] = [];
         if (a.tipo === 'jugado') {
           const sets: Marcador[] = a.sets.map((s) => ({ gamesA: s.propios, gamesB: s.rival, esSuperTieBreak: s.superTieBreak, tieBreakA: null, tieBreakB: null }));
           datos = { tipo: 'jugado', sets };
@@ -151,11 +155,18 @@ export function planificarPartidos(
           continue;
         } else {
           datos = { tipo: a.tipo === 'walkover' ? 'walkover' : 'abandono', ganadorId: ganadorFila === i ? idI : idJ };
+          // Un abandono completado por la auditoría se guarda con sus sets (decisión 166).
+          if (a.tipo === 'abandono' && a.setsAGuardar) {
+            setsDelAbandono = a.setsAGuardar.map((s) => ({ gamesA: s.propios, gamesB: s.rival, esSuperTieBreak: s.superTieBreak, tieBreakA: null, tieBreakB: null }));
+          }
         }
 
         try {
-          resultadoAGuardar(reglas, { estado: EstadoPartido.PENDIENTE_COORDINACION, jugadorAId: idI, jugadorBId: idJ, fase: FasePartido.GRUPOS }, datos);
-          planificados.push({ ...base, resultado: datos, motivo: null, sinJugar: false });
+          const partido = { estado: EstadoPartido.PENDIENTE_COORDINACION, jugadorAId: idI, jugadorBId: idJ, fase: FasePartido.GRUPOS };
+          // Los sets completados tienen que pasar las reglas del torneo como un partido jugado.
+          if (setsDelAbandono.length > 0) resultadoAGuardar(reglas, partido, { tipo: 'jugado', sets: setsDelAbandono });
+          resultadoAGuardar(reglas, partido, datos);
+          planificados.push({ ...base, resultado: datos, setsDelAbandono, motivo: null, sinJugar: false });
         } catch (err) {
           if (!(err instanceof ErrorHttp)) throw err;
           planificados.push(sinResultado(Object.values(err.campos ?? {}).join('. ') || 'El resultado no cumple las reglas del torneo'));
@@ -174,6 +185,12 @@ export function darVuelta(resultado: DatosResultado): DatosResultado {
     tipo: 'jugado',
     sets: resultado.sets.map((s) => ({ ...s, gamesA: s.gamesB, gamesB: s.gamesA, tieBreakA: s.tieBreakB, tieBreakB: s.tieBreakA })),
   };
+}
+
+// Los sets de un abandono completado para el partido cuyo jugador A es el de la fila i (o el de la
+// fila j), dados vuelta si hace falta.
+export function setsDelAbandonoDesde(p: Pick<PartidoPlanificado, 'setsDelAbandono'>, aEsI: boolean): Marcador[] {
+  return aEsI ? p.setsDelAbandono : p.setsDelAbandono.map((s) => ({ ...s, gamesA: s.gamesB, gamesB: s.gamesA }));
 }
 
 // --- Qué se puede crear y con qué valores ---
