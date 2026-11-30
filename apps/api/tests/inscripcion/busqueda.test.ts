@@ -23,12 +23,22 @@ describe('búsqueda en el padrón', () => {
   });
 
   it('palabra por palabra: el segundo nombre de más no impide encontrarlo', () => {
-    expect(coincidencias(p(1, 'Lucas', 'Bravo'), 'Lucas Matías Bravo')).toBe(2);
+    expect(coincidencias(p(1, 'Lucas', 'Bravo'), 'Lucas Matías Bravo').palabras).toBe(2);
     expect(buscar(PADRON, 'Lucas Matías Bravo')[0].id).toBe(1);
   });
 
   it('primero los que coinciden en más palabras', () => {
     expect(buscar(PADRON, 'martin perez')[0].id).toBe(6);
+  });
+
+  it('tolera errores de tipeo, y primero van los que tienen menos', () => {
+    expect(buscar(PADRON, 'lcuas').map((j) => j.id)).toEqual([1]);
+    expect(buscar(PADRON, 'Huenchupan')[0].id).toBe(3);
+  });
+
+  it('el "¿Sos…?" busca sin errores', () => {
+    expect(buscar(PADRON, 'Peres', { conErrores: false })).toEqual([]);
+    expect(buscar(PADRON, 'Peres').map((j) => j.id)).toEqual([4, 5, 6]);
   });
 
   it('devuelve como mucho 5', () => {

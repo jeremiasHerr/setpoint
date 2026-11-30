@@ -125,7 +125,7 @@ export async function situacionEnElTorneo(slug: string, torneoId: number, usuari
   // vinculados a otra cuenta no se proponen.
   const propuestas =
     !perfil && usuario.apellido
-      ? buscar(await padronDelTorneo(torneo), usuario.apellido)
+      ? buscar(await padronDelTorneo(torneo), usuario.apellido, { conErrores: false })
           .filter((j) => j.usuarioId === null)
           .map(aEncontrado)
       : [];

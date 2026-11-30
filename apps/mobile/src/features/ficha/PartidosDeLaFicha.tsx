@@ -1,4 +1,4 @@
-import { coincideConElNombre, type PartidoDeLaFicha } from '@setpoint/shared';
+import { coincideConLaBusqueda, estaBuscando, type PartidoDeLaFicha } from '@setpoint/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -27,18 +27,18 @@ function donde(partido: PartidoDeLaFicha, consuelo: string) {
 
 // Sus partidos con resultado, del más reciente al más viejo. El punto verde es un partido ganado; el
 // W.O. figura aunque no cuente en jugados (decisión 073). Se filtran por ganados o perdidos y por el
-// nombre del rival (decisión 146), y cada uno abre el cara a cara con ese rival (decisión 143).
+// nombre del rival (decisiones 146 y 168), y cada uno abre el cara a cara con ese rival (decisión 143).
 export function PartidosDeLaFicha({ jugadorId, partidos, consuelo }: { jugadorId: number; partidos: PartidoDeLaFicha[]; consuelo: string }) {
   const [todos, setTodos] = useState(false);
   const [resultado, setResultado] = useState<Resultado>('todos');
   const [busqueda, setBusqueda] = useState('');
 
   const buscado = busqueda.trim();
-  const filtrando = resultado !== 'todos' || buscado !== '';
+  const filtrando = resultado !== 'todos' || estaBuscando(buscado);
   const filtrados = partidos.filter(
     (p) =>
       (resultado === 'todos' || p.gano === (resultado === 'ganados')) &&
-      coincideConElNombre(p.rival, buscado),
+      coincideConLaBusqueda(p.rival, buscado),
   );
   // Con un filtro se ve todo lo que coincide: si no, un partido viejo quedaría escondido.
   const hayMas = !filtrando && filtrados.length > VISIBLES;
@@ -68,7 +68,7 @@ export function PartidosDeLaFicha({ jugadorId, partidos, consuelo }: { jugadorId
           </View>
           {visibles.length === 0 ? (
             <Text style={estilos.vacio}>
-              {buscado !== ''
+              {estaBuscando(buscado)
                 ? 'Ningún partido contra un rival que se llame así.'
                 : resultado === 'ganados'
                   ? 'Todavía no ganó ninguno.'

@@ -1,7 +1,7 @@
 // Comparar a un jugador con otro (F18, decisión 143): desde su ficha, la lista de con quiénes jugó,
-// con un buscador por nombre o apellido (decisión 146). Al tocar uno se abre el cara a cara de los dos. Solo los que ya se
+// con un buscador por nombre o apellido (decisiones 146 y 168). Al tocar uno se abre el cara a cara de los dos. Solo los que ya se
 // enfrentaron, como en la web (decisión 122): con otro no habría nada que mostrar.
-import { coincideConElNombre } from '@setpoint/shared';
+import { coincideConLaBusqueda } from '@setpoint/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -24,7 +24,7 @@ export default function Comparar() {
   const [busqueda, setBusqueda] = useState('');
 
   const esVos = perfil?.jugador.id === jugadorId;
-  const rivales = (datos?.rivales ?? []).filter((r) => coincideConElNombre(r, busqueda));
+  const rivales = (datos?.rivales ?? []).filter((r) => coincideConLaBusqueda(r, busqueda));
 
   return (
     <SafeAreaView style={estilos.pantalla}>

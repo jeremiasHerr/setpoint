@@ -1,4 +1,4 @@
-import { coincideConElNombre, type BajaDelTorneo, type DatosInscripcionManual, type InscripcionDelTorneo, type JugadorPadron } from '@setpoint/shared';
+import { buscarPorNombre, estaBuscando, type BajaDelTorneo, type DatosInscripcionManual, type InscripcionDelTorneo, type JugadorPadron } from '@setpoint/shared';
 import { MensajeError } from '../../components/Aviso';
 import { useState } from 'react';
 import { Boton } from '../../components/Boton';
@@ -50,13 +50,15 @@ export function InscribirAMano({ slug, torneoId, categoria, suelto, precio, libr
   // Por qué no se puede elegir a alguien que aparece en la búsqueda.
   const noSePuede = (j: JugadorPadron) => (pagados.has(j.id) ? 'ya inscripto' : dadosDeBaja.has(j.id) ? 'se dio de baja' : null);
 
+  // Desde la tercera letra, con errores de tipeo y los escritos tal cual primero (decisión 168).
   const termino = busqueda.trim();
-  const candidatos =
-    termino.length < 2
-      ? []
-      : (padron.data ?? [])
-          .filter((j) => j.activo && (suelto || j.categoria === categoria) && coincideConElNombre(j, termino))
-          .slice(0, RESULTADOS);
+  const buscando = estaBuscando(termino);
+  const candidatos = buscando
+    ? buscarPorNombre(
+        (padron.data ?? []).filter((j) => j.activo && (suelto || j.categoria === categoria)),
+        termino,
+      ).slice(0, RESULTADOS)
+    : [];
 
   const montoElegido = Number(monto.replace(/\D/g, ''));
 
@@ -108,7 +110,7 @@ export function InscribirAMano({ slug, torneoId, categoria, suelto, precio, libr
             })}
           </ul>
         )}
-        {!elegido && termino.length >= 2 && padron.data && candidatos.length === 0 && (
+        {!elegido && buscando && padron.data && candidatos.length === 0 && (
           <p className="text-[13px] text-pizarra-500">Nadie en el padrón de {categoria} se llama así.</p>
         )}
       </div>

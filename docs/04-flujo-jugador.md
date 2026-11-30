@@ -182,6 +182,7 @@ Después del código, o con la sesión iniciada:
    - no muestra nada hasta escribir 3 letras, y como mucho 5 resultados;
    - busca solo en la categoría del torneo y muestra solo nombre y apellido;
    - compara sin tildes ni mayúsculas y palabra por palabra: "Lucas Matías Bravo" encuentra a "Lucas Bravo";
+   - tolera errores de tipeo, uno por palabra hasta 5 letras y dos desde 6: "Lcuas Bravo" también lo encuentra, después de los escritos sin errores ([decisión 168](decisiones/168-los-buscadores-toleran-errores.md)). El "¿Sos…?" del punto 2 no los tolera;
    - los perfiles vinculados a otra cuenta aparecen marcados; los reservados por otra inscripción en curso, no;
    - tiene un límite de búsquedas por IP.
 4. **El perfil está vinculado a otra cuenta.** Al tocarlo: *"Este perfil ya está vinculado a otra cuenta"*, con el botón "Avisarle a la organización". El botón crea el caso en "Para revisar" con su email verificado, y la organización decide (§5.9).

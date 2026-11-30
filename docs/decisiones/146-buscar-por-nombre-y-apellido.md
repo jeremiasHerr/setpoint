@@ -1,6 +1,6 @@
 # 146 — Los buscadores de jugadores buscan por nombre y apellido
 
-**Estado:** aceptada — 24 de noviembre de 2026. Reemplaza en parte a la [decisión 051](051-vinculacion-con-el-padron.md) (la primera vez, el jugador se buscaba por su apellido) y a la [143](143-comparar-y-filtrar-en-la-ficha-de-la-app.md) (los buscadores de la app eran por apellido).
+**Estado:** aceptada — 24 de noviembre de 2026. Reemplaza en parte a la [decisión 051](051-vinculacion-con-el-padron.md) (la primera vez, el jugador se buscaba por su apellido) y a la [143](143-comparar-y-filtrar-en-la-ficha-de-la-app.md) (los buscadores de la app eran por apellido). **Reemplazada en parte por la [168](168-los-buscadores-toleran-errores.md):** los buscadores filtran desde la tercera letra y toleran errores de tipeo; `coincideConElNombre` queda exacta, para la importación.
 
 ## Contexto
 
