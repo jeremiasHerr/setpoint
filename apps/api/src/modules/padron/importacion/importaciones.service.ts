@@ -17,7 +17,7 @@ import { DEL_PADRON, DEL_PADRON_ACTIVOS } from '../../../lib/padron';
 import { organizacionAdministrada } from '../../../lib/permisos';
 import { prisma } from '../../../lib/prisma';
 import { ErrorHttp } from '../../../middleware/errores';
-import { numerosDeFila, type Auditoria } from './auditar';
+import { nombreEnLaPlanilla, type Auditoria } from './auditar';
 import { contarFilas, planificarConfirmacion, yaExiste, type MovimientoAImportar, type PlanConfirmacion } from './confirmacion';
 import { controlarEntreHojas } from './entre-hojas';
 import { grillaDeTrozos, type Grilla } from './leer-grilla-zonas';
@@ -254,11 +254,13 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
 
   const vistas: HojaImportada[] = hojas.map(({ id, archivoNombre, hoja, estado, resumen }) => {
     const aplicadas = new Set(resumen.aplicadas ?? []);
+    const posiciones = new Map([...(resumen.propuesta ?? [])].sort((a, b) => a.fila - b.fila).map((f, i) => [f.fila, i + 1]));
     return {
       id,
       archivoNombre,
       hoja,
       estado,
+      conFilaVisible: /.(xlsx|xls|csv)$/i.test(archivoNombre),
       error: resumen.error ?? null,
       categoria: (resumen.categoriaId ? nombreDe.get(resumen.categoriaId) : null) ?? resumen.categoriaNueva ?? null,
       propuesta: (resumen.propuesta ?? []).map((f) => ({
@@ -266,6 +268,7 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
         enLaPlanilla: resumen.textos?.[f.fila] ?? '',
         revisar: resumen.revisar?.[f.fila] ?? null,
         aplicada: aplicadas.has(f.fila),
+        posicion: posiciones.get(f.fila)!,
       })),
       problemas: [...(resumen.auditoria?.globales ?? []), ...(resumen.auditoria?.porFila ?? [])],
       conteos: resumen.conteos ?? SIN_CONTEOS,
@@ -438,7 +441,7 @@ async function procesarUnaHoja(
         .filter((f) => filasPropuestas.has(f.fila))
         .map((f) => [
           f.fila,
-          f.celdas.filter((c): c is string => typeof c === 'string' && numerosDeFila([c]).length === 0).join(' · '),
+          nombreEnLaPlanilla(f.celdas),
         ]),
     );
 
@@ -545,7 +548,7 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
   // Un jugador va en una sola categoría: si aparece en dos hojas, va a revisión en las dos.
   const nombreCategoria = new Map((await prisma.categoria.findMany({ where: { organizacionId }, select: { id: true, nombre: true } })).map((c) => [c.id, c.nombre]));
   const conPropuesta = procesadas.flatMap((p, i) =>
-    p.resumen.error || p.resumen.tipo === 'zonas' ? [] : [{ id: i, propuesta: p.resumen.propuesta ?? [], categoria: (p.resumen.categoriaId ? nombreCategoria.get(p.resumen.categoriaId) : null) ?? p.resumen.categoriaNueva ?? p.hoja }],
+    p.resumen.error || p.resumen.tipo === 'zonas' ? [] : [{ id: i, propuesta: p.resumen.propuesta ?? [], textos: p.resumen.textos, categoria: (p.resumen.categoriaId ? nombreCategoria.get(p.resumen.categoriaId) : null) ?? p.resumen.categoriaNueva ?? p.hoja }],
   );
   for (const [i, problemas] of controlarEntreHojas(conPropuesta)) {
     const { resumen } = procesadas[i];

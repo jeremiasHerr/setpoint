@@ -68,7 +68,7 @@ describe('auditar', () => {
 
   it('rechaza un 0 si la fila no tiene celdas vacías ni ceros', () => {
     const { porFila } = auditar(respuesta([jugador(4, [10, 0], null, 1), ...CORRECTOS.slice(1)]), FILAS, PADRON);
-    expect(porFila).toEqual([{ fila: 4, detalle: 'Fila 4: el 0 de Verano 2026 no está en la planilla' }]);
+    expect(porFila).toEqual([{ fila: 4, detalle: 'SANHUEZA, Martín (1.º): el 0 de Verano 2026 no está en la planilla' }]);
   });
 
   // Decisión 141: en un texto pegado la celda vacía no deja rastro.
@@ -76,7 +76,7 @@ describe('auditar', () => {
     const texto: FilaPlanilla[] = [...FILAS.slice(0, 2), { fila: 4, celdas: ['SANHUEZA, Martín', 10, 10] }, ...FILAS.slice(3)];
     const { porFila } = auditar(respuesta([jugador(4, [10, 0], 10, 1), ...CORRECTOS.slice(1)]), texto, PADRON);
     expect(porFila).toEqual([
-      { fila: 4, detalle: 'Fila 4: la línea tiene 2 números para 3 lugares: revisá en qué torneo va cada uno' },
+      { fila: 4, detalle: 'SANHUEZA, Martín (1.º): la línea tiene 2 números para 3 lugares: revisá en qué torneo va cada uno' },
     ]);
   });
 
@@ -89,37 +89,50 @@ describe('auditar', () => {
   it('con menos números, sigue rechazando un número que no está en la línea', () => {
     const texto: FilaPlanilla[] = [...FILAS.slice(0, 2), { fila: 4, celdas: ['SANHUEZA, Martín', 10, 10] }, ...FILAS.slice(3)];
     const { porFila } = auditar(respuesta([jugador(4, [10, 5], 15, 1), ...CORRECTOS.slice(1)]), texto, PADRON);
-    expect(porFila.map((p) => p.detalle)).toContain('Fila 4: el 5 de Verano 2026 no está en la planilla');
+    expect(porFila.map((p) => p.detalle)).toContain('SANHUEZA, Martín (1.º): el 5 de Verano 2026 no está en la planilla');
   });
 
   it('marca un número inventado', () => {
     const { porFila } = auditar(respuesta([jugador(4, [10, 45], null, 1), ...CORRECTOS.slice(1)]), FILAS, PADRON);
-    expect(porFila).toEqual([{ fila: 4, detalle: 'Fila 4: el 45 de Verano 2026 no está en la planilla' }]);
+    expect(porFila).toEqual([{ fila: 4, detalle: 'SANHUEZA, Martín (1.º): el 45 de Verano 2026 no está en la planilla' }]);
   });
 
   it('marca un acumulado que no da la suma de los casilleros', () => {
     const { porFila } = auditar(respuesta([jugador(4, [10, 10], 25, 1), ...CORRECTOS.slice(1)]), FILAS, PADRON);
-    expect(porFila).toEqual([{ fila: 4, detalle: 'Fila 4: el acumulado es 25 pero los casilleros suman 20' }]);
+    expect(porFila).toEqual([{ fila: 4, detalle: 'SANHUEZA, Martín (1.º): el acumulado es 25 pero los casilleros suman 20' }]);
   });
 
   it('marca un acumulado que no está en la fila', () => {
     const { porFila } = auditar(respuesta([jugador(4, [10, 15], 30, 1), ...CORRECTOS.slice(1)]), FILAS, PADRON);
-    expect(porFila).toEqual([{ fila: 4, detalle: 'Fila 4: el acumulado 30 no está en la planilla' }]);
+    expect(porFila).toEqual([{ fila: 4, detalle: 'SANHUEZA, Martín (1.º): el acumulado 30 no está en la planilla' }]);
   });
 
   it('marca una fila que no existe en la planilla', () => {
     const { porFila } = auditar(respuesta([...CORRECTOS, jugador(40, [10, 15], 25, null)]), FILAS, PADRON);
-    expect(porFila).toEqual([{ fila: 40, detalle: 'Fila 40: no existe en la planilla' }]);
+    expect(porFila).toEqual([{ fila: 40, detalle: '5.º de la planilla: no existe en la planilla' }]);
+  });
+
+  it('en un PDF o un texto, donde la fila cuenta renglones, nombra al jugador por su posición y no por su fila', () => {
+    // El título y los encabezados ocupan los primeros renglones: el primer jugador es el 4 y es el 1.º de la tabla.
+    const { porFila } = auditar(respuesta([jugador(4, [10, 15], 99, 1), jugador(5, [15, 0], 15, 2)]), FILAS, PADRON);
+    expect(porFila).toEqual([{ fila: 4, detalle: 'SANHUEZA, Martín (1.º): el acumulado 99 no está en la planilla' }]);
+    expect(porFila[0].detalle).not.toMatch(/fila/i);
+  });
+
+  it('sin nombre en la planilla, nombra la posición sola', () => {
+    const sinNombre: FilaPlanilla[] = [{ fila: 9, celdas: [null, 10, 15, 25] }];
+    const { porFila } = auditar(respuesta([jugador(9, [10, 15], 99, null)]), sinNombre, PADRON);
+    expect(porFila).toEqual([{ fila: 9, detalle: '1.º de la planilla: el acumulado 99 no está en la planilla' }]);
   });
 
   it('marca una fila repetida', () => {
     const { porFila } = auditar(respuesta([...CORRECTOS, CORRECTOS[0]]), FILAS, PADRON);
-    expect(porFila).toEqual([{ fila: 4, detalle: 'Fila 4: aparece más de una vez' }]);
+    expect(porFila).toEqual([{ fila: 4, detalle: 'SANHUEZA, Martín (1.º): aparece más de una vez' }]);
   });
 
   it('marca un id que no está en el padrón', () => {
     const { porFila } = auditar(respuesta([jugador(4, [10, 15], 25, 99), ...CORRECTOS.slice(1)]), FILAS, PADRON);
-    expect(porFila).toEqual([{ fila: 4, detalle: 'Fila 4: el id 99 no está en el padrón' }]);
+    expect(porFila).toEqual([{ fila: 4, detalle: 'SANHUEZA, Martín (1.º): el id 99 no está en el padrón' }]);
   });
 
   it('da un problema global si faltan jugadores', () => {
@@ -157,7 +170,7 @@ describe('auditar', () => {
       const { globales, porFila } = auditar(respuesta([...CORRECTOS.slice(0, 3), sinVerano]), FILAS, PADRON);
       expect(globales).toEqual([]);
       // Sin ese casillero, además, el acumulado deja de cerrar.
-      expect(porFila).toContainEqual({ fila: 7, detalle: 'Fila 7: no tiene casillero de Verano' });
+      expect(porFila).toContainEqual({ fila: 7, detalle: 'Roa Pablo (4.º): no tiene casillero de Verano' });
     });
   });
 });

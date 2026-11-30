@@ -62,7 +62,7 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación por excepción, cont
           etapas: ['Primavera'],
           propuesta,
           textos: {},
-          auditoria: { globales: [], porFila: [{ fila: 7, detalle: 'Fila 7: el 99 no está en la planilla' }] },
+          auditoria: { globales: [], porFila: [{ fila: 7, detalle: 'Ciro Paz (4.º): el 99 no está en la planilla' }] },
           conteos: { existentes: 0, nuevos: 0, dudosos: 0, conProblemas: 0 },
           error: null,
           revisar: {},
@@ -102,7 +102,7 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación por excepción, cont
       [4, true, null],
       [5, true, null],
       [6, false, 'No es seguro que sea el jugador del padrón'],
-      [7, false, 'Fila 7: el 99 no está en la planilla'],
+      [7, false, 'Ciro Paz (4.º): el 99 no está en la planilla'],
       [8, false, 'Ya hay un PÉREZ en el padrón'],
     ]);
     const sosa = await prisma.jugador.findFirstOrThrow({ where: { organizacionId, apellido: 'Sosa' } });

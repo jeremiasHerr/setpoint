@@ -60,9 +60,11 @@ export type FilaExtraida = {
 
 // Lo que ve quien revisa: además, los textos de la fila tal como están en la planilla
 // ("J. Painemil"). La IA devuelve el nombre del padrón cuando lo reconoce.
+// `posicion`: el lugar del jugador entre los de su hoja, de arriba hacia abajo, desde 1: es lo que la
+// organización puede contar en su planilla.
 // Con la importación por excepción (decisión 118), además: por qué va a revisión (null si se importa
 // sola) y si ya se aplicó.
-export type FilaPropuesta = FilaExtraida & { enLaPlanilla: string; revisar: string | null; aplicada: boolean };
+export type FilaPropuesta = FilaExtraida & { enLaPlanilla: string; revisar: string | null; aplicada: boolean; posicion: number };
 
 export type ProblemaImportacion = { fila: number | null; detalle: string };
 
@@ -76,6 +78,9 @@ export type HojaImportada = {
   hoja: string;
   estado: EstadoImportacion;
   error: string | null;
+  // Un Excel o un CSV tienen la fila a la vista, y `fila` es la real. En un PDF o un texto pegado no:
+  // ahí solo sirve la posición.
+  conFilaVisible: boolean;
   // La elegida al subir o la que dice la planilla. null si no la dice: se elige al revisar.
   categoria: string | null;
   // Vacías si terminó en ERROR antes de tener una propuesta.

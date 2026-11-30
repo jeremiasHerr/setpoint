@@ -41,8 +41,8 @@ describe('motivoDeRevision', () => {
   });
 
   it('manda a revisión la fila con un problema de auditoría, con su detalle, aunque coincida', () => {
-    const auditoria = { globales: [], porFila: [{ fila: 4, detalle: 'Fila 4: el 75 no está en la planilla' }] };
-    expect(motivoDeRevision(fila(4, 'Pérez', 1, 'alta'), auditoria, PADRON)).toBe('Fila 4: el 75 no está en la planilla');
+    const auditoria = { globales: [], porFila: [{ fila: 4, detalle: 'Ana Ruiz (1.º): el 75 no está en la planilla' }] };
+    expect(motivoDeRevision(fila(4, 'Pérez', 1, 'alta'), auditoria, PADRON)).toBe('Ana Ruiz (1.º): el 75 no está en la planilla');
     expect(motivoDeRevision(fila(5, 'Pérez', 1, 'alta'), auditoria, PADRON)).toBeNull();
   });
 
