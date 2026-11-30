@@ -244,6 +244,8 @@ CREATE TABLE torneos (
     -- Lo que va en el link público, /inscripcion/<organización>/<slug_publico>: se arma al publicar
     -- y queda fijo (decisión 140).
     slug_publico           TEXT,
+    -- La importación que lo creó, para poder deshacerla. FK al final de F03
+    importacion_id         INTEGER,
     estado                 estado_torneo NOT NULL DEFAULT 'BORRADOR',
 
     -- inscripción
@@ -303,6 +305,7 @@ CREATE TABLE torneos (
 CREATE INDEX ix_torneos_org_estado ON torneos (organizacion_id, estado); -- listar publicados
 CREATE INDEX ix_torneos_etapa      ON torneos (etapa_id);                -- cálculo de ranking
 CREATE INDEX ix_torneos_categoria  ON torneos (categoria_id);            -- FK
+CREATE INDEX ix_torneos_import     ON torneos (importacion_id);          -- deshacer importación
 
 -- ============================================================================
 -- INSCRIPCIONES Y PAGOS
@@ -514,10 +517,12 @@ CREATE TABLE importaciones_padron (
 );
 CREATE INDEX ix_importaciones_org ON importaciones_padron (organizacion_id);
 
--- Deshacer una importación (decisión 118): sus movimientos y los jugadores que creó.
+-- Deshacer una importación (decisión 118): sus movimientos, los jugadores y los torneos que creó.
 ALTER TABLE jugadores ADD CONSTRAINT fk_jugador_importacion
     FOREIGN KEY (importacion_id) REFERENCES importaciones_padron(id) ON DELETE SET NULL;
 ALTER TABLE movimientos_ranking ADD CONSTRAINT fk_mov_importacion
+    FOREIGN KEY (importacion_id) REFERENCES importaciones_padron(id) ON DELETE SET NULL;
+ALTER TABLE torneos ADD CONSTRAINT fk_torneo_importacion
     FOREIGN KEY (importacion_id) REFERENCES importaciones_padron(id) ON DELETE SET NULL;
 
 -- F19 — Registro de resultados a partir de mensajes.

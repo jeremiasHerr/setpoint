@@ -410,6 +410,28 @@ export async function recordarPago(slug: string, usuarioId: number, torneoId: nu
   return obtenerInscripciones(slug, usuarioId, torneoId);
 }
 
+// Deja al jugador inscripto y pagado, con su pago aprobado. No mira el cupo ni quién es el jugador:
+// eso lo resuelve quien llama, dentro de su transacción. Con `inscripcionId` confirma esa inscripción
+// (una reserva, por ejemplo) en lugar de crear otra.
+export async function registrarInscripcionPagada(
+  tx: Prisma.TransactionClient,
+  datos: { torneoId: number; jugadorId: number; inscripcionId?: number; medio: 'EFECTIVO' | 'TRANSFERENCIA' | 'OTRO'; monto: number },
+) {
+  const pagada = { estado: EstadoInscripcion.PAGADA, reservaVence: null, resueltaEn: null };
+  const inscripcion = datos.inscripcionId
+    ? await tx.inscripcion.update({ where: { id: datos.inscripcionId }, data: pagada })
+    : await tx.inscripcion.create({ data: { torneoId: datos.torneoId, jugadorId: datos.jugadorId, ...pagada } });
+
+  const pago = { medio: datos.medio, estado: EstadoPago.APROBADO, monto: datos.monto };
+  // Un pago anterior, rechazado, se reemplaza: no fue un cobro.
+  await tx.pago.upsert({
+    where: { inscripcionId: inscripcion.id },
+    create: { inscripcionId: inscripcion.id, ...pago },
+    update: { ...pago, mpPreferenceId: null, mpPaymentId: null, payloadCrudo: Prisma.DbNull, requiereDevolucion: false, devueltoEn: null },
+  });
+  return inscripcion;
+}
+
 // Inscribir a mano a quien pagó en efectivo o por transferencia (05-pagos §8). Si estaba reservando,
 // se confirma su reserva; si no, necesita un lugar libre: la organización no puede pasarse del cupo
 // (decisión 079). No vincula ninguna cuenta ni manda comprobante: el pago lo recibió ella.
@@ -443,21 +465,12 @@ export async function inscribirAMano(slug: string, usuarioId: number, torneoId: 
       if (lugaresLibres(torneo.cupo, ocupados) === 0) throw new ErrorHttp(409, 'SIN_LUGARES');
     }
 
-    const pagada = { estado: EstadoInscripcion.PAGADA, reservaVence: null, resueltaEn: null };
-    const inscripcion = existente
-      ? await tx.inscripcion.update({ where: { id: existente.id }, data: pagada })
-      : await tx.inscripcion.create({ data: { torneoId: torneo.id, jugadorId: jugador.id, ...pagada } });
-
-    const pago = {
+    await registrarInscripcionPagada(tx, {
+      torneoId: torneo.id,
+      jugadorId: jugador.id,
+      inscripcionId: existente?.id,
       medio: datos.medio.toUpperCase() as 'EFECTIVO' | 'TRANSFERENCIA' | 'OTRO',
-      estado: EstadoPago.APROBADO,
       monto: datos.monto,
-    };
-    // Un pago anterior, rechazado, se reemplaza: no fue un cobro.
-    await tx.pago.upsert({
-      where: { inscripcionId: inscripcion.id },
-      create: { inscripcionId: inscripcion.id, ...pago },
-      update: { ...pago, mpPreferenceId: null, mpPaymentId: null, payloadCrudo: Prisma.DbNull, requiereDevolucion: false, devueltoEn: null },
     });
   });
 
