@@ -1,6 +1,6 @@
-import type { DatosCrearJugador, JugadorPadron } from '@setpoint/shared';
+import type { DatosCrearJugador, EstadoDelHistorial, ImportacionDelHistorial, JugadorPadron } from '@setpoint/shared';
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Boton } from '../components/Boton';
 import { EncabezadoOrganizador } from '../components/EncabezadoOrganizador';
 import { IconoMas } from '../components/IconoMas';
@@ -9,11 +9,14 @@ import { useCerrarSesion } from '../features/auth/useCerrarSesion';
 import { useSesionInvalida } from '../features/auth/useSesionInvalida';
 import { useCircuito } from '../features/circuito/useCircuito';
 import { iniciales, navegacionOrganizador } from '../features/organizador/encabezado';
+import { cuandoSeImporto, ESTADO_DEL_HISTORIAL, loQueCreo } from '../features/importacion/historial';
+import { useHistorialDeImportaciones } from '../features/importacion/useImportacion';
 import { PanelJugador, type ErroresJugador } from '../features/padron/PanelJugador';
 import { TablaPadron } from '../features/padron/TablaPadron';
 import { useCrearJugador, useDesvincularCuenta, useEditarJugador, usePadron, useVisitaPadron } from '../features/padron/usePadron';
 import { ErrorApi } from '../lib/api';
 import { Esqueleto } from '../components/Esqueleto';
+import { ConCifras } from '../components/Numero';
 
 function erroresDe(error: Error | null): ErroresJugador {
   if (!error) return {};
@@ -45,6 +48,8 @@ function Padron({ sesion }: { sesion: Sesion }) {
   const padron = usePadron(slug);
   // Si no se pudo guardar la visita, el padrón anda igual, sin el filtro "Nuevas".
   const visita = useVisitaPadron(slug);
+  // Si no se pudo pedir, la sección no aparece: el padrón anda igual.
+  const importaciones = useHistorialDeImportaciones(slug);
   const crear = useCrearJugador(slug);
   const editar = useEditarJugador(slug);
   const desvincular = useDesvincularCuenta(slug);
@@ -165,6 +170,7 @@ function Padron({ sesion }: { sesion: Sesion }) {
           )}
         </div>
       ) : (
+        <>
         <main className="grid items-start gap-[22px] px-4 md:px-7 pb-7 lg:grid-cols-[minmax(0,1fr)_340px]">
           <TablaPadron
             jugadores={padron.data}
@@ -201,7 +207,71 @@ function Padron({ sesion }: { sesion: Sesion }) {
             </div>
           </aside>
         </main>
+        {importaciones.data && importaciones.data.length > 0 && <Importaciones importaciones={importaciones.data} />}
+        </>
       )}
     </div>
+  );
+}
+
+// El estado de una importación, con un color por estado como en el resto de la web: lo que espera una
+// decisión en amarillo, lo aplicado en azul, lo confirmado en lona; lo que ya no cuenta, sin relleno. El
+// error no va en rojo (decisión 099).
+const ESTILO_DEL_ESTADO: Record<EstadoDelHistorial, string> = {
+  en_revision: 'border border-amarillo-borde bg-amarillo-fondo text-ambar',
+  aplicada: 'bg-azul-fondo text-azul-texto',
+  confirmada: 'bg-lona-fondo text-lona-texto',
+  deshecha: 'border border-linea text-pizarra-500',
+  descartada: 'border border-linea text-pizarra-500',
+  con_error: 'border border-noche text-noche',
+};
+
+// Las últimas importaciones, para volver a una y deshacerla sin conocer la URL (decisión 171). En el
+// celular cada fila pasa a bloque, con el estado y "Abrir" abajo.
+function Importaciones({ importaciones }: { importaciones: ImportacionDelHistorial[] }) {
+  return (
+    <section aria-labelledby="importaciones" className="flex flex-col gap-3 px-4 md:px-7 pb-8">
+      <h2 id="importaciones" className="text-[17px] font-semibold">
+        Importaciones
+      </h2>
+      <ul className="flex flex-col rounded-tarjeta border border-linea bg-papel">
+        {importaciones.map((i) => {
+          const creo = loQueCreo(i);
+          return (
+            <li
+              key={i.id}
+              className="flex flex-col gap-2 border-b border-linea-suave px-4 py-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-4"
+            >
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="truncate text-[15px] font-medium" title={i.archivoNombre}>
+                  {i.archivoNombre}
+                </span>
+                <span className="text-sm text-pizarra-500">
+                  <ConCifras>{cuandoSeImporto(i.creadoEn)}</ConCifras>
+                  {creo && (
+                    <>
+                      {' · '}
+                      <ConCifras>{creo}</ConCifras>
+                    </>
+                  )}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4 sm:justify-end">
+                <span className={`inline-flex h-6 shrink-0 items-center rounded-full px-[9px] text-xs leading-none whitespace-nowrap ${ESTILO_DEL_ESTADO[i.estado]}`}>
+                  {ESTADO_DEL_HISTORIAL[i.estado]}
+                </span>
+                <Link
+                  to={`/padron/importar?id=${i.id}`}
+                  className="rounded-control px-1 text-[15px] font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
+                >
+                  Abrir
+                  <span className="sr-only"> la importación de {i.archivoNombre}</span>
+                </Link>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

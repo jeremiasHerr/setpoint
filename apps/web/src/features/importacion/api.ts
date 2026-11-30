@@ -2,6 +2,7 @@ import type {
   DatosAplicarImportacion,
   DatosConfirmarImportacion,
   Importacion,
+  ImportacionDelHistorial,
   ResultadoConfirmacion,
   ResultadoDeshacer,
 } from '@setpoint/shared';
@@ -20,6 +21,11 @@ export function subirPlanilla(slug: string, archivos: File[], texto: string | nu
   return pedir<Importacion>('POST', base(slug), datos);
 }
 
+// Las últimas importaciones de la organización, para volver a una desde Jugadores (decisión 171).
+export function listarImportaciones(slug: string) {
+  return pedir<ImportacionDelHistorial[]>('GET', base(slug));
+}
+
 export function obtenerImportacion(slug: string, id: number) {
   return pedir<Importacion>('GET', `${base(slug)}/${id}`);
 }
@@ -31,6 +37,11 @@ export function aplicarImportacion(slug: string, id: number, datos: DatosAplicar
 
 export function deshacerImportacion(slug: string, id: number) {
   return pedir<ResultadoDeshacer>('POST', `${base(slug)}/${id}/deshacer`);
+}
+
+// Lo que borraría deshacer, sin deshacer nada (decisión 171).
+export function simularDeshacer(slug: string, id: number) {
+  return pedir<ResultadoDeshacer>('GET', `${base(slug)}/${id}/deshacer`);
 }
 
 export function confirmarImportacion(slug: string, id: number, datos: DatosConfirmarImportacion) {

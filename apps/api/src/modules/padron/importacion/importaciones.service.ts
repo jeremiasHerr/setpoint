@@ -1,5 +1,5 @@
 import { extname } from 'node:path';
-import { EstadoProcesoIA, MotivoMovimiento, type Prisma } from '@prisma/client';
+import { EstadoPartido, EstadoProcesoIA, MotivoMovimiento, type Prisma } from '@prisma/client';
 import type {
   ConfigDeTorneos,
   DatosAplicarImportacion,
@@ -8,6 +8,7 @@ import type {
   FilaExtraida,
   HojaImportada,
   Importacion,
+  ImportacionDelHistorial,
   ResultadoConfirmacion,
   ResultadoDeshacer,
   TorneoDetectado,
@@ -356,14 +357,44 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
     conteos: sumar(leidas.map((h) => h.resumen.conteos ?? SIN_CONTEOS)),
     crea: await loQueSeCrea(importacion.organizacionId, leidas),
     torneos: await torneosDetectados(importacion.organizacionId, todas),
-    torneosCreados: (
-      await prisma.torneo.findMany({
-        where: { importacionId: importacion.id },
-        orderBy: { id: 'asc' },
-        select: { id: true, edicion: true, nombre: true, categoria: { select: { nombre: true } } },
-      })
-    ).map((t) => ({ id: t.id, nombre: t.edicion ?? t.nombre, categoria: t.categoria.nombre })),
+    torneosCreados: await torneosCreados(importacion.id),
   };
+}
+
+const PARTIDO_RESUELTO: EstadoPartido[] = [EstadoPartido.JUGADA, EstadoPartido.WALKOVER, EstadoPartido.ABANDONO, EstadoPartido.DOBLE_WALKOVER];
+
+// Los torneos que creó la importación, con lo que quedó adentro: para el final y para abrir el tablero.
+async function torneosCreados(importacionId: number): Promise<Importacion['torneosCreados']> {
+  const torneos = await prisma.torneo.findMany({
+    where: { importacionId },
+    orderBy: { id: 'asc' },
+    select: { id: true, edicion: true, nombre: true, categoria: { select: { nombre: true } } },
+  });
+  return Promise.all(
+    torneos.map(async (t) => {
+      const delTorneo = { torneoId: t.id };
+      const [inscriptos, conResultado, abiertos, jugadoresNuevos] = await Promise.all([
+        prisma.inscripcion.count({ where: { ...delTorneo, estado: 'PAGADA' } }),
+        prisma.partido.count({ where: { ...delTorneo, estado: { in: PARTIDO_RESUELTO } } }),
+        prisma.partido.aggregate({
+          where: { ...delTorneo, estado: { notIn: [...PARTIDO_RESUELTO, EstadoPartido.CANCELADA] } },
+          _count: true,
+          _max: { fechaLimite: true },
+        }),
+        prisma.inscripcion.count({ where: { ...delTorneo, jugador: { importacionId } } }),
+      ]);
+      return {
+        id: t.id,
+        nombre: t.edicion ?? t.nombre,
+        categoria: t.categoria.nombre,
+        inscriptos,
+        conResultado,
+        paraJugar: abiertos._count,
+        fechaLimite: abiertos._max.fechaLimite?.toISOString() ?? null,
+        jugadoresNuevos,
+      };
+    }),
+  );
 }
 
 async function importacionDe(organizacionId: number, id: number) {
@@ -1088,28 +1119,72 @@ async function actividadDelTorneo(tx: Prisma.TransactionClient, torneoId: number
   return null;
 }
 
-// Borra los torneos que creó la importación y no tuvieron actividad; los demás quedan, con el motivo.
-// Inscripciones, partidos, sets y pagos se borran en cascada con el torneo.
-async function deshacerTorneos(tx: Prisma.TransactionClient, organizacionId: number, importacionId: number, confirmadaEn: Date | null) {
+// Qué borra deshacer, sin escribir nada: los torneos que creó la importación y no tuvieron actividad se
+// borran, los demás quedan con su motivo. Lo usan deshacer y su simulación, así dicen lo mismo.
+type PlanDeDeshacer = {
+  torneosBorrados: ResultadoDeshacer['torneosBorrados'];
+  torneosQueQuedan: ResultadoDeshacer['torneosQueQuedan'];
+  movimientosBorrados: number;
+  jugadoresABorrar: number[];
+  jugadoresQueQuedan: number;
+};
+
+async function planDeDeshacer(
+  tx: Prisma.TransactionClient,
+  organizacionId: number,
+  importacionId: number,
+  confirmadaEn: Date | null,
+): Promise<PlanDeDeshacer> {
+  const movimientosBorrados = await tx.movimientoRanking.count({ where: { organizacionId, importacionId } });
   const torneos = await tx.torneo.findMany({
     where: { organizacionId, importacionId },
     orderBy: { id: 'asc' },
     select: { id: true, edicion: true, nombre: true, categoria: { select: { nombre: true } } },
   });
-  const borrados: ResultadoDeshacer['torneosBorrados'] = [];
-  const quedan: ResultadoDeshacer['torneosQueQuedan'] = [];
+  const torneosBorrados: PlanDeDeshacer['torneosBorrados'] = [];
+  const torneosQueQuedan: PlanDeDeshacer['torneosQueQuedan'] = [];
   for (const t of torneos) {
     const resumen = { id: t.id, nombre: t.edicion ?? t.nombre, categoria: t.categoria.nombre };
     const motivo = await actividadDelTorneo(tx, t.id, confirmadaEn);
-    if (motivo) {
-      quedan.push({ ...resumen, motivo });
-    } else {
-      await tx.torneo.delete({ where: { id: t.id } });
-      borrados.push(resumen);
-    }
+    if (motivo) torneosQueQuedan.push({ ...resumen, motivo });
+    else torneosBorrados.push(resumen);
   }
-  return { borrados, quedan };
+
+  // Los torneos se borran primero: un jugador que solo estaba en uno de ellos, o que solo tiene puntos de esta
+  // importación, queda sin actividad. Esas inscripciones, partidos y movimientos no cuentan.
+  const enOtroTorneo = { torneoId: { notIn: torneosBorrados.map((t) => t.id) } };
+  const creados = await tx.jugador.findMany({
+    where: { organizacionId, importacionId },
+    select: {
+      id: true,
+      usuarioId: true,
+      _count: {
+        select: {
+          inscripciones: { where: enOtroTorneo },
+          partidosComoA: { where: enOtroTorneo },
+          partidosComoB: { where: enOtroTorneo },
+          movimientos: { where: { OR: [{ importacionId: null }, { importacionId: { not: importacionId } }] } },
+        },
+      },
+    },
+  });
+  const sinActividad = creados.filter((j) => j.usuarioId === null && Object.values(j._count).every((n) => n === 0));
+  return {
+    torneosBorrados,
+    torneosQueQuedan,
+    movimientosBorrados,
+    jugadoresABorrar: sinActividad.map((j) => j.id),
+    jugadoresQueQuedan: creados.length - sinActividad.length,
+  };
 }
+
+const comoResultado = (plan: PlanDeDeshacer): ResultadoDeshacer => ({
+  movimientosBorrados: plan.movimientosBorrados,
+  torneosBorrados: plan.torneosBorrados,
+  torneosQueQuedan: plan.torneosQueQuedan,
+  jugadoresBorrados: plan.jugadoresABorrar.length,
+  jugadoresQueQuedan: plan.jugadoresQueQuedan,
+});
 
 // Como lo seguro se aplica sin que nadie lo mire, la importación entera se puede deshacer (decisión
 // 118): borra sus movimientos, los torneos que creó sin actividad posterior (decisión 165) y los
@@ -1127,24 +1202,69 @@ export async function deshacerImportacion(slug: string, usuarioId: number, id: n
     });
     if (tomada.count === 0) throw new ErrorHttp(409, 'IMPORTACION_NO_APLICADA');
 
-    const { count: movimientosBorrados } = await tx.movimientoRanking.deleteMany({ where: { organizacionId, importacionId: id } });
-    // Los torneos primero: un jugador que solo estaba inscripto en uno que se borra queda sin actividad.
     const importacion = await tx.importacionPadron.findUniqueOrThrow({ where: { id }, select: { confirmadaEn: true, aplicadaEn: true } });
-    const { borrados: torneosBorrados, quedan: torneosQueQuedan } = await deshacerTorneos(tx, organizacionId, id, importacion.confirmadaEn ?? importacion.aplicadaEn);
-    const creados = await tx.jugador.findMany({
-      where: { organizacionId, importacionId: id },
-      select: {
-        id: true,
-        usuarioId: true,
-        _count: { select: { inscripciones: true, partidosComoA: true, partidosComoB: true, movimientos: true } },
-      },
-    });
-    const sinActividad = creados.filter((j) => j.usuarioId === null && Object.values(j._count).every((n) => n === 0));
-    const { count: jugadoresBorrados } = await tx.jugador.deleteMany({ where: { id: { in: sinActividad.map((j) => j.id) } } });
-    return { movimientosBorrados, torneosBorrados, torneosQueQuedan, jugadoresBorrados, jugadoresQueQuedan: creados.length - jugadoresBorrados };
+    const plan = await planDeDeshacer(tx, organizacionId, id, importacion.confirmadaEn ?? importacion.aplicadaEn);
+    await tx.movimientoRanking.deleteMany({ where: { organizacionId, importacionId: id } });
+    // Inscripciones, partidos, sets y pagos se borran en cascada con el torneo.
+    await tx.torneo.deleteMany({ where: { id: { in: plan.torneosBorrados.map((t) => t.id) } } });
+    await tx.jugador.deleteMany({ where: { id: { in: plan.jugadoresABorrar } } });
+    return comoResultado(plan);
   });
 }
 
+// Lo que haría deshacer, sin hacerlo: la misma cuenta, sin escribir nada. La web lo muestra antes de
+// confirmar (decisión 171).
+export async function simularDeshacer(slug: string, usuarioId: number, id: number): Promise<ResultadoDeshacer> {
+  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const importacion = await importacionDe(organizacionId, id);
+  if (!importacion.aplicadaEn || importacion.deshechaEn) throw new ErrorHttp(409, 'IMPORTACION_NO_APLICADA');
+
+  const plan = await prisma.$transaction((tx) =>
+    planDeDeshacer(tx, organizacionId, id, importacion.confirmadaEn ?? importacion.aplicadaEn),
+  );
+  return comoResultado(plan);
+}
+
+type EstadoGuardado = { estado: EstadoProcesoIA; aplicadaEn: Date | null; confirmadaEn: Date | null; deshechaEn: Date | null };
+
+function estadoDelHistorial(i: EstadoGuardado): ImportacionDelHistorial['estado'] {
+  if (i.deshechaEn) return 'deshecha';
+  if (i.estado === EstadoProcesoIA.ERROR) return 'con_error';
+  if (i.estado === EstadoProcesoIA.DESCARTADO) return 'descartada';
+  if (i.confirmadaEn || i.estado === EstadoProcesoIA.CONFIRMADO) return 'confirmada';
+  if (i.aplicadaEn) return 'aplicada';
+  return 'en_revision';
+}
+
+// Las últimas importaciones de la organización, para volver a una (decisión 171). Dice qué creó cada una
+// y todavía existe, y en qué quedó.
+export async function listarImportaciones(slug: string, usuarioId: number): Promise<ImportacionDelHistorial[]> {
+  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const importaciones = await prisma.importacionPadron.findMany({
+    where: { organizacionId },
+    orderBy: [{ creadoEn: 'desc' }, { id: 'desc' }],
+    take: 10,
+    select: {
+      id: true,
+      creadoEn: true,
+      archivoNombre: true,
+      estado: true,
+      aplicadaEn: true,
+      confirmadaEn: true,
+      deshechaEn: true,
+      _count: { select: { jugadores: true, movimientos: true, torneos: true } },
+    },
+  });
+  return importaciones.map((i) => ({
+    id: i.id,
+    creadoEn: i.creadoEn.toISOString(),
+    archivoNombre: i.archivoNombre,
+    estado: estadoDelHistorial(i),
+    jugadores: i._count.jugadores,
+    movimientos: i._count.movimientos,
+    torneos: i._count.torneos,
+  }));
+}
 
 export async function descartarImportacion(slug: string, usuarioId: number, id: number) {
   const organizacionId = await organizacionAdministrada(slug, usuarioId);
