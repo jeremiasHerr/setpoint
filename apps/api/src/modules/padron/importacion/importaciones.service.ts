@@ -548,7 +548,7 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
   // Un jugador va en una sola categoría: si aparece en dos hojas, va a revisión en las dos.
   const nombreCategoria = new Map((await prisma.categoria.findMany({ where: { organizacionId }, select: { id: true, nombre: true } })).map((c) => [c.id, c.nombre]));
   const conPropuesta = procesadas.flatMap((p, i) =>
-    p.resumen.error || p.resumen.tipo === 'zonas' ? [] : [{ id: i, propuesta: p.resumen.propuesta ?? [], textos: p.resumen.textos, categoria: (p.resumen.categoriaId ? nombreCategoria.get(p.resumen.categoriaId) : null) ?? p.resumen.categoriaNueva ?? p.hoja }],
+    p.resumen.error || p.resumen.tipo === 'zonas' ? [] : [{ id: i, archivoNombre: p.archivoNombre, hoja: p.hoja, propuesta: p.resumen.propuesta ?? [], textos: p.resumen.textos, categoria: (p.resumen.categoriaId ? nombreCategoria.get(p.resumen.categoriaId) : null) ?? p.resumen.categoriaNueva ?? p.hoja }],
   );
   for (const [i, problemas] of controlarEntreHojas(conPropuesta)) {
     const { resumen } = procesadas[i];

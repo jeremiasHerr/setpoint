@@ -4,7 +4,7 @@ import type { FilaExtraida } from '@setpoint/shared';
 import { quienEs, type Problema } from './auditar';
 
 // `textos`: el nombre de cada fila como está en la planilla, por número de fila. Sin él, el de la propuesta.
-export type HojaParaControlar = { id: number; categoria: string; propuesta: FilaExtraida[]; textos?: Record<number, string> };
+export type HojaParaControlar = { id: number; categoria: string; archivoNombre: string; hoja: string; propuesta: FilaExtraida[]; textos?: Record<number, string> };
 
 // Sin tildes ni mayúsculas: "Martín Sanhueza" y "MARTIN SANHUEZA" son el mismo.
 export const normalizar = (texto: string) =>
@@ -25,6 +25,11 @@ function quien(hoja: HojaParaControlar, fila: FilaExtraida) {
   return { nombre: hoja.textos?.[fila.fila] || `${fila.nombre} ${fila.apellido}`.trim(), posicion };
 }
 
+// Dónde está la otra aparición: la hoja si es del mismo archivo, y si no, el archivo.
+const dondeEsta = (esta: HojaParaControlar, otra: HojaParaControlar) =>
+  esta.archivoNombre === otra.archivoNombre ? `la hoja ${otra.hoja}` : otra.archivoNombre;
+const enLista = (partes: string[]) => (partes.length === 1 ? partes[0] : `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}`);
+
 // Los problemas nuevos de cada hoja, por id de hoja.
 export function controlarEntreHojas(hojas: HojaParaControlar[]): Map<number, Problema[]> {
   const donde = new Map<string, { hoja: HojaParaControlar; fila: FilaExtraida }[]>();
@@ -39,13 +44,21 @@ export function controlarEntreHojas(hojas: HojaParaControlar[]): Map<number, Pro
   for (const apariciones of donde.values()) {
     if (new Set(apariciones.map((a) => a.hoja.id)).size < 2) continue;
     for (const { hoja, fila } of apariciones) {
-      const otras = apariciones
-        .filter((a) => a.hoja.id !== hoja.id)
-        .map((a) => `${a.hoja.categoria} (${quien(a.hoja, a.fila).posicion}.º)`)
-        .join(', ');
-      const delaHoja = problemas.get(hoja.id) ?? [];
       const { nombre, posicion } = quien(hoja, fila);
-      delaHoja.push({ fila: fila.fila, detalle: `${quienEs(nombre, posicion)}: también está en ${otras}. Un jugador va en una sola categoría` });
+      const otras = apariciones.filter((a) => a.hoja.id !== hoja.id);
+      const mismaCategoria = otras.filter((a) => a.hoja.categoria === hoja.categoria);
+      const otraCategoria = otras.filter((a) => a.hoja.categoria !== hoja.categoria);
+      const delaHoja = problemas.get(hoja.id) ?? [];
+      const sumar = (detalle: string) => delaHoja.push({ fila: fila.fila, detalle });
+      if (otraCategoria.length > 0) {
+        const en = otraCategoria.map((a) => `${quien(a.hoja, a.fila).posicion}.º en la de ${a.hoja.categoria} (${dondeEsta(hoja, a.hoja)})`);
+        sumar(`${nombre || `El ${posicion}.º de la planilla`} es ${posicion}.º en esta planilla de ${hoja.categoria} y ${enLista(en)}. Un jugador va en una sola categoría`);
+      }
+      if (mismaCategoria.length > 0) {
+        const en = [`${posicion}.º en ${mismaCategoria.every((a) => a.hoja.archivoNombre === hoja.archivoNombre) ? 'esta hoja' : 'este archivo'}`, ...mismaCategoria.map((a) => `${quien(a.hoja, a.fila).posicion}.º en ${dondeEsta(hoja, a.hoja)}`)];
+        const veces = en.length === 2 ? 'dos veces' : `${en.length} veces`;
+        sumar(`${nombre || `El ${posicion}.º de la planilla`} aparece ${veces} en ${hoja.categoria}: ${en.length === 2 ? en.join(' y ') : en.join(', ')}`);
+      }
       problemas.set(hoja.id, delaHoja);
     }
   }
