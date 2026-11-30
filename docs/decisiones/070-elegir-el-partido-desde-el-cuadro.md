@@ -1,6 +1,6 @@
 # 070 — En Cargar resultado, el partido se elige desde las zonas y el cuadro dibujado, arriba de la carga
 
-**Estado:** aceptada — 4 de noviembre de 2026. Reemplaza la elección del partido de la [decisión 031](031-como-se-llega-a-cargar-resultado.md) (la lista por secciones detrás de "Cambiar partido"). La ruta sigue igual.
+**Estado:** aceptada — 4 de noviembre de 2026. Reemplaza la elección del partido de la [decisión 031](031-como-se-llega-a-cargar-resultado.md) (la lista por secciones detrás de "Cambiar partido"). La ruta sigue igual. Reemplazada en parte por la [decisión 172](172-la-carga-se-abre-junto-al-partido.md): la carga ya no va abajo del cuadro, sino en un panel al lado del partido elegido.
 
 ## Contexto
 
