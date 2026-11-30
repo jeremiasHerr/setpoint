@@ -92,7 +92,11 @@ export function loQueFaltaDeLosTorneos(importacion: Importacion, elecciones: Ele
   for (const t of torneosACrear(importacion, elecciones)) {
     const e = eleccionDe(t, elecciones);
     const sinElegir = t.jugadoresDelTorneo.aRevisar.filter((j) => e.jugadores[j.clave] === undefined);
-    if (sinElegir.length > 0) return `Falta elegir a quién corresponde ${sinElegir.length === 1 ? sinElegir[0].enLaPlanilla : `${sinElegir.length} jugadores`}`;
+    if (sinElegir.length > 0) {
+      return sinElegir.length === 1
+        ? `Falta elegir quién es ${sinElegir[0].enLaPlanilla}`
+        : `Falta elegir quiénes son ${sinElegir.length} jugadores`;
+    }
     if (partidosParaJugar(t) > 0 && !e.zonasHasta) return 'Falta elegir hasta cuándo se juegan las zonas';
   }
   return null;

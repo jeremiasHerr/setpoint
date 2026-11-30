@@ -58,6 +58,9 @@ async function main() {
     for (const [i, j] of [[0, 1], [0, 3], [2, 3]]) {
       for (const [a, b] of [[i, j], [j, i]]) torneo.zonas[0].celdas[a][b] = { texto: '', tipo: 'sin_jugar', sets: [], ganador: null, problema: null };
     }
+    // Las celdas se vacían después de auditar: los jugados se descuentan a mano para que la tarjeta diga lo mismo.
+    torneo.zonas[0].jugados -= 3;
+    torneo.jugados -= 3;
   }
 
   const ranking = {

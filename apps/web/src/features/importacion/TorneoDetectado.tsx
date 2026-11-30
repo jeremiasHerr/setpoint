@@ -11,6 +11,12 @@ import { ZonaDetectada } from './ZonaDetectada';
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
+// "a, b y c", sin las partes vacías: un conteo en 0 no se nombra.
+function enumerar(partes: (string | null)[]) {
+  const llenas = partes.filter((p): p is string => p !== null);
+  return llenas.length <= 1 ? llenas.join('') : `${llenas.slice(0, -1).join(', ')} y ${llenas.at(-1)}`;
+}
+
 function tamanoDeZonas(torneo: DatosDelTorneo) {
   const tamanos = [...new Set(torneo.zonas.map((z) => z.jugadores.length))].sort();
   return tamanos.length === 0 ? '' : ` de ${tamanos.join(' y ')}`;
@@ -101,7 +107,11 @@ export function TorneoDetectado({ torneo, eleccion, nombreConsuelo, alCambiar }:
         {seCrea && (
           <p className="text-sm text-pizarra-700">
             <ConCifras>
-              {`${plural(vinculados, 'jugador ya está', 'jugadores ya están')} en tu padrón y ${plural(nuevos, 'se da de alta', 'se dan de alta')}${aRevisar.length > 0 ? `; ${aRevisar.length} para confirmar` : ''}.`}
+              {`${enumerar([
+                vinculados > 0 ? `${plural(vinculados, 'jugador ya está', 'jugadores ya están')} en tu padrón` : null,
+                nuevos > 0 ? plural(nuevos, vinculados > 0 ? 'se da de alta' : 'jugador se da de alta', vinculados > 0 ? 'se dan de alta' : 'jugadores se dan de alta') : null,
+                aRevisar.length > 0 ? `${aRevisar.length} para confirmar` : null,
+              ])}.`}
             </ConCifras>
           </p>
         )}
