@@ -389,7 +389,7 @@ async function leerArchivo(archivo: ArchivoSubido): Promise<HojaDelArchivo[]> {
     if (grilla) return [{ nombre: '', filas: [], grilla }];
     return [{ nombre: '', filas: filasDeTrozos(trozos) }];
   }
-  return leerHojas(archivo.contenido);
+  return leerHojas(archivo.contenido, archivo.nombre);
 }
 
 // Las hojas con datos de cada archivo. Un archivo que no se puede abrir o no tiene datos queda como
