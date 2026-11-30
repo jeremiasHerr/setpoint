@@ -169,14 +169,16 @@ function Contenido({ sesion, tablero }: { sesion: Sesion; tablero: Tablero }) {
           <h1 className="text-[28px] font-display font-semibold tracking-[-0.02em]">{titulo}</h1>
           <p className="text-[15px] text-pizarra-500">{bajada(tablero)}</p>
           {tablero.importacion && (
-            <p className="flex min-w-0 max-w-full items-baseline gap-1 text-[15px] text-pizarra-500">
-              <span className="shrink-0">
-                Importado el <Numero>{elDiaYMes(tablero.importacion.fecha)}</Numero> desde
+            <p className="flex min-w-0 max-w-full flex-wrap gap-x-1.5 text-[15px] text-pizarra-500">
+              <span className="flex min-w-0 flex-auto gap-1">
+                <span className="shrink-0">
+                  Importado el <Numero>{elDiaYMes(tablero.importacion.fecha)}</Numero> desde
+                </span>
+                <span className="min-w-0 truncate" title={tablero.importacion.archivo}>
+                  {tablero.importacion.archivo}
+                </span>
+                <span className="shrink-0">·</span>
               </span>
-              <span className="min-w-0 truncate" title={tablero.importacion.archivo}>
-                {tablero.importacion.archivo}
-              </span>
-              <span className="shrink-0">·</span>
               <Link
                 to={`/padron/importar?id=${tablero.importacion.id}`}
                 className="shrink-0 rounded-sm text-noche underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
