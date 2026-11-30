@@ -166,6 +166,8 @@ Todos exigen sesión y solo responden a administradores de esa organización.
 
 ### Importar un torneo en curso (F03)
 
+La pantalla dice qué se importa: desde el Inicio o *Nuevo torneo* (`?para=torneo`) y cuando lo leído son solo zonas, las migas son «Inicio › Importar un torneo que ya empezó» y el menú marca Inicio; con un ranking o un lote mixto, «Jugadores › Importar planilla».
+
 Si el circuito ya está jugando un torneo, además del ranking se sube el PDF de sus zonas ([06-ia.md](06-ia.md) §1). La revisión muestra cada zona leída: las que pasan los controles entran solas, y en las que no se ve la planilla al lado de lo que calcula el sistema. Si quedan partidos sin resultado, pide «Las zonas se juegan hasta…». Al confirmar, en la misma transacción que el ranking, se crea el torneo en grupos en curso, con sus inscriptos, zonas y resultados, y se sigue desde el tablero ([decisión 165](decisiones/165-importar-un-torneo-en-curso.md)).
 
 **Deshacer** borra también los torneos creados, si nadie los tocó después: un resultado cargado, una fecha coordinada, un pago real o el cierre de zonas hacen que el torneo quede. El resultado nombra los torneos borrados y los que quedaron, con el motivo.

@@ -4,12 +4,13 @@ import { Chip } from '../../components/Chip';
 import { Selector } from '../../components/Selector';
 import { Tarjeta } from '../../components/Tarjeta';
 import { MensajeError } from '../../components/Aviso';
-import { primerArchivoRepetido, textoDeArchivoRepetido } from './decisiones';
+import { primerArchivoRepetido, textoDeArchivoRepetido, type QueSeImporta } from './decisiones';
 
 // Lo que se sube: archivos, o el ranking pegado como texto (decisión 141).
 export type Subida = { archivos: File[]; texto: string | null };
 
 type Props = {
+  para: QueSeImporta;
   categorias: string[];
   enviando: boolean;
   error?: string;
@@ -29,7 +30,7 @@ type Modo = 'archivos' | 'texto';
 
 // No hace falta configurar el circuito antes: las categorías y los torneos del calendario que la
 // planilla trae y el circuito no tiene se crean al confirmar (decisión 011).
-export function FormularioSubida({ categorias, enviando, error, alSubir }: Props) {
+export function FormularioSubida({ para, categorias, enviando, error, alSubir }: Props) {
   const [modo, setModo] = useState<Modo>('archivos');
   const [categoria, setCategoria] = useState(DE_LA_PLANILLA);
   const [archivos, setArchivos] = useState<File[]>([]);
@@ -68,11 +69,15 @@ export function FormularioSubida({ categorias, enviando, error, alSubir }: Props
     <Tarjeta className="max-w-[560px] p-[22px]">
       <form onSubmit={enviar} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
-          <h2 className="text-[17px] font-semibold">Subí el ranking que ya usás</h2>
+          <h2 className="text-[17px] font-semibold">
+            {para === 'torneo' ? 'Subí el PDF con las zonas del torneo' : 'Subí el ranking o las zonas de un torneo'}
+          </h2>
           <p className="text-[15px] leading-normal text-pizarra-500">
-            Una fila por jugador y una columna por torneo, como el ranking de siempre. No importa el orden de las
+            {para === 'torneo'
+              ? 'El PDF de la planilla de zonas, como la exporta tu circuito. Leemos los resultados, los controlamos zona por zona y creamos el torneo con sus inscriptos. Si querés, sumá también el ranking.'
+              : `Una fila por jugador y una columna por torneo, como el ranking de siempre. No importa el orden de las
             columnas ni si tiene títulos, totales o notas. Las categorías y los torneos del calendario que tu circuito
-            no tiene los tomamos del ranking, y se crean al confirmar.
+            no tiene los tomamos del ranking, y se crean al confirmar.`}
           </p>
         </div>
 
