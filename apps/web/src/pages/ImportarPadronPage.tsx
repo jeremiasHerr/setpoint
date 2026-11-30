@@ -503,6 +503,7 @@ function RevisarDudosas({ slug, importacion, padron, torneos, alConfirmar, alDes
         hoja={hoja.id}
         categoria={etiqueta ? nombreDeHoja(hoja) : undefined}
         fila={f}
+        conFilaVisible={hoja.conFilaVisible}
         decision={f.aplicada ? decisionSegura(hoja.id, f) : decisiones[clave]}
         problemas={problemas.get(hoja.id)?.get(f.fila)}
         padron={padron}

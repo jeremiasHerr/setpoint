@@ -102,6 +102,6 @@ describe('procesarPlanilla', () => {
 
     expect(resultado.ok).toBe(true);
     expect(resultado.intentos).toBe(1);
-    expect(resultado.auditoria?.porFila).toEqual([{ fila: 4, detalle: 'Fila 4: el acumulado 999 no está en la planilla' }]);
+    expect(resultado.auditoria?.porFila).toEqual([{ fila: 4, detalle: 'SANHUEZA, Martín (1.º): el acumulado 999 no está en la planilla' }]);
   });
 });

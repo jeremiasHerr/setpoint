@@ -22,6 +22,18 @@ export function numerosDeFila(celdas: Celda[]): number[] {
   return celdas.map(comoNumero).filter((n): n is number => n !== null);
 }
 
+// El nombre como lo escribió la organización: las celdas de texto de la fila, sin los números.
+export function nombreEnLaPlanilla(celdas: Celda[]): string {
+  return celdas.filter((c): c is string => typeof c === 'string' && numerosDeFila([c]).length === 0).join(' · ');
+}
+
+// Cómo se nombra a un jugador en un problema: su nombre en la planilla y su posición entre los
+// jugadores de la hoja, que es lo que la organización puede contar (la fila de un PDF o de un texto
+// no se ve en ningún lado). Sin nombre, la posición sola.
+export function quienEs(nombre: string, posicion: number): string {
+  return nombre ? `${nombre} (${posicion}.º)` : `${posicion}.º de la planilla`;
+}
+
 export function auditar(
   respuesta: RespuestaImportacion,
   filas: FilaPlanilla[],
@@ -52,13 +64,15 @@ export function auditar(
     });
   }
 
+  const posiciones = new Map([...new Set(jugadores.map((j) => j.fila))].sort((a, b) => a - b).map((f, i) => [f, i + 1]));
   const filaPorNumero = new Map(filas.map((f) => [f.fila, f]));
   const padron = new Set(idsPadron);
   const vistas = new Set<number>();
 
   for (const jugador of jugadores) {
     const { fila: numero } = jugador;
-    const problema = (detalle: string) => porFila.push({ fila: numero, detalle: `Fila ${numero}: ${detalle}` });
+    const quien = quienEs(nombreEnLaPlanilla(filaPorNumero.get(numero)?.celdas ?? []), posiciones.get(numero)!);
+    const problema = (detalle: string) => porFila.push({ fila: numero, detalle: `${quien}: ${detalle}` });
 
     if (vistas.has(numero)) {
       problema('aparece más de una vez');

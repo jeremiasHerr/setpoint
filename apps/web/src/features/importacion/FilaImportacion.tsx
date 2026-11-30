@@ -15,6 +15,8 @@ type Props = {
   // En "Para revisar" se mezclan las filas de todas las hojas: la etiqueta dice de qué categoría es.
   categoria?: string;
   fila: FilaPropuesta;
+  // La hoja viene de un Excel o un CSV: la fila real está a la vista y se suma al rótulo.
+  conFilaVisible: boolean;
   decision: DecisionImportacion;
   problemas?: string[];
   padron: JugadorPadron[];
@@ -39,6 +41,7 @@ export function FilaImportacion({
   hoja,
   categoria,
   fila,
+  conFilaVisible,
   decision,
   problemas,
   padron,
@@ -56,7 +59,16 @@ export function FilaImportacion({
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-sm text-pizarra-700">{fila.enLaPlanilla || nombreDe(fila)}</span>
         <span className="text-[13px] text-pizarra-500">
-          {categoria ? `${categoria.toLowerCase()} · ` : ''}fila {fila.fila}
+          {categoria ? `${categoria.toLowerCase()} · ` : ''}
+          <Numero>{fila.posicion}</Numero>.º
+          {conFilaVisible ? (
+            <>
+              {' · fila '}
+              <Numero>{fila.fila}</Numero> del Excel
+            </>
+          ) : (
+            ' de la planilla'
+          )}
         </span>
         <div className="mt-1 md:hidden">
           <JugadorDestino decision={decision} fila={fila} vinculado={vinculado} marcada={marcada} />
