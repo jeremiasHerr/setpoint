@@ -1,4 +1,4 @@
-# 168 — Entradas para importar un torneo que ya empezó
+# 169 — Entradas para importar un torneo que ya empezó
 
 **Estado:** aceptada — 30 de noviembre de 2026.
 
