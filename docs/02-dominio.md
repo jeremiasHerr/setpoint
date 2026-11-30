@@ -192,6 +192,8 @@ El mismo procedimiento se usa para comparar entre grupos cuando hay que definir,
 
 **Grupos de distinto tamaño.** Si no se llenó el cupo y se comparan grupos de 4 con grupos de 3, en cada grupo de 4 se descarta el partido contra el último, para que todos comparen la misma cantidad de partidos. Es lo que hacen la FIFA y la UEFA con grupos desiguales. El reglamento no lo define: es una decisión nuestra ([decisión 018](decisiones/018-comparar-zonas-de-distinto-tamano.md)).
 
+**La planilla de POLENTA no aplica la cascada entera.** En Verano 2026 ordena las zonas solo por partidos ganados, diferencia de sets y diferencia de games, sin los criterios 2 y 4. En la Segunda, zona F, eso deja 3.º a un jugador que el reglamento pone 4.º. **Vale el reglamento**: es la fuente de este documento, y la planilla es un cálculo a mano. Al importar un torneo en curso, la revisión muestra los dos puestos cuando no coinciden ([decisión 165](decisiones/165-importar-un-torneo-en-curso.md)).
+
 **En la plataforma:** la cascada es fija en v1, porque coincide con la práctica habitual ([07](07-configurabilidad.md) §3). Al ser una lista de comparadores, reordenarla para otro circuito es cambiar un array.
 
 **Se implementa como una lista ordenada de comparadores.** Es el único lugar del proyecto donde los tests unitarios se pagan solos: los casos borde son numerosos y no se verifican a mano de forma confiable.
