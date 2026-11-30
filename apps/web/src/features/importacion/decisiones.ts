@@ -10,6 +10,18 @@ export const claveDe = (hoja: number, fila: number) => `${hoja}:${fila}`;
 export const hojasLeidas = (importacion: Importacion) =>
   importacion.hojas.filter((h) => h.estado !== 'ERROR' && h.estado !== 'PENDIENTE');
 
+// El lote trae planillas de zonas y ninguna de ranking: no hay nada que importar ni confirmar todavía.
+export const soloZonas = (importacion: Importacion) => importacion.torneos.length > 0 && hojasLeidas(importacion).length === 0;
+
+export type QueSeImporta = 'torneo' | 'planilla';
+
+// Qué se está importando. Sin importación todavía lo dice el parámetro `?para=torneo`; con una, el contenido:
+// solo zonas es un torneo, y solo ranking o un lote mixto, una planilla.
+export function queSeImporta(importacion: Importacion | undefined, parametro: string | null): QueSeImporta {
+  if (importacion) return soloZonas(importacion) ? 'torneo' : 'planilla';
+  return parametro === 'torneo' ? 'torneo' : 'planilla';
+}
+
 // Problemas de la auditoría de una hoja, agrupados por fila. Los globales (fila null) no van a ninguna.
 export function problemasPorFila(hoja: HojaImportada) {
   const porFila = new Map<number, string[]>();

@@ -35,6 +35,8 @@ import {
   loQueFaltaDeLosTorneos,
   necesitaRevision,
   problemasPorFila,
+  queSeImporta,
+  soloZonas,
   textoDeArchivoRepetido,
   torneosACrear,
   type Decisiones,
@@ -129,6 +131,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   const subir = useSubirPlanilla(slug);
   const importacion = useImportacion(slug, id);
   const [archivoSubiendo, setArchivoSubiendo] = useState('');
+  const [archivosSubidos, setArchivosSubidos] = useState<File[]>([]);
   // Lo que respondieron la confirmación y deshacer, para el mensaje final. Si se recarga, se pierde.
   const [confirmada, setConfirmada] = useState<ResultadoConfirmacion>();
   const [deshecha, setDeshecha] = useState<ResultadoDeshacer>();
@@ -145,6 +148,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   const sesionInvalida = useSesionInvalida(circuito.error ?? padron.error ?? importacion.error ?? subir.error);
 
   function subirPlanilla({ archivos, texto }: Subida, categoria: string | null) {
+    setArchivosSubidos(archivos);
     setArchivoSubiendo(texto ? 'el texto pegado' : archivos.length === 1 ? archivos[0].name : `${archivos.length} archivos`);
     subir.mutate({ archivos, texto, categoria }, { onSuccess: (nueva) => setParametros({ id: String(nueva.id) }) });
   }
@@ -163,13 +167,14 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   if (subir.isPending) {
     contenido = (
       <main className="px-4 md:px-7 pb-7">
-        <EstadoProcesando archivo={archivoSubiendo} />
+        <EstadoProcesando archivo={archivoSubiendo} archivos={archivosSubidos} />
       </main>
     );
   } else if (id === null) {
     contenido = circuito.data ? (
       <main className="px-4 md:px-7 pb-7">
         <FormularioSubida
+          para={queSeImporta(undefined, parametros.get('para'))}
           categorias={circuito.data.categorias}
           enviando={subir.isPending}
           error={errorDeSubida(subir.error)}
@@ -211,21 +216,26 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
     );
   }
 
+  const queImporta = queSeImporta(importacion.data, parametros.get('para'));
+  const esTorneo = queImporta === 'torneo';
+
   return (
     <div className="flex min-h-screen flex-col bg-papel text-noche">
       <EncabezadoOrganizador
         organizacion={circuito.data?.nombre ?? sesion.organizacion.nombre}
-        titulo={['Importar planilla', 'Jugadores']}
+        titulo={esTorneo ? ['Importar un torneo', 'Inicio'] : ['Importar planilla', 'Jugadores']}
         navegacion={navegacionOrganizador}
-        activo="Jugadores"
+        activo={esTorneo ? 'Inicio' : 'Jugadores'}
         iniciales={iniciales(sesion.usuario.nombre)}
         alSalir={cerrarSesion}
       />
 
       <div className="flex flex-col gap-2 px-4 md:px-7 pt-[26px] pb-5">
-        <Migas anteriores={[{ etiqueta: 'Jugadores', ruta: '/padron' }]}>Importar planilla</Migas>
+        <Migas anteriores={esTorneo ? [{ etiqueta: 'Inicio', ruta: '/inicio' }] : [{ etiqueta: 'Jugadores', ruta: '/padron' }]}>
+          {esTorneo ? 'Importar un torneo que ya empezó' : 'Importar planilla'}
+        </Migas>
         <h1 className="max-w-[24ch] text-[28px] font-display font-semibold tracking-[-0.02em] text-balance">
-          {enRevision && importacion.data ? tituloDeRevision(importacion.data) : 'Importar planilla'}
+          {enRevision && importacion.data ? tituloDeRevision(importacion.data) : esTorneo ? 'Importar un torneo que ya empezó' : 'Importar planilla'}
         </h1>
         {enRevision && importacion.data && (
           <div className="flex items-center gap-2.5">
@@ -247,9 +257,6 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
     </div>
   );
 }
-
-// El lote trae planillas de zonas y ninguna de ranking: no hay nada que importar ni confirmar todavía.
-const soloZonas = (importacion: Importacion) => importacion.torneos.length > 0 && hojasLeidas(importacion).length === 0;
 
 const jugadores = (n: number) => (n === 1 ? '1 jugador' : `${n} jugadores`);
 
