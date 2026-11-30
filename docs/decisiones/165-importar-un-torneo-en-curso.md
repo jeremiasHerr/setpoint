@@ -37,6 +37,7 @@ Un torneo en curso con partidos sin jugar necesita saber hasta cuándo se juegan
 ## Decisión
 
 - **Auditoría por zona entera, con IA y auditada contra la planilla**, como la 009, y por excepción, como la 118. Cinco controles: C1, cada marcador está escrito en el texto de su celda; C2, los dos lados de un cruce cuentan lo mismo (un «Wo» de un solo lado no es un problema); C3, partidos ganados, Dif SET, Dif game y puesto recalculados con la cascada real de la API; C4, la zona suma cero; C5, la estructura. Una zona sin problemas entra sola. Una con problemas va a revisión, donde se ve la planilla al lado de lo que calcula el sistema. **Vale lo que calcula el sistema.**
+- **Si un partido es W.O. o abandono lo dicen las marcas escritas, no la IA.** «Wo», «(g)» y «(P)» se leen con código, en las dos celdas del cruce, y el tipo es del partido entero. Por qué: lo que se puede leer sin un modelo no se le pregunta. En el eval, Haiku leía algunos 6/0 6/0 sin marca como W.O. y mandaba zonas a revisión de más. Además, la celda del que perdió un W.O. casi nunca tiene la marca, y el partido se creaba como un jugado 0-6 0-6. Con esto, el eval da 15 / 15 zonas ([06-ia](../06-ia.md) §1).
 - **Fechas, opción A.** La revisión pide «Las zonas se juegan hasta…» solo si quedan partidos sin resultado, y de ahí salen las fechas límite.
 - **Schema: solo `Torneo.importacionId`.**
 - **Una celda con problema crea el partido sin resultado**, para cargarlo a mano, y lo mismo un resultado que no pasa la validación del partido.
