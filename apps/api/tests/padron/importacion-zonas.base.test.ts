@@ -7,9 +7,9 @@ import { trozosDelPdf } from '../../src/modules/padron/importacion/leer-pdf';
 import { armarTorneo } from '../../src/modules/padron/importacion/procesar-zonas';
 import { respuestaPerfecta } from './interprete-zonas';
 
-// Contra Postgres: una planilla de zonas se lee y se muestra, pero no se aplica ni se confirma: el
-// lote la deja como está y las hojas de ranking del mismo lote siguen como siempre. Las hojas se arman
-// ya procesadas, sin llamar a la IA. Crea organizaciones propias y las borra al terminar.
+// Contra Postgres: una planilla de zonas se lee y se muestra aparte de las hojas de ranking del lote, que
+// siguen como siempre; al confirmar se crea su torneo (los detalles, en importacion-torneo-crear). Las
+// hojas se arman ya procesadas, sin llamar a la IA. Crea organizaciones propias y las borra al terminar.
 
 try {
   process.loadEnvFile('.env');
@@ -70,6 +70,8 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación de planillas de zona
 
   afterAll(async () => {
     if (!conectada) return;
+    // Los torneos primero: sus inscripciones no dejan borrar a los jugadores.
+    await prisma.torneo.deleteMany({ where: { organizacion: { slug: { endsWith: `-${marca}` } } } });
     await prisma.organizacion.deleteMany({ where: { slug: { endsWith: `-${marca}` } } });
     await prisma.usuario.deleteMany({ where: { email: { endsWith: `.${marca}@example.com` } } });
   });
@@ -82,7 +84,7 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación de planillas de zona
     expect(vista.hojas.map((h) => h.archivoNombre)).toEqual(['Ranking.xlsx']);
     expect(vista.seguras).toBe(1);
     expect(vista.aRevisar).toBe(0);
-    // Lo que se crea es lo del ranking: de la planilla de zonas todavía no se crea nada.
+    // Lo que se crea en el circuito es lo del ranking: el torneo se resuelve al confirmar.
     expect(vista.crea).toEqual({ categorias: ['Segunda'], etapas: ['Primavera'], ranking: true });
 
     expect(vista.torneos).toHaveLength(1);
@@ -108,34 +110,36 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación de planillas de zona
     expect(vista.torneos[0].zonas[0].celdas[0][0]).toBeNull();
   });
 
-  it('confirmar el lote crea lo del ranking y deja la planilla de zonas sin confirmar', async () => {
+  it('confirmar el lote crea lo del ranking y el torneo de la planilla de zonas, y confirma las dos hojas', async () => {
     const { slug, organizacionId, id } = await lote('mixto', true);
 
     const resultado = await confirmarImportacion(slug, admin, id, { decisiones: [] });
 
-    expect(resultado).toMatchObject({ creados: 1, movimientosCreados: 1 });
+    expect(resultado).toMatchObject({ creados: 1, movimientosCreados: 1, torneosCreados: 1 });
     const estados = await prisma.hojaImportacion.findMany({ where: { importacionId: id }, orderBy: { orden: 'asc' }, select: { estado: true } });
-    expect(estados.map((h) => h.estado)).toEqual(['PROCESADO', 'CONFIRMADO']);
-    // De la planilla de zonas no sale nada: ni jugadores ni torneos.
-    expect(await prisma.jugador.count({ where: { organizacionId } })).toBe(1);
-    expect(await prisma.torneo.count({ where: { organizacionId } })).toBe(0);
+    expect(estados.map((h) => h.estado)).toEqual(['CONFIRMADO', 'CONFIRMADO']);
+    // Una jugadora del ranking y los 28 del torneo.
+    expect(await prisma.jugador.count({ where: { organizacionId } })).toBe(29);
+    expect(await prisma.torneo.count({ where: { organizacionId } })).toBe(1);
   });
 
-  it('un lote con solo planillas de zonas no tiene nada que aplicar ni confirmar: queda como está', async () => {
+  it('un lote con solo planillas de zonas no tiene filas que aplicar: aplicar lo deja como está y confirmar crea el torneo', async () => {
     const { slug, organizacionId, id } = await lote('solo-zonas', false);
 
     const aplicada = await aplicarImportacion(slug, admin, id, { categorias: {} });
     expect(aplicada.estado).toBe('PROCESADO');
     expect(aplicada.aplicadaEn).toBeNull();
+    expect(await prisma.torneo.count({ where: { organizacionId } })).toBe(0);
 
     const resultado = await confirmarImportacion(slug, admin, id, { decisiones: [] });
-    expect(resultado).toEqual({ creados: 0, vinculados: 0, excluidos: 0, movimientosCreados: 0, movimientosSalteados: 0 });
+    expect(resultado).toMatchObject({ creados: 0, movimientosCreados: 0, torneosCreados: 1 });
 
     const despues = await obtenerImportacion(slug, admin, id);
-    expect(despues.estado).toBe('PROCESADO');
-    expect(despues.confirmadaEn).toBeNull();
-    expect(despues.torneos).toHaveLength(1);
-    expect(await prisma.categoria.count({ where: { organizacionId } })).toBe(1);
-    expect(await prisma.etapa.count({ where: { organizacionId } })).toBe(0);
+    expect(despues.estado).toBe('CONFIRMADO');
+    expect(despues.confirmadaEn).not.toBeNull();
+    expect(despues.torneosCreados).toHaveLength(1);
+    // Sin ranking, la planilla crea la etapa pero el torneo no cuelga de ella.
+    expect(await prisma.etapa.count({ where: { organizacionId } })).toBe(1);
+    expect((await prisma.torneo.findFirstOrThrow({ where: { organizacionId } })).etapaId).toBeNull();
   });
 });

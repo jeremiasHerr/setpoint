@@ -91,7 +91,12 @@ async function partidoDelTorneo(torneoId: number, partidoId: number) {
   return partido;
 }
 
-export const sistemaDeJuego = (torneo: Torneo): SistemaDeJuego => ({
+// Lo que mira la validación de un resultado, para poder validar uno sin tener el torneo cargado
+// (la importación de un torneo en curso lo valida antes de crearlo).
+export type TorneoParaValidar = Pick<Torneo, 'estado' | 'setsPorPartido' | 'terceroSet' | 'gamesPorSet' | 'puntosTieBreak' | 'puntosSuperTieBreak'>;
+export type PartidoParaValidar = Pick<Partido, 'estado' | 'jugadorAId' | 'jugadorBId' | 'fase'>;
+
+export const sistemaDeJuego = (torneo: TorneoParaValidar): SistemaDeJuego => ({
   setsPorPartido: torneo.setsPorPartido,
   terceroSet: torneo.terceroSet.toLowerCase() as SistemaDeJuego['terceroSet'],
   gamesPorSet: torneo.gamesPorSet,
@@ -191,7 +196,7 @@ type ResultadoAGuardar = ReturnType<typeof resultadoAGuardar>;
 
 // El resultado validado contra el torneo, como se guardaría: lo usan la carga y la simulación,
 // así que la vista previa rechaza lo mismo que el guardado.
-export function resultadoAGuardar(torneo: Torneo, partido: Partido, datos: DatosResultado) {
+export function resultadoAGuardar(torneo: TorneoParaValidar, partido: PartidoParaValidar, datos: DatosResultado) {
   // Con el torneo cerrado se puede corregir: los puntos se recalculan al guardar (decisión 055).
   if (torneo.estado === EstadoTorneo.CANCELADO) throw new ErrorHttp(409, 'TORNEO_CANCELADO');
   if (partido.estado === EstadoPrisma.CANCELADA) throw new ErrorHttp(409, 'PARTIDO_CANCELADO');

@@ -6,7 +6,9 @@ import type {
   JugadorPadron,
   ResultadoConfirmacion,
   ResultadoDeshacer,
+  TorneoDetectado as DatosDelTorneo,
 } from '@setpoint/shared';
+import { nombreCuadroConsuelo } from '@setpoint/shared';
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Boton } from '../components/Boton';
@@ -21,14 +23,21 @@ import { useCerrarSesion } from '../features/auth/useCerrarSesion';
 import { useSesionInvalida } from '../features/auth/useSesionInvalida';
 import { useCircuito } from '../features/circuito/useCircuito';
 import {
+  aConfigDeTorneos,
   casillerosLeidos,
   claveDe,
+  creaConTorneos,
   decisionesIniciales,
   decisionSegura,
+  eleccionDe,
   hojasLeidas,
+  loQueFaltaDeLosTorneos,
   necesitaRevision,
   problemasPorFila,
+  torneosACrear,
   type Decisiones,
+  type EleccionDeTorneo,
+  type EleccionesDeTorneos,
 } from '../features/importacion/decisiones';
 import { DeshacerImportacion } from '../features/importacion/DeshacerImportacion';
 import { EstadoProcesando } from '../features/importacion/EstadoProcesando';
@@ -75,7 +84,9 @@ function errorDeConfirmacion(error: Error | null) {
   if (!error) return undefined;
   switch (error instanceof ErrorApi ? error.codigo : null) {
     case 'DATOS_INVALIDOS':
-      return 'Hay filas vinculadas dos veces al mismo jugador, en la misma hoja o en dos, o a alguien que ya no está en el padrón. Revisalas.';
+      return 'Hay filas vinculadas dos veces al mismo jugador, en la misma hoja o en dos, a alguien que ya no está en el padrón, o falta elegir algo de un torneo. Revisalo.';
+    case 'TORNEO_NO_SE_PUEDE_CREAR':
+      return 'Uno de los torneos ya no se puede crear. Recargá la página para ver el motivo.';
     case 'IMPORTACION_NO_PENDIENTE':
       return 'Esta importación ya se aplicó, se confirmó o se descartó. Recargá la página.';
     case 'SIN_CONEXION':
@@ -105,7 +116,15 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   // Lo que respondieron la confirmación y deshacer, para el mensaje final. Si se recarga, se pierde.
   const [confirmada, setConfirmada] = useState<ResultadoConfirmacion>();
   const [deshecha, setDeshecha] = useState<ResultadoDeshacer>();
+  // Lo que se eligió de cada torneo de las planillas de zonas, por hoja. Vive acá porque se pregunta en
+  // una etapa y se confirma en otra.
+  const [elecciones, setElecciones] = useState<EleccionesDeTorneos>({});
   const cerrarSesion = useCerrarSesion();
+  const torneos: PropsTorneos = {
+    elecciones,
+    nombreConsuelo: nombreCuadroConsuelo(circuito.data?.nombreCuadroConsuelo),
+    alCambiar: (torneo, cambio) => setElecciones((e) => ({ ...e, [torneo.hojaId]: { ...eleccionDe(torneo, e), ...cambio } })),
+  };
 
   const sesionInvalida = useSesionInvalida(circuito.error ?? padron.error ?? importacion.error ?? subir.error);
 
@@ -118,6 +137,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
     subir.reset();
     setConfirmada(undefined);
     setDeshecha(undefined);
+    setElecciones({});
     setParametros({});
   }
 
@@ -147,7 +167,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
     contenido = <Cargando error={!!(importacion.error ?? padron.error) && !sesionInvalida} />;
   } else if (importacion.data.estado === 'PROCESADO') {
     contenido = soloZonas(importacion.data) ? (
-      <SoloTorneos key={importacion.data.id} slug={slug} importacion={importacion.data} alDescartar={empezarDeNuevo} />
+      <SoloTorneos key={importacion.data.id} slug={slug} importacion={importacion.data} torneos={torneos} alDescartar={empezarDeNuevo} alConfirmar={setConfirmada} />
     ) : importacion.data.aplicadaEn ? (
       <RevisarDudosas
         // Al aplicar cambia de modo: las decisiones arrancan de nuevo, solo para lo que quedó.
@@ -155,11 +175,12 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
         slug={slug}
         importacion={importacion.data}
         padron={padron.data}
+        torneos={torneos}
         alConfirmar={setConfirmada}
         alDeshacer={setDeshecha}
       />
     ) : (
-      <AntesDeImportar key={importacion.data.id} slug={slug} importacion={importacion.data} alDescartar={empezarDeNuevo} />
+      <AntesDeImportar key={importacion.data.id} slug={slug} importacion={importacion.data} torneos={torneos} alDescartar={empezarDeNuevo} />
     );
   } else {
     contenido = (
@@ -266,49 +287,80 @@ function HojasConError({ importacion }: { importacion: Importacion }) {
   );
 }
 
-// Los torneos en juego leídos de las planillas de zonas. Por ahora solo se muestran.
-function TorneosEnJuego({ importacion }: { importacion: Importacion }) {
+// Lo que eligió la organización de cada torneo de las planillas de zonas, y cómo lo cambia.
+type PropsTorneos = {
+  elecciones: EleccionesDeTorneos;
+  // Cómo llama el circuito a su cuadro consuelo.
+  nombreConsuelo: string;
+  alCambiar: (torneo: DatosDelTorneo, cambio: Partial<EleccionDeTorneo>) => void;
+};
+
+// "el torneo" o "los 2 torneos".
+const losTorneos = (n: number) => (n === 1 ? 'el torneo' : `los ${n} torneos`);
+
+// Los torneos leídos de las planillas de zonas, con lo que se va a crear de cada uno.
+function TorneosEnJuego({ importacion, torneos }: { importacion: Importacion; torneos: PropsTorneos }) {
   if (importacion.torneos.length === 0) return null;
-  const solo = soloZonas(importacion);
   return (
     <section className="flex flex-col gap-2.5">
       <h2 className="text-[17px] font-semibold">Torneos en juego</h2>
       {importacion.torneos.map((t) => (
-        <TorneoDetectado key={t.hojaId} torneo={t} soloZonas={solo} />
+        <TorneoDetectado
+          key={t.hojaId}
+          torneo={t}
+          eleccion={eleccionDe(t, torneos.elecciones)}
+          nombreConsuelo={torneos.nombreConsuelo}
+          alCambiar={(cambio) => torneos.alCambiar(t, cambio)}
+        />
       ))}
     </section>
   );
 }
 
-// Un lote de solo zonas: se leyó el torneo, pero no hay nada que confirmar. Queda descartar.
-function SoloTorneos({ slug, importacion, alDescartar }: PropsAntes) {
+type PropsSoloTorneos = PropsAntes & { torneos: PropsTorneos; alConfirmar: (resultado: ResultadoConfirmacion) => void };
+
+// Un lote de solo zonas: no hay filas que importar, solo torneos que crear.
+function SoloTorneos({ slug, importacion, torneos, alDescartar, alConfirmar }: PropsSoloTorneos) {
   const descartar = useDescartarImportacion(slug, importacion.id);
+  const confirmar = useConfirmarImportacion(slug, importacion.id);
+  const aCrear = torneosACrear(importacion, torneos.elecciones);
+  const falta = loQueFaltaDeLosTorneos(importacion, torneos.elecciones);
+  const enviando = descartar.isPending || confirmar.isPending;
+
   return (
     <>
       <main className="flex flex-1 flex-col gap-5 px-4 md:px-7 pb-7">
         <HojasConError importacion={importacion} />
-        <TorneosEnJuego importacion={importacion} />
+        <LoQueSeCrea crea={creaConTorneos({ categorias: [], etapas: [], ranking: false }, aCrear)} torneos={aCrear} />
+        <TorneosEnJuego importacion={importacion} torneos={torneos} />
       </main>
       <PieConfirmar
-        titulo="No hay nada que confirmar todavía"
-        detalle="Por ahora solo leemos los torneos: no se guardó nada."
-        enviando={descartar.isPending}
+        titulo={aCrear.length === 0 ? 'No hay nada que confirmar todavía' : 'Todavía no se guardó nada'}
+        detalle={
+          aCrear.length === 0
+            ? 'Ningún torneo se puede crear: mirá el motivo en cada uno, o activá el que quieras crear.'
+            : falta ?? `Se crea ${losTorneos(aCrear.length)} con sus inscriptos, zonas y partidos.`
+        }
+        accion={aCrear.length === 0 ? undefined : aCrear.length === 1 ? 'Crear el torneo' : `Crear los ${aCrear.length} torneos`}
+        enviando={enviando}
+        falta={falta !== null}
+        error={errorDeConfirmacion(confirmar.error)}
         secundario={
-          <Boton grande onClick={() => descartar.mutate(undefined, { onSuccess: alDescartar })} disabled={descartar.isPending}>
+          <Boton grande onClick={() => descartar.mutate(undefined, { onSuccess: alDescartar })} disabled={enviando}>
             Descartar
           </Boton>
         }
-        alConfirmar={() => undefined}
+        alConfirmar={() => confirmar.mutate({ decisiones: [], torneos: aConfigDeTorneos(importacion, torneos.elecciones) }, { onSuccess: alConfirmar })}
       />
     </>
   );
 }
 
-type PropsAntes = { slug: string; importacion: Importacion; alDescartar: () => void };
+type PropsAntes = { slug: string; importacion: Importacion; alDescartar: () => void; torneos: PropsTorneos };
 
 // La única pregunta antes de importar (decisión 118): lo que se crea en el circuito y la categoría de
 // las hojas que no la dicen. Al confirmarla se importa lo seguro, y lo dudoso queda para después.
-function AntesDeImportar({ slug, importacion, alDescartar }: PropsAntes) {
+function AntesDeImportar({ slug, importacion, torneos, alDescartar }: PropsAntes) {
   const aplicar = useAplicarImportacion(slug, importacion.id);
   const descartar = useDescartarImportacion(slug, importacion.id);
 
@@ -326,15 +378,23 @@ function AntesDeImportar({ slug, importacion, alDescartar }: PropsAntes) {
   const falta = sinCategoria.some((h) => !categorias[h.id]?.trim());
   const unaCategoria = new Set(leidas.map((h) => h.categoria)).size === 1 ? leidas[0]?.categoria ?? null : null;
   const elegidas = sinCategoria.flatMap((h) => (categorias[h.id]?.trim() ? [categorias[h.id].trim()] : []));
-  const crea = { ...importacion.crea, categorias: [...importacion.crea.categorias, ...elegidas.filter((c, i) => elegidas.indexOf(c) === i)] };
+  const aCrear = torneosACrear(importacion, torneos.elecciones);
+  const crea = creaConTorneos(
+    { ...importacion.crea, categorias: [...importacion.crea.categorias, ...elegidas.filter((c, i) => elegidas.indexOf(c) === i)] },
+    aCrear,
+  );
   const creaAlgo = crea.categorias.length > 0 || crea.etapas.length > 0;
+  // Los torneos se crean con la última tanda: si quedan jugadores por revisar, cuando se confirmen.
+  const creaLosTorneos = aCrear.length > 0 && conteos.aRevisar === 0;
+  const faltaDelTorneo = creaLosTorneos ? loQueFaltaDeLosTorneos(importacion, torneos.elecciones) : null;
 
-  const accion =
+  const base =
     seguras.length > 0
       ? `${creaAlgo ? 'Crear e importar' : 'Importar'} ${jugadores(seguras.length)}`
       : creaAlgo
         ? 'Crear y revisar los jugadores'
         : 'Revisar los jugadores';
+  const accion = creaLosTorneos ? `${base} y crear ${losTorneos(aCrear.length)}` : base;
 
   return (
     <>
@@ -357,26 +417,29 @@ function AntesDeImportar({ slug, importacion, alDescartar }: PropsAntes) {
           </div>
         ))}
 
-        <LoQueSeCrea crea={crea} />
+        <LoQueSeCrea crea={crea} torneos={aCrear} />
         <HojasConError importacion={importacion} />
-        <TorneosEnJuego importacion={importacion} />
+        <TorneosEnJuego importacion={importacion} torneos={torneos} />
       </main>
 
       <PieConfirmar
         titulo="Todavía no se guardó nada"
-        detalle={[
-          conteos.aRevisar > 0
-            ? `Importamos lo que coincide con la planilla. ${conteos.aRevisar === 1 ? 'El dudoso lo revisás' : `Los ${conteos.aRevisar} dudosos los revisás`} después.`
-            : importacion.torneos.length > 0
-              ? 'En el ranking todo coincide con la planilla.'
-              : 'Todo coincide con la planilla: no hay nada que revisar.',
-          importacion.torneos.length > 0 && 'Los torneos se leen, pero todavía no se importan.',
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        detalle={
+          faltaDelTorneo ??
+          [
+            conteos.aRevisar > 0
+              ? `Importamos lo que coincide con la planilla. ${conteos.aRevisar === 1 ? 'El dudoso lo revisás' : `Los ${conteos.aRevisar} dudosos los revisás`} después.`
+              : importacion.torneos.length > 0
+                ? 'En el ranking todo coincide con la planilla.'
+                : 'Todo coincide con la planilla: no hay nada que revisar.',
+            aCrear.length > 0 && (conteos.aRevisar > 0 ? `Se crea ${losTorneos(aCrear.length)} cuando confirmes los dudosos.` : `Se crea ${losTorneos(aCrear.length)} con sus partidos.`),
+          ]
+            .filter(Boolean)
+            .join(' ')
+        }
         accion={accion}
         enviando={aplicar.isPending || descartar.isPending}
-        falta={falta}
+        falta={falta || faltaDelTorneo !== null}
         error={errorDeConfirmacion(aplicar.error)}
         secundario={
           <Boton grande onClick={() => descartar.mutate(undefined, { onSuccess: alDescartar })} disabled={aplicar.isPending || descartar.isPending}>
@@ -384,9 +447,10 @@ function AntesDeImportar({ slug, importacion, alDescartar }: PropsAntes) {
           </Boton>
         }
         alConfirmar={() =>
-          aplicar.mutate(
-            sinCategoria.length > 0 ? { categorias: Object.fromEntries(sinCategoria.map((h) => [String(h.id), categorias[h.id].trim()])) } : {},
-          )
+          aplicar.mutate({
+            ...(sinCategoria.length > 0 ? { categorias: Object.fromEntries(sinCategoria.map((h) => [String(h.id), categorias[h.id].trim()])) } : {}),
+            ...(importacion.torneos.length > 0 ? { torneos: aConfigDeTorneos(importacion, torneos.elecciones) } : {}),
+          })
         }
       />
     </>
@@ -397,13 +461,14 @@ type PropsRevisar = {
   slug: string;
   importacion: Importacion;
   padron: JugadorPadron[];
+  torneos: PropsTorneos;
   alConfirmar: (resultado: ResultadoConfirmacion) => void;
   alDeshacer: (resultado: ResultadoDeshacer) => void;
 };
 
 // Lo seguro ya está importado (decisión 118). Arriba lo que no pudimos importar solos, de todas las
 // hojas, cada fila con su motivo; abajo, plegado, lo que ya se importó de cada hoja (decisión 012).
-function RevisarDudosas({ slug, importacion, padron, alConfirmar, alDeshacer }: PropsRevisar) {
+function RevisarDudosas({ slug, importacion, padron, torneos, alConfirmar, alDeshacer }: PropsRevisar) {
   const confirmar = useConfirmarImportacion(slug, importacion.id);
 
   const leidas = useMemo(() => hojasLeidas(importacion), [importacion]);
@@ -416,6 +481,8 @@ function RevisarDudosas({ slug, importacion, padron, alConfirmar, alDeshacer }: 
   const [expandidas, setExpandidas] = useState(() => new Set(paraRevisar.map(({ hoja, fila }) => claveDe(hoja.id, fila.fila))));
   const [abiertas, setAbiertas] = useState(() => new Set<number>());
   const { importadas } = filasDe(importacion);
+  const aCrear = torneosACrear(importacion, torneos.elecciones);
+  const faltaDelTorneo = loQueFaltaDeLosTorneos(importacion, torneos.elecciones);
 
   function cambiar(decision: DecisionImportacion) {
     confirmar.reset();
@@ -461,15 +528,19 @@ function RevisarDudosas({ slug, importacion, padron, alConfirmar, alDeshacer }: 
       <main className="flex flex-1 flex-col gap-5 px-4 md:px-7 pb-7">
         <HojasConError importacion={importacion} />
 
-        <section className="flex flex-col gap-2.5">
-          <h2 className="text-[17px] font-semibold">
-            No pudimos importarlos solos · <Numero>{paraRevisar.length}</Numero>
-          </h2>
-          <div className="overflow-x-auto rounded-tarjeta border border-linea bg-papel">
-            {encabezado('qué va a pasar')}
-            <ul>{paraRevisar.map(({ hoja, fila: f }) => fila(hoja, f, leidas.length > 1))}</ul>
-          </div>
-        </section>
+        {paraRevisar.length > 0 && (
+          <section className="flex flex-col gap-2.5">
+            <h2 className="text-[17px] font-semibold">
+              No pudimos importarlos solos · <Numero>{paraRevisar.length}</Numero>
+            </h2>
+            <div className="overflow-x-auto rounded-tarjeta border border-linea bg-papel">
+              {encabezado('qué va a pasar')}
+              <ul>{paraRevisar.map(({ hoja, fila: f }) => fila(hoja, f, leidas.length > 1))}</ul>
+            </div>
+          </section>
+        )}
+
+        <LoQueSeCrea crea={creaConTorneos({ categorias: [], etapas: [], ranking: false }, aCrear)} torneos={aCrear} />
 
         {leidas.map((h) => {
           const yaImportadas = h.propuesta.filter((f) => f.aplicada);
@@ -500,17 +571,29 @@ function RevisarDudosas({ slug, importacion, padron, alConfirmar, alDeshacer }: 
           );
         })}
 
-        <TorneosEnJuego importacion={importacion} />
+        <TorneosEnJuego importacion={importacion} torneos={torneos} />
       </main>
 
       <PieConfirmar
         titulo={importadas.length > 0 ? `Ya importamos ${jugadores(importadas.length)}` : 'Todavía no se importó ningún jugador'}
-        detalle="Si algo no quedó bien, podés deshacer la importación entera."
-        accion={paraRevisar.length === 1 ? 'Confirmar 1 jugador' : `Confirmar los ${paraRevisar.length}`}
+        detalle={faltaDelTorneo ?? 'Si algo no quedó bien, podés deshacer la importación entera.'}
+        accion={
+          paraRevisar.length === 0
+            ? aCrear.length === 1
+              ? 'Crear el torneo'
+              : `Crear los ${aCrear.length} torneos`
+            : `${paraRevisar.length === 1 ? 'Confirmar 1 jugador' : `Confirmar los ${paraRevisar.length}`}${aCrear.length > 0 ? ` y crear ${losTorneos(aCrear.length)}` : ''}`
+        }
         enviando={confirmar.isPending}
+        falta={faltaDelTorneo !== null || (paraRevisar.length === 0 && aCrear.length === 0)}
         error={errorDeConfirmacion(confirmar.error)}
         secundario={<DeshacerImportacion slug={slug} id={importacion.id} grande alDeshacer={alDeshacer} />}
-        alConfirmar={() => confirmar.mutate({ decisiones: Object.values(decisiones) }, { onSuccess: alConfirmar })}
+        alConfirmar={() =>
+          confirmar.mutate(
+            { decisiones: Object.values(decisiones), torneos: aConfigDeTorneos(importacion, torneos.elecciones) },
+            { onSuccess: alConfirmar },
+          )
+        }
       />
     </>
   );
@@ -558,18 +641,46 @@ function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtr
     const solas = hojasLeidas(importacion)
       .flatMap((h) => h.propuesta)
       .filter((f) => f.revisar === null).length;
+    const conRanking = hojasLeidas(importacion).length > 0;
+    const creados = importacion.torneosCreados;
     return (
       <main className="px-4 md:px-7 pb-7">
         <Tarjeta className="flex max-w-[560px] flex-col gap-4 p-[22px]">
           <div className="flex flex-col gap-1.5">
-            <h2 className="text-[17px] font-semibold">Listo, el padrón quedó actualizado</h2>
-            <p className="text-[15px] leading-normal text-pizarra-500">
-              Importamos <Numero>{solas}</Numero> {solas === 1 ? 'jugador' : 'jugadores'} sin preguntarte, porque
-              coincidían con la planilla
-              {confirmada && <>. De los que revisaste, {loQueDecidiste(confirmada)}</>}. Los puntos ya cuentan para el
-              ranking.
-            </p>
+            <h2 className="text-[17px] font-semibold">
+              {conRanking ? 'Listo, el padrón quedó actualizado' : creados.length > 0 ? `Listo, ${creados.length === 1 ? 'el torneo quedó creado' : 'los torneos quedaron creados'}` : 'No se creó ningún torneo'}
+            </h2>
+            {conRanking && (
+              <p className="text-[15px] leading-normal text-pizarra-500">
+                Importamos <Numero>{solas}</Numero> {solas === 1 ? 'jugador' : 'jugadores'} sin preguntarte, porque
+                coincidían con la planilla
+                {confirmada && <>. De los que revisaste, {loQueDecidiste(confirmada)}</>}. Los puntos ya cuentan para el
+                ranking.
+              </p>
+            )}
+            {creados.length > 0 && (
+              <p className="text-[15px] leading-normal text-pizarra-500">
+                Quedó en juego, con sus inscriptos, sus zonas y los resultados de la planilla. Lo que falta se carga desde el tablero.
+              </p>
+            )}
+            {!conRanking && creados.length === 0 && (
+              <p className="text-[15px] leading-normal text-pizarra-500">Esa planilla ya tenía su torneo, o elegiste no crearlo.</p>
+            )}
           </div>
+          {creados.length > 0 && (
+            <ul className="flex flex-col gap-1.5">
+              {creados.map((t) => (
+                <li key={t.id}>
+                  <Link
+                    to={`/torneos/${t.id}/tablero`}
+                    className="rounded-control text-[15px] font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
+                  >
+                    Abrir el tablero de {t.nombre} · {t.categoria}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="flex flex-wrap gap-2.5">
             <Link
               to="/padron"

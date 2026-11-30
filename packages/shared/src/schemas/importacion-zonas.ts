@@ -2,8 +2,8 @@ import { z } from 'zod';
 import type { EstadoImportacion } from './importacion';
 
 // La planilla de zonas de un torneo en curso, como la exporta POLENTA a PDF: una grilla por zona, con
-// los resultados de cada cruce y, al lado, los totales. Se lee con IA, se audita contra la grilla y se
-// muestra; todavía no crea nada.
+// los resultados de cada cruce y, al lado, los totales. Se lee con IA, se audita contra la grilla, se
+// muestra y, al confirmar la importación, crea el torneo con sus partidos.
 
 // --- Lo que devuelve el modelo (se valida con Zod en el borde) ---
 // Los números son z.number() sin .int(): el JSON Schema de un entero lleva límites que la salida
@@ -65,7 +65,65 @@ export type CeldaLeida = z.infer<typeof celdaLeidaSchema>;
 export type JugadorLeido = z.infer<typeof jugadorLeidoSchema>;
 export type RespuestaZonas = z.infer<typeof respuestaZonasSchema>;
 
+// --- Lo que elige la organización al confirmar, por torneo detectado ---
+
+const entero = (min: number, max: number) =>
+  z.number({ error: 'Tiene que ser un número' }).int('Tiene que ser un número entero').min(min, `Como mínimo ${min}`).max(max, `Como máximo ${max}`);
+
+// Cada jugador a revisar, por su clave: el id del jugador del padrón al que corresponde, o 'nuevo'.
+export const eleccionDeJugadorSchema = z.union([z.literal('nuevo'), z.number().int().positive()]);
+
+// Los valores por defecto los calcula la API y viajan en `TorneoDetectado.porDefecto`: lo que no se manda
+// vale eso. `zonasHasta` es obligatoria solo si quedan partidos sin resultado.
+export const configDelTorneoSchema = z.object({
+  crear: z.boolean().default(true),
+  clasificanPorGrupo: entero(1, 3).optional(),
+  tieneComplementaria: z.boolean().optional(),
+  completarCampeonato: z.boolean().optional(),
+  zonasHasta: z.iso.date('Fecha inválida').nullable().optional(),
+  plazoPorRondaDias: entero(1, 30).optional(),
+  plazoGruposDias: entero(1, 90).optional(),
+  jugadores: z.record(z.string(), eleccionDeJugadorSchema).default({}),
+});
+
+// Por id de hoja, como todo lo del lote (decisión 012).
+export const configDeTorneosSchema = z.record(z.string(), configDelTorneoSchema);
+
+export type ConfigDelTorneo = z.output<typeof configDelTorneoSchema>;
+export type ConfigDeTorneos = z.output<typeof configDeTorneosSchema>;
+
+// Lo que se puede editar de un torneo antes de crearlo, ya resuelto.
+export type ValoresDelTorneo = {
+  crear: boolean;
+  clasificanPorGrupo: number;
+  tieneComplementaria: boolean;
+  completarCampeonato: boolean;
+  zonasHasta: string | null;
+  plazoPorRondaDias: number;
+  plazoGruposDias: number;
+};
+
 // --- Lo que devuelve la API: los torneos detectados en la importación ---
+
+export type PartidoSinResultado = {
+  // La letra de la zona, o su número si la planilla no la dice.
+  zona: string;
+  // Los dos, como están en la planilla.
+  jugadores: [string, string];
+  motivo: string;
+};
+
+export type CandidatoDeJugador = { id: number; nombre: string; apellido: string; categoria: string | null };
+
+// Un jugador de las zonas que no se pudo emparejar solo con el padrón: hay que elegir a quién
+// corresponde, o que es nuevo. `clave` es la que va en `ConfigDelTorneo.jugadores`.
+export type JugadorARevisar = {
+  clave: string;
+  enLaPlanilla: string;
+  zona: string;
+  motivo: string;
+  candidatos: CandidatoDeJugador[];
+};
 
 export type TotalDeFila = 'partidosGanados' | 'difSets' | 'difGames' | 'puesto';
 
@@ -147,4 +205,14 @@ export type TorneoDetectado = {
   // Problemas de toda la planilla, no de una zona.
   problemas: string[];
   zonas: ZonaDetectada[];
+  // Lo que sigue sale de la base y de lo que se va a crear: no se guarda en la hoja.
+  // Si ya hay un torneo con esa edición y esa categoría. Confirmar no lo crea.
+  yaExiste: boolean;
+  // Por qué no se puede crear, si no se puede (incluye `yaExiste`). null si se puede.
+  impedimento: string | null;
+  porDefecto: ValoresDelTorneo;
+  // Los partidos que se crean sin resultado: los que no se jugaron y los que no se pudieron cargar.
+  partidosSinResultado: { sinJugar: number; noSePudieron: PartidoSinResultado[] };
+  // Cómo se emparejan los jugadores de las zonas con el padrón.
+  jugadoresDelTorneo: { vinculados: number; nuevos: number; aRevisar: JugadorARevisar[] };
 };

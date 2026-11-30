@@ -1,4 +1,4 @@
-import type { DecisionImportacion, FilaPropuesta, HojaImportada, Importacion } from '@setpoint/shared';
+import type { ConfigDeTorneos, DecisionImportacion, FilaPropuesta, HojaImportada, Importacion, TorneoDetectado, ValoresDelTorneo } from '@setpoint/shared';
 
 // Por hoja y fila: cada hoja del lote tiene sus filas (decisión 012).
 export type Decisiones = Record<string, DecisionImportacion>;
@@ -60,4 +60,64 @@ export function casillerosLeidos(propuesta: FilaPropuesta[]) {
   const vistos = new Set<string>();
   for (const f of propuesta) for (const c of f.casilleros) vistos.add(`${c.etapa} ${c.anio}`);
   return [...vistos];
+}
+
+// --- Los torneos de las planillas de zonas ---
+
+// Lo que se edita de cada torneo antes de crearlo (por id de hoja), y a quién corresponde cada jugador a
+// revisar: el id del jugador del padrón, o 'nuevo'. Sin elegir, no está en `jugadores`.
+export type EleccionDeTorneo = ValoresDelTorneo & { jugadores: Record<string, 'nuevo' | number> };
+export type EleccionesDeTorneos = Record<number, EleccionDeTorneo>;
+
+// Se puede crear si se leyó, y no hay nada que lo impida (incluye que ya exista).
+export const sePuedeCrearTorneo = (t: TorneoDetectado) => t.estado === 'PROCESADO' && t.error === null && t.impedimento === null;
+
+export const eleccionInicial = (t: TorneoDetectado): EleccionDeTorneo => ({
+  ...t.porDefecto,
+  crear: sePuedeCrearTorneo(t),
+  jugadores: {},
+});
+
+// Los partidos que se crean sin resultado: los que no se jugaron y los que no se pudieron cargar.
+export const partidosParaJugar = (t: TorneoDetectado) => t.partidosSinResultado.sinJugar + t.partidosSinResultado.noSePudieron.length;
+
+export const eleccionDe = (t: TorneoDetectado, elecciones: EleccionesDeTorneos) => elecciones[t.hojaId] ?? eleccionInicial(t);
+
+// Los torneos que se van a crear con lo que se eligió.
+export const torneosACrear = (importacion: Importacion, elecciones: EleccionesDeTorneos) =>
+  importacion.torneos.filter((t) => sePuedeCrearTorneo(t) && eleccionDe(t, elecciones).crear);
+
+// Qué falta elegir para poder crear los torneos, o null si no falta nada.
+export function loQueFaltaDeLosTorneos(importacion: Importacion, elecciones: EleccionesDeTorneos) {
+  for (const t of torneosACrear(importacion, elecciones)) {
+    const e = eleccionDe(t, elecciones);
+    const sinElegir = t.jugadoresDelTorneo.aRevisar.filter((j) => e.jugadores[j.clave] === undefined);
+    if (sinElegir.length > 0) {
+      return sinElegir.length === 1
+        ? `Falta elegir quién es ${sinElegir[0].enLaPlanilla}`
+        : `Falta elegir quiénes son ${sinElegir.length} jugadores`;
+    }
+    if (partidosParaJugar(t) > 0 && !e.zonasHasta) return 'Falta elegir hasta cuándo se juegan las zonas';
+  }
+  return null;
+}
+
+// Lo que viaja a la API, por id de hoja.
+export function aConfigDeTorneos(importacion: Importacion, elecciones: EleccionesDeTorneos): ConfigDeTorneos {
+  return Object.fromEntries(
+    importacion.torneos.map((t) => {
+      const e = eleccionDe(t, elecciones);
+      return [String(t.hojaId), { ...e, crear: e.crear && sePuedeCrearTorneo(t) }];
+    }),
+  );
+}
+
+// El circuito con lo que crean los torneos que se van a crear: su categoría y su torneo del calendario.
+export function creaConTorneos(crea: Importacion['crea'], torneos: TorneoDetectado[]): Importacion['crea'] {
+  const sinRepetir = (nombres: string[]) => nombres.filter((n, i) => nombres.findIndex((o) => o.toLowerCase() === n.toLowerCase()) === i);
+  return {
+    ...crea,
+    categorias: sinRepetir([...crea.categorias, ...torneos.flatMap((t) => (t.categoria && !t.categoriaExiste ? [t.categoria] : []))]),
+    etapas: sinRepetir([...crea.etapas, ...torneos.flatMap((t) => (t.etapa && !t.etapaExiste ? [t.etapa] : []))]),
+  };
 }

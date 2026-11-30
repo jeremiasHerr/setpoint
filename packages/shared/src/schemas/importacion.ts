@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { TorneoDetectado } from './importacion-zonas';
+import { configDeTorneosSchema, type TorneoDetectado } from './importacion-zonas';
 
 // Qué hace la organización con cada fila que interpretó la IA.
 export const accionImportacion = z.enum(['vincular', 'crear', 'excluir']);
@@ -23,13 +23,16 @@ export const decisionImportacionSchema = z
 const categoriasElegidas = z.record(z.string(), z.string().trim().min(1).max(40)).optional();
 
 // Confirma lo que se crea en el circuito y aplica las filas seguras (decisión 118).
-export const aplicarImportacionSchema = z.object({ categorias: categoriasElegidas });
+// Con `torneos`, si no queda ninguna fila por revisar, también se crean los torneos de las planillas de zonas.
+export const aplicarImportacionSchema = z.object({ categorias: categoriasElegidas, torneos: configDeTorneosSchema.optional() });
 
 // Las decisiones van solo para las filas a revisar: las seguras se aplican sin preguntar (decisión 118).
 export const confirmarImportacionSchema = z.object(
   {
     decisiones: z.array(decisionImportacionSchema),
     categorias: categoriasElegidas,
+    // Lo que se elige de cada torneo de las planillas de zonas, por id de hoja. Lo que falta vale el por defecto.
+    torneos: configDeTorneosSchema.optional(),
   },
   { error: 'Faltan las decisiones' },
 );
@@ -95,9 +98,11 @@ export type Importacion = {
   // Motivo, si terminó en ERROR: no se pudo leer ninguna hoja.
   error: string | null;
   hojas: HojaImportada[];
-  // Las hojas de zonas de un torneo en curso, aparte de las de ranking: se leen y se muestran, pero
-  // todavía no crean nada, y no cuentan en las filas seguras ni a revisar.
+  // Las hojas de zonas de un torneo en curso, aparte de las de ranking: no tienen filas que revisar, y
+  // al confirmar crean el torneo con sus partidos.
   torneos: TorneoDetectado[];
+  // Los torneos que creó esta importación, para abrir su tablero.
+  torneosCreados: { id: number; nombre: string; categoria: string }[];
   // La suma de las hojas leídas.
   conteos: ConteosImportacion;
   // Por excepción (decisión 118): las filas que se importan solas y las que van a revisión.
@@ -114,6 +119,8 @@ export type ResultadoConfirmacion = {
   excluidos: number;
   movimientosCreados: number;
   movimientosSalteados: number;
+  // Los torneos de las planillas de zonas que se crearon.
+  torneosCreados: number;
 };
 
 // Deshacer borra los movimientos de la importación y los jugadores que creó, salvo los que ya tienen

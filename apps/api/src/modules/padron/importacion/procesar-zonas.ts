@@ -14,7 +14,10 @@ export type ContextoZonas = { archivo: string; etapas: string[]; categorias: str
 type Comun = { crudos: string[]; modelo: string; versionPrompt: string; tokens: Tokens; intentos: number };
 
 // Lo que sabe el código del torneo, sin lo que depende de la base (la hoja y si ya existe en el circuito).
-export type TorneoLeido = Omit<TorneoDetectado, 'hojaId' | 'archivoNombre' | 'estado' | 'error' | 'categoriaExiste' | 'etapaExiste'>;
+export type TorneoLeido = Omit<
+  TorneoDetectado,
+  'hojaId' | 'archivoNombre' | 'estado' | 'error' | 'categoriaExiste' | 'etapaExiste' | 'yaExiste' | 'impedimento' | 'porDefecto' | 'partidosSinResultado' | 'jugadoresDelTorneo'
+>;
 
 export type ResultadoZonas =
   | ({ ok: true; respuesta: RespuestaZonas; auditoria: AuditoriaZonas; torneo: TorneoLeido } & Comun)

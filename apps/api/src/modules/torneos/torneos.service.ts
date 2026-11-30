@@ -224,15 +224,21 @@ export async function obtenerConvocatoria(slug: string, usuarioId: number, torne
 
 // Crea los torneos de la convocatoria, uno por categoría, dentro de la transacción de quien llama.
 // Sin permisos ni chequeo del nombre: eso lo hace quien llama. Devuelve lo que pide `asignarSlugs`,
-// para que quien publica en la misma transacción no tenga que volver a leerlos.
-export async function crearTorneosDeLaConvocatoria(tx: Prisma.TransactionClient, organizacionId: number, datos: DatosConvocatoria) {
+// para que quien publica en la misma transacción no tenga que volver a leerlos. `importacionId` es la
+// importación que los crea, si es una.
+export async function crearTorneosDeLaConvocatoria(
+  tx: Prisma.TransactionClient,
+  organizacionId: number,
+  datos: DatosConvocatoria,
+  importacionId?: number,
+) {
   const { categoriaIds, etapaId, clubSedeId } = await resolverNombres(tx, organizacionId, datos);
   const compartidas = columnasCompartidas(datos, etapaId, clubSedeId);
   const creados = [];
   for (const [i, c] of datos.categorias.entries()) {
     creados.push(
       await tx.torneo.create({
-        data: { ...compartidas, organizacionId, categoriaId: categoriaIds[i], cupo: c.cupo },
+        data: { ...compartidas, organizacionId, categoriaId: categoriaIds[i], cupo: c.cupo, importacionId },
         select: { id: true, organizacionId: true, nombre: true, edicion: true, slugPublico: true, categoria: { select: { nombre: true } } },
       }),
     );
