@@ -165,7 +165,7 @@ function Contenido({ sesion, tablero }: { sesion: Sesion; tablero: Tablero }) {
   return (
     <Marco sesion={sesion} torneoId={torneoId}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-4 md:px-7 pt-[26px] pb-5">
-        <div className="flex flex-col gap-[7px]">
+        <div className="flex min-w-0 max-w-full flex-col gap-[7px]">
           <h1 className="text-[28px] font-display font-semibold tracking-[-0.02em]">{titulo}</h1>
           <p className="text-[15px] text-pizarra-500">{bajada(tablero)}</p>
           {tablero.importacion && (
