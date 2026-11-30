@@ -69,7 +69,11 @@ describe('auditarZonas con los PDF de POLENTA', () => {
     // En la zona C, "6/0 6/0 Wo" está solo del lado del ganador y el otro dice "0/6 0/6".
     const celdas = g.zonas[2].filas.flatMap((f) => f.celdas).filter(Boolean) as string[];
     expect(celdas.some((c) => /wo/i.test(c)) && celdas.some((c) => c === '0/6 0/6')).toBe(true);
-    expect(auditar(g).zonas[2].problemas).toEqual([]);
+    const c = auditar(g).zonas[2];
+    expect(c.problemas).toEqual([]);
+    // Los dos lados quedan como W.O., también la celda del que perdió, que no tiene la marca: si no, el
+    // torneo importado guardaba un jugado 0-6 0-6 cuando esa fila iba primero.
+    expect([c.celdas[1][2]?.texto, c.celdas[1][2]?.tipo, c.celdas[2][1]?.texto, c.celdas[2][1]?.tipo]).toEqual(['6/0 6/0 Wo', 'walkover', '0/6 0/6', 'walkover']);
   });
 
   it('Segunda: A, B, C, E y G entran solas; D, F y H van a revisión', async () => {
@@ -202,12 +206,14 @@ describe('auditarZonas, casos mutados sobre una zona correcta', () => {
     expect(auditar(roto).zonas[0].problemas[0]).toMatchObject({ fila: 1, total: 'difGames', detalle: 'El total no es un número' });
   });
 
-  it('una marca Wo que la IA leyó donde no hay ninguna', async () => {
+  it('un W.O. que la IA leyó donde no hay ninguna marca cuenta como jugado: el tipo sale de las marcas escritas', async () => {
+    // Haiku leía así algunos 6/0 6/0 sin "Wo" (eval del 29-11), y mandaba la zona a revisión de más.
     const g = await base();
     const r = respuestaPerfecta(g);
     r.celdas.find((c) => c.id === idDe(g, 0, 0, 1))!.tipo = 'walkover';
     const z = auditar(g, r).zonas[0];
-    expect(z.problemas.map((p) => p.detalle)).toContain('La IA leyó un W.O. o un abandono y la celda no tiene ninguna marca');
+    expect(z.problemas).toEqual([]);
+    expect([z.celdas[0][1]?.tipo, z.celdas[1][0]?.tipo]).toEqual(['jugado', 'jugado']);
   });
 
   it('una marca que la IA se comió: la celda dice Wo y se leyó como jugada', async () => {

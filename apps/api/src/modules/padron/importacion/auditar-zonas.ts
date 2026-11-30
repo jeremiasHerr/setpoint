@@ -228,14 +228,12 @@ function auditarZona(
       if (!espejo) problema(i, j, null, 'Los dos lados del cruce no cuentan lo mismo', a.texto, b.texto);
 
       // La marca de cualquiera de los dos lados vale para el partido: que falte de un lado no es un problema.
+      // Si es W.O. o abandono lo dicen las marcas escritas, y se leen con código: sin "Wo", "(g)" ni "(P)"
+      // en ninguna de las dos celdas, el partido se jugó, aunque la IA lea un 6/0 6/0 como W.O. (eval del
+      // 29-11). El tipo es del cruce, el mismo para los dos lados: la celda del que perdió un W.O. suele no
+      // tener la marca.
       const marcaDelPartido = conMarca(a.marcas) || conMarca(b.marcas);
-      for (const [c, fila, columna] of [[a, i, j], [b, j, i]] as const) {
-        const tipoDeLaCelda = c.interpretada?.tipo;
-        if ((tipoDeLaCelda === 'walkover' || tipoDeLaCelda === 'abandono') && !marcaDelPartido) {
-          problema(fila, columna, null, 'La IA leyó un W.O. o un abandono y la celda no tiene ninguna marca', c.texto);
-        }
-      }
-      const tipos = new Set([ia.tipo, ib.tipo].filter((t) => t === 'walkover' || t === 'abandono'));
+      const tipos = new Set(marcaDelPartido ? [ia.tipo, ib.tipo].filter((t) => t === 'walkover' || t === 'abandono') : []);
       if (tipos.size > 1) problema(i, j, null, 'Un lado se leyó como W.O. y el otro como abandono', `${a.texto} / ${b.texto}`);
       const tipo = tipos.has('abandono') ? 'abandono' : tipos.has('walkover') ? 'walkover' : 'jugado';
       const sets = ia.sets.map((s): Marcador => [s.propios, s.rival]);
@@ -410,7 +408,8 @@ function auditarZona(
       if (!c) return { texto: '', tipo: 'sin_jugar', sets: [], ganador: null, problema: motivo };
       const cruce = cruces.find((x) => (x.i === i && x.j === j) || (x.i === j && x.j === i));
       const ganador = cruce?.ganador == null ? null : cruce.ganador === i ? 'fila' : 'columna';
-      return { texto: c.texto, tipo: c.interpretada?.tipo ?? 'jugado', sets: c.interpretada?.sets ?? [], ganador, problema: motivo };
+      // El tipo del cruce, no el de la celda: así los dos lados dicen lo mismo (ver arriba).
+      return { texto: c.texto, tipo: cruce?.tipo ?? c.interpretada?.tipo ?? 'jugado', sets: c.interpretada?.sets ?? [], ganador, problema: motivo };
     }),
   );
   const jugadores = zona.encabezado.map((enLaPlanilla, i): JugadorDeZona => ({
