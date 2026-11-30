@@ -8,6 +8,7 @@ import type {
   JugadorDeZona,
   ProblemaDeZona,
   RespuestaZonas,
+  SetLeido,
   TotalDeFila,
   TotalesDeFila,
   ZonaDetectada,
@@ -48,38 +49,35 @@ const setValido = ([a, b]: Marcador) => {
 };
 const superValido = ([a, b]: Marcador) => Math.max(a, b) === 10 && Math.min(a, b) <= 9;
 
-// Lo que cuenta un cruce para un jugador, según cómo se cuente un abandono. Un set sin terminar se
-// completa a favor de quien siguió (el set a 6; el super tie-break, un set y un game) o se cuenta solo
-// lo jugado. Es la forma en que POLENTA lo anota en sus totales; el sistema guarda el abandono como
-// 6-0 6-0 (decisión 059), y las tres se aceptan al comparar.
-type Forma = 'completar' | 'jugado';
-function estadisticasDelCruce(sets: Marcador[], gano: boolean, forma: Forma) {
-  let sg = 0;
-  let sp = 0;
-  let gg = 0;
-  let gp = 0;
-  sets.forEach(([a, b], k) => {
+// Cómo cuenta POLENTA un abandono en sus totales: completa lo que faltaba a favor de quien siguió
+// (decisión 166). El set sin terminar, a 6 contra los games del otro (7-5 o 7-6 si tenía 5 o 6); si
+// quedan un set para cada uno, un super tie-break 10-0; si fue en el primer set, el segundo 6-0.
+// Los sets van desde el jugador i, y `ganadorEsI` dice quién siguió. null si no se puede completar
+// con sets que pasen las reglas.
+function completarAbandono(sets: Marcador[], ganadorEsI: boolean): Marcador[] | null {
+  const g = ganadorEsI ? 0 : 1;
+  const delGanador = (propio: number, otro: number): Marcador => (g === 0 ? [propio, otro] : [otro, propio]);
+  const completo: Marcador[] = [];
+  for (const [k, set] of sets.entries()) {
     if (k === 2) {
-      if (a > b) { sg++; gg++; } else { sp++; gp++; }
-      return;
-    }
-    const completo = (a >= 6 || b >= 6) && (Math.abs(a - b) >= 2 || a === 7 || b === 7);
-    if (completo) {
-      gg += a;
-      gp += b;
-      if (a > b) sg++; else sp++;
-    } else if (forma === 'completar') {
-      if (gano) { gg += 6; gp += b; sg++; } else { gg += a; gp += 6; sp++; }
+      if (!superValido(set)) return null;
+      completo.push(set);
+    } else if (setValido(set)) {
+      completo.push(set);
     } else {
-      gg += a;
-      gp += b;
+      // Solo el último set puede estar sin terminar.
+      if (k !== sets.length - 1 || Math.max(...set) > 6) return null;
+      const rival = set[1 - g];
+      completo.push(delGanador(rival <= 4 ? 6 : 7, rival));
     }
-  });
-  if (forma === 'completar') {
-    if (gano) while (sg < 2) { sg++; gg += sg + sp === 3 ? 1 : 6; }
-    else while (sp < 2) { sp++; gp += sg + sp === 3 ? 1 : 6; }
   }
-  return { difSets: sg - sp, difGames: gg - gp };
+  const ganados = () => completo.filter((s) => s[g] > s[1 - g]).length;
+  const perdidos = () => completo.filter((s) => s[g] < s[1 - g]).length;
+  if (completo.length === 0 || perdidos() > 1) return null;
+  if (completo.length === 1 && ganados() === 1) completo.push(delGanador(6, 0));
+  else if (completo.length === 2 && ganados() === 1 && perdidos() === 1) completo.push(delGanador(10, 0));
+  const termina = (completo.length === 2 && ganados() === 2) || (completo.length === 3 && ganados() === 2 && perdidos() === 1);
+  return termina ? completo : null;
 }
 
 const entero = (texto: string | null) => (texto !== null && /^-?\d+$/.test(texto.trim()) ? Number(texto) : null);
@@ -99,6 +97,8 @@ type Cruce = {
   ganador: number | null;
   // Los sets desde el jugador i, tal como se interpretaron.
   sets: Marcador[];
+  // Solo en un abandono que se guarda con los sets completados (decisión 166), desde el jugador i.
+  completado: Marcador[] | null;
 };
 
 function auditarZona(
@@ -119,9 +119,8 @@ function auditarZona(
     detalle: string,
     planilla: string | null = null,
     sistema: string | null = null,
-    esperado: string | null = null,
   ) => {
-    problemas.push({ fila, columna, total, detalle, planilla, sistema, esperado });
+    problemas.push({ fila, columna, total, detalle, planilla, sistema });
     if (fila !== null && columna !== null && total === null && !delaCelda.has(`${fila},${columna}`)) delaCelda.set(`${fila},${columna}`, detalle);
   };
 
@@ -272,7 +271,7 @@ function auditarZona(
         problema(i, j, null, 'Los dos lados del cruce dicen que ganó cada uno', a.texto, b.texto);
         ganador = null;
       }
-      const cruce: Cruce = { i, j, tipo, ganador, sets };
+      const cruce: Cruce = { i, j, tipo, ganador, sets, completado: null };
       cruces.push(cruce);
 
       const dijeronIA = [comoIndice(ia.ganador, i, j), comoIndice(ib.ganador, j, i)];
@@ -313,47 +312,36 @@ function auditarZona(
   // El criterio 7 (ranking al inicio del torneo) todavía no tiene siembra: se usa el orden de los
   // renglones de la planilla, que es el único orden que hay.
   const integrantes = filas.map((_, i) => ({ jugadorId: i, posicionSiembra: i + 1 }));
-  const partidos: PartidoDeLaTabla[] = cruces
-    .filter((c) => c.ganador !== null)
-    .map((c) => ({
-      jugadorAId: c.i,
-      jugadorBId: c.j,
-      ganadorId: c.ganador,
-      estado: ESTADO_DEL_PARTIDO[c.tipo],
-      // Un W.O. y un abandono no guardan sets: se arman al calcular (decisiones 016 y 059).
-      sets: c.tipo === 'jugado' ? c.sets.map(([gamesA, gamesB], k) => ({ gamesA, gamesB, esSuperTieBreak: k === 2 })) : [],
-    }));
-  const tabla = tablaDeZona(integrantes, partidos);
-  const sistema: TotalesDeFila[] = filas.map((_, i) => {
-    const f = tabla.find((t) => t.jugadorId === i)!;
-    return {
-      partidosGanados: f.partidosGanados,
-      difSets: f.setsGanados - f.setsPerdidos,
-      difGames: f.gamesGanados - f.gamesPerdidos,
-      puesto: f.posicion,
-    };
-  });
-
-  // Un abandono se acepta contado de cualquiera de las tres formas: la del sistema, completándolo a
-  // favor de quien siguió, o contando solo lo jugado.
-  const abandonos = cruces.filter((c) => c.tipo === 'abandono' && c.ganador !== null);
-  const formasDe = (fila: number) => {
-    const propios = abandonos.filter((c) => c.i === fila || c.j === fila);
-    const conForma = (forma: Forma) => {
-      let { difSets, difGames } = { difSets: sistema[fila].difSets ?? 0, difGames: sistema[fila].difGames ?? 0 };
-      for (const c of propios) {
-        const gano = c.ganador === fila;
-        // Se reemplaza lo que el sistema cuenta del abandono (2-0 en sets, 12-0 en games) por esta forma.
-        difSets += gano ? -2 : 2;
-        difGames += gano ? -12 : 12;
-        const e = estadisticasDelCruce(c.i === fila ? c.sets : c.sets.map(([a, b]): Marcador => [b, a]), gano, forma);
-        difSets += e.difSets;
-        difGames += e.difGames;
-      }
-      return { difSets, difGames };
-    };
-    return [{ difSets: sistema[fila].difSets, difGames: sistema[fila].difGames }, conForma('completar'), conForma('jugado')];
+  const calcular = (): TotalesDeFila[] => {
+    const partidos: PartidoDeLaTabla[] = cruces
+      .filter((c) => c.ganador !== null)
+      .map((c) => ({
+        jugadorAId: c.i,
+        jugadorBId: c.j,
+        ganadorId: c.ganador,
+        estado: ESTADO_DEL_PARTIDO[c.tipo],
+        // Un W.O. no guarda sets (decisión 016). Un abandono, solo los completados (decisión 166);
+        // sin ellos se cuenta 6-0 6-0 (decisión 059).
+        sets: (c.tipo === 'jugado' ? c.sets : c.completado ?? []).map(([gamesA, gamesB], k) => ({ gamesA, gamesB, esSuperTieBreak: k === 2 })),
+      }));
+    const tabla = tablaDeZona(integrantes, partidos);
+    return filas.map((_, i) => {
+      const f = tabla.find((t) => t.jugadorId === i)!;
+      return { partidosGanados: f.partidosGanados, difSets: f.setsGanados - f.setsPerdidos, difGames: f.gamesGanados - f.gamesPerdidos, puesto: f.posicion };
+    });
   };
+
+  // Un abandono se guarda como lo cuenta la planilla (completado) si esa forma explica la Dif SET y la
+  // Dif game, juntas, de alguno de los dos jugadores. Si no, se guarda sin sets, como Cargar resultado (059).
+  for (const c of cruces) {
+    if (c.tipo !== 'abandono' || c.ganador === null) continue;
+    c.completado = completarAbandono(c.sets, c.ganador === c.i);
+    if (!c.completado) continue;
+    const con = calcular();
+    const explica = [c.i, c.j].some((f) => planilla[f].difSets !== null && planilla[f].difGames !== null && planilla[f].difSets === con[f].difSets && planilla[f].difGames === con[f].difGames);
+    if (!explica) c.completado = null;
+  }
+  const sistema = calcular();
 
   filas.forEach((_, i) => {
     const p = planilla[i];
@@ -361,30 +349,8 @@ function auditarZona(
     if (p.partidosGanados !== null && p.partidosGanados !== s.partidosGanados) {
       problema(i, null, 'partidosGanados', 'Los partidos ganados no coinciden con los resultados', String(p.partidosGanados), String(s.partidosGanados));
     }
-    const conAbandono = abandonos.some((c) => c.i === i || c.j === i);
-    if (!conAbandono) {
-      if (p.difSets !== null && p.difSets !== s.difSets) problema(i, null, 'difSets', 'La Dif SET no coincide con los resultados', String(p.difSets), String(s.difSets));
-      if (p.difGames !== null && p.difGames !== s.difGames) problema(i, null, 'difGames', 'La Dif game no coincide con los resultados', String(p.difGames), String(s.difGames));
-    } else {
-      // Se acepta si una sola forma explica la Dif SET y la Dif game juntas. Si ninguna, la planilla
-      // contó el abandono de dos formas en la misma fila (o se equivocó): se marca contra la forma más
-      // cercana, y ante un empate contra la que explica la fila del rival en el mismo partido.
-      const faltan = (fila: number) =>
-        formasDe(fila).map((f) => ({ difSets: f.difSets, difGames: f.difGames, malos: (['difSets', 'difGames'] as const).filter((t) => planilla[fila][t] !== null && planilla[fila][t] !== f[t]) }));
-      const propias = faltan(i);
-      if (!propias.some((f) => f.malos.length === 0)) {
-        const cruce = abandonos.find((c) => c.i === i || c.j === i);
-        const rival = cruce === undefined ? undefined : cruce.i === i ? cruce.j : cruce.i;
-        const delRival = rival === undefined ? [] : faltan(rival).flatMap((f, k) => (f.malos.length === 0 ? [k] : []));
-        const minimo = Math.min(...propias.map((f) => f.malos.length));
-        const empatadas = propias.map((f, k) => k).filter((k) => propias[k].malos.length === minimo);
-        const elegida = propias[empatadas.find((k) => delRival.includes(k)) ?? empatadas[0]];
-        for (const total of elegida.malos) {
-          const nombre = total === 'difSets' ? 'Dif SET' : 'Dif game';
-          problema(i, null, total, `La planilla contó el abandono de dos formas distintas en la misma fila: la ${nombre} no coincide con la forma que explica el resto (el valor del sistema es el de la forma más cercana)`, String(p[total]), String(s[total]), String(elegida[total]) === String(s[total]) ? null : String(elegida[total]));
-        }
-      }
-    }
+    if (p.difSets !== null && p.difSets !== s.difSets) problema(i, null, 'difSets', 'La Dif SET no coincide con los resultados', String(p.difSets), String(s.difSets));
+    if (p.difGames !== null && p.difGames !== s.difGames) problema(i, null, 'difGames', 'La Dif game no coincide con los resultados', String(p.difGames), String(s.difGames));
     if (p.puesto !== null && p.puesto !== s.puesto) {
       problema(i, null, 'puesto', 'El puesto de la planilla no es el que da la cascada de desempates', String(p.puesto), String(s.puesto));
     }
@@ -405,11 +371,14 @@ function auditarZona(
       if (i === j) return null;
       const c = celda(i, j);
       const motivo = delaCelda.get(`${i},${j}`) ?? null;
-      if (!c) return { texto: '', tipo: 'sin_jugar', sets: [], ganador: null, problema: motivo };
+      if (!c) return { texto: '', tipo: 'sin_jugar', sets: [], setsAGuardar: null, ganador: null, problema: motivo };
       const cruce = cruces.find((x) => (x.i === i && x.j === j) || (x.i === j && x.j === i));
       const ganador = cruce?.ganador == null ? null : cruce.ganador === i ? 'fila' : 'columna';
       // El tipo del cruce, no el de la celda: así los dos lados dicen lo mismo (ver arriba).
-      return { texto: c.texto, tipo: cruce?.tipo ?? c.interpretada?.tipo ?? 'jugado', sets: c.interpretada?.sets ?? [], ganador, problema: motivo };
+      const aGuardar = cruce?.completado
+        ? cruce.completado.map(([a, b], k): SetLeido => ({ propios: cruce.i === i ? a : b, rival: cruce.i === i ? b : a, superTieBreak: k === 2 }))
+        : null;
+      return { texto: c.texto, tipo: cruce?.tipo ?? c.interpretada?.tipo ?? 'jugado', sets: c.interpretada?.sets ?? [], setsAGuardar: aGuardar, ganador, problema: motivo };
     }),
   );
   const jugadores = zona.encabezado.map((enLaPlanilla, i): JugadorDeZona => ({

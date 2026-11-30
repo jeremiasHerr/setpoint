@@ -16,8 +16,7 @@ const TOTALES: { total: TotalDeFila; rotulo: string; nombre: string; completo: s
 
 const MARCADA = 'bg-niebla font-semibold text-noche ring-1 ring-inset ring-noche';
 const valor = (n: number | null) => (n === null ? '—' : String(n));
-// "planilla → sistema"; si el sistema da lo mismo (un abandono contado de dos formas), solo el valor.
-const antesYDespues = (planilla: string, sistema: string) => (planilla === sistema ? sistema : `${planilla} → ${sistema}`);
+const antesYDespues = (planilla: string, sistema: string) => `${planilla} → ${sistema}`;
 const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
 const sinPunto = (texto: string) => texto.replace(/\.$/, '');
 
@@ -173,10 +172,6 @@ function oracion(p: ProblemaDeZona, apellidos: string[]) {
   if (p.total !== null && fila && p.planilla !== null && p.sistema !== null) {
     const que = TOTALES.find((t) => t.total === p.total)!.nombre;
     const esPuesto = p.total === 'puesto';
-    const ordinal = (v: string) => (esPuesto ? `${v}.º` : v);
-    if (p.esperado !== null) {
-      return `${fila}: ${que} ${ordinal(p.planilla)}; contando el abandono como en el resto de la fila daría ${ordinal(p.esperado)}. Se guarda ${ordinal(p.sistema)}, con el abandono como un W.O. (6-0 6-0).`;
-    }
     if (esPuesto) return `${fila}: la planilla lo pone ${p.planilla}.º y los desempates lo dejan ${p.sistema}.º. Se guarda ${p.sistema}.º.`;
     return `${fila}: ${que} ${p.planilla} y ${p.total === 'partidosGanados' ? 'dan' : 'da'} ${p.sistema}. Se guarda ${p.sistema}.`;
   }

@@ -51,11 +51,13 @@ export function conElResultado<P extends PartidoDeLaTabla>(partidos: P[], nuevo:
 
 // El W.O. se computa 6-0 6-0 a favor del rival (02-dominio.md §8.5). No se guardan sets:
 // se arman acá a partir del estado y del ganador (decisión 016). El abandono cuenta igual
-// (decisión 059); si es de antes de esa decisión y guardó lo que se jugó, eso no cuenta.
+// (decisión 059). Un abandono con sets guardados, que solo deja la importación (decisión 166), se
+// cuenta con esos sets, como uno jugado.
 function setsDelResultado(partido: PartidoDeLaTabla): SetDelPartido[] {
   // Doble W.O.: los dos pierden 0-6 0-6. Se suma aparte, porque un set siempre tiene un ganador.
   if (partido.estado === 'DOBLE_WALKOVER') return [];
   if (partido.estado !== 'WALKOVER' && partido.estado !== 'ABANDONO') return partido.sets;
+  if (partido.estado === 'ABANDONO' && partido.sets.length > 0) return partido.sets;
   const ganaA = partido.ganadorId === partido.jugadorAId;
   const set = { gamesA: ganaA ? 6 : 0, gamesB: ganaA ? 0 : 6, esSuperTieBreak: false };
   return [set, set];
