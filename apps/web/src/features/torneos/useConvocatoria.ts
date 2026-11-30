@@ -114,6 +114,11 @@ export function useAutoguardadoConvocatoria(
     return JSON.stringify(actual.current) === ultimoGuardado.current ? id.current : null;
   }
 
+  // Lo que está en pantalla es distinto de lo último que se guardó (o de cómo arrancó, si nunca se guardó).
+  function hayCambiosSinGuardar() {
+    return JSON.stringify(actual.current) !== ultimoGuardado.current;
+  }
+
   useEffect(() => {
     montado.current = true;
     return () => {
@@ -142,5 +147,5 @@ export function useAutoguardadoConvocatoria(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [datos]);
 
-  return { estado, errores, guardarAhora };
+  return { estado, errores, guardarAhora, hayCambiosSinGuardar };
 }
