@@ -146,13 +146,16 @@ export function InicioSinTorneos({ nombre, jugadores, usaRanking, primerosPasos 
           />
 
           <div className="flex flex-col gap-[9px] rounded-tarjeta border border-linea bg-papel p-[18px]">
-            <h2 className="text-sm font-semibold">¿Ya tenés tus jugadores en un Excel?</h2>
+            <h2 className="text-sm font-semibold">¿Ya tenés tu ranking o un torneo en juego en una planilla?</h2>
             <p className="text-sm leading-normal text-pizarra-500">
-              Subí una planilla por categoría y cargamos los jugadores al padrón, con sus puntos. Las categorías y los torneos
-              del calendario que falten se crean solos.
+              Subí el ranking, una planilla por categoría, y cargamos a los jugadores con sus puntos. Si un torneo ya empezó,
+              subí el PDF de sus zonas y lo creamos con sus resultados.
             </p>
             <Link to="/padron/importar" className="mt-0.5 self-start text-sm font-medium hover:text-pizarra-500">
-              Importar padrón →
+              Importar el ranking →
+            </Link>
+            <Link to="/padron/importar?para=torneo" className="self-start text-sm font-medium hover:text-pizarra-500">
+              Importar un torneo que ya empezó →
             </Link>
           </div>
         </aside>

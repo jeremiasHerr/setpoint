@@ -10,7 +10,7 @@ import {
 import { Aviso } from '../components/Aviso';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Boton } from '../components/Boton';
 import { EncabezadoOrganizador } from '../components/EncabezadoOrganizador';
 import { Migas, type Miga } from '../components/Migas';
@@ -315,6 +315,14 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
           <p className="text-[15px] text-pizarra-500">
             Los valores vienen de la configuración de tu circuito. Cambiá solo lo que sea distinto esta vez.
           </p>
+          {enBorrador && (
+            <p className="text-[15px] text-pizarra-500">
+              ¿Ya empezó?{' '}
+              <Link to="/padron/importar?para=torneo" className="font-medium underline underline-offset-4 hover:text-pizarra-700">
+                Importalo desde la planilla de zonas
+              </Link>
+            </p>
+          )}
         </div>
         <span aria-live="polite" className="shrink-0 text-[13px] text-pizarra-500">
           {guardado.estado === 'sin-cambios'
