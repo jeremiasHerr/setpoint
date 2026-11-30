@@ -10,7 +10,7 @@ import { zonasConPosiciones } from './posiciones';
 import { INCLUIR_ZONAS, inscriptosYPartidos } from './posiciones.service';
 import { marcador } from '../jugador/mis-partidos';
 import { datosDeLaPropuesta, ganadorDeLaPropuesta, propuestaVigente } from '../resultado-del-jugador/resultado-del-jugador';
-import { diasHasta, plazoQueCorre, porFechaAcordada, porUrgencia, situacionDelPartido } from './tablero';
+import { archivoDelTorneoImportado, diasHasta, plazoQueCorre, porFechaAcordada, porUrgencia, situacionDelPartido } from './tablero';
 
 // Tablero del torneo (F15): la pantalla de la organización mientras se juega. Todo se calcula
 // en cada consulta, como las posiciones: no se guarda ninguna situación (decisión 060).
@@ -93,6 +93,27 @@ function bloques(partidos: PartidoDelTablero[]): BloqueDelTablero[] {
   return [...porClave.values()];
 }
 
+// De qué importación salió el torneo (decisión 165), o null si no se importó o ya se deshizo.
+async function importacionDelTorneo(torneo: {
+  importacionId: number | null;
+  organizacionId: number;
+  edicion: string | null;
+  nombre: string;
+  categoria: { nombre: string };
+}): Promise<Tablero['importacion']> {
+  if (torneo.importacionId === null) return null;
+  const importacion = await prisma.importacionPadron.findFirst({
+    where: { id: torneo.importacionId, organizacionId: torneo.organizacionId },
+    select: { id: true, archivoNombre: true, confirmadaEn: true, aplicadaEn: true, creadoEn: true, hojas: { select: { archivoNombre: true, resumen: true } } },
+  });
+  if (!importacion) return null;
+  return {
+    id: importacion.id,
+    fecha: (importacion.confirmadaEn ?? importacion.aplicadaEn ?? importacion.creadoEn).toISOString(),
+    archivo: archivoDelTorneoImportado({ edicion: torneo.edicion ?? torneo.nombre, categoria: torneo.categoria.nombre }, importacion.hojas, importacion.archivoNombre),
+  };
+}
+
 export async function obtenerTablero(slug: string, usuarioId: number, torneoId: number): Promise<Tablero> {
   const organizacionId = await organizacionAdministrada(slug, usuarioId);
   if (!Number.isInteger(torneoId)) throw new ErrorHttp(404, 'TORNEO_NO_ENCONTRADO');
@@ -116,6 +137,8 @@ export async function obtenerTablero(slug: string, usuarioId: number, torneoId: 
     orderBy: [{ grupo: 'asc' }, { cuadro: 'asc' }, { ronda: 'asc' }, { ordenEnRonda: 'asc' }, { id: 'asc' }],
     select: DEL_PARTIDO,
   });
+
+  const importacion = await importacionDelTorneo(torneo);
 
   const dia = hoy();
   const ahora = new Date();
@@ -149,6 +172,7 @@ export async function obtenerTablero(slug: string, usuarioId: number, torneoId: 
     tieneComplementaria: torneo.tieneComplementaria,
     completarCampeonato: torneo.completarCampeonato,
     rondas,
+    importacion,
     plazo: plazoQueCorre(leidos, dia, ahora),
     totales: {
       partidos: partidos.length,

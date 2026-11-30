@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  archivoDelTorneoImportado,
   avanceDelTorneo,
   diasHasta,
   plazoQueCorre,
@@ -196,5 +197,23 @@ describe('avanceDelTorneo', () => {
   it('con todo jugado no hay plazo ni ronda', () => {
     const avance = avanceDelTorneo([deCuadro('CAMPEONATO', 1, { estado: 'JUGADA' })], HOY);
     expect(avance).toEqual({ partidos: 1, jugados: 1, vencidos: 0, plazo: null, ronda: null });
+  });
+});
+
+describe('archivoDelTorneoImportado', () => {
+  const hoja = (archivoNombre: string, categoria: string, edicion = 'Verano 2026') => ({
+    archivoNombre,
+    resumen: { torneo: { edicion, etapa: null, anio: null, titulo: null, categoria } },
+  });
+  const torneo = { edicion: 'Verano 2026', categoria: 'Tercera' };
+
+  it('toma el archivo de la hoja con la edición y la categoría del torneo', () => {
+    const hojas = [hoja('10-zonas-segunda.pdf', 'Segunda'), hoja('11-zonas-tercera.pdf', 'tercera')];
+    expect(archivoDelTorneoImportado(torneo, hojas, 'lote.zip')).toBe('11-zonas-tercera.pdf');
+  });
+
+  it('sin hoja que coincida, usa el archivo de la importación', () => {
+    expect(archivoDelTorneoImportado(torneo, [{ archivoNombre: 'ranking.xlsx', resumen: {} }], 'ranking.xlsx')).toBe('ranking.xlsx');
+    expect(archivoDelTorneoImportado(torneo, [hoja('otro.pdf', 'Tercera', 'Otoño 2026')], 'lote.zip')).toBe('lote.zip');
   });
 });

@@ -11,6 +11,10 @@ export function elDia(fecha: string) {
   return diaLargo.format(new Date(`${fecha}T00:00:00Z`)).replace(',', '');
 }
 
+// "30/11": el día en que se confirmó la importación, contado en Argentina.
+const diaYMes = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'numeric', timeZone: 'America/Argentina/Buenos_Aires' });
+export const elDiaYMes = (iso: string) => diaYMes.format(new Date(iso));
+
 // Los partidos con un resultado que cargó un jugador desde la app y todavía no cuenta (decisión 127):
 // pendiente de que lo confirme el rival, o rechazado. La organización los confirma o los carga.
 export function partidosConResultadoPropuesto(tablero: Tablero) {

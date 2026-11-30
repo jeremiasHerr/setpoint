@@ -1,5 +1,6 @@
 // Tablero del torneo (F15): en qué situación está cada partido y qué falta.
 // Lógica pura: recibe los partidos ya leídos y el día de hoy. No toca la base.
+import { edicionDelTorneo } from '../padron/importacion/torneo-en-curso';
 import type { SituacionDelPartido } from '@setpoint/shared';
 import type { EstadoPartido } from './clasificacion';
 
@@ -92,4 +93,21 @@ export function porUrgencia<P extends { dias: number | null }>(partidos: P[]): P
 // Los que ya tendrían que haberse jugado, del que hace más que pasó al más reciente.
 export function porFechaAcordada<P extends { fechaAcordada: string | null }>(partidos: P[]): P[] {
   return [...partidos].sort((a, b) => (a.fechaAcordada ?? '').localeCompare(b.fechaAcordada ?? ''));
+}
+
+// De dónde salió el torneo, para el tablero (decisión 165). El archivo es el de la hoja de zonas que
+// lo creó: la que tiene su edición y su categoría. Si no se la encuentra, el de la importación.
+export type HojaDeZonas = { archivoNombre: string; resumen: unknown };
+
+export function archivoDelTorneoImportado(
+  torneo: { edicion: string | null; categoria: string },
+  hojas: HojaDeZonas[],
+  archivoDeLaImportacion: string,
+): string {
+  const igual = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+  const hoja = hojas.find(({ archivoNombre, resumen }) => {
+    const leido = (resumen as { torneo?: Parameters<typeof edicionDelTorneo>[0] & { categoria?: string | null } } | null)?.torneo;
+    return !!leido && igual(edicionDelTorneo(leido, archivoNombre), torneo.edicion) && igual(leido.categoria, torneo.categoria);
+  });
+  return hoja?.archivoNombre ?? archivoDeLaImportacion;
 }
