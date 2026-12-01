@@ -177,7 +177,7 @@ export function FormularioRegistro({
             />
             <MensajeError sobreNoche id="registro-organizacion-error">{campos.organizacion}</MensajeError>
             <p className="text-xs text-pizarra-400">
-              setpoint.com.ar/{aSlug(datos.organizacion) || 'tu-circuito'} · así lo van a ver los jugadores
+              Va en tus links: setpoint.com.ar/inscripcion/{aSlug(datos.organizacion) || 'tu-circuito'}/…
             </p>
           </div>
 

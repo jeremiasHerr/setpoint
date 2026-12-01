@@ -9,6 +9,8 @@ import { Tarjeta } from '../../components/Tarjeta';
 type Props = {
   nombre: string;
   slug: string;
+  // Sin ranking, el link del ranking no lleva a ninguna tabla: no se muestra.
+  usaRanking: boolean;
   nombreCuadroConsuelo: string | null;
   contactos: Contacto[];
   alCambiarNombre: (nombre: string) => void;
@@ -34,6 +36,7 @@ function IconoQuitar({ className = '' }: { className?: string }) {
 export function SeccionQuienesSon({
   nombre,
   slug,
+  usaRanking,
   nombreCuadroConsuelo,
   contactos,
   alCambiarNombre,
@@ -44,15 +47,18 @@ export function SeccionQuienesSon({
     <Tarjeta className="flex flex-col gap-4 p-5">
       <h2 className="text-[17px] font-semibold">Quiénes son</h2>
 
-      <div className="grid gap-3.5 md:grid-cols-[minmax(0,1fr)_240px]">
+      <div className="flex flex-col gap-2">
         <Campo id="circuito-nombre" rotulo="Nombre del circuito" required value={nombre} onChange={(e) => alCambiarNombre(e.target.value)} />
-        {/* La dirección la asigna la API al registrar la organización: acá solo se muestra. */}
-        <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold text-pizarra-500">Dirección pública</span>
-          <span className="flex h-12 items-center rounded-control border border-borde-campo px-3.5 font-mono text-sm text-pizarra-500 tabular-nums">
-            /{slug}
-          </span>
-        </div>
+        {/* El slug lo asigna la API al registrar la organización y no se edita. No hay una página en
+            setpoint.com.ar/<slug>: aparece en los links que se comparten (decisión 176). */}
+        <p className="text-[13px] break-words text-pizarra-500">
+          Va en tus links: <span className="font-mono">setpoint.com.ar/inscripcion/{slug}/…</span>
+          {usaRanking && (
+            <>
+              {' '}y <span className="font-mono">setpoint.com.ar/c/{slug}/ranking</span>
+            </>
+          )}
+        </p>
       </div>
 
       {/* Es el nombre que ve todo el circuito en los cuadros; vacío vuelve al de por defecto (07 §1.2). */}
