@@ -90,7 +90,7 @@ function Previa({ torneo, slug }: { torneo: TorneoPublico; slug: string }) {
               variante="claro"
               grande
               to={`/c/${slug}/torneos/${torneo.id}/inscripcion`}
-              className="self-start"
+              className="w-full"
             >
               {textoDeInscripcion(torneo, !!lista)}
             </BotonLink>
