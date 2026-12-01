@@ -22,3 +22,15 @@ export function formato(torneo: TorneoPublico) {
 export function lugaresLibres(torneo: TorneoPublico) {
   return Math.max(torneo.cupo - torneo.ocupados, 0);
 }
+
+// Con el cupo lleno de un torneo abierto, si tiene lista de espera, quien llega se anota ahí
+// (decisión 081). Null si hay lugar, si ya cerró o si no hay lista.
+export function listaConLugarLleno(torneo: TorneoPublico) {
+  return torneo.inscripcion === 'abierta' && lugaresLibres(torneo) === 0 ? torneo.listaDeEspera : null;
+}
+
+// Lo que dice el botón que lleva a inscribirse, el mismo en la página del torneo y en la previa.
+export function textoDeInscripcion(torneo: TorneoPublico, enLista: boolean) {
+  if (enLista) return 'Anotarme en la lista de espera';
+  return torneo.precio === 0 ? 'Inscribirme' : 'Inscribirme y pagar';
+}
