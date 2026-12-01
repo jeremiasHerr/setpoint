@@ -44,7 +44,7 @@ export function useDesvincularCuenta(slug: string) {
   });
 }
 
-// Vuelve a mandar la invitación a la app (decisión 174).
+// Vuelve a mandar el mail con sus torneos (decisión 174).
 export function useReenviarInvitacion(slug: string) {
   return useMutation({ mutationFn: (id: number) => reenviarInvitacion(slug, id) });
 }

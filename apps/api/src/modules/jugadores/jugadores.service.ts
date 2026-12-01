@@ -135,9 +135,9 @@ export async function crearJugador(slug: string, usuarioId: number, datos: Datos
       telefono: datos.telefono || null,
       email: datos.email || null,
     },
-    include: { organizacion: { select: { nombre: true } } },
+    include: { organizacion: { select: { nombre: true, slug: true } } },
   });
-  if (jugador.email) mandarInvitacion(jugador.organizacion.nombre, { nombre: jugador.nombre, email: jugador.email });
+  if (jugador.email) mandarInvitacion(jugador.id, jugador.organizacion, { nombre: jugador.nombre, email: jugador.email });
   return filaDe(organizacionId, jugador.id);
 }
 
@@ -175,9 +175,9 @@ export async function editarJugador(slug: string, usuarioId: number, jugadorId: 
   const jugador = await prisma.jugador.update({
     where: { id: jugadorId },
     data: cambios,
-    include: { organizacion: { select: { nombre: true } } },
+    include: { organizacion: { select: { nombre: true, slug: true } } },
   });
-  if (emailNuevo) mandarInvitacion(jugador.organizacion.nombre, { nombre: jugador.nombre, email: emailNuevo });
+  if (emailNuevo) mandarInvitacion(jugadorId, jugador.organizacion, { nombre: jugador.nombre, email: emailNuevo });
   return filaDe(organizacionId, jugadorId);
 }
 
@@ -188,12 +188,12 @@ export async function reenviarInvitacion(slug: string, usuarioId: number, jugado
 
   const jugador = await prisma.jugador.findUniqueOrThrow({
     where: { id: jugadorId },
-    select: { nombre: true, email: true, usuarioId: true, organizacion: { select: { nombre: true } } },
+    select: { nombre: true, email: true, usuarioId: true, organizacion: { select: { nombre: true, slug: true } } },
   });
   if (jugador.usuarioId) throw new ErrorHttp(409, 'JUGADOR_CON_CUENTA');
   if (!jugador.email) throw new ErrorHttp(400, 'SIN_EMAIL');
 
-  mandarInvitacion(jugador.organizacion.nombre, { nombre: jugador.nombre, email: jugador.email });
+  mandarInvitacion(jugadorId, jugador.organizacion, { nombre: jugador.nombre, email: jugador.email });
   return filaDe(organizacionId, jugadorId);
 }
 

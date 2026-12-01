@@ -1,45 +1,117 @@
-import { Vinculacion } from '@prisma/client';
+import { EstadoInscripcion, EstadoPartido, EstadoTorneo, Vinculacion } from '@prisma/client';
 import { enviarCorreo } from '../../lib/correo';
 import { DEL_PADRON } from '../../lib/padron';
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
 
-// La invitación a la app (decisión 174): la organización le carga el email a un jugador del padrón,
-// le llega un mail para bajar la app, y al entrar con ese email el perfil se vincula solo.
+// El email del jugador (decisión 174): la organización se lo carga a alguien que ya juega un torneo
+// con la inscripción cerrada, por ejemplo uno importado o inscripto a mano. Le llega un mail con su
+// torneo, y al entrar con ese email su perfil queda vinculado y ve sus partidos.
 
-// Donde se baja el APK. Sin ella, como en el docker compose de la entrega, el mail le dice que le
-// pida el link a la organización: la app no está en ninguna tienda (decisión 097).
-const URL_DESCARGA_APP = process.env.URL_DESCARGA_APP?.trim() || null;
+const WEB_URL = process.env.WEB_URL ?? 'http://localhost:5173';
+
+// Los torneos que ya se están armando o jugando: la inscripción cerró y todavía no terminó.
+const EN_JUEGO = [
+  EstadoTorneo.INSCRIPCIONES_CERRADAS,
+  EstadoTorneo.ZONAS_GENERADAS,
+  EstadoTorneo.GRUPOS_EN_CURSO,
+  EstadoTorneo.ELIMINATORIAS,
+];
+
+export type TorneoDelInvitado = {
+  nombre: string;
+  enVivo: string;
+  // Con el sorteo confirmado: su zona y con quiénes la juega.
+  zona: string | null;
+  rivales: string[];
+  // La fecha límite de su próximo partido sin jugar, si tiene.
+  plazo: Date | null;
+};
+
+// Los que todavía se tienen que jugar: sin fecha, con fecha anotada o confirmada.
+const SIN_JUGAR = [EstadoPartido.PENDIENTE_COORDINACION, EstadoPartido.ANOTADA, EstadoPartido.CONFIRMADA];
 
 type Invitado = { nombre: string; email: string };
 
-export function textoDeLaInvitacion(organizacion: string, { nombre, email }: Invitado, urlApp = URL_DESCARGA_APP) {
-  const bajarla = urlApp
-    ? ['1. Bajá la app para Android desde este link:', '', urlApp]
-    : [`1. Pedile a ${organizacion} el link para bajar la app para Android.`];
+const fecha = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Argentina/Buenos_Aires' });
+
+function enumerar(nombres: string[]) {
+  return nombres.length <= 1 ? (nombres[0] ?? '') : `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`;
+}
+
+export function textoDeLaInvitacion(organizacion: string, { nombre, email }: Invitado, torneos: TorneoDelInvitado[]) {
+  const parrafos = torneos.map((t) =>
+    [
+      `${t.nombre}:`,
+      t.zona ? `Estás en la zona ${t.zona}${t.rivales.length ? `, con ${enumerar(t.rivales)}` : ''}.` : null,
+      t.plazo ? `Tu próximo partido se juega hasta el ${fecha.format(t.plazo)}.` : null,
+      `Seguí el torneo acá: ${t.enVivo}`,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  );
 
   return {
-    asunto: `${organizacion} te invitó a Setpoint`,
+    asunto: torneos.length === 1 ? `Te sumaron a ${torneos[0].nombre}` : `${organizacion} te sumó a Setpoint`,
     texto: [
       `Hola, ${nombre}:`,
       '',
-      `${organizacion} te sumó a su circuito en Setpoint. Desde la app ves cuándo jugás, contra quién y tu lugar en el ranking.`,
+      torneos.length > 0
+        ? `${organizacion} organiza en Setpoint ${torneos.length === 1 ? 'el torneo que estás jugando' : 'los torneos que estás jugando'}.`
+        : `${organizacion} te sumó a su circuito en Setpoint.`,
+      ...parrafos.flatMap((p) => ['', p]),
       '',
-      ...bajarla,
-      '',
-      `2. Entrá con este email: ${email}. Te llega un código de 6 dígitos para ingresar; no hay contraseña.`,
+      `Cuando entres a Setpoint con este email (${email}), tus partidos ya van a estar ahí: te llega un código de 6 dígitos para ingresar, sin contraseña.`,
       '',
       'Si no jugás en este circuito, ignorá este mail.',
     ].join('\n'),
   };
 }
 
-// Se manda sin esperar: un mail que no sale no tiene que frenar el guardado del jugador.
-export function mandarInvitacion(organizacion: string, invitado: Invitado) {
-  const { asunto, texto } = textoDeLaInvitacion(organizacion, invitado);
-  void enviarCorreo({ para: invitado.email, asunto, texto }).catch((error) =>
-    console.error('No se pudo mandar la invitación a la app', error),
+// Sus torneos con la inscripción cerrada, con lo que necesita para empezar a jugar.
+async function torneosDe(jugadorId: number, slug: string): Promise<TorneoDelInvitado[]> {
+  const inscripciones = await prisma.inscripcion.findMany({
+    where: { jugadorId, estado: EstadoInscripcion.PAGADA, torneo: { estado: { in: EN_JUEGO } } },
+    orderBy: { creadoEn: 'asc' },
+    select: { grupo: true, torneoId: true, torneo: { select: { nombre: true, edicion: true, sorteoConfirmado: true } } },
+  });
+
+  return Promise.all(
+    inscripciones.map(async ({ grupo, torneoId, torneo }) => {
+      const zona = torneo.sorteoConfirmado ? grupo : null;
+      const [companeros, proximo] = await Promise.all([
+        zona
+          ? prisma.inscripcion.findMany({
+              where: { torneoId, grupo: zona, estado: EstadoInscripcion.PAGADA, jugadorId: { not: jugadorId } },
+              orderBy: { posicionSiembra: 'asc' },
+              select: { jugador: { select: { nombre: true, apellido: true } } },
+            })
+          : [],
+        prisma.partido.findFirst({
+          where: { torneoId, estado: { in: SIN_JUGAR }, OR: [{ jugadorAId: jugadorId }, { jugadorBId: jugadorId }] },
+          orderBy: { fechaLimite: 'asc' },
+          select: { fechaLimite: true },
+        }),
+      ]);
+      return {
+        nombre: torneo.edicion ?? torneo.nombre,
+        enVivo: `${WEB_URL}/c/${slug}/torneos/${torneoId}/en-vivo`,
+        zona,
+        rivales: companeros.map(({ jugador }) => `${jugador.nombre} ${jugador.apellido}`),
+        plazo: proximo?.fechaLimite ?? null,
+      };
+    }),
   );
+}
+
+// Se manda sin esperar: un mail que no sale no tiene que frenar el guardado del jugador.
+export function mandarInvitacion(jugadorId: number, organizacion: { nombre: string; slug: string }, invitado: Invitado) {
+  void torneosDe(jugadorId, organizacion.slug)
+    .then((torneos) => {
+      const { asunto, texto } = textoDeLaInvitacion(organizacion.nombre, invitado, torneos);
+      return enviarCorreo({ para: invitado.email, asunto, texto });
+    })
+    .catch((error) => console.error('No se pudo mandar el mail con el torneo', error));
 }
 
 // Una persona tiene un solo perfil por organización (04 §5.4): el email no puede estar en otro

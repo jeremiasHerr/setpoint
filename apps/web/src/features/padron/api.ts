@@ -21,7 +21,7 @@ export function generarLink(slug: string, id: number) {
   return pedir<JugadorPadron>('POST', `/api/organizaciones/${slug}/jugadores/${id}/link`);
 }
 
-// Vuelve a mandar la invitación a la app al email que ya tiene (decisión 174).
+// Vuelve a mandar el mail con sus torneos al email que ya tiene (decisión 174).
 export function reenviarInvitacion(slug: string, id: number) {
   return pedir<JugadorPadron>('POST', `/api/organizaciones/${slug}/jugadores/${id}/invitacion`);
 }

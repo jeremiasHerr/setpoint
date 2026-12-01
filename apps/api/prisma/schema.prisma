@@ -445,7 +445,7 @@ model Jugador {
   apellido       String
   dni            String?
   telefono       String?
-  // El que le carga la organización para invitarlo a la app. Al verificar un código con este email,
+  // El que le carga la organización para mandarle su torneo. Al verificar un código con este email,
   // el perfil se vincula a esa cuenta (decisión 174). No es la identidad: esa es el email del Usuario.
   email          String?
   fotoUrl        String?

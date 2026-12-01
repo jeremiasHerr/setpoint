@@ -1,6 +1,6 @@
 # 097 — Mientras la app no esté publicada, la web no la ofrece
 
-**Estado:** aceptada — 14 de noviembre de 2026. Reemplazada en parte por la [174](174-invitar-al-jugador-a-la-app.md): la invitación a la app lleva el link del APK, si está cargado.
+**Estado:** aceptada — 14 de noviembre de 2026
 
 ## Contexto
 

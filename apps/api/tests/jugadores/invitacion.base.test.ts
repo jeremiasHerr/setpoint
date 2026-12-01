@@ -22,15 +22,29 @@ describe('schema y texto de la invitación', async () => {
     expect(editarJugadorSchema.safeParse({ email: 'no-es-un-email' }).success).toBe(false);
   });
 
-  base('lleva el link de la app si está, y si no, que se lo pida a la organización', () => {
+  base('cuenta su torneo: la zona, con quiénes, el plazo y el link en vivo', () => {
     const invitado = { nombre: 'Tomas', email: 'tomas@mail.com' };
-    expect(textoDeLaInvitacion('Polenta', invitado, 'https://ejemplo.app/setpoint.apk').texto).toContain(
-      'https://ejemplo.app/setpoint.apk',
-    );
-    const sinLink = textoDeLaInvitacion('Polenta', invitado, null);
-    expect(sinLink.asunto).toBe('Polenta te invitó a Setpoint');
-    expect(sinLink.texto).toContain('Pedile a Polenta el link');
-    expect(sinLink.texto).toContain('tomas@mail.com');
+    const { asunto, texto } = textoDeLaInvitacion('Polenta', invitado, [
+      {
+        nombre: 'Copa Neuquén 2026',
+        enVivo: 'https://setpoint.com.ar/c/polenta/torneos/7/en-vivo',
+        zona: 'E',
+        rivales: ['Marcelo Ledesma', 'Damián Curruhuinca', 'Ricardo Barrera'],
+        plazo: new Date('2026-12-21T15:00:00Z'),
+      },
+    ]);
+    expect(asunto).toBe('Te sumaron a Copa Neuquén 2026');
+    expect(texto).toContain('Estás en la zona E, con Marcelo Ledesma, Damián Curruhuinca y Ricardo Barrera.');
+    expect(texto).toContain('hasta el lunes, 21 de diciembre');
+    expect(texto).toContain('https://setpoint.com.ar/c/polenta/torneos/7/en-vivo');
+    expect(texto).toContain('tomas@mail.com');
+    expect(texto).not.toMatch(/bajá la app|APK/i);
+  });
+
+  base('sin torneos en juego, avisa que lo sumaron al circuito', () => {
+    const { asunto, texto } = textoDeLaInvitacion('Polenta', { nombre: 'Tomas', email: 'tomas@mail.com' }, []);
+    expect(asunto).toBe('Polenta te sumó a Setpoint');
+    expect(texto).toContain('Polenta te sumó a su circuito en Setpoint.');
   });
 });
 

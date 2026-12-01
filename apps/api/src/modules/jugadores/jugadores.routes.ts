@@ -42,7 +42,7 @@ jugadoresRouter.post('/:id/link', async (req, res) => {
   res.json(await generarLink(slug, res.locals.usuarioId, Number(id)));
 });
 
-// Vuelve a mandar la invitación a la app al email que ya tiene (decisión 174).
+// Vuelve a mandar el mail con sus torneos al email que ya tiene (decisión 174).
 jugadoresRouter.post('/:id/invitacion', async (req, res) => {
   const { slug, id } = req.params as { slug: string; id: string };
   res.json(await reenviarInvitacion(slug, res.locals.usuarioId, Number(id)));

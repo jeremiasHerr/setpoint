@@ -9,7 +9,7 @@ const categoria = z.string().trim().min(1).max(40).nullable();
 
 const telefono = z.string().trim().max(30, 'Como máximo 30 caracteres');
 
-// Para invitarlo a la app (decisión 174). Vacío es sin email; se guarda en minúscula, como la cuenta.
+// Para mandarle sus torneos y vincular su perfil cuando entre (decisión 174). Vacío es sin email; se guarda en minúscula, como la cuenta.
 const email = z
   .string()
   .trim()
@@ -43,7 +43,7 @@ export type JugadorPadron = {
   apellido: string;
   categoria: string | null;
   telefono: string;
-  // El email para la invitación a la app, vacío si no tiene. Con cuenta, vale el de la cuenta.
+  // El email que le cargó la organización, vacío si no tiene. Con cuenta, vale el de la cuenta.
   email: string;
   activo: boolean;
   puntos: number;

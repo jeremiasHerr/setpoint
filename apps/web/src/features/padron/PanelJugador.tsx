@@ -24,7 +24,7 @@ type Props = {
   alCambiarActivo?: (activo: boolean) => void;
   alDesvincular?: () => void;
   alCancelar?: () => void;
-  // Volver a mandar la invitación a la app al email guardado (decisión 174).
+  // Volver a mandar el mail con sus torneos al email guardado (decisión 174).
   alReenviarInvitacion?: () => void;
   reenvio?: { enCurso: boolean; hecho: boolean; error?: string };
 };
@@ -155,14 +155,14 @@ export function PanelJugador({
               autoComplete="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Para invitarlo a la app"
+              placeholder="Para que siga sus partidos"
               aria-describedby={campos.email ? 'jugador-email-error' : 'jugador-email-ayuda'}
               className="h-12 rounded-control border border-borde-campo px-3.5 text-[15px] text-noche outline-none placeholder:text-pizarra-450 focus:border-2 focus:border-noche focus:px-[13px] aria-invalid:border-2 aria-invalid:border-noche aria-invalid:px-[13px]"
               aria-invalid={campos.email ? true : undefined}
             />
             <MensajeError id="jugador-email-error">{campos.email}</MensajeError>
             <p id="jugador-email-ayuda" className="text-[13px] leading-[1.45] text-pizarra-450">
-              Al guardar le mandamos una invitación para bajar la app. Cuando entre con este email, su perfil queda vinculado.
+              Al guardar le mandamos un mail con sus torneos en juego: su zona, sus rivales y el link. Cuando entre a Setpoint con este email, ve sus partidos.
             </p>
             {puedeReenviar && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -172,7 +172,7 @@ export function PanelJugador({
                   disabled={reenvio?.enCurso}
                   className="rounded-[4px] text-sm font-medium text-noche underline underline-offset-[3px] hover:text-pizarra-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche disabled:opacity-60"
                 >
-                  {reenvio?.enCurso ? 'Mandando…' : 'Volver a mandar la invitación'}
+                  {reenvio?.enCurso ? 'Mandando…' : 'Volver a mandar el mail'}
                 </button>
                 <span role="status" className="text-[13px] text-pizarra-500">
                   {reenvio?.hecho && !reenvio.enCurso ? `Se la mandamos de nuevo a ${jugador.email}.` : ''}
