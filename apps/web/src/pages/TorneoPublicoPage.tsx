@@ -9,6 +9,7 @@ import { ContactosDeLaOrganizacion } from '../features/torneo-publico/ContactosD
 import { Cronograma } from '../features/torneo-publico/Cronograma';
 import { diaLargo, formato, importe, lugaresLibres } from '../features/torneo-publico/convocatoria';
 import { useTorneoPublico } from '../features/torneo-publico/useTorneoPublico';
+import { hoy } from '../features/torneos/texto';
 import { ErrorApi } from '../lib/api';
 import { Esqueleto } from '../components/Esqueleto';
 
@@ -51,6 +52,16 @@ export function TorneoPublicoPage() {
 function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
   const abierta = torneo.inscripcion === 'abierta';
   const libres = lugaresLibres(torneo);
+  // La fecha de cierre es un aviso: la inscripción la cierra la organización, y puede seguir abierta
+  // después (decisión 174). Las fechas son 'AAAA-MM-DD', así que comparan como texto.
+  const dia = hoy();
+  const cierrePasado = abierta && !!torneo.cierreInscripcion && torneo.cierreInscripcion < dia;
+  const inicioPasado = !!torneo.fechaInicio && torneo.fechaInicio < dia;
+  const rotuloInicio = !inicioPasado
+    ? 'Arranca'
+    : torneo.fase === 'inscripcion' || torneo.fase === 'sorteo'
+      ? 'Tenía que arrancar'
+      : 'Arrancó';
   // Con el cupo lleno, si el torneo tiene lista de espera (decisión 081).
   const lista = abierta && libres === 0 ? torneo.listaDeEspera : null;
   // Las mismas cuentas que ve la organización en Nuevo torneo: zonas, cuadros, rondas y fechas.
@@ -90,9 +101,9 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
             {/* En la compu, en columnas: a lo ancho, rótulo y dato quedaban a medio metro de distancia. */}
             <dl className="flex flex-col gap-[13px] lg:grid lg:grid-cols-3 lg:gap-6">
               {torneo.cierreInscripcion && (
-                <Dato rotulo={abierta ? 'Cierra' : 'Cerró'} valor={diaLargo(torneo.cierreInscripcion)} enColumna />
+                <Dato rotulo={!abierta ? 'Cerró' : cierrePasado ? 'Cerraba' : 'Cierra'} valor={diaLargo(torneo.cierreInscripcion)} enColumna />
               )}
-              {torneo.fechaInicio && <Dato rotulo="Arranca" valor={diaLargo(torneo.fechaInicio)} enColumna />}
+              {torneo.fechaInicio && <Dato rotulo={rotuloInicio} valor={diaLargo(torneo.fechaInicio)} enColumna />}
               <Dato rotulo="Formato" valor={formato(torneo)} enColumna />
             </dl>
 
@@ -141,6 +152,16 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
                 Si alguien se baja o no termina de pagar, el lugar es del primero de la lista: le llega un email y tiene{' '}
                 <Numero>{lista.horas}</Numero> horas para pagar. Si no paga, pasa al siguiente.
               </p>
+            </div>
+          )}
+
+          {cierrePasado && (
+            <div className="flex gap-[11px] rounded-[12px] bg-niebla px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700 lg:order-first">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-px shrink-0 text-pizarra-500" aria-hidden>
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M12 11v5.5M12 8h.01" />
+              </svg>
+              <p>La fecha de cierre ya pasó, pero la organización todavía no cerró la inscripción: todavía te podés anotar.</p>
             </div>
           )}
 
