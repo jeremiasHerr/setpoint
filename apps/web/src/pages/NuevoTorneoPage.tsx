@@ -274,10 +274,19 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
     }
   }
 
-  // Salir con un cambio sin guardar lo perdería: primero se manda lo pendiente.
+  // Salir con un cambio sin guardar lo perdería: primero se manda lo pendiente, sin esperar al
+  // autoguardado. Si no se pudo guardar, no se sale: se avisa y se marca qué falta.
   async function salir(ruta = '/inicio') {
     setOcupado(true);
+    setErrorGeneral(null);
     await guardado.guardarAhora();
+    if (guardado.hayCambiosSinGuardar()) {
+      setErrorGeneral('No pudimos guardar el último cambio. Revisá lo que está marcado o probá de nuevo.');
+      setOcupado(false);
+      return;
+    }
+    // El inicio tiene la lista de torneos en caché: se pide de nuevo antes de ir, para que muestre lo guardado.
+    await queryClient.invalidateQueries({ queryKey: ['torneos', slug], refetchType: 'all' });
     navegar(ruta);
   }
 
