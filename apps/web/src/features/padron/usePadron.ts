@@ -1,6 +1,6 @@
 import type { DatosCrearJugador, DatosEditarJugador } from '@setpoint/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { crearJugador, desvincularCuenta, editarJugador, generarLink, listarPadron, registrarVisita } from './api';
+import { crearJugador, desvincularCuenta, editarJugador, generarLink, listarPadron, reenviarInvitacion, registrarVisita } from './api';
 
 export function usePadron(slug: string) {
   return useQuery({
@@ -42,6 +42,11 @@ export function useDesvincularCuenta(slug: string) {
     mutationFn: (id: number) => desvincularCuenta(slug, id),
     onSuccess: refrescar,
   });
+}
+
+// Vuelve a mandar el mail con sus torneos (decisión 174).
+export function useReenviarInvitacion(slug: string) {
+  return useMutation({ mutationFn: (id: number) => reenviarInvitacion(slug, id) });
 }
 
 // Crea el link personal, o uno nuevo que deja sin efecto al anterior (decisión 050).

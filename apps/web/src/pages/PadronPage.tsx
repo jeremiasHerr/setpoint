@@ -13,7 +13,7 @@ import { cuandoSeImporto, ESTADO_DEL_HISTORIAL, loQueCreo } from '../features/im
 import { useHistorialDeImportaciones } from '../features/importacion/useImportacion';
 import { PanelJugador, type ErroresJugador } from '../features/padron/PanelJugador';
 import { TablaPadron } from '../features/padron/TablaPadron';
-import { useCrearJugador, useDesvincularCuenta, useEditarJugador, usePadron, useVisitaPadron } from '../features/padron/usePadron';
+import { useCrearJugador, useDesvincularCuenta, useEditarJugador, usePadron, useReenviarInvitacion, useVisitaPadron } from '../features/padron/usePadron';
 import { ErrorApi } from '../lib/api';
 import { Esqueleto } from '../components/Esqueleto';
 import { ConCifras } from '../components/Numero';
@@ -29,6 +29,8 @@ function erroresDe(error: Error | null): ErroresJugador {
       return { campos: { categoria: 'Esa categoría ya no existe en tu circuito. Recargá la página.' } };
     case 'JUGADOR_NO_ENCONTRADO':
       return { general: 'Ese jugador ya no está en el padrón. Recargá la página.' };
+    case 'EMAIL_EN_OTRO_JUGADOR':
+      return { campos: { email: 'Otro jugador del padrón ya tiene este email.' } };
     case 'SIN_CONEXION':
       return { general: 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.' };
     default:
@@ -53,6 +55,7 @@ function Padron({ sesion }: { sesion: Sesion }) {
   const crear = useCrearJugador(slug);
   const editar = useEditarJugador(slug);
   const desvincular = useDesvincularCuenta(slug);
+  const reenviar = useReenviarInvitacion(slug);
   const cerrarSesion = useCerrarSesion();
   const navegar = useNavigate();
 
@@ -76,6 +79,7 @@ function Padron({ sesion }: { sesion: Sesion }) {
     crear.reset();
     editar.reset();
     desvincular.reset();
+    reenviar.reset();
     setEditando(jugador);
   }
 
@@ -110,6 +114,10 @@ function Padron({ sesion }: { sesion: Sesion }) {
     editar.reset();
     // Como con la baja, el panel sigue abierto con el jugador actualizado.
     desvincular.mutate(editando.id, { onSuccess: (fila) => setEditando(fila) });
+  }
+
+  function reenviarInvitacion() {
+    if (editando) reenviar.mutate(editando.id);
   }
 
   const cargando = !circuito.data || !padron.data;
@@ -199,6 +207,12 @@ function Padron({ sesion }: { sesion: Sesion }) {
               alCambiarActivo={cambiarActivo}
               alDesvincular={desvincularCuenta}
               alCancelar={() => elegir(null)}
+              alReenviarInvitacion={reenviarInvitacion}
+              reenvio={{
+                enCurso: reenviar.isPending,
+                hecho: reenviar.isSuccess,
+                error: reenviar.error ? 'No pudimos mandarla. Probá de nuevo en unos minutos.' : undefined,
+              }}
             />
 
             <div className="flex flex-col gap-[9px] rounded-tarjeta border border-linea bg-papel p-[18px]">

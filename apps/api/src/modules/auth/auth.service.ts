@@ -23,6 +23,7 @@ import {
   usuarioDeTokenRecuperacion,
 } from '../../lib/token';
 import { ErrorHttp } from '../../middleware/errores';
+import { vincularInvitaciones } from '../jugadores/invitacion';
 import { codigoParaLeer, generarCodigo, hashDeCodigo, INTENTOS_MAXIMOS, MINUTOS_DE_VALIDEZ, revisarIntento } from './codigo';
 
 const COSTO_BCRYPT = 10;
@@ -188,6 +189,8 @@ export async function verificarCodigo({ email, codigo }: DatosVerificarCodigo): 
     update: {},
     create: { email, nombre: '', apellido: '' },
   });
+  // Si una organización lo invitó con este email, su perfil queda vinculado (decisión 174).
+  await vincularInvitaciones(usuario.id, email);
 
   return {
     token: firmarToken(usuario.id),

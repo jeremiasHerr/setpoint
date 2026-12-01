@@ -102,6 +102,7 @@ enum Vinculacion {
   BUSQUEDA
   PROPUESTA // el "¿Sos…?" a quien ya juega en otro circuito
   ORGANIZACION // al resolver un reclamo, la organización le pasó el perfil a quien lo reclamó
+  INVITACION // entró con el email que la organización le cargó en el padrón (decisión 174)
 }
 
 // Por qué una vinculación quedó para que la revise la organización (decisión 051).
@@ -444,6 +445,8 @@ model Jugador {
   apellido       String
   dni            String?
   telefono       String?
+  // El que le carga la organización para mandarle su torneo. Al verificar un código con este email,
+  // el perfil se vincula a esa cuenta (decisión 174). No es la identidad: esa es el email del Usuario.
   email          String?
   fotoUrl        String?
   activo         Boolean       @default(true)

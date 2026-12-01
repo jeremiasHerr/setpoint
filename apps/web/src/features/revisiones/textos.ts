@@ -7,6 +7,7 @@ export const COMO_SE_VINCULO: Record<ComoSeVinculo, string> = {
   busqueda: 'buscándose',
   propuesta: 'con el "¿Sos…?"',
   organizacion: 'se lo pasó la organización',
+  invitacion: 'con el email que le cargó la organización',
 };
 
 const diaYHora = new Intl.DateTimeFormat('es-AR', {

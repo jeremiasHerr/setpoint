@@ -5,7 +5,7 @@ import { z } from 'zod';
 // nunca sobre el email de nadie.
 
 export type MotivoDeRevision = 'homonimo' | 'reclamo';
-export type ComoSeVinculo = 'link_personal' | 'busqueda' | 'propuesta' | 'organizacion';
+export type ComoSeVinculo = 'link_personal' | 'busqueda' | 'propuesta' | 'organizacion' | 'invitacion';
 
 // La lista de "Para revisar", y cuántas vinculaciones se guardaron solas.
 export type Revisiones = {

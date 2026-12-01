@@ -8,6 +8,7 @@ export const COMO_SE_VINCULO: Record<Vinculacion, ComoSeVinculo> = {
   BUSQUEDA: 'busqueda',
   PROPUESTA: 'propuesta',
   ORGANIZACION: 'organizacion',
+  INVITACION: 'invitacion',
 };
 
 // Las inscripciones que todavía cuentan: las pagadas y las reservas vigentes, de torneos que no
