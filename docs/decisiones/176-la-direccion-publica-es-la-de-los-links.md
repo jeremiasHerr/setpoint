@@ -20,7 +20,7 @@ El slug de la organización solo aparece en los links que se comparten: el del t
 Opción 1, elegida por el grupo.
 
 - **En el registro**, debajo del nombre: "Va en tus links: setpoint.com.ar/inscripcion/tu-circuito/…", con el slug que se va armando con el nombre.
-- **En *Tu circuito***, la caja "Dirección pública" sale, porque el slug no se edita: lo asigna la API al registrar. Debajo del nombre va la misma ayuda, con los dos links: el del torneo y el del ranking.
+- **En *Tu circuito***, la caja "Dirección pública" sale, porque el slug no se edita: lo asigna la API al registrar. Debajo del nombre va la misma ayuda, con el link del torneo y, si el circuito lleva ranking, el del ranking.
 
 ## Por qué
 

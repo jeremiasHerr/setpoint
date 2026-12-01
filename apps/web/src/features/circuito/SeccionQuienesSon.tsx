@@ -9,6 +9,8 @@ import { Tarjeta } from '../../components/Tarjeta';
 type Props = {
   nombre: string;
   slug: string;
+  // Sin ranking, el link del ranking no lleva a ninguna tabla: no se muestra.
+  usaRanking: boolean;
   nombreCuadroConsuelo: string | null;
   contactos: Contacto[];
   alCambiarNombre: (nombre: string) => void;
@@ -34,6 +36,7 @@ function IconoQuitar({ className = '' }: { className?: string }) {
 export function SeccionQuienesSon({
   nombre,
   slug,
+  usaRanking,
   nombreCuadroConsuelo,
   contactos,
   alCambiarNombre,
@@ -49,8 +52,12 @@ export function SeccionQuienesSon({
         {/* El slug lo asigna la API al registrar la organización y no se edita. No hay una página en
             setpoint.com.ar/<slug>: aparece en los links que se comparten (decisión 176). */}
         <p className="text-[13px] break-words text-pizarra-500">
-          Va en tus links: <span className="font-mono">setpoint.com.ar/inscripcion/{slug}/…</span> y{' '}
-          <span className="font-mono">setpoint.com.ar/c/{slug}/ranking</span>
+          Va en tus links: <span className="font-mono">setpoint.com.ar/inscripcion/{slug}/…</span>
+          {usaRanking && (
+            <>
+              {' '}y <span className="font-mono">setpoint.com.ar/c/{slug}/ranking</span>
+            </>
+          )}
         </p>
       </div>
 

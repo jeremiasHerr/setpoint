@@ -113,6 +113,7 @@ function EditorCircuito({ sesion, inicial }: { sesion: Sesion; inicial: Circuito
           <SeccionQuienesSon
             nombre={circuito.nombre}
             slug={circuito.slug}
+            usaRanking={usaRanking}
             nombreCuadroConsuelo={circuito.nombreCuadroConsuelo}
             contactos={circuito.contactos}
             alCambiarNombre={(nombre) => cambiar('nombre', nombre)}
