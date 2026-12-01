@@ -8,9 +8,11 @@ import { LosCuadros } from '../features/cuadros/LosCuadros';
 import { LoProximo } from '../features/en-vivo/LoProximo';
 import { CalendarioEnVivo } from '../features/en-vivo/CalendarioEnVivo';
 import { useTorneoEnVivo } from '../features/en-vivo/useTorneoEnVivo';
+import { PreviaDelTorneo } from '../features/en-vivo/PreviaDelTorneo';
 import { ZonasEnVivo } from '../features/en-vivo/ZonasEnVivo';
 import { ErrorApi } from '../lib/api';
 import { Esqueleto } from '../components/Esqueleto';
+import { ConCifras } from '../components/Numero';
 
 type Pestana = 'zonas' | 'cuadros' | 'calendario';
 const PESTANAS: { clave: Pestana; nombre: string }[] = [
@@ -23,9 +25,6 @@ function mensajeDeError(error: Error) {
   if (error instanceof ErrorApi && (error.codigo === 'ORGANIZACION_NO_ENCONTRADA' || error.codigo === 'TORNEO_NO_ENCONTRADO')) {
     return 'No encontramos ese torneo. Revisá el enlace.';
   }
-  if (error instanceof ErrorApi && error.codigo === 'ZONAS_NO_GENERADAS') {
-    return 'Las zonas se publican cuando la organización confirma el sorteo. Volvé a mirar más adelante.';
-  }
   if (error instanceof ErrorApi && error.codigo === 'SIN_CONEXION') return 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.';
   return 'No pudimos cargar el torneo. Probá de nuevo en unos minutos.';
 }
@@ -36,6 +35,12 @@ function mensajeDeError(error: Error) {
 export function EnVivoPage({ pestanaInicial }: { pestanaInicial?: Pestana }) {
   const { slug = '', id = '' } = useParams();
   const torneo = useTorneoEnVivo(slug, id);
+
+  // Antes del sorteo no hay zonas: la previa del torneo (decisión 175). La consulta se repite cada
+  // minuto, así que al confirmarse el sorteo la página pasa sola a las zonas.
+  if (torneo.error instanceof ErrorApi && torneo.error.codigo === 'ZONAS_NO_GENERADAS' && !torneo.data) {
+    return <PreviaDelTorneo slug={slug} id={id} />;
+  }
 
   const datos = torneo.data;
   return (
@@ -71,7 +76,7 @@ function Contenido({ torneo, slug, id, pestanaInicial }: { torneo: TorneoEnVivo;
         {/* Las páginas públicas no tienen menú: esta vuelve a la del torneo, que enlaza acá (decisión 084). */}
         <LinkDeVuelta ruta={`/c/${slug}/torneos/${id}`}>El torneo</LinkDeVuelta>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <h1 className="text-[28px] font-display font-semibold tracking-[-0.02em]">El torneo en vivo</h1>
+          <h1 className="text-[28px] font-display font-semibold tracking-[-0.02em]"><ConCifras>{torneo.nombre}</ConCifras></h1>
           <BotonCompartir titulo={`${torneo.nombre} · ${torneo.organizacion}`} />
         </div>
       </div>

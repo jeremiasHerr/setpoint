@@ -7,7 +7,7 @@ import { leerSesion } from '../features/auth/sesion';
 import { ComoSeJuega } from '../features/torneo-publico/ComoSeJuega';
 import { ContactosDeLaOrganizacion } from '../features/torneo-publico/ContactosDeLaOrganizacion';
 import { Cronograma } from '../features/torneo-publico/Cronograma';
-import { diaLargo, formato, importe, lugaresLibres } from '../features/torneo-publico/convocatoria';
+import { diaLargo, formato, importe, listaConLugarLleno, lugaresLibres, textoDeInscripcion } from '../features/torneo-publico/convocatoria';
 import { useTorneoPublico } from '../features/torneo-publico/useTorneoPublico';
 import { hoy } from '../features/torneos/texto';
 import { ErrorApi } from '../lib/api';
@@ -63,7 +63,7 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
       ? 'Tenía que arrancar'
       : 'Arrancó';
   // Con el cupo lleno, si el torneo tiene lista de espera (decisión 081).
-  const lista = abierta && libres === 0 ? torneo.listaDeEspera : null;
+  const lista = listaConLugarLleno(torneo);
   // Las mismas cuentas que ve la organización en Nuevo torneo: zonas, cuadros, rondas y fechas.
   const cuentas = calcularFormato({
     cantidadGrupos: torneo.cantidadGrupos,
@@ -182,7 +182,7 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
                   to={`/c/${torneo.organizacion.slug}/torneos/${torneo.id}/inscripcion`}
                   className="flex h-[60px] items-center justify-center gap-2.5 rounded-[12px] bg-noche-900 text-white text-lg font-semibold hover:bg-pizarra-700"
                 >
-                  {lista ? 'Anotarme en la lista de espera' : torneo.precio === 0 ? 'Inscribirme' : 'Inscribirme y pagar'}
+                  {textoDeInscripcion(torneo, !!lista)}
                 </Link>
               ) : (
                 <p className="rounded-[12px] bg-niebla px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
