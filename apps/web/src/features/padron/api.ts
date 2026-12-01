@@ -21,6 +21,11 @@ export function generarLink(slug: string, id: number) {
   return pedir<JugadorPadron>('POST', `/api/organizaciones/${slug}/jugadores/${id}/link`);
 }
 
+// Vuelve a mandar la invitación a la app al email que ya tiene (decisión 174).
+export function reenviarInvitacion(slug: string, id: number) {
+  return pedir<JugadorPadron>('POST', `/api/organizaciones/${slug}/jugadores/${id}/invitacion`);
+}
+
 // Guarda que se abrió el padrón y devuelve la visita anterior (decisión 083).
 export function registrarVisita(slug: string) {
   return pedir<VisitaPadron>('POST', `/api/organizaciones/${slug}/jugadores/visita`);

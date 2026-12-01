@@ -24,6 +24,9 @@ type Props = {
   alCambiarActivo?: (activo: boolean) => void;
   alDesvincular?: () => void;
   alCancelar?: () => void;
+  // Volver a mandar la invitación a la app al email guardado (decisión 174).
+  alReenviarInvitacion?: () => void;
+  reenvio?: { enCurso: boolean; hecho: boolean; error?: string };
 };
 
 // El select vacío es "sin categoría": la API lo recibe como null.
@@ -39,6 +42,8 @@ export function PanelJugador({
   alCambiarActivo,
   alDesvincular,
   alCancelar,
+  alReenviarInvitacion,
+  reenvio,
 }: Props) {
   const campos = errores.campos ?? {};
   const editando = jugador !== undefined;
@@ -47,10 +52,15 @@ export function PanelJugador({
   const [apellido, setApellido] = useState(jugador?.apellido ?? '');
   const [categoria, setCategoria] = useState(editando ? (jugador.categoria ?? SIN_CATEGORIA) : (categorias[0] ?? SIN_CATEGORIA));
   const [telefono, setTelefono] = useState(jugador?.telefono ?? '');
+  const [email, setEmail] = useState(jugador?.email ?? '');
+  // Con cuenta, el email es el de la persona: se ve en Vinculación y no se edita (04 §5.3).
+  const conCuenta = Boolean(jugador?.cuenta);
+  // "Volver a mandar" solo con el email ya guardado: si lo cambió, la invitación sale al guardar.
+  const puedeReenviar = editando && !conCuenta && jugador.email !== '' && email.trim().toLowerCase() === jugador.email;
 
   function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    alGuardar({ nombre, apellido, categoria: categoria === SIN_CATEGORIA ? null : categoria, telefono });
+    alGuardar({ nombre, apellido, categoria: categoria === SIN_CATEGORIA ? null : categoria, telefono, email });
   }
 
   function propsDeError(campo: keyof DatosCrearJugador) {
@@ -133,6 +143,45 @@ export function PanelJugador({
           />
           <MensajeError id="jugador-telefono-error">{campos.telefono}</MensajeError>
         </div>
+
+        {!conCuenta && (
+          <div className="flex flex-col gap-2">
+            <label htmlFor="jugador-email" className="text-[13px] font-semibold text-pizarra-500">
+              Email <span className="font-normal">— opcional</span>
+            </label>
+            <input
+              id="jugador-email"
+              type="email"
+              autoComplete="off"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Para invitarlo a la app"
+              aria-describedby={campos.email ? 'jugador-email-error' : 'jugador-email-ayuda'}
+              className="h-12 rounded-control border border-borde-campo px-3.5 text-[15px] text-noche outline-none placeholder:text-pizarra-450 focus:border-2 focus:border-noche focus:px-[13px] aria-invalid:border-2 aria-invalid:border-noche aria-invalid:px-[13px]"
+              aria-invalid={campos.email ? true : undefined}
+            />
+            <MensajeError id="jugador-email-error">{campos.email}</MensajeError>
+            <p id="jugador-email-ayuda" className="text-[13px] leading-[1.45] text-pizarra-450">
+              Al guardar le mandamos una invitación para bajar la app. Cuando entre con este email, su perfil queda vinculado.
+            </p>
+            {puedeReenviar && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <button
+                  type="button"
+                  onClick={alReenviarInvitacion}
+                  disabled={reenvio?.enCurso}
+                  className="rounded-[4px] text-sm font-medium text-noche underline underline-offset-[3px] hover:text-pizarra-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche disabled:opacity-60"
+                >
+                  {reenvio?.enCurso ? 'Mandando…' : 'Volver a mandar la invitación'}
+                </button>
+                <span role="status" className="text-[13px] text-pizarra-500">
+                  {reenvio?.hecho && !reenvio.enCurso ? `Se la mandamos de nuevo a ${jugador.email}.` : ''}
+                </span>
+                {reenvio?.error && <MensajeError>{reenvio.error}</MensajeError>}
+              </div>
+            )}
+          </div>
+        )}
 
         {conRanking && (
           <p className="rounded-control bg-niebla p-[13px] text-[13px] leading-[1.45] text-pizarra-500">

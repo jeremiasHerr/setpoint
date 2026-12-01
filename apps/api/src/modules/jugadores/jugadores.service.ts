@@ -6,6 +6,7 @@ import { prisma } from '../../lib/prisma';
 import { COMO_SE_VINCULO, inscripcionesVigentes } from '../../lib/vinculacion';
 import { ErrorHttp } from '../../middleware/errores';
 import { nuevoCodigoDeLink } from '../link-personal/codigo';
+import { mandarInvitacion, revisarEmailLibre } from './invitacion';
 import { asignarPuestos, puntosVigentes } from '../ranking/ranking';
 
 // Un W.O. cuenta como partido jugado: se registra 6-0 6-0 y entra en la tabla.
@@ -66,6 +67,7 @@ export async function padronDe(organizacionId: number): Promise<JugadorPadron[]>
     apellido: j.apellido,
     categoria: j.categoria?.nombre ?? null,
     telefono: j.telefono ?? '',
+    email: j.usuario?.email ?? j.email ?? '',
     activo: j.activo,
     puntos: puntos.get(j.id) ?? 0,
     puesto: puestos.get(j.id) ?? null,
@@ -122,6 +124,7 @@ export async function registrarVisita(slug: string, usuarioId: number): Promise<
 // No se le crea ningún movimiento de ranking: entra con 0 puntos y sube al jugar.
 export async function crearJugador(slug: string, usuarioId: number, datos: DatosCrearJugador) {
   const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  if (datos.email) await revisarEmailLibre(organizacionId, datos.email);
 
   const jugador = await prisma.jugador.create({
     data: {
@@ -130,8 +133,11 @@ export async function crearJugador(slug: string, usuarioId: number, datos: Datos
       nombre: datos.nombre,
       apellido: datos.apellido,
       telefono: datos.telefono || null,
+      email: datos.email || null,
     },
+    include: { organizacion: { select: { nombre: true } } },
   });
+  if (jugador.email) mandarInvitacion(jugador.organizacion.nombre, { nombre: jugador.nombre, email: jugador.email });
   return filaDe(organizacionId, jugador.id);
 }
 
@@ -155,7 +161,39 @@ export async function editarJugador(slug: string, usuarioId: number, jugadorId: 
   if (datos.categoria !== undefined) cambios.categoriaId = await idDeCategoria(organizacionId, datos.categoria);
   if (datos.telefono !== undefined) cambios.telefono = datos.telefono || null;
 
-  await prisma.jugador.update({ where: { id: jugadorId }, data: cambios });
+  // El email solo cambia si es otro: guardar el mismo no vuelve a mandar la invitación. Con cuenta
+  // no se toca: es el de la persona, y la organización no lo cambia (04 §5.3). El panel lo manda
+  // igual al guardar, con el de la cuenta, así que se ignora sin error.
+  const antes = await prisma.jugador.findUniqueOrThrow({ where: { id: jugadorId }, select: { email: true, usuarioId: true } });
+  const emailNuevo =
+    !antes.usuarioId && datos.email !== undefined && (datos.email || null) !== antes.email ? datos.email || null : undefined;
+  if (emailNuevo !== undefined) {
+    if (emailNuevo) await revisarEmailLibre(organizacionId, emailNuevo, jugadorId);
+    cambios.email = emailNuevo;
+  }
+
+  const jugador = await prisma.jugador.update({
+    where: { id: jugadorId },
+    data: cambios,
+    include: { organizacion: { select: { nombre: true } } },
+  });
+  if (emailNuevo) mandarInvitacion(jugador.organizacion.nombre, { nombre: jugador.nombre, email: emailNuevo });
+  return filaDe(organizacionId, jugadorId);
+}
+
+// Vuelve a mandar la invitación al email que ya tiene, por si no le llegó o la borró.
+export async function reenviarInvitacion(slug: string, usuarioId: number, jugadorId: number) {
+  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  await verificarJugador(organizacionId, jugadorId);
+
+  const jugador = await prisma.jugador.findUniqueOrThrow({
+    where: { id: jugadorId },
+    select: { nombre: true, email: true, usuarioId: true, organizacion: { select: { nombre: true } } },
+  });
+  if (jugador.usuarioId) throw new ErrorHttp(409, 'JUGADOR_CON_CUENTA');
+  if (!jugador.email) throw new ErrorHttp(400, 'SIN_EMAIL');
+
+  mandarInvitacion(jugador.organizacion.nombre, { nombre: jugador.nombre, email: jugador.email });
   return filaDe(organizacionId, jugadorId);
 }
 

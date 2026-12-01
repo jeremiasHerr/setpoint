@@ -9,8 +9,16 @@ const categoria = z.string().trim().min(1).max(40).nullable();
 
 const telefono = z.string().trim().max(30, 'Como máximo 30 caracteres');
 
+// Para invitarlo a la app (decisión 174). Vacío es sin email; se guarda en minúscula, como la cuenta.
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(120, 'Como máximo 120 caracteres')
+  .refine((valor) => valor === '' || z.email().safeParse(valor).success, 'El email no es válido');
+
 export const crearJugadorSchema = z.object(
-  { nombre, apellido, categoria, telefono: telefono.default('') },
+  { nombre, apellido, categoria, telefono: telefono.default(''), email: email.default('') },
   { error: 'Faltan los datos del jugador' },
 );
 
@@ -19,7 +27,7 @@ export type DatosCrearJugador = z.infer<typeof crearJugadorSchema>;
 // Edición parcial: solo se toca lo que llega. `activo: false` es la baja; `true`, la reactivación.
 export const editarJugadorSchema = z
   .object(
-    { nombre, apellido, categoria, telefono, activo: z.boolean() },
+    { nombre, apellido, categoria, telefono, email, activo: z.boolean() },
     { error: 'Faltan los datos del jugador' },
   )
   .partial()
@@ -35,6 +43,8 @@ export type JugadorPadron = {
   apellido: string;
   categoria: string | null;
   telefono: string;
+  // El email para la invitación a la app, vacío si no tiene. Con cuenta, vale el de la cuenta.
+  email: string;
   activo: boolean;
   puntos: number;
   // Puesto en el ranking de su categoría. null si está de baja o no tiene categoría.

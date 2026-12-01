@@ -9,6 +9,7 @@ export const COMO_EN_LA_LISTA: Record<ComoSeVinculo, string> = {
   busqueda: 'buscándose',
   propuesta: '"¿Sos…?"',
   organizacion: 'la organización',
+  invitacion: 'invitación',
 };
 
 const MS_POR_DIA = 24 * 60 * 60 * 1000;

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { crearJugadorSchema, editarJugadorSchema } from '@setpoint/shared';
 import { autenticar } from '../../middleware/autenticar';
 import { validar } from '../../middleware/validar';
-import { crearJugador, desvincularCuenta, editarJugador, generarLink, listarPadron, registrarVisita } from './jugadores.service';
+import { crearJugador, desvincularCuenta, editarJugador, generarLink, listarPadron, reenviarInvitacion, registrarVisita } from './jugadores.service';
 
 // Se monta en /api/organizaciones/:slug/jugadores: mergeParams trae el slug del padre.
 export const jugadoresRouter = Router({ mergeParams: true });
@@ -40,4 +40,10 @@ jugadoresRouter.delete('/:id/cuenta', async (req, res) => {
 jugadoresRouter.post('/:id/link', async (req, res) => {
   const { slug, id } = req.params as { slug: string; id: string };
   res.json(await generarLink(slug, res.locals.usuarioId, Number(id)));
+});
+
+// Vuelve a mandar la invitación a la app al email que ya tiene (decisión 174).
+jugadoresRouter.post('/:id/invitacion', async (req, res) => {
+  const { slug, id } = req.params as { slug: string; id: string };
+  res.json(await reenviarInvitacion(slug, res.locals.usuarioId, Number(id)));
 });

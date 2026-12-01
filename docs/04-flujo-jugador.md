@@ -55,7 +55,7 @@ Se accede por link directo, sin sesión. **No exponen datos de contacto.** La b�
 
 **La cuenta es el email verificado** ([decisión 049](decisiones/049-identidad-e-ingreso-con-codigo.md)). La persona (`Usuario`) tiene nombre, apellido y email, y se crea la primera vez que verifica un código. Toda persona que se inscribe ya tiene cuenta. No hay registro de jugadores ni contraseña.
 
-En modo `cerrada` —el de POLENTA— **el jugador ya existe en el padrón antes de tener cuenta**. La vinculación con su perfil ocurre **al inscribirse**: buscándose por su nombre y apellido, con la propuesta "¿Sos…?" si ya juega en otro circuito, o desde el link personal que le manda la organización (§5). En modo `abierta`, el perfil se crea al inscribirse, con 0 puntos.
+En modo `cerrada` —el de POLENTA— **el jugador ya existe en el padrón antes de tener cuenta**. La vinculación con su perfil ocurre **al inscribirse**: buscándose por su nombre y apellido, con la propuesta "¿Sos…?" si ya juega en otro circuito, o desde el link personal que le manda la organización (§5). También antes de inscribirse, si la organización le carga su email en el padrón: le llega una invitación a la app, y al entrar con ese email el perfil queda vinculado ([decisión 174](decisiones/174-invitar-al-jugador-a-la-app.md)). En modo `abierta`, el perfil se crea al inscribirse, con 0 puntos.
 
 La organización **ve cada vinculación nueva** en el padrón y revisa solo las dudosas: los posibles homónimos y los perfiles que reclama otra cuenta. También puede desvincular cualquier perfil (§5.9). **La organización no toca la identidad de nadie:** el email y el nombre de la persona son de ella.
 
