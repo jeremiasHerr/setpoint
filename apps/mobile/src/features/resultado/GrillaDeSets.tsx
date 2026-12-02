@@ -1,4 +1,4 @@
-import type { SistemaDeJuego } from '@setpoint/shared';
+import { setBienTerminado, type SistemaDeJuego } from '@setpoint/shared';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colores, fuentes, radios, tabular } from '../../lib/tokens';
@@ -32,14 +32,19 @@ export function GrillaDeSets({ sistema, filas, rival, onCambiar }: Props) {
         const fila = filas[i] ?? { mios: '', suyos: '' };
         const mios = numero(fila.mios);
         const suyos = numero(fila.suyos);
-        const definido = mios !== null && suyos !== null && mios !== suyos;
+        // Con los dos números, el set está bien terminado o no (decisión 188): en lima el ganador,
+        // o la tarjeta entera en rojo hasta que el resultado sea uno que se puede cargar.
+        const cargado = mios !== null && suyos !== null;
+        const definido = cargado && setBienTerminado(sistema, i, mios, suyos);
+        const invalido = cargado && !definido;
         const gane = definido && mios > suyos;
         const maximo = tope(sistema, i);
         return (
-          <View key={i} style={estilos.set}>
+          <View key={i} style={[estilos.set, invalido && estilos.setInvalido]}>
             <View style={estilos.encabezado}>
               <Text style={estilos.nombre}>{nombre}</Text>
               {definido && <Text style={estilos.quien}>{gane ? 'lo ganaste vos' : `lo ganó ${rival}`}</Text>}
+              {invalido && <Text style={estilos.quienInvalido}>todavía no es un set terminado</Text>}
             </View>
             <Lado
               quien="Vos"
@@ -142,6 +147,9 @@ const estilos = StyleSheet.create({
   },
   nombre: { fontFamily: fuentes.sans[600], fontSize: 16, color: colores.noche },
   quien: { fontFamily: fuentes.sans[400], fontSize: 13, color: colores.pizarra450 },
+  // Un set cargado que no puede terminar así: rojo hasta que se corrige (decisión 188).
+  setInvalido: { borderColor: colores.rojo, backgroundColor: colores.rojoFondo },
+  quienInvalido: { flexShrink: 1, textAlign: 'right', fontFamily: fuentes.sans[500], fontSize: 13, color: colores.rojoTexto },
   lado: {
     minHeight: 58,
     flexDirection: 'row',

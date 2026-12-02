@@ -76,7 +76,7 @@ export function ganadorDeLosSets(sets: { gamesA: number; gamesB: number }[]): 'A
 }
 
 // Un set a G games termina G a G−2 o menos, G+1 a G−1, o G+1 a G con tie-break.
-function setTerminado({ gamesA, gamesB }: SetCargado, g: number) {
+function setTerminado({ gamesA, gamesB }: Pick<SetCargado, 'gamesA' | 'gamesB'>, g: number) {
   const [mayor, menor] = [Math.max(gamesA, gamesB), Math.min(gamesA, gamesB)];
   return (mayor === g && menor <= g - 2) || (mayor === g + 1 && menor >= g - 1 && menor <= g);
 }
@@ -84,6 +84,15 @@ function setTerminado({ gamesA, gamesB }: SetCargado, g: number) {
 // Tie-break y super tie-break son sin diferencia: se gana con P puntos y, si llegan a P−1
 // iguales, se juega un punto más (02-dominio.md §5). Así, el máximo es P a P−1.
 const tieBreakTerminado = (a: number, b: number, p: number) => Math.max(a, b) === p && Math.min(a, b) <= p - 1;
+
+// Si un set, solo, terminó como lo permite el sistema de juego. Lo usa la app para marcar cada set
+// mientras se carga (decisión 188); el resultado entero se sigue validando con el schema del torneo.
+export function setBienTerminado(sistema: SistemaDeJuego, indice: number, mios: number, suyos: number) {
+  const conSuperTieBreak = sistema.terceroSet === 'super_tiebreak' && indice === sistema.setsPorPartido - 1;
+  return conSuperTieBreak
+    ? tieBreakTerminado(mios, suyos, sistema.puntosSuperTieBreak)
+    : setTerminado({ gamesA: mios, gamesB: suyos }, sistema.gamesPorSet);
+}
 
 function problemaDelTieBreak(set: SetCargado, sistema: SistemaDeJuego): Problema | null {
   const { gamesA, gamesB, tieBreakA, tieBreakB } = set;
