@@ -20,6 +20,12 @@ export const estadosPartido = [
 ] as const;
 export type EstadoPartido = (typeof estadosPartido)[number];
 
+// Una zona tiene resultados desde que algún partido se jugó o se resolvió: jugado, W.O., abandono o
+// doble W.O. Antes, la tabla está en el orden del sorteo y no dice quién clasifica (decisión 179).
+export function zonaConResultados(partidos: { estado: EstadoPartido }[]) {
+  return partidos.some((p) => ['jugada', 'walkover', 'abandono', 'doble_walkover'].includes(p.estado));
+}
+
 export type JugadorDelCuadro = { jugadorId: number; nombre: string; apellido: string };
 
 export type PartidoDelCuadro = {

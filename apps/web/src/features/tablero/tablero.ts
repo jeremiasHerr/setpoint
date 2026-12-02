@@ -119,6 +119,9 @@ export function partidoEntre<P extends PartidoConMarcador>(partidos: P[], a: num
   );
 }
 
+// Lo que dice una zona antes de su primer resultado, en lugar de quién clasifica (decisión 179).
+export const ZONA_SIN_RESULTADOS = 'Todavía no se jugó ningún partido de la zona.';
+
 const enumerar = (nombres: string[]) =>
   nombres.length <= 1 ? (nombres[0] ?? '') : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
 

@@ -63,18 +63,30 @@ export type FormatoDeCuadros = {
   completarCampeonato: boolean;
 };
 
+// Las zonas con al menos un partido con resultado: jugado, W.O., abandono o doble W.O.
+export function zonasConResultados(zonas: ZonaConPartidos[]) {
+  return zonas.filter((z) => z.partidos.some(tieneResultado));
+}
+
 // Los del puesto siguiente a los clasificados, de todas las zonas, en el orden de la comparación
 // entre zonas, y cuántos de los primeros completan el Campeonato (decisión 164). Sin
 // completarCampeonato, o si ninguna zona tiene ese puesto, no hay nadie. Es la única cuenta: la usan
 // la siembra de los cuadros y las tablas que se ven mientras se juegan las zonas.
-export function mejoresDelPuestoSiguiente(zonas: ZonaConPartidos[], formato: FormatoDeCuadros) {
+//
+// Con soloConResultados, que usan solo las vistas, compara únicamente las zonas que ya tienen algún
+// resultado: una zona sin partidos jugados todavía no tiene un tercero (decisión 179). `entran` sigue
+// siendo cuántos lugares hay para completar el Campeonato; con menos filas que lugares, entran todas.
+// Al cerrar las zonas todas tienen resultados y da lo mismo que sin el filtro.
+export function mejoresDelPuestoSiguiente(zonas: ZonaConPartidos[], formato: FormatoDeCuadros, soloConResultados = false) {
   const puesto = formato.clasificanPorGrupo + 1;
   const sinNadie = { puesto, filas: [] as FilaEntreZonas[], entran: 0 };
   if (!formato.completarCampeonato || !zonas.some((z) => z.integrantes.length >= puesto)) return sinNadie;
 
-  const filas = compararEntreZonas(zonas, puesto);
+  const comparadas = soloConResultados ? zonasConResultados(zonas) : zonas;
+  const filas = comparadas.length > 0 ? compararEntreZonas(comparadas, puesto) : [];
   const clasificados = zonas.reduce((suma, z) => suma + Math.min(formato.clasificanPorGrupo, z.integrantes.length), 0);
-  return { puesto, filas, entran: entranPorElPuestoSiguiente(clasificados, filas.length) };
+  const disponibles = soloConResultados ? zonas.filter((z) => z.integrantes.length >= puesto).length : filas.length;
+  return { puesto, filas, entran: entranPorElPuestoSiguiente(clasificados, disponibles) };
 }
 
 // Las siembras de los dos cuadros con las zonas como están. Sin cuadro consuelo, la segunda

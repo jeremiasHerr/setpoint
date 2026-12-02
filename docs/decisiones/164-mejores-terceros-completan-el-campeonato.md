@@ -1,6 +1,6 @@
 # 164 — Los mejores terceros pueden completar el Campeonato
 
-**Estado:** aceptada — 29 de noviembre de 2026.
+**Estado:** aceptada — 29 de noviembre de 2026. Reemplazada en parte por la [179](179-los-mejores-se-llenan-con-los-resultados.md): mientras se juegan las zonas, los mejores se calculan solo entre las zonas con algún resultado.
 
 ## Contexto
 

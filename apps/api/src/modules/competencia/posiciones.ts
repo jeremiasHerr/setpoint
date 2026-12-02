@@ -9,7 +9,7 @@ import type {
   ZonaSimulada,
 } from '@setpoint/shared';
 import { conElResultado, tablaDeZona, type PartidoDeLaTabla } from './clasificacion';
-import { agruparZonas, mejoresDelPuestoSiguiente, partidosSinResultado, type FormatoDeCuadros } from './cuadros';
+import { agruparZonas, mejoresDelPuestoSiguiente, partidosSinResultado, zonasConResultados, type FormatoDeCuadros } from './cuadros';
 
 export type InscriptoEnZona = {
   jugadorId: number;
@@ -33,7 +33,7 @@ function destino(posicion: number, { clasificanPorGrupo, tieneComplementaria }: 
 export function zonasConPosiciones(inscriptos: InscriptoEnZona[], partidos: PartidoEnZona[], corte: Corte): ZonaDePosiciones[] {
   const grupos = [...new Set(inscriptos.map((i) => i.grupo))].sort();
   const inscriptoDe = new Map(inscriptos.map((i) => [i.jugadorId, i]));
-  const mejores = mejoresDelPuestoSiguiente(agruparZonas(inscriptos, partidos), corte);
+  const mejores = mejoresDelPuestoSiguiente(agruparZonas(inscriptos, partidos), corte, true);
   const entran = new Set(mejores.filas.slice(0, mejores.entran).map((f) => f.jugadorId));
 
   return grupos.map((grupo) => {
@@ -61,14 +61,15 @@ export function zonasConPosiciones(inscriptos: InscriptoEnZona[], partidos: Part
 }
 
 // La tabla de los del puesto siguiente de todas las zonas, con los resultados de ahora y la misma
-// comparación que arma los cuadros. null si el torneo no completa el Campeonato o no hace falta.
+// comparación que arma los cuadros, pero solo entre las zonas que ya tienen algún resultado
+// (decisión 179). null si el torneo no completa el Campeonato o no hace falta.
 export function mejoresEnVivo(inscriptos: InscriptoEnZona[], partidos: PartidoEnZona[], corte: Corte): MejoresDelPuestoSiguiente | null {
   const zonas = agruparZonas(inscriptos, partidos);
-  const { puesto, filas, entran } = mejoresDelPuestoSiguiente(zonas, corte);
+  const { puesto, filas, entran } = mejoresDelPuestoSiguiente(zonas, corte, true);
   if (entran === 0) return null;
 
   const inscriptoDe = new Map(inscriptos.map((i) => [i.jugadorId, i]));
-  const tamanos = new Set(zonas.filter((z) => z.integrantes.length >= puesto).map((z) => z.integrantes.length));
+  const tamanos = new Set(zonasConResultados(zonas).filter((z) => z.integrantes.length >= puesto).map((z) => z.integrantes.length));
   return {
     puesto,
     entran,
