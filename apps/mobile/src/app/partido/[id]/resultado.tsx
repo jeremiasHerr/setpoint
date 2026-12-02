@@ -4,41 +4,34 @@
 import type { CargaDelResultado, DatosResultadoDelJugador } from '@setpoint/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../../../components/Boton';
 import { Chip } from '../../../components/Chip';
 import { Esqueleto } from '../../../components/Esqueleto';
+import { FranjaDeVuelta } from '../../../components/FranjaDeVuelta';
 import { ErrorDeCarga } from '../../../features/auth/ErrorDeCarga';
 import { GrillaDeSets } from '../../../features/resultado/GrillaDeSets';
 import { filaVacia, problemaDelResultado, setsParaMandar, type FilaDeSet } from '../../../features/resultado/sets';
 import { useCargaDelResultado, useCargarResultado } from '../../../features/resultado/useResultado';
 import { ErrorApi } from '../../../lib/api';
-import { colores, fuentes, medidas, radios } from '../../../lib/tokens';
+import { colores, fuentes, medidas } from '../../../lib/tokens';
 
 export default function CargarResultado() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const consulta = useCargaDelResultado(Number(id));
   const carga = consulta.data;
 
+  const rival = carga?.partido.rival;
+
   return (
-    <SafeAreaView style={estilos.pantalla}>
+    <View style={estilos.pantalla}>
       <KeyboardAvoidingView style={estilos.pantalla} behavior="padding">
         <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-          <View style={estilos.encabezado}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Volver"
-              onPress={() => router.back()}
-              hitSlop={8}
-              style={({ pressed }) => [estilos.volver, pressed && estilos.apretado]}
-            >
-              <View style={estilos.flecha} />
-            </Pressable>
-            <Text style={estilos.titulo} accessibilityRole="header">
-              Cargar el resultado
-            </Text>
-          </View>
+          {/* El rival y la instancia en la franja noche, como en Ver el cuadro (decisión 183). */}
+          <FranjaDeVuelta
+            titulo={rival ? `vs ${rival.nombre} ${rival.apellido}` : 'Cargar el resultado'}
+            bajada={rival ? `Cargar el resultado · ${carga.partido.instancia}` : undefined}
+          />
 
           {consulta.isPending && <Esqueleto forma="tarjeta" />}
           {consulta.error && !carga && (
@@ -47,7 +40,7 @@ export default function CargarResultado() {
           {carga && <Contenido carga={carga} recargar={() => void consulta.refetch()} />}
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -68,14 +61,6 @@ function Contenido({ carga, recargar }: { carga: CargaDelResultado; recargar: ()
   const { partido } = carga;
   return (
     <>
-      {partido.rival && (
-        <View style={estilos.tarjeta}>
-          <Text style={estilos.nombreRival} numberOfLines={1}>
-            {partido.rival.nombre} {partido.rival.apellido}
-          </Text>
-          <Text style={estilos.instancia}>{partido.instancia}</Text>
-        </View>
-      )}
       {partido.puedeCargarResultado && partido.rival ? (
         <Formulario carga={carga} rival={partido.rival} recargar={recargar} />
       ) : (
@@ -182,41 +167,7 @@ function Formulario({ carga, rival, recargar }: { carga: CargaDelResultado; riva
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.niebla },
-  contenido: { flexGrow: 1, paddingHorizontal: medidas.margen, paddingTop: 20, paddingBottom: 28, gap: 22 },
-  encabezado: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  volver: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colores.linea,
-    backgroundColor: colores.papel,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  apretado: { backgroundColor: colores.lineaSuave },
-  // Un ángulo hecho con dos bordes, apuntando a la izquierda, como en Anotar la fecha.
-  flecha: {
-    width: 9,
-    height: 9,
-    marginLeft: 4,
-    borderLeftWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: colores.noche,
-    transform: [{ rotate: '45deg' }],
-  },
-  titulo: { fontFamily: fuentes.display[600], fontSize: 20, letterSpacing: -0.4, color: colores.noche },
-  tarjeta: {
-    borderWidth: 1,
-    backgroundColor: colores.papel,
-    borderColor: colores.linea,
-    borderRadius: radios.tarjeta,
-    paddingVertical: 16,
-    paddingHorizontal: 18,
-    gap: 4,
-  },
-  nombreRival: { fontFamily: fuentes.sans[600], fontSize: 20, letterSpacing: -0.5, color: colores.noche },
-  instancia: { fontFamily: fuentes.mono[400], fontSize: 13, color: colores.pizarra500 },
+  contenido: { flexGrow: 1, paddingHorizontal: medidas.margen, paddingBottom: 28, gap: 22 },
   seccion: { gap: 11 },
   pregunta: { fontFamily: fuentes.sans[600], fontSize: 16, color: colores.noche },
   opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

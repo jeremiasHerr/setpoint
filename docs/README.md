@@ -88,6 +88,7 @@ Monorepo con workspaces: `apps/api`, `apps/web`, `apps/mobile`, `packages/shared
 - ~~¿Se soporta dobles?~~ **No.** Solo single
 - ~~¿Quién carga los resultados?~~ **La organización**
 - ~~¿Los jugadores pueden cargar resultados con confirmación del rival? (abierta 12)~~ **Sí, desde la app y con sesión, si el circuito lo activa en *Tu circuito*; cuenta cuando lo confirma el rival o la organización** ([decisión 127](decisiones/127-resultados-de-los-jugadores.md)). Nada entra a las tablas sin que lo vean los dos, y confirmar usa el mismo camino que la carga de la organización. POLENTA sigue cargando sola. El W.O. lo sigue dando solo la organización
+- ~~¿Cómo se cargan los sets en la app?~~ **En vertical: una tarjeta por set, con el jugador arriba y el rival abajo, cada uno con − y + al lado del número, que también se escribe; quien gana el set queda en lima claro** ([decisión 183](decisiones/183-los-sets-se-cargan-en-vertical.md)). La grilla de casilleros obligaba a usar el teclado en cada uno y cortaba el nombre del rival. Se resigna una pantalla más alta
 - ~~Tabla de puntos~~ **100 / 75 / 50 / 25 / 15 / 10**
 - ~~Ventana del ranking~~ **12 meses, por reemplazo de casillero**
 - ~~Cómputo de W.O.~~ **6-0 6-0 a favor del rival**
