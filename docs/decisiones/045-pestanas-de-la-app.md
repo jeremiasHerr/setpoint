@@ -1,6 +1,6 @@
 # 045 — Cómo se navega en la app
 
-**Estado:** aceptada — 19 de octubre de 2026
+**Estado:** reemplazada por [181](181-barra-flotante-y-franja-noche-en-la-app.md) — 19 de octubre de 2026
 
 ## Contexto
 

@@ -3,10 +3,10 @@
 import type { MisPartidos } from '@setpoint/shared';
 import { useEffect } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { AvisoInscripcion } from '../../components/AvisoInscripcion';
 import { Esqueleto } from '../../components/Esqueleto';
-import { EncabezadoCircuito } from '../../features/auth/EncabezadoCircuito';
+import { FranjaDelCircuito } from '../../features/auth/FranjaDelCircuito';
 import { ErrorDeCarga } from '../../features/auth/ErrorDeCarga';
 import { useSesion } from '../../features/auth/SesionProvider';
 import { programarRecordatorios } from '../../features/avisos/recordatorios';
@@ -22,6 +22,7 @@ import { ResultadoPorConfirmar } from '../../features/resultado/ResultadoPorConf
 import { colores, fuentes, medidas, radios, tabular } from '../../lib/tokens';
 
 export default function CuandoJuego() {
+  const espacioBarra = useEspacioBarra();
   const consulta = useMisPartidos();
   const { cuenta } = useSesion();
   const partidos = consulta.data?.partidos?.partidos;
@@ -32,9 +33,9 @@ export default function CuandoJuego() {
   }, [partidos]);
 
   return (
-    <SafeAreaView style={estilos.pantalla} edges={['top']}>
+    <View style={estilos.pantalla}>
       <ScrollView
-        contentContainerStyle={estilos.contenido}
+        contentContainerStyle={[estilos.contenido, { paddingBottom: espacioBarra }]}
         refreshControl={
           <RefreshControl
             refreshing={consulta.isRefetching}
@@ -45,16 +46,17 @@ export default function CuandoJuego() {
           />
         }
       >
-        <View style={estilos.encabezado}>
-          <EncabezadoCircuito />
-          {consulta.data?.partidos?.torneos.length === 1 && (
-            <View style={estilos.torneo}>
-              <Text style={estilos.textoTorneo} numberOfLines={1}>
-                {consulta.data.partidos.torneos[0]}
-              </Text>
-            </View>
-          )}
-        </View>
+        <FranjaDelCircuito
+          derecha={
+            consulta.data?.partidos?.torneos.length === 1 && (
+              <View style={estilos.torneo}>
+                <Text style={estilos.textoTorneo} numberOfLines={1}>
+                  {consulta.data.partidos.torneos[0]}
+                </Text>
+              </View>
+            )
+          }
+        />
         <Text style={estilos.titulo} accessibilityRole="header">
           Cuándo juego
         </Text>
@@ -75,7 +77,7 @@ export default function CuandoJuego() {
             </Text>
           ))}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -146,15 +148,9 @@ const estilos = StyleSheet.create({
   },
   contenido: {
     paddingHorizontal: medidas.margen,
-    paddingTop: 20,
+    paddingTop: 0,
     paddingBottom: 28,
     gap: 20,
-  },
-  encabezado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
   },
   // El título de la pantalla, como "Zona C" en Mi zona (design.md §4, escala móvil).
   titulo: {
@@ -170,13 +166,14 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: colores.linea,
+    borderColor: colores.bordeNoche,
+    backgroundColor: colores.noche2,
     borderRadius: radios.chip,
   },
   textoTorneo: {
     fontFamily: fuentes.mono[400],
-    fontSize: 15,
-    color: colores.pizarra500,
+    fontSize: 14,
+    color: colores.blanco,
     ...tabular,
   },
   aviso: {
