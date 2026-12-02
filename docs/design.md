@@ -210,7 +210,11 @@ Dos objetos distintos:
 
 ### Pestañas del torneo
 
-Solo en la franja de las pantallas de un torneo, debajo del encabezado del organizador ([decisión 095](decisiones/095-navegacion-del-torneo.md)). La franja va sobre el fondo blanco de la página, con borde inferior `linea`. Texto de 15, alto 40–44. Activa: `noche`, peso 600 y subrayado de 2px `noche`. Disponible: `pizarra-700`, peso 500. Apagada: `pizarra-400`, y al tocarla, una línea debajo de la franja dice por qué. Son distintas de los chips a propósito: los chips filtran dentro de una pantalla (Confirmados, Reservando), las pestañas cambian de pantalla.
+Solo en las pantallas de un torneo ([decisión 095](decisiones/095-navegacion-del-torneo.md)).
+
+**Desde 768, una columna** noche (`noche-900`) fija a la izquierda, debajo del encabezado, de 64 px, con un ícono por pantalla y un toque de 44 ([decisión 177](decisiones/177-las-pestanas-del-torneo-en-una-columna.md)). Al acercar el mouse o llegar con Tab se abre a 232 por encima del contenido, sin correrlo, y muestra los nombres en 14. Actual: fondo `noche-2`, texto `papel` 600, ícono `lona` y una rayita de 3px `lona` al borde. Disponible: `pizarra-400`. Apagada: `pizarra-500`, y al tocarla, la línea debajo de la franja dice por qué. La página deja 64 a la izquierda para la columna, y el encabezado sigue de borde a borde.
+
+**Debajo de 768, pestañas** en la franja, debajo del encabezado del organizador. La franja va sobre el fondo blanco de la página, con borde inferior `linea`. Texto de 15, alto 40–44. Activa: `noche`, peso 600 y subrayado de 2px `noche`. Disponible: `pizarra-700`, peso 500. Apagada: `pizarra-400`, y al tocarla, una línea debajo de la franja dice por qué. Son distintas de los chips a propósito: los chips filtran dentro de una pantalla (Confirmados, Reservando), las pestañas cambian de pantalla.
 
 **En el celular**, debajo de 640, las cinco no entran en una fila y van en una grilla de tres columnas: Inscripciones, Zonas y Tablero arriba; Resultados y Cierre abajo ([decisión 110](decisiones/110-pestanas-del-torneo-en-el-celular.md)). Cada pestaña ocupa su celda, sin margen y con el texto centrado, para que el subrayado quede debajo de la palabra, y la fila de arriba lleva una línea de base `linea-suave`.
 
@@ -401,7 +405,7 @@ La interfaz usa términos genéricos, no los del código ni los de un circuito e
 
 ## 10. Iconos
 
-SVG en línea, trazo de 1.7–1.9, grilla de 16/18/20/24, `stroke-linecap: round`, con el color de un token (`stroke-pizarra-500`, `currentColor`), nunca un hex. Nunca emoji ni glifos unicode como ícono. El set actual: búsqueda, chevron, reloj, cámara, compartir, mensaje, check, cuadro, calendario, tarjeta, archivo, barras, engranaje, información.
+SVG en línea, trazo de 1.7–1.9, grilla de 16/18/20/24, `stroke-linecap: round`, con el color de un token (`stroke-pizarra-500`, `currentColor`), nunca un hex. Nunca emoji ni glifos unicode como ícono. El set actual: búsqueda, chevron, reloj, cámara, compartir, mensaje, check, cuadro, calendario, tarjeta, archivo, barras, engranaje, información, y los cinco de las pantallas del torneo: inscripciones (una persona que se suma), zonas (la matriz con la diagonal), tablero (la barra de marcas con un partido pendiente), resultados (el marcador) y cierre (la copa).
 
 Un ícono sin texto dice qué hace en `aria-label` y en `title`, y tiene un área de toque de 44 aunque el dibujo sea de 20. El engranaje abre la configuración de algo: hoy, *Editar el torneo* desde su tarjeta en el inicio ([decisión 101](decisiones/101-engranaje-para-editar.md)).
 

@@ -34,7 +34,7 @@ export function TableroPage() {
 
 function Marco({ sesion, torneoId, children }: { sesion: Sesion; torneoId: number; children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-papel text-noche">
+    <div className="min-h-screen bg-papel text-noche md:pl-16">
       <EncabezadoDelTorneo sesion={sesion} torneoId={torneoId} actual="tablero" />
       {children}
     </div>

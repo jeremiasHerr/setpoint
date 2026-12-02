@@ -22,11 +22,13 @@ type Props = {
   iniciales?: string;
   // Si llega, aparece "Salir" al lado de las iniciales.
   alSalir?: () => void;
+  // Clases de más para el encabezado: las pantallas del torneo lo estiran sobre el lugar de la columna.
+  className?: string;
 };
 
 // En el celular el menú, las iniciales y Salir no entran en una fila: debajo de
 // 768 px van en un panel que se abre con "Menú" (decisión 109).
-export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], activo, iniciales, alSalir }: Props) {
+export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], activo, iniciales, alSalir, className = '' }: Props) {
   const idPanel = useId();
   const boton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -64,7 +66,7 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
     <header
       className={`sticky top-0 flex h-[60px] items-center justify-between gap-2 bg-noche-900 px-4 md:gap-6 md:px-7 ${
         abierto ? 'z-40' : 'z-30'
-      }`}
+      } ${className}`}
     >
       {titulo && <title>{[...titulo, organizacion].join(' · ')}</title>}
       <div className="flex min-w-0 items-center gap-2.5 md:gap-3.5">
