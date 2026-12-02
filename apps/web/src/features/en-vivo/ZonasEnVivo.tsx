@@ -5,6 +5,7 @@ import {
   type PartidoEnVivo,
   type TorneoEnVivo,
   type ZonaEnVivo,
+  zonaConResultados,
 } from '@setpoint/shared';
 import { Link } from 'react-router-dom';
 import { ConCifras, Numero } from '../../components/Numero';
@@ -12,7 +13,7 @@ import { Tarjeta } from '../../components/Tarjeta';
 import { estadoParaLaFicha, type VueltaDeLaFicha } from '../ficha/vuelta';
 import { NOMBRE_DEL_PRINCIPAL, PLAZO_CUMPLIDO } from '../cuadros/cuadro';
 import { DesempateDeLaZona } from '../tablero/DesempateDeLaZona';
-import { comoVieneLaZona, marcadorDesde, type MejoresQueEntran } from '../tablero/tablero';
+import { comoVieneLaZona, marcadorDesde, ZONA_SIN_RESULTADOS, type MejoresQueEntran } from '../tablero/tablero';
 import { laHora, elDia, tieneResultado } from './enVivo';
 
 const rotulo = 'text-[12.5px] font-medium text-noche';
@@ -23,6 +24,8 @@ const rotulo = 'text-[12.5px] font-medium text-noche';
 function TablaDeZona({ zona, slug, vuelta, consuelo, usaRanking, mejores }: { zona: ZonaEnVivo; slug: string; vuelta: VueltaDeLaFicha; consuelo: string; usaRanking: boolean; mejores: MejoresQueEntran }) {
   // En el celular las columnas de números se angostan para dejarle el lugar al nombre.
   const grilla = 'grid grid-cols-[minmax(0,1fr)_28px_40px_56px] items-center sm:grid-cols-[minmax(0,1fr)_36px_52px_64px]';
+  // Sin ningún resultado, la tabla no dice quién clasifica (decisión 179).
+  const conResultados = zonaConResultados(zona.partidos);
   return (
     <Tarjeta className="overflow-hidden">
       <div className="flex items-center justify-between border-b border-linea px-4 py-3">
@@ -39,7 +42,7 @@ function TablaDeZona({ zona, slug, vuelta, consuelo, usaRanking, mejores }: { zo
         <span className={`py-2 pr-4 text-right ${rotulo}`}>games</span>
       </div>
       {zona.filas.map((fila) => {
-        const clasifica = fila.destino === 'campeonato';
+        const clasifica = conResultados && fila.destino === 'campeonato';
         return (
           <div key={fila.jugadorId} className={`${grilla} min-h-[46px] border-b border-linea-suave py-1`}>
             <div className="flex min-w-0 items-center gap-2.5 px-4">
@@ -66,9 +69,9 @@ function TablaDeZona({ zona, slug, vuelta, consuelo, usaRanking, mejores }: { zo
       })}
 
       <div className="flex items-start gap-2.5 bg-niebla px-4 py-3">
-        <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-lona-texto" />
+        <span className={`mt-[7px] size-1.5 shrink-0 rounded-full ${conResultados ? 'bg-lona-texto' : 'bg-linea'}`} />
         <div className="flex flex-col gap-1">
-          <p className="text-[13px] text-pizarra-500">{comoVieneLaZona(zona.filas, consuelo, mejores)}</p>
+          <p className="text-[13px] text-pizarra-500">{conResultados ? comoVieneLaZona(zona.filas, consuelo, mejores) : ZONA_SIN_RESULTADOS}</p>
           <DesempateDeLaZona filas={zona.filas} usaRanking={usaRanking} />
         </div>
       </div>
@@ -105,6 +108,9 @@ function TablaDeMejores({ mejores, slug, vuelta }: { mejores: MejoresDelPuestoSi
         <span className={`py-2 text-center ${rotulo}`}>sets</span>
         <span className={`py-2 pr-4 text-right ${rotulo}`}>games</span>
       </div>
+      {mejores.filas.length === 0 && (
+        <p className="border-b border-linea-suave px-4 py-3 text-[13px] text-pizarra-500">Se llena con los resultados de las zonas.</p>
+      )}
       {mejores.filas.map((fila) => {
         const clasifica = fila.porMejorTercero;
         return (
@@ -235,16 +241,12 @@ export function ZonasEnVivo({ torneo, slug }: { torneo: TorneoEnVivo; slug: stri
   const mejores = entran === 0 ? '' : entran === 1 ? ` y el mejor ${puesto.singular}` : ` y los ${entran} mejores ${puesto.plural}`;
   const consuelo = torneo.tieneComplementaria ? `${entran > 0 ? ',' : ''} y el resto ${alConsuelo(torneo.nombreCuadroConsuelo)}` : '';
   const vuelta = { ruta: `/c/${slug}/torneos/${torneo.torneoId}/en-vivo?ver=zonas`, etiqueta: `${torneo.nombre} en vivo` };
-  const primeros =
-    entran > 0
-      ? `Los ${torneo.clasificanPorGrupo} primeros de cada zona${mejores} van`
-      : torneo.clasificanPorGrupo === 1
-        ? 'El primero de cada zona va'
-        : `Los ${torneo.clasificanPorGrupo} primeros de cada zona van`;
+  const primeros = torneo.clasificanPorGrupo === 1 ? 'El primero de cada zona' : `Los ${torneo.clasificanPorGrupo} primeros de cada zona`;
+  const verbo = torneo.clasificanPorGrupo === 1 && entran === 0 ? 'va' : 'van';
   return (
     <section className="flex flex-col gap-4">
       <p className="text-[15px] text-pizarra-500">
-        {primeros} a {NOMBRE_DEL_PRINCIPAL}
+        {primeros}{mejores} {verbo} a {NOMBRE_DEL_PRINCIPAL}
         {consuelo}.{torneo.hayCuadros && ' Las zonas ya terminaron: así quedaron.'}
       </p>
       <div className={`grid gap-4 ${columnasParaZonas(torneo.zonas.length + (torneo.mejoresDelPuestoSiguiente ? 1 : 0))}`}>

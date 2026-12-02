@@ -1,11 +1,11 @@
-import type { FilaDePosiciones, Tablero, ZonaDelTablero } from '@setpoint/shared';
+import { entranPorElPuestoSiguiente, zonaConResultados, type FilaDePosiciones, type Tablero, type ZonaDelTablero } from '@setpoint/shared';
 import { useState, type CSSProperties } from 'react';
 import { Chip } from '../../components/Chip';
 import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { elDiaCorto } from '../torneos/texto';
 import { DesempateDeLaZona } from './DesempateDeLaZona';
-import { comoVieneLaZona, marcadorDesde, partidoEntre, type MejoresQueEntran } from './tablero';
+import { comoVieneLaZona, marcadorDesde, partidoEntre, ZONA_SIN_RESULTADOS, type MejoresQueEntran } from './tablero';
 
 const rotulo = 'text-[12.5px] font-medium text-noche';
 
@@ -50,6 +50,8 @@ function Tabla({ zona, consuelo, usaRanking, mejores }: { zona: ZonaDelTablero; 
   // Una columna por rival: el ancho depende de cuántos son, así que va en una variable.
   const columnas = { '--columnas': `200px repeat(${zona.filas.length}, minmax(0, 1fr)) 48px 58px 74px` } as CSSProperties;
   const grilla = 'grid grid-cols-[minmax(0,1fr)_40px_52px_64px] md:grid-cols-[var(--columnas)]';
+  // Sin ningún resultado, la tabla no dice quién clasifica (decisión 179).
+  const conResultados = zonaConResultados(zona.partidos);
 
   return (
     <Tarjeta className="overflow-hidden">
@@ -66,7 +68,7 @@ function Tabla({ zona, consuelo, usaRanking, mejores }: { zona: ZonaDelTablero; 
       </div>
 
       {zona.filas.map((fila) => {
-        const clasifica = fila.destino === 'campeonato';
+        const clasifica = conResultados && fila.destino === 'campeonato';
         return (
           <div key={fila.jugadorId} className={`${grilla} items-center border-b border-linea-suave`} style={columnas}>
             <div className="flex h-[60px] min-w-0 items-center gap-2.5 px-4">
@@ -89,9 +91,9 @@ function Tabla({ zona, consuelo, usaRanking, mejores }: { zona: ZonaDelTablero; 
       })}
 
       <div className="flex items-start gap-2.5 bg-niebla px-5 py-[13px]">
-        <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-lona-texto" />
+        <span className={`mt-[7px] size-1.5 shrink-0 rounded-full ${conResultados ? 'bg-lona-texto' : 'bg-linea'}`} />
         <div className="flex flex-col gap-1">
-          <p className="text-[13px] text-pizarra-500">{comoVieneLaZona(zona.filas, consuelo, mejores)}</p>
+          <p className="text-[13px] text-pizarra-500">{conResultados ? comoVieneLaZona(zona.filas, consuelo, mejores) : ZONA_SIN_RESULTADOS}</p>
           <DesempateDeLaZona filas={zona.filas} usaRanking={usaRanking} />
         </div>
       </div>
@@ -132,12 +134,21 @@ export function ZonaPorZona({ tablero }: { tablero: Tablero }) {
         zona={zona}
         consuelo={tablero.nombreCuadroConsuelo}
         usaRanking={tablero.usaRanking}
-        // Los que la API marca como mejores del puesto siguiente, de todas las zonas.
+        // Los lugares que hay para los mejores del puesto siguiente, con los que la API marca.
         mejores={{
-          entran: tablero.zonas.flatMap((z) => z.filas).filter((f) => f.porMejorTercero).length,
+          entran: lugaresDeLosMejores(tablero),
           clasificanPorGrupo: tablero.clasificanPorGrupo,
         }}
       />
     </section>
   );
+}
+
+// Cuántos del puesto siguiente completan el Campeonato. Las zonas sin resultados no marcan a nadie,
+// así que se cuenta con todas, no con los marcados (decisión 179). 0 si nadie está marcado.
+function lugaresDeLosMejores(tablero: Tablero) {
+  if (!tablero.zonas.some((z) => z.filas.some((f) => f.porMejorTercero))) return 0;
+  const puesto = tablero.clasificanPorGrupo + 1;
+  const clasificados = tablero.zonas.reduce((suma, z) => suma + Math.min(tablero.clasificanPorGrupo, z.filas.length), 0);
+  return entranPorElPuestoSiguiente(clasificados, tablero.zonas.filter((z) => z.filas.length >= puesto).length);
 }

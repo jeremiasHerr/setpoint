@@ -6,7 +6,7 @@ import {
   type InscriptoEnZona,
   type PartidoEnZona,
 } from '../../src/modules/competencia/posiciones';
-import { siembrasDeLosCuadros } from '../../src/modules/competencia/cuadros';
+import { agruparZonas, mejoresDelPuestoSiguiente, siembrasDeLosCuadros } from '../../src/modules/competencia/cuadros';
 
 // Los inscriptos de una zona, en orden de siembra a partir de la que se indica.
 function inscriptos(grupo: string, desde: number, ...ids: number[]): InscriptoEnZona[] {
@@ -188,10 +188,50 @@ describe('los mejores del puesto siguiente, en vivo (decisión 164)', () => {
     const zonas = LETRAS.split('').flatMap((letra, z) =>
       inscriptos(letra, z * 4 + 1, ...[1, 2, 3, 4].slice(0, z < 4 ? 4 : 3).map((p) => (z + 1) * 10 + p)),
     );
-    const mejores = mejoresEnVivo(zonas, [], COMPLETA)!;
+    // Una zona de 4 y una de 3 con un partido, el resto sin jugar: se comparan las dos.
+    const mejores = mejoresEnVivo(zonas, [ganadoPor('A', 11, 12), ganadoPor('G', 71, 72)], COMPLETA)!;
 
     expect(mejores.conDescarte).toBe(true);
-    expect(mejores.filas).toHaveLength(7);
+    expect(mejores.filas).toHaveLength(2);
+  });
+
+  it('sin resultados en ninguna zona, la tabla existe pero está vacía', () => {
+    const mejores = mejoresEnVivo(todas, [], COMPLETA)!;
+
+    expect(mejores).toMatchObject({ puesto: 3, entran: 2 });
+    expect(mejores.filas).toEqual([]);
+    expect(zonasConPosiciones(todas, [], COMPLETA).flatMap((z) => z.filas).some((f) => f.porMejorTercero)).toBe(false);
+  });
+
+  it('una zona con un solo resultado ya suma su tercero; las que no jugaron, no', () => {
+    const mejores = mejoresEnVivo(todas, [ganadoPor('A', 11, 12), ganadoPor('C', 31, 32)], COMPLETA)!;
+
+    expect(mejores.filas.map((f) => f.grupo).sort()).toEqual(['A', 'C']);
+    // Hay 2 lugares y 2 filas: entran las dos.
+    expect(mejores.filas.every((f) => f.porMejorTercero)).toBe(true);
+  });
+
+  it('cuenta un W.O. y un doble W.O. como resultado', () => {
+    const walkover: PartidoEnZona = { grupo: 'A', jugadorAId: 11, jugadorBId: 12, ganadorId: 11, estado: 'WALKOVER', sets: [] };
+    const doble: PartidoEnZona = { grupo: 'B', jugadorAId: 21, jugadorBId: 22, ganadorId: null, estado: 'DOBLE_WALKOVER', sets: [] };
+    const pendiente: PartidoEnZona = { grupo: 'C', jugadorAId: 31, jugadorBId: 32, ganadorId: null, estado: 'PENDIENTE_COORDINACION', sets: [] };
+
+    expect(mejoresEnVivo(todas, [walkover, doble, pendiente], COMPLETA)!.filas.map((f) => f.grupo).sort()).toEqual(['A', 'B']);
+  });
+
+  it('con todas las zonas con resultados, mejoresEnVivo y los cuadros coinciden con el cálculo sin filtro', () => {
+    const partidos = LETRAS.split('').flatMap((_, z) => zonaJugada(z));
+    const zonas = agruparZonas(todas, partidos);
+
+    expect(mejoresDelPuestoSiguiente(zonas, COMPLETA, true)).toEqual(mejoresDelPuestoSiguiente(zonas, COMPLETA));
+    expect(siembrasDeLosCuadros(todas, partidos, COMPLETA).campeonato).toHaveLength(16);
+  });
+
+  it('al armar los cuadros no se filtra: una zona sin resultados igual se compara', () => {
+    const zonas = agruparZonas(todas, zonaJugada(0));
+
+    expect(mejoresDelPuestoSiguiente(zonas, COMPLETA).filas).toHaveLength(7);
+    expect(mejoresDelPuestoSiguiente(zonas, COMPLETA, true).filas).toHaveLength(1);
   });
 
   it('sin interruptor, o si los clasificados ya son potencia de 2, no hay tabla', () => {
