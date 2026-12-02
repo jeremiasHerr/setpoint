@@ -1,4 +1,4 @@
-# 181 — La subida de Importar planilla muestra las planillas que acepta, y se pueden soltar y quitar archivos
+# 182 — La subida de Importar planilla muestra las planillas que acepta, y se pueden soltar y quitar archivos
 
 **Estado:** aceptada — 2 de diciembre de 2026. Reemplaza en parte a la [decisión 141](141-pdf-y-texto-pegado-en-la-importacion.md): cómo se ofrece subir un archivo o pegar el texto. Qué formatos se leen no cambia.
 

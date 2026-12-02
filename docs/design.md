@@ -228,7 +228,7 @@ Alto 56 en móvil y 48 en escritorio, radio 8, fondo `papel`, borde 1px `borde-c
 
 ### Subida de archivos
 
-El área de subida de *Importar planilla* es un recuadro `niebla` con borde 1px `linea` y radio 12, y adentro, dibujadas en `pizarra-400`, las planillas que se aceptan: no hay un párrafo que las explique ([decisión 181](decisiones/181-la-subida-muestra-las-planillas.md)). **El borde es sólido**: el punteado es *pendiente* en este sistema. Al arrastrar archivos encima, el borde pasa a 2px `noche` y el fondo a `papel`, como un campo con foco. Con archivos elegidos, el dibujo se reemplaza por una lista de filas de 48 con su tamaño en mono y «Quitar» de 44 de área de toque.
+El área de subida de *Importar planilla* es un recuadro `niebla` con borde 1px `linea` y radio 12, y adentro, dibujadas en `pizarra-400`, las planillas que se aceptan: no hay un párrafo que las explique ([decisión 182](decisiones/182-la-subida-muestra-las-planillas.md)). **El borde es sólido**: el punteado es *pendiente* en este sistema. Al arrastrar archivos encima, el borde pasa a 2px `noche` y el fondo a `papel`, como un campo con foco. Con archivos elegidos, el dibujo se reemplaza por una lista de filas de 48 con su tamaño en mono y «Quitar» de 44 de área de toque.
 
 ### Interruptor
 
