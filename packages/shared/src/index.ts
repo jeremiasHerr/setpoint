@@ -25,6 +25,7 @@ export * from './schemas/cara-a-cara';
 export * from './schemas/proyeccion';
 export * from './schemas/mi-zona';
 export * from './schemas/mis-partidos';
+export * from './schemas/mis-torneos';
 export * from './schemas/coordinacion';
 export * from './schemas/avisos';
 export * from './schemas/salud';
