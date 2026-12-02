@@ -14,6 +14,7 @@ describe('convocatoriaSchema', () => {
     expect(datos).toMatchObject({
       etapa: null,
       cantidadGrupos: 8,
+      jugadoresPorGrupo: 4,
       clasificanPorGrupo: 2,
       tieneComplementaria: true,
       setsPorPartido: 3,
@@ -25,6 +26,29 @@ describe('convocatoriaSchema', () => {
       sedeGrupos: 'libre',
       sedeEliminatorias: 'designada',
     });
+  });
+
+  it('acepta zonas de 3 a 6 y rechaza el resto', () => {
+    expect(errores({ ...minima, jugadoresPorGrupo: 2 })).toContain('jugadoresPorGrupo');
+    expect(errores({ ...minima, jugadoresPorGrupo: 7 })).toContain('jugadoresPorGrupo');
+    expect(errores({ ...minima, jugadoresPorGrupo: 4.5 })).toContain('jugadoresPorGrupo');
+    expect(errores({ ...minima, jugadoresPorGrupo: 6, categorias: [{ categoria: 'Tercera', cupo: 48 }] })).toEqual([]);
+  });
+
+  it('el cupo no pasa de grupos × jugadores por grupo', () => {
+    const cupo = (n: number) => [{ categoria: 'Tercera', cupo: n }];
+    expect(errores({ ...minima, jugadoresPorGrupo: 3, categorias: cupo(25) })).toContain('categorias.0.cupo');
+    expect(errores({ ...minima, jugadoresPorGrupo: 3, categorias: cupo(24) })).toEqual([]);
+    expect(errores({ ...minima, jugadoresPorGrupo: 5, categorias: cupo(40) })).toEqual([]);
+    expect(errores({ ...minima, jugadoresPorGrupo: 5, categorias: cupo(41) })).toContain('categorias.0.cupo');
+  });
+
+  it('los que clasifican dejan al menos a uno en la zona', () => {
+    const chica = [{ categoria: 'Tercera', cupo: 24 }];
+    expect(errores({ ...minima, categorias: chica, jugadoresPorGrupo: 3, clasificanPorGrupo: 3 })).toContain('clasificanPorGrupo');
+    expect(errores({ ...minima, categorias: chica, jugadoresPorGrupo: 3, clasificanPorGrupo: 2 })).toEqual([]);
+    expect(errores({ ...minima, jugadoresPorGrupo: 6, clasificanPorGrupo: 5, categorias: [{ categoria: 'Tercera', cupo: 48 }] })).toEqual([]);
+    expect(errores({ ...minima, jugadoresPorGrupo: 6, clasificanPorGrupo: 6, categorias: [{ categoria: 'Tercera', cupo: 48 }] })).toContain('clasificanPorGrupo');
   });
 
   it('pide al menos una categoría', () => {

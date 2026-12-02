@@ -1,6 +1,5 @@
 import {
   entranPorElPuestoSiguiente,
-  JUGADORES_POR_GRUPO,
   letrasDeZonas,
   puestoSiguiente,
   type Formato,
@@ -17,7 +16,8 @@ export function ComoSeJuega({ torneo, formato }: { torneo: TorneoPublico; format
   // Con completarCampeonato, los mejores del puesto siguiente entran al Campeonato (decisión 164).
   const completan = torneo.completarCampeonato ? entranPorElPuestoSiguiente(torneo.cantidadGrupos * clasifican, torneo.cantidadGrupos) : 0;
   const puesto = puestoSiguiente(clasifican);
-  const resto = JUGADORES_POR_GRUPO - clasifican;
+  const porZona = torneo.jugadoresPorGrupo;
+  const resto = porZona - clasifican;
   const consuelo = torneo.tieneCuadroConsuelo ? torneo.nombreCuadroConsuelo : null;
 
   return (
@@ -25,12 +25,12 @@ export function ComoSeJuega({ torneo, formato }: { torneo: TorneoPublico; format
       <h2 className="text-base font-semibold">Cómo se juega</h2>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <ol className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(68px,1fr))] gap-[6px]" aria-label={`${torneo.cantidadGrupos} zonas de ${JUGADORES_POR_GRUPO}`}>
+        <ol className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(68px,1fr))] gap-[6px]" aria-label={`${torneo.cantidadGrupos} zonas de ${porZona}`}>
           {letrasDeZonas(torneo.cantidadGrupos).map((letra) => (
             <li key={letra} className="flex flex-col gap-1 rounded-[8px] border border-linea px-2 py-1.5">
               <span className="text-[12.5px] text-pizarra-500">Zona {letra}</span>
               <span className="flex gap-[2px]" aria-hidden>
-                {Array.from({ length: JUGADORES_POR_GRUPO }, (_, i) => (
+                {Array.from({ length: porZona }, (_, i) => (
                   <span
                     key={i}
                     className={`h-2.5 flex-1 rounded-[2px] ${
@@ -58,7 +58,7 @@ export function ComoSeJuega({ torneo, formato }: { torneo: TorneoPublico; format
       </div>
 
       <p className="max-w-[66ch] text-[15px] leading-[1.45] text-pizarra-700">
-        Todos contra todos en tu zona: <Numero>{JUGADORES_POR_GRUPO - 1}</Numero> partidos.{' '}
+        Todos contra todos en tu zona: <Numero>{porZona - 1}</Numero> partidos.{' '}
         {clasifican === 1 ? 'El primero' : <>Los <Numero>{clasifican}</Numero> primeros</>} de cada zona
         {completan > 0 && (
           <>

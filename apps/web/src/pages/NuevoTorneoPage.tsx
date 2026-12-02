@@ -1,7 +1,6 @@
 import {
   calcularFormato,
   convocatoriaInicial,
-  JUGADORES_POR_GRUPO,
   nombreCuadroConsuelo,
   type Circuito,
   type Convocatoria,
@@ -57,6 +56,7 @@ const CON_MENSAJE = new Set([
   'categorias',
   'categorias.N.cupo',
   'cantidadGrupos',
+  'jugadoresPorGrupo',
   'clasificanPorGrupo',
   'plazoGruposDias',
   'plazoPorRondaDias',
@@ -222,8 +222,8 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
   // El cupo sigue a los grupos solo en las categorías que no lo cambiaron a mano.
   function cambiarGrupos(cantidadGrupos: number) {
     setDatos((anterior) => {
-      const cupoAnterior = anterior.cantidadGrupos * JUGADORES_POR_GRUPO;
-      const cupo = cantidadGrupos * JUGADORES_POR_GRUPO;
+      const cupoAnterior = anterior.cantidadGrupos * anterior.jugadoresPorGrupo;
+      const cupo = cantidadGrupos * anterior.jugadoresPorGrupo;
       return {
         ...anterior,
         cantidadGrupos,
@@ -232,10 +232,24 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
     });
   }
 
+  // Lo mismo con el tamaño de la zona. Si baja, los que clasifican no pueden ser tantos como los de la zona.
+  function cambiarJugadoresPorGrupo(jugadoresPorGrupo: number) {
+    setDatos((anterior) => {
+      const cupoAnterior = anterior.cantidadGrupos * anterior.jugadoresPorGrupo;
+      const cupo = anterior.cantidadGrupos * jugadoresPorGrupo;
+      return {
+        ...anterior,
+        jugadoresPorGrupo,
+        clasificanPorGrupo: Math.min(anterior.clasificanPorGrupo, Math.max(1, jugadoresPorGrupo - 1)),
+        categorias: anterior.categorias.map((c) => (c.cupo === cupoAnterior ? { ...c, cupo } : c)),
+      };
+    });
+  }
+
   // Cambiar de tipo cambia de qué lista salen las categorías: se arranca de nuevo con las de ese tipo.
   function cambiarSuelto(suelto: boolean) {
     setDatos((anterior) => {
-      const cupo = anterior.cantidadGrupos * JUGADORES_POR_GRUPO;
+      const cupo = anterior.cantidadGrupos * anterior.jugadoresPorGrupo;
       const nombres = suelto ? [CATEGORIA_SUELTA] : circuito.categorias;
       return { ...anterior, suelto, etapa: null, categorias: nombres.map((categoria) => ({ categoria, cupo })) };
     });
@@ -350,7 +364,7 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             usaRanking={circuito.usaRanking}
             etapasDelCircuito={circuito.etapas}
             categoriasDelCircuito={circuito.categorias}
-            cupoPorDefecto={datos.cantidadGrupos * JUGADORES_POR_GRUPO}
+            cupoPorDefecto={datos.cantidadGrupos * datos.jugadoresPorGrupo}
             categoriasFijas={!enBorrador}
             errores={errores}
             alCambiarNombre={(nombre) => cambiar('nombre', nombre)}
@@ -360,12 +374,14 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
           />
           <SeccionFormato
             cantidadGrupos={datos.cantidadGrupos}
+            jugadoresPorGrupo={datos.jugadoresPorGrupo}
             clasificanPorGrupo={datos.clasificanPorGrupo}
             tieneComplementaria={datos.tieneComplementaria}
             completarCampeonato={datos.completarCampeonato}
             nombreConsuelo={nombreCuadroConsuelo(circuito.nombreCuadroConsuelo)}
             errores={errores}
             alCambiarGrupos={cambiarGrupos}
+            alCambiarJugadoresPorGrupo={cambiarJugadoresPorGrupo}
             alCambiarClasificados={(clasificanPorGrupo) => cambiar('clasificanPorGrupo', clasificanPorGrupo)}
             alCambiarComplementaria={(tieneComplementaria) => cambiar('tieneComplementaria', tieneComplementaria)}
             alCambiarCompletar={(completarCampeonato) => cambiar('completarCampeonato', completarCampeonato)}
@@ -395,6 +411,7 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             tieneListaEspera={datos.tieneListaEspera}
             horasReservaListaEspera={datos.horasReservaListaEspera}
             cantidadGrupos={datos.cantidadGrupos}
+            jugadoresPorGrupo={datos.jugadoresPorGrupo}
             padronVacio={circuito.jugadores === 0}
             errores={errores}
             alCambiar={(campo, valor) => cambiar(campo, valor)}

@@ -268,6 +268,7 @@ CREATE TABLE torneos (
 
     -- formato
     cantidad_grupos        INTEGER           NOT NULL DEFAULT 8,
+    jugadores_por_grupo    INTEGER           NOT NULL DEFAULT 4,
     clasifican_por_grupo   INTEGER           NOT NULL DEFAULT 2,
     tiene_complementaria   BOOLEAN           NOT NULL DEFAULT TRUE,
     completar_campeonato   BOOLEAN           NOT NULL DEFAULT FALSE,
@@ -298,6 +299,7 @@ CREATE TABLE torneos (
     CONSTRAINT ck_torneo_cupo       CHECK (cupo > 0),
     CONSTRAINT ck_torneo_precio     CHECK (precio >= 0),
     CONSTRAINT ck_torneo_grupos     CHECK (cantidad_grupos > 0),
+    CONSTRAINT ck_torneo_jugadores  CHECK (jugadores_por_grupo BETWEEN 3 AND 6),
     CONSTRAINT ck_torneo_clasifican CHECK (clasifican_por_grupo > 0),
     CONSTRAINT ck_torneo_reserva    CHECK (minutos_reserva_cupo > 0),
     CONSTRAINT ck_torneo_lista_espera CHECK (horas_reserva_lista_espera > 0),

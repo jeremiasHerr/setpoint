@@ -14,9 +14,8 @@ export function importe(precio: number) {
 
 // "8 zonas de 4 · dos cuadros"
 export function formato(torneo: TorneoPublico) {
-  const porZona = Math.ceil(torneo.cupo / torneo.cantidadGrupos);
   const zonas = torneo.cantidadGrupos === 1 ? '1 zona' : `${torneo.cantidadGrupos} zonas`;
-  return `${zonas} de ${porZona} · ${torneo.tieneCuadroConsuelo ? 'dos cuadros' : 'un cuadro'}`;
+  return `${zonas} de ${torneo.jugadoresPorGrupo} · ${torneo.tieneCuadroConsuelo ? 'dos cuadros' : 'un cuadro'}`;
 }
 
 export function lugaresLibres(torneo: TorneoPublico) {

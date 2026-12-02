@@ -4,7 +4,10 @@ import { z } from 'zod';
 // Tercera y Segunda". En la base son varios Torneo, uno por categoría, que comparten todo
 // salvo la categoría y el cupo (ver docs/decisiones/003-torneo-con-varias-categorias.md).
 
-// Los grupos son siempre de 4, todos contra todos (02-dominio §3.1).
+// Los grupos juegan todos contra todos (02-dominio §3.1). Cuántos juegan en cada uno lo elige el
+// torneo, de 3 a 6, con 4 por defecto, que es el de POLENTA (decisión 180).
+export const JUGADORES_POR_GRUPO_MINIMO = 3;
+export const JUGADORES_POR_GRUPO_MAXIMO = 6;
 export const JUGADORES_POR_GRUPO = 4;
 
 const entero = (min: number, max: number) =>
@@ -67,7 +70,8 @@ export const convocatoriaSchema = z
 
     // --- formato ---
     cantidadGrupos: entero(1, 32).default(8),
-    clasificanPorGrupo: entero(1, JUGADORES_POR_GRUPO - 1).default(2),
+    jugadoresPorGrupo: entero(JUGADORES_POR_GRUPO_MINIMO, JUGADORES_POR_GRUPO_MAXIMO).default(JUGADORES_POR_GRUPO),
+    clasificanPorGrupo: entero(1, JUGADORES_POR_GRUPO_MAXIMO - 1).default(2),
     tieneComplementaria: z.boolean().default(true),
     // Completa el Campeonato hasta la potencia de 2 con los mejores del puesto siguiente (decisión 164).
     completarCampeonato: z.boolean().default(false),
@@ -99,13 +103,21 @@ export const convocatoriaSchema = z
       ctx.addIssue({ code: 'custom', path: ['etapa'], message: 'Un torneo suelto no suma al ranking del circuito' });
     }
 
-    const lugares = datos.cantidadGrupos * JUGADORES_POR_GRUPO;
+    if (datos.clasificanPorGrupo > datos.jugadoresPorGrupo - 1) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['clasificanPorGrupo'],
+        message: `Con grupos de ${datos.jugadoresPorGrupo} pasan hasta ${datos.jugadoresPorGrupo - 1}`,
+      });
+    }
+
+    const lugares = datos.cantidadGrupos * datos.jugadoresPorGrupo;
     datos.categorias.forEach((c, i) => {
       if (c.cupo > lugares) {
         ctx.addIssue({
           code: 'custom',
           path: ['categorias', i, 'cupo'],
-          message: `Con ${datos.cantidadGrupos} grupos de ${JUGADORES_POR_GRUPO} entran hasta ${lugares}`,
+          message: `Con ${datos.cantidadGrupos} grupos de ${datos.jugadoresPorGrupo} entran hasta ${lugares}`,
         });
       }
     });
@@ -128,7 +140,7 @@ export type DatosConvocatoria = z.output<typeof convocatoriaSchema>;
 // el nombre y las categorías los elige la organización.
 export function convocatoriaInicial(categorias: string[]): DatosConvocatoria {
   const datos = convocatoriaSchema.parse({ nombre: 'provisorio', categorias: [{ categoria: 'x', cupo: 2 }] });
-  const cupo = datos.cantidadGrupos * JUGADORES_POR_GRUPO;
+  const cupo = datos.cantidadGrupos * datos.jugadoresPorGrupo;
   return { ...datos, nombre: '', categorias: categorias.map((categoria) => ({ categoria, cupo })) };
 }
 

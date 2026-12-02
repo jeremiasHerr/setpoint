@@ -1,4 +1,8 @@
-import { JUGADORES_POR_GRUPO, type DatosConvocatoria } from './schemas/torneo';
+import {
+  JUGADORES_POR_GRUPO_MAXIMO,
+  JUGADORES_POR_GRUPO_MINIMO,
+  type DatosConvocatoria,
+} from './schemas/torneo';
 
 // Traduce el formato de una convocatoria a lo que el organizador puede evaluar sin hacer
 // cuentas: cuántos partidos se juegan y cuándo termina (ver pantallas/organizador/nuevo-torneo).
@@ -6,6 +10,7 @@ import { JUGADORES_POR_GRUPO, type DatosConvocatoria } from './schemas/torneo';
 export type DatosFormato = Pick<
   DatosConvocatoria,
   | 'cantidadGrupos'
+  | 'jugadoresPorGrupo'
   | 'clasificanPorGrupo'
   | 'tieneComplementaria'
   | 'completarCampeonato'
@@ -36,8 +41,8 @@ export type Formato = {
   fechaFin: string | null;
 };
 
-// Todos contra todos en un grupo de 4: 4 × 3 / 2.
-const PARTIDOS_POR_GRUPO = (JUGADORES_POR_GRUPO * (JUGADORES_POR_GRUPO - 1)) / 2;
+// Todos contra todos en un grupo de n: n × (n − 1) / 2.
+const partidosPorGrupo = (jugadoresPorGrupo: number) => (jugadoresPorGrupo * (jugadoresPorGrupo - 1)) / 2;
 
 // Desde la final hacia atrás. Con 32 grupos de 3 clasificados entran 96: 7 rondas.
 const NOMBRES_RONDA = ['final', 'semis', 'cuartos', 'octavos', 'dieciseisavos', '32avos', '64avos'];
@@ -53,6 +58,13 @@ function sumarDias(dia: string, dias: number) {
   return fecha.toISOString().slice(0, 10);
 }
 
+// El tamaño de zona de un torneo armado afuera (la importación): el de la zona más grande, que es
+// la que se llenó; las más chicas no completaron el cupo. Dentro de lo que el formato admite (decisión 180).
+export function jugadoresPorGrupoDeLasZonas(tamanos: number[]) {
+  const mayor = Math.max(JUGADORES_POR_GRUPO_MINIMO, ...tamanos);
+  return Math.min(mayor, JUGADORES_POR_GRUPO_MAXIMO);
+}
+
 // Cuántos del puesto siguiente a los clasificados entran al Campeonato para completar la
 // potencia de 2 (decisión 164): los que faltan, o todos los disponibles si no alcanzan; los
 // lugares que siguen vacíos son byes. 0 si ya es potencia de 2.
@@ -62,11 +74,15 @@ export function entranPorElPuestoSiguiente(clasificados: number, disponibles: nu
   return Math.min(lugares - clasificados, disponibles);
 }
 
-// El interruptor tiene sentido cuando los clasificados de zonas de 4 no llenan el cuadro y
+// El interruptor tiene sentido cuando los clasificados de zonas completas no llenan el cuadro y
 // queda un puesto siguiente del que completarlo.
-export function hacenFaltaMejoresDelPuestoSiguiente(cantidadGrupos: number, clasificanPorGrupo: number) {
+export function hacenFaltaMejoresDelPuestoSiguiente(
+  cantidadGrupos: number,
+  clasificanPorGrupo: number,
+  jugadoresPorGrupo: number,
+) {
   return (
-    clasificanPorGrupo < JUGADORES_POR_GRUPO &&
+    clasificanPorGrupo < jugadoresPorGrupo &&
     entranPorElPuestoSiguiente(cantidadGrupos * clasificanPorGrupo, cantidadGrupos) > 0
   );
 }
@@ -89,6 +105,8 @@ const PUESTOS_SIGUIENTES = [
   { plural: 'segundos', singular: 'segundo' },
   { plural: 'terceros', singular: 'tercero' },
   { plural: 'cuartos', singular: 'cuarto' },
+  { plural: 'quintos', singular: 'quinto' },
+  { plural: 'sextos', singular: 'sexto' },
 ];
 export const puestoSiguiente = (clasificanPorGrupo: number) => PUESTOS_SIGUIENTES[clasificanPorGrupo - 1] ?? PUESTOS_SIGUIENTES[1];
 
@@ -97,10 +115,10 @@ export function calcularFormato(datos: DatosFormato): Formato {
   const completan = datos.completarCampeonato ? entranPorElPuestoSiguiente(clasificados, datos.cantidadGrupos) : 0;
   const jugadoresCampeonato = clasificados + completan;
   const jugadoresComplementaria = datos.tieneComplementaria
-    ? datos.cantidadGrupos * (JUGADORES_POR_GRUPO - datos.clasificanPorGrupo) - completan
+    ? datos.cantidadGrupos * (datos.jugadoresPorGrupo - datos.clasificanPorGrupo) - completan
     : 0;
 
-  const partidosZona = datos.cantidadGrupos * PARTIDOS_POR_GRUPO;
+  const partidosZona = datos.cantidadGrupos * partidosPorGrupo(datos.jugadoresPorGrupo);
   const partidosCampeonato = partidosDeCuadro(jugadoresCampeonato);
   const partidosComplementaria = partidosDeCuadro(jugadoresComplementaria);
 
@@ -122,7 +140,7 @@ export function calcularFormato(datos: DatosFormato): Formato {
     return instancia;
   });
 
-  // Cada jugador juega sus 3 de zona, y uno más si después entra a un cuadro donde haya rival.
+  // Cada jugador juega sus partidos de zona, y uno más si después entra a un cuadro donde haya rival.
   const todosJueganCuadro = jugadoresCampeonato >= 2 && jugadoresComplementaria >= 2;
 
   return {
@@ -134,7 +152,7 @@ export function calcularFormato(datos: DatosFormato): Formato {
     partidosTotal: partidosZona + partidosCampeonato + partidosComplementaria,
     rondas,
     duracionDias: datos.plazoGruposDias + rondas * datos.plazoPorRondaDias,
-    minimoPartidosPorJugador: JUGADORES_POR_GRUPO - 1 + (todosJueganCuadro ? 1 : 0),
+    minimoPartidosPorJugador: datos.jugadoresPorGrupo - 1 + (todosJueganCuadro ? 1 : 0),
     cronograma,
     fechaFin: cronograma.at(-1)?.hasta ?? null,
   };

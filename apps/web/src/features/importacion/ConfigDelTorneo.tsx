@@ -1,6 +1,6 @@
 import {
   entranAlCampeonatoPorElPuestoSiguiente,
-  JUGADORES_POR_GRUPO,
+  jugadoresPorGrupoDeLasZonas,
   puestoSiguiente,
   type Formato,
   type TorneoDetectado,
@@ -72,6 +72,8 @@ export function ConfigDelTorneo({ torneo, eleccion, nombreConsuelo, circuito, fo
   const existente = torneoQueYaExiste(torneo, eleccion);
   const puedeCrearse = sePuedeCrearTorneo(torneo, eleccion);
   const tamanos = torneo.zonas.map((z) => z.jugadores.length);
+  // Los que clasifican dejan al menos a uno en la zona, y la planilla importada admite hasta 3 (la API lo valida).
+  const maximoClasificados = Math.min(3, jugadoresPorGrupoDeLasZonas(tamanos) - 1);
   const entran = entranAlCampeonatoPorElPuestoSiguiente(tamanos, eleccion.clasificanPorGrupo, true);
   const { plural: puesto } = puestoSiguiente(eleccion.clasificanPorGrupo);
   const paraJugar = partidosParaJugar(torneo);
@@ -157,7 +159,7 @@ export function ConfigDelTorneo({ torneo, eleccion, nombreConsuelo, circuito, fo
               inputMode="numeric"
               sufijo="por zona"
               value={eleccion.clasificanPorGrupo || ''}
-              onChange={(e) => alCambiar({ clasificanPorGrupo: aEntero(e.target.value, JUGADORES_POR_GRUPO - 1) })}
+              onChange={(e) => alCambiar({ clasificanPorGrupo: aEntero(e.target.value, maximoClasificados) })}
               ayuda={`Cuántos de cada zona pasan a Campeonato, desde arriba de la tabla. Los demás siguen en ${nombreConsuelo}.`}
             />
             <Campo

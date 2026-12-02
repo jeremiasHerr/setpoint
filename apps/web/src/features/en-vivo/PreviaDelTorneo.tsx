@@ -47,6 +47,7 @@ function Previa({ torneo, slug }: { torneo: TorneoPublico; slug: string }) {
   const lista = listaConLugarLleno(torneo);
   const cuentas = calcularFormato({
     cantidadGrupos: torneo.cantidadGrupos,
+    jugadoresPorGrupo: torneo.jugadoresPorGrupo,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneComplementaria: torneo.tieneCuadroConsuelo,
     completarCampeonato: torneo.completarCampeonato,

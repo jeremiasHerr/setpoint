@@ -1,5 +1,6 @@
 import {
   calcularFormato,
+  jugadoresPorGrupoDeLasZonas,
   edicionDelTorneo,
   type ConfigDeTorneos,
   type DecisionImportacion,
@@ -174,6 +175,7 @@ export const inicioDeLasZonas = (e: Pick<EleccionDeTorneo, 'zonasHasta' | 'plazo
 export const formatoDelTorneo = (t: TorneoDetectado, e: EleccionDeTorneo) =>
   calcularFormato({
     cantidadGrupos: t.zonas.length,
+    jugadoresPorGrupo: jugadoresPorGrupoDeLasZonas(t.zonas.map((z) => z.jugadores.length)),
     clasificanPorGrupo: e.clasificanPorGrupo,
     tieneComplementaria: e.tieneComplementaria,
     completarCampeonato: e.completarCampeonato,
