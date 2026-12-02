@@ -55,6 +55,7 @@ export function aTorneoPublico(torneo: TorneoConConvocatoria): TorneoPublico {
     cierreInscripcion: torneo.cierreInscripcion?.toISOString().slice(0, 10) ?? null,
     fechaInicio: torneo.fechaInicio?.toISOString().slice(0, 10) ?? null,
     cantidadGrupos: torneo.cantidadGrupos,
+    jugadoresPorGrupo: torneo.jugadoresPorGrupo,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneCuadroConsuelo: torneo.tieneComplementaria,
     completarCampeonato: torneo.completarCampeonato,

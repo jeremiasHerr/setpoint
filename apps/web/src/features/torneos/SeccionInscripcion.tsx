@@ -1,4 +1,4 @@
-import { JUGADORES_POR_GRUPO, type DatosConvocatoria } from '@setpoint/shared';
+import { type DatosConvocatoria } from '@setpoint/shared';
 import { Link } from 'react-router-dom';
 import { Campo } from '../../components/Campo';
 import { Chip } from '../../components/Chip';
@@ -25,6 +25,7 @@ type Inscripcion = Pick<
 
 type Props = Inscripcion & {
   cantidadGrupos: number;
+  jugadoresPorGrupo: number;
   padronVacio: boolean;
   errores: ErroresConvocatoria;
   alCambiar: <K extends keyof Inscripcion>(campo: K, valor: DatosConvocatoria[K]) => void;
@@ -38,6 +39,7 @@ export function SeccionInscripcion({
   tieneListaEspera,
   horasReservaListaEspera,
   cantidadGrupos,
+  jugadoresPorGrupo,
   padronVacio,
   errores,
   alCambiar,
@@ -81,12 +83,12 @@ export function SeccionInscripcion({
                 rotulo={categorias.length === 1 ? 'Cupo' : `Cupo de ${categoria}`}
                 numerico
                 inputMode="numeric"
-                sufijo={`${cantidadGrupos} × ${JUGADORES_POR_GRUPO}`}
+                sufijo={`${cantidadGrupos} × ${jugadoresPorGrupo}`}
                 value={cupo || ''}
                 onChange={(e) => cambiarCupo(i, aEntero(e.target.value, MAXIMO_CUPO))}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? `${id}-error` : undefined}
-                ayuda={`Cuántos se pueden inscribir. Por defecto, los que entran en las zonas: ${cantidadGrupos} de ${JUGADORES_POR_GRUPO}. Con el cupo lleno, quien llega después va a la lista de espera, si está prendida.`}
+                ayuda={`Cuántos se pueden inscribir. Por defecto, los que entran en las zonas: ${cantidadGrupos} de ${jugadoresPorGrupo}. Con el cupo lleno, quien llega después va a la lista de espera, si está prendida.`}
               />
               <MensajeError id={`${id}-error`}>{error}</MensajeError>
             </div>

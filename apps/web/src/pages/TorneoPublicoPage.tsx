@@ -67,6 +67,7 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
   // Las mismas cuentas que ve la organización en Nuevo torneo: zonas, cuadros, rondas y fechas.
   const cuentas = calcularFormato({
     cantidadGrupos: torneo.cantidadGrupos,
+    jugadoresPorGrupo: torneo.jugadoresPorGrupo,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneComplementaria: torneo.tieneCuadroConsuelo,
     completarCampeonato: torneo.completarCampeonato,

@@ -3,6 +3,7 @@ import { calcularFormato, entranPorElPuestoSiguiente, hacenFaltaMejoresDelPuesto
 
 const polenta: DatosFormato = {
   cantidadGrupos: 8,
+  jugadoresPorGrupo: 4,
   clasificanPorGrupo: 2,
   tieneComplementaria: true,
   completarCampeonato: false,
@@ -96,6 +97,39 @@ describe('calcularFormato', () => {
   });
 });
 
+describe('zonas de otro tamaño (decisión 180)', () => {
+  it('con zonas de 3, 3 partidos por zona y un solo clasificado por zona al consuelo', () => {
+    expect(calcularFormato({ ...polenta, jugadoresPorGrupo: 3 })).toMatchObject({
+      partidosZona: 8 * 3,
+      jugadoresCampeonato: 16,
+      jugadoresComplementaria: 8,
+      partidosCampeonato: 15,
+      partidosComplementaria: 7,
+      partidosTotal: 24 + 15 + 7,
+      minimoPartidosPorJugador: 3,
+    });
+  });
+
+  it('con zonas de 5, 10 partidos por zona y 3 de cada una al consuelo', () => {
+    expect(calcularFormato({ ...polenta, jugadoresPorGrupo: 5 })).toMatchObject({
+      partidosZona: 8 * 10,
+      jugadoresCampeonato: 16,
+      jugadoresComplementaria: 24,
+      partidosCampeonato: 15,
+      partidosComplementaria: 23,
+      partidosTotal: 80 + 15 + 23,
+      minimoPartidosPorJugador: 5,
+    });
+  });
+
+  it('con zonas de 5 y 7 zonas, completar el Campeonato manda al consuelo a los que no entran', () => {
+    expect(calcularFormato({ ...polenta, jugadoresPorGrupo: 5, cantidadGrupos: 7, completarCampeonato: true })).toMatchObject({
+      jugadoresCampeonato: 16,
+      jugadoresComplementaria: 7 * 3 - 2,
+    });
+  });
+});
+
 describe('completarCampeonato', () => {
   const siete = { ...polenta, cantidadGrupos: 7 };
 
@@ -143,7 +177,10 @@ describe('completarCampeonato', () => {
     expect(entranPorElPuestoSiguiente(16, 8)).toBe(0);
     expect(entranPorElPuestoSiguiente(10, 5)).toBe(5);
     expect(entranPorElPuestoSiguiente(1, 1)).toBe(0);
-    expect(hacenFaltaMejoresDelPuestoSiguiente(7, 2)).toBe(true);
-    expect(hacenFaltaMejoresDelPuestoSiguiente(8, 2)).toBe(false);
+    expect(hacenFaltaMejoresDelPuestoSiguiente(7, 2, 4)).toBe(true);
+    expect(hacenFaltaMejoresDelPuestoSiguiente(8, 2, 4)).toBe(false);
+    // Con zonas de 3, pasar los 3 no deja a nadie en la zona: no hay puesto siguiente.
+    expect(hacenFaltaMejoresDelPuestoSiguiente(7, 3, 3)).toBe(false);
+    expect(hacenFaltaMejoresDelPuestoSiguiente(7, 4, 5)).toBe(true);
   });
 });

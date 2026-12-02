@@ -265,6 +265,7 @@ async function guardarBorrador(torneo: TorneoConInscriptos, zonas: Zona[], datos
 function finDeGrupos(torneo: TorneoConInscriptos) {
   const { cronograma } = calcularFormato({
     cantidadGrupos: torneo.cantidadGrupos,
+    jugadoresPorGrupo: torneo.jugadoresPorGrupo,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneComplementaria: torneo.tieneComplementaria,
     completarCampeonato: torneo.completarCampeonato,

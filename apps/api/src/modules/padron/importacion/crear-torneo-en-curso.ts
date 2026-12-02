@@ -3,7 +3,7 @@
 // resultados que trae la planilla. Desde ahí sigue el flujo normal: tablero, cierre de zonas y cuadros.
 // Si algo falla, falla la transacción entera: no queda nada del lote.
 import { EstadoTorneo, ModoSorteo, type Prisma } from '@prisma/client';
-import { convocatoriaSchema, type ConfigDelTorneo } from '@setpoint/shared';
+import { convocatoriaSchema, jugadoresPorGrupoDeLasZonas, type ConfigDelTorneo } from '@setpoint/shared';
 import { hoy } from '../../../lib/fechas';
 import { DEL_PADRON_ACTIVOS } from '../../../lib/padron';
 import { ErrorHttp } from '../../../middleware/errores';
@@ -155,6 +155,8 @@ export async function crearTorneoEnCurso(
     etapa: organizacion.usaRanking ? nombreDeEtapa : null,
     categorias: [{ categoria: categoria.nombre, cupo: Math.max(todos.length, 2) }],
     cantidadGrupos: torneo.zonas.length,
+    // El de la zona más grande de la planilla: las más chicas son zonas que no se llenaron (decisión 180).
+    jugadoresPorGrupo: jugadoresPorGrupoDeLasZonas(torneo.zonas.map((z) => z.jugadores.length)),
     clasificanPorGrupo: valores.clasificanPorGrupo,
     tieneComplementaria: valores.tieneComplementaria,
     completarCampeonato: valores.completarCampeonato,

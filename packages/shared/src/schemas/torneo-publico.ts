@@ -25,6 +25,8 @@ export type TorneoPublico = {
   cierreInscripcion: string | null;
   fechaInicio: string | null;
   cantidadGrupos: number;
+  // Cuántos juegan en cada zona (decisión 180).
+  jugadoresPorGrupo: number;
   clasificanPorGrupo: number;
   tieneCuadroConsuelo: boolean;
   // Los mejores del puesto siguiente completan el Campeonato (decisión 164).

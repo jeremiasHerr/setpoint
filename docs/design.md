@@ -528,5 +528,5 @@ La app tiene su copia de los tokens en `apps/mobile/src/lib/tokens.ts`, con los 
 
 ## 13. Decisiones de diseño abiertas
 
-- La matriz de zona está pensada para grupos de 4. Un circuito que arme zonas de 5 o 6 necesita otro tratamiento de esa tabla.
+- La matriz de zona está pensada para grupos de 4. Desde la [decisión 180](decisiones/180-jugadores-por-grupo-del-torneo.md) el torneo admite zonas de 3 a 6, y las de 5 o 6 necesitan otro tratamiento de esa tabla.
 - Falta la versión móvil del tablero del organizador. Hoy es solo escritorio, que es lo que el reparto web/móvil define, pero conviene revisarlo con el organizador real.

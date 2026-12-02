@@ -49,8 +49,9 @@ export function siembraGuardada(inscriptos: { jugadorId: number; posicionSiembra
   return completa ? ordenados.map((i) => i.jugadorId) : null;
 }
 
-// Las zonas son de 4 y, si no se llenó el cupo, de 3. Con menos, la zona no alcanza para
-// definir quién clasifica (decisión 015).
+// Las zonas son del tamaño del formato y, si no se llenó el cupo, algunas de uno menos. Con
+// menos de 3, la zona no alcanza para definir quién clasifica (decisión 015). Con zonas de 3,
+// el cupo tiene que llenarse: no hay de dónde sacar uno menos (decisión 180).
 export const MINIMO_POR_ZONA = 3;
 
 export function alcanzanParaLasZonas(inscriptos: number, cantidadGrupos: number) {

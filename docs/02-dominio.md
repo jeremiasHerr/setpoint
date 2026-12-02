@@ -80,7 +80,7 @@ Nadie queda afuera. El reglamento garantiza un mínimo de 4 partidos por jugador
 
 **Si los clasificados no llenan el cuadro.** Con 7 zonas y 2 clasificados por zona, el Campeonato tiene 14 y el cuadro de 16 se completaría con byes (§3.2). POLENTA, en su planilla de Verano 2026, lo completa con los 2 mejores terceros y manda al consuelo a los otros 12.
 
-**En la plataforma:** el tamaño de los grupos, los clasificados al cuadro principal y si hay cuadro consuelo son parámetros del torneo. También lo es si el Campeonato se completa con los mejores del puesto siguiente (§3.2). El cuadro consuelo es opcional y su nombre es configurable: por defecto "cuadro consuelo"; POLENTA lo llama "Complementaria" ([07](07-configurabilidad.md) §2.1).
+**En la plataforma:** la cantidad de grupos, los jugadores por grupo (de 3 a 6, con 4 por defecto: [decisión 180](decisiones/180-jugadores-por-grupo-del-torneo.md)), los clasificados al cuadro principal y si hay cuadro consuelo son parámetros del torneo. También lo es si el Campeonato se completa con los mejores del puesto siguiente (§3.2). El cuadro consuelo es opcional y su nombre es configurable: por defecto "cuadro consuelo"; POLENTA lo llama "Complementaria" ([07](07-configurabilidad.md) §2.1).
 
 ### 3.2 Cuadros eliminatorios
 

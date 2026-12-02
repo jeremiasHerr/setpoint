@@ -83,6 +83,7 @@ function aConvocatoria(torneos: TorneoConRelaciones[]): Convocatoria {
     fechaInicio: aDia(t.fechaInicio),
 
     cantidadGrupos: t.cantidadGrupos,
+    jugadoresPorGrupo: t.jugadoresPorGrupo,
     clasificanPorGrupo: t.clasificanPorGrupo,
     tieneComplementaria: t.tieneComplementaria,
     completarCampeonato: t.completarCampeonato,
@@ -185,6 +186,7 @@ function columnasCompartidas(datos: DatosConvocatoria, etapaId: number | null, c
     fechaInicio: aFecha(datos.fechaInicio),
 
     cantidadGrupos: datos.cantidadGrupos,
+    jugadoresPorGrupo: datos.jugadoresPorGrupo,
     clasificanPorGrupo: datos.clasificanPorGrupo,
     tieneComplementaria: datos.tieneComplementaria,
     completarCampeonato: datos.completarCampeonato,

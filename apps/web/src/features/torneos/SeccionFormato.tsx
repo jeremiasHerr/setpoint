@@ -2,7 +2,8 @@ import { useState } from 'react';
 import {
   entranPorElPuestoSiguiente,
   hacenFaltaMejoresDelPuestoSiguiente,
-  JUGADORES_POR_GRUPO,
+  JUGADORES_POR_GRUPO_MAXIMO,
+  JUGADORES_POR_GRUPO_MINIMO,
   puestoSiguiente,
 } from '@setpoint/shared';
 import { Campo } from '../../components/Campo';
@@ -16,10 +17,12 @@ import type { ErroresConvocatoria } from './useConvocatoria';
 
 // Los mismos topes que convocatoriaSchema.
 const MAXIMO_GRUPOS = 32;
-const MAXIMO_CLASIFICADOS = JUGADORES_POR_GRUPO - 1;
+// Lo mismo que MINIMO_POR_ZONA de la API: con menos de 3 por zona no se sortea (decisión 015).
+const MINIMO_POR_ZONA = 3;
 
 type Props = {
   cantidadGrupos: number;
+  jugadoresPorGrupo: number;
   clasificanPorGrupo: number;
   tieneComplementaria: boolean;
   completarCampeonato: boolean;
@@ -27,6 +30,7 @@ type Props = {
   nombreConsuelo: string;
   errores: ErroresConvocatoria;
   alCambiarGrupos: (cantidadGrupos: number) => void;
+  alCambiarJugadoresPorGrupo: (jugadoresPorGrupo: number) => void;
   alCambiarClasificados: (clasificanPorGrupo: number) => void;
   alCambiarComplementaria: (tieneComplementaria: boolean) => void;
   alCambiarCompletar: (completarCampeonato: boolean) => void;
@@ -34,19 +38,23 @@ type Props = {
 
 export function SeccionFormato({
   cantidadGrupos,
+  jugadoresPorGrupo,
   clasificanPorGrupo,
   tieneComplementaria,
   completarCampeonato,
   nombreConsuelo,
   errores,
   alCambiarGrupos,
+  alCambiarJugadoresPorGrupo,
   alCambiarClasificados,
   alCambiarComplementaria,
   alCambiarCompletar,
 }: Props) {
   const [conAyuda, setConAyuda] = useState(false);
   // Solo se ofrece cuando los clasificados no llenan el cuadro y hay un puesto siguiente (decisión 164).
-  const hayQueCompletar = hacenFaltaMejoresDelPuestoSiguiente(cantidadGrupos, clasificanPorGrupo);
+  const hayQueCompletar = hacenFaltaMejoresDelPuestoSiguiente(cantidadGrupos, clasificanPorGrupo, jugadoresPorGrupo);
+  // Quien clasifica tiene que dejar al menos a uno en la zona: el tope baja con el tamaño.
+  const maximoClasificados = Math.max(1, jugadoresPorGrupo - 1);
   const { plural: puesto, singular: puestoEnSingular } = puestoSiguiente(clasificanPorGrupo);
   const clasificados = cantidadGrupos * clasificanPorGrupo;
   const entran = entranPorElPuestoSiguiente(clasificados, cantidadGrupos);
@@ -72,17 +80,24 @@ export function SeccionFormato({
             onChange={(e) => alCambiarGrupos(aEntero(e.target.value, MAXIMO_GRUPOS))}
             aria-invalid={errores.cantidadGrupos ? true : undefined}
             aria-describedby={errores.cantidadGrupos ? 'torneo-grupos-error' : undefined}
-            ayuda={`Cuántas zonas se arman. En cada una juegan ${JUGADORES_POR_GRUPO}, todos contra todos, y de ahí salen los que pasan a los cuadros.`}
+            ayuda={`Cuántas zonas se arman. En cada una juegan ${jugadoresPorGrupo}, todos contra todos, y de ahí salen los que pasan a los cuadros.`}
           />
           <MensajeError id="torneo-grupos-error">{errores.cantidadGrupos}</MensajeError>
         </div>
-        {/* Fijo: los grupos son siempre de 4, todos contra todos (02-dominio §3.1). */}
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold text-pizarra-500">Jugadores por grupo</span>
-          <div className="flex h-12 items-center justify-between gap-2.5 rounded-control border border-linea bg-niebla px-3.5">
-            <Numero className="text-[15px]">{JUGADORES_POR_GRUPO}</Numero>
-            <span className="text-[13px] text-pizarra-500">todos contra todos</span>
-          </div>
+          <Campo
+            id="torneo-jugadores-por-grupo"
+            rotulo="Jugadores por grupo"
+            numerico
+            inputMode="numeric"
+            sufijo="todos contra todos"
+            value={jugadoresPorGrupo || ''}
+            onChange={(e) => alCambiarJugadoresPorGrupo(aEntero(e.target.value, JUGADORES_POR_GRUPO_MAXIMO))}
+            aria-invalid={errores.jugadoresPorGrupo ? true : undefined}
+            aria-describedby={errores.jugadoresPorGrupo ? 'torneo-jugadores-por-grupo-error' : undefined}
+            ayuda={`Cuántos juegan en cada zona, de ${JUGADORES_POR_GRUPO_MINIMO} a ${JUGADORES_POR_GRUPO_MAXIMO}. Con más, cada uno juega más partidos de zona y el cupo máximo crece.`}
+          />
+          <MensajeError id="torneo-jugadores-por-grupo-error">{errores.jugadoresPorGrupo}</MensajeError>
         </div>
         <div className="flex flex-col gap-2">
           <Campo
@@ -92,7 +107,7 @@ export function SeccionFormato({
             inputMode="numeric"
             sufijo="por zona"
             value={clasificanPorGrupo || ''}
-            onChange={(e) => alCambiarClasificados(aEntero(e.target.value, MAXIMO_CLASIFICADOS))}
+            onChange={(e) => alCambiarClasificados(aEntero(e.target.value, maximoClasificados))}
             aria-invalid={errores.clasificanPorGrupo ? true : undefined}
             aria-describedby={errores.clasificanPorGrupo ? 'torneo-clasificados-error' : undefined}
             ayuda={
@@ -107,9 +122,18 @@ export function SeccionFormato({
 
       {/* Ayuda en contexto (decisión 134): lo que después frena el cierre, dicho donde se elige. */}
       <p className="text-[13px] text-pizarra-500">
-        Si no se llena el cupo, algunas zonas quedan de <Numero>3</Numero>. Para sortear, cada zona necesita al menos{' '}
-        <Numero>3</Numero> inscriptos pagos: con <Numero>{cantidadGrupos || 0}</Numero>{' '}
-        {cantidadGrupos === 1 ? 'zona' : 'zonas'}, hacen falta <Numero>{(cantidadGrupos || 0) * 3}</Numero>.
+        {jugadoresPorGrupo > MINIMO_POR_ZONA ? (
+          <>
+            Si no se llena el cupo, algunas zonas quedan de menos, hasta de <Numero>{MINIMO_POR_ZONA}</Numero>.{' '}
+          </>
+        ) : (
+          <>
+            Con zonas de <Numero>{MINIMO_POR_ZONA}</Numero> el cupo tiene que llenarse: no se sortea con menos.{' '}
+          </>
+        )}
+        Para sortear, cada zona necesita al menos <Numero>{MINIMO_POR_ZONA}</Numero> inscriptos pagos: con{' '}
+        <Numero>{cantidadGrupos || 0}</Numero> {cantidadGrupos === 1 ? 'zona' : 'zonas'}, hacen falta{' '}
+        <Numero>{(cantidadGrupos || 0) * MINIMO_POR_ZONA}</Numero>.
       </p>
 
       {hayQueCompletar && (

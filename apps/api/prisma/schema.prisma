@@ -545,6 +545,8 @@ model Torneo {
 
   // --- formato ---
   cantidadGrupos      Int              @default(8)
+  // Cuántos juegan en cada zona, de 3 a 6 (decisión 180).
+  jugadoresPorGrupo   Int              @default(4)
   clasificanPorGrupo  Int              @default(2)
   tieneComplementaria Boolean          @default(true)
   // Completa el Campeonato hasta la potencia de 2 con los mejores del puesto siguiente (decisión 164).
