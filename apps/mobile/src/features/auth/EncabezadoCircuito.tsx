@@ -14,7 +14,7 @@ export function EncabezadoCircuito() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${nombre}. Cambiar de circuito o cerrar sesión`}
+      accessibilityLabel={`${nombre}. Cambiar de circuito`}
       // El encabezado mide 26: el área de toque llega a 56.
       hitSlop={15}
       onPress={() => router.push('/circuitos')}

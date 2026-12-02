@@ -16,7 +16,8 @@ async function telefonoDelJugador(jugadorId: number, usuarioId: number): Promise
     prisma.jugador.findUniqueOrThrow({ where: { id: jugadorId }, select: { telefono: true } }),
     prisma.usuario.findUniqueOrThrow({ where: { id: usuarioId }, select: { muestraTelefonoARivales: true } }),
   ]);
-  return { cargado: Boolean(jugador.telefono?.trim()), mostrar: usuario.muestraTelefonoARivales };
+  const numero = jugador.telefono?.trim() || null;
+  return { cargado: numero !== null, numero, mostrar: usuario.muestraTelefonoARivales };
 }
 
 // Guarda si sus rivales ven su teléfono. Es de la cuenta: vale en todos sus circuitos.

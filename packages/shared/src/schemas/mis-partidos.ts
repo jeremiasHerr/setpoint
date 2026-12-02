@@ -69,7 +69,8 @@ export type MisPartidos = {
 
 // Su teléfono frente a sus rivales (decisión 128). cargado: si la organización tiene su teléfono en
 // el padrón; mostrar: lo que eligió, o null si todavía no vio el aviso.
-export type MiTelefono = { cargado: boolean; mostrar: boolean | null };
+// numero: el de su perfil en este circuito, para mostrárselo en el menú de la cuenta (decisión 184).
+export type MiTelefono = { cargado: boolean; numero: string | null; mostrar: boolean | null };
 
 // partidos null: el jugador no está en ningún torneo en juego.
 export type RespuestaMisPartidos = { partidos: MisPartidos | null; miTelefono: MiTelefono };
