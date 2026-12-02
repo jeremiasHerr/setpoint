@@ -1,5 +1,5 @@
 // Dibujos de las dos planillas que acepta la importación, para que la organización reconozca la
-// suya a la vista (decisión 182). Son fijos: no leen nada y no se parecen exactamente a ninguna.
+// suya a la vista (decisión 185). Son fijos: no leen nada y no se parecen exactamente a ninguna.
 // Los colores salen de los tokens, con clases de SVG.
 
 const NOMBRES_RANKING = [40, 32, 46, 28, 38, 34];
