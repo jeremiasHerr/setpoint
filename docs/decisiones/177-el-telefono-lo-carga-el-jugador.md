@@ -1,6 +1,6 @@
 # 177 — El jugador carga su teléfono desde la app, y vale el suyo
 
-**Estado:** aceptada — 1 de diciembre de 2026
+**Estado:** aceptada — 1 de diciembre de 2026. Reemplazada en parte por la [184](184-menu-de-la-cuenta-en-la-app.md): con circuito, el jugador también cambia su teléfono desde la app.
 
 ## Contexto
 

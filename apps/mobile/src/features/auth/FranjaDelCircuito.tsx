@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBarraDelSistemaClara } from '../../lib/barraDelSistema';
 import { colores, medidas } from '../../lib/tokens';
+import { BotonDeLaCuenta } from '../cuenta/MenuDeLaCuenta';
 import { EncabezadoCircuito } from './EncabezadoCircuito';
 
 type Props = {
@@ -23,7 +24,8 @@ export function FranjaDelCircuito({ derecha, children }: Props) {
     <View style={[estilos.franja, { paddingTop: top + 14 }]}>
       <View style={estilos.fila}>
         <EncabezadoCircuito />
-        {derecha}
+        {/* Sin otra cosa a la derecha, el círculo de las iniciales con el menú de la cuenta (decisión 184). */}
+        {derecha ?? <BotonDeLaCuenta />}
       </View>
       {children}
     </View>
