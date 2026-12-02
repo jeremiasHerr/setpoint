@@ -1,4 +1,4 @@
-import type { DatosCrearJugador, DatosEditarJugador, JugadorPadron, VisitaPadron } from '@setpoint/shared';
+import type { DatosCrearJugador, DatosEditarJugador, DatosUnirJugadores, JugadorPadron, SimulacionUnion, VisitaPadron } from '@setpoint/shared';
 import { pedir } from '../../lib/api';
 
 export function listarPadron(slug: string) {
@@ -24,6 +24,16 @@ export function generarLink(slug: string, id: number) {
 // Vuelve a mandar el mail con sus torneos al email que ya tiene (decisión 174).
 export function reenviarInvitacion(slug: string, id: number) {
   return pedir<JugadorPadron>('POST', `/api/organizaciones/${slug}/jugadores/${id}/invitacion`);
+}
+
+// Qué pasaría al unir al repetido con este jugador, sin escribir nada (decisión 187).
+export function simularUnion(slug: string, id: number, otroId: number) {
+  return pedir<SimulacionUnion>('GET', `/api/organizaciones/${slug}/jugadores/${id}/unir/${otroId}`);
+}
+
+// Pasa al jugador lo del repetido y lo borra (decisión 187).
+export function unirJugadores(slug: string, id: number, datos: DatosUnirJugadores) {
+  return pedir<JugadorPadron>('POST', `/api/organizaciones/${slug}/jugadores/${id}/unir`, datos);
 }
 
 // Guarda que se abrió el padrón y devuelve la visita anterior (decisión 083).

@@ -8,12 +8,13 @@ type Props = {
   slug: string;
   organizacion: string;
   alEditar: () => void;
+  alUnir: () => void;
 };
 
-// El menú de cada fila del padrón: el link personal (decisión 050) y editar. Un borde de 1 px, sin
+// El menú de cada fila del padrón: el link personal (decisión 050), editar y unir con un repetido (decisión 187). Un borde de 1 px, sin
 // sombra (design.md §2). El link se crea la primera vez que se abre el menú, así el mensaje que se
 // ve es el que sale.
-export function MenuJugador({ jugador, slug, organizacion, alEditar }: Props) {
+export function MenuJugador({ jugador, slug, organizacion, alEditar, alUnir }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const generar = useGenerarLink(slug);
@@ -135,6 +136,17 @@ export function MenuJugador({ jugador, slug, organizacion, alEditar }: Props) {
             className={`px-3.5 py-[11px] text-left text-sm font-medium hover:bg-niebla ${conLink ? 'border-t border-linea-suave' : ''}`}
           >
             Editar jugador
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAbierto(false);
+              alUnir();
+            }}
+            className="flex flex-col gap-[3px] border-t border-linea-suave px-3.5 py-[11px] text-left hover:bg-niebla"
+          >
+            <span className="text-sm font-medium">Unir con otro jugador</span>
+            <span className="text-xs text-pizarra-500">Para un repetido: sus partidos y puntos pasan acá</span>
           </button>
           {aviso && (
             <p role="status" className="border-t border-linea-suave px-3.5 py-[11px] text-[13px] text-pizarra-500">

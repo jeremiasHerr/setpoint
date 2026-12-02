@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { crearJugadorSchema, editarJugadorSchema } from '@setpoint/shared';
+import { crearJugadorSchema, editarJugadorSchema, unirJugadoresSchema } from '@setpoint/shared';
 import { autenticar } from '../../middleware/autenticar';
 import { validar } from '../../middleware/validar';
-import { crearJugador, desvincularCuenta, editarJugador, generarLink, listarPadron, reenviarInvitacion, registrarVisita } from './jugadores.service';
+import { crearJugador, desvincularCuenta, editarJugador, generarLink, listarPadron, reenviarInvitacion, registrarVisita, simularUnion, unirJugadores } from './jugadores.service';
 
 // Se monta en /api/organizaciones/:slug/jugadores: mergeParams trae el slug del padre.
 export const jugadoresRouter = Router({ mergeParams: true });
@@ -46,4 +46,16 @@ jugadoresRouter.post('/:id/link', async (req, res) => {
 jugadoresRouter.post('/:id/invitacion', async (req, res) => {
   const { slug, id } = req.params as { slug: string; id: string };
   res.json(await reenviarInvitacion(slug, res.locals.usuarioId, Number(id)));
+});
+
+// Qué pasaría al unir a un repetido con este jugador, sin escribir nada (decisión 187).
+jugadoresRouter.get('/:id/unir/:otroId', async (req, res) => {
+  const { slug, id, otroId } = req.params as { slug: string; id: string; otroId: string };
+  res.json(await simularUnion(slug, res.locals.usuarioId, Number(id), Number(otroId)));
+});
+
+// Pasa al jugador los partidos, inscripciones y puntos del repetido, y lo borra (decisión 187).
+jugadoresRouter.post('/:id/unir', validar(unirJugadoresSchema), async (req, res) => {
+  const { slug, id } = req.params as { slug: string; id: string };
+  res.json(await unirJugadores(slug, res.locals.usuarioId, Number(id), req.body));
 });

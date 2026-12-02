@@ -1,6 +1,16 @@
-import type { DatosCrearJugador, DatosEditarJugador } from '@setpoint/shared';
+import type { DatosCrearJugador, DatosEditarJugador, DatosUnirJugadores } from '@setpoint/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { crearJugador, desvincularCuenta, editarJugador, generarLink, listarPadron, reenviarInvitacion, registrarVisita } from './api';
+import {
+  crearJugador,
+  desvincularCuenta,
+  editarJugador,
+  generarLink,
+  listarPadron,
+  reenviarInvitacion,
+  registrarVisita,
+  simularUnion,
+  unirJugadores,
+} from './api';
 
 export function usePadron(slug: string) {
   return useQuery({
@@ -54,6 +64,26 @@ export function useGenerarLink(slug: string) {
   const refrescar = useRefrescar(slug);
   return useMutation({
     mutationFn: (id: number) => generarLink(slug, id),
+    onSuccess: refrescar,
+  });
+}
+
+// Lo que pasaría al unir, para decirlo antes de confirmar (decisión 187). Sin repetido elegido no pide nada.
+export function useSimulacionUnion(slug: string, id: number, otroId: number | null) {
+  return useQuery({
+    queryKey: ['union', slug, id, otroId],
+    queryFn: () => simularUnion(slug, id, otroId!),
+    enabled: otroId !== null,
+    retry: false,
+    // Lo que se mueve cambia con cada partido que se carga: no se guarda.
+    gcTime: 0,
+  });
+}
+
+export function useUnirJugadores(slug: string, id: number) {
+  const refrescar = useRefrescar(slug);
+  return useMutation({
+    mutationFn: (datos: DatosUnirJugadores) => unirJugadores(slug, id, datos),
     onSuccess: refrescar,
   });
 }

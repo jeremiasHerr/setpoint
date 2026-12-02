@@ -18,13 +18,14 @@ type Props = {
   // Vinculada desde la última visita de la organización (decisión 083).
   vinculacionNueva: boolean;
   alEditar: () => void;
+  alUnir: () => void;
 };
 
 function iniciales({ nombre, apellido }: JugadorPadron) {
   return `${nombre[0] ?? ''}${apellido[0] ?? ''}`.toUpperCase();
 }
 
-export function FilaJugador({ jugador, columnas, conRanking, seleccionado, slug, organizacion, vinculacionNueva, alEditar }: Props) {
+export function FilaJugador({ jugador, columnas, conRanking, seleccionado, slug, organizacion, vinculacionNueva, alEditar, alUnir }: Props) {
   const dias = diasDesde(jugador.creadoEn);
   const esNuevo = jugador.activo && dias < DIAS_COMO_NUEVO;
   // Un jugador con 0 puntos comparte el último puesto con los demás: mostrarlo no aporta.
@@ -90,7 +91,7 @@ export function FilaJugador({ jugador, columnas, conRanking, seleccionado, slug,
         {jugador.partidos}
       </Numero>
 
-      <MenuJugador jugador={jugador} slug={slug} organizacion={organizacion} alEditar={alEditar} />
+      <MenuJugador jugador={jugador} slug={slug} organizacion={organizacion} alEditar={alEditar} alUnir={alUnir} />
     </div>
   );
 }

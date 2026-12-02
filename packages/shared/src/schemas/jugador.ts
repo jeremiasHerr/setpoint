@@ -71,3 +71,27 @@ export type JugadorPadron = {
 // La visita al padrón que se acaba de guardar devuelve la anterior: "Nuevas" son las vinculaciones
 // de después (decisión 083). null la primera vez.
 export type VisitaPadron = { anterior: string | null };
+
+// Unir a un jugador repetido con el que queda (decisión 187). El que queda es el del menú desde el
+// que se abre; `nombreDe` dice con cuál de los dos nombres queda.
+export const unirJugadoresSchema = z.object(
+  { otroId: z.number().int().positive(), nombreDe: z.enum(['este', 'otro']) },
+  { error: 'Faltan los datos de la unión' },
+);
+
+export type DatosUnirJugadores = z.infer<typeof unirJugadoresSchema>;
+
+// Lo que pasaría al unir, calculado sin escribir nada: con eso el modal dice los números reales
+// antes de confirmar. Con impedimentos no se puede unir, y cada uno es un texto para mostrar tal cual.
+export type SimulacionUnion = {
+  queda: { id: number; nombre: string; apellido: string };
+  otro: { id: number; nombre: string; apellido: string };
+  // Los torneos de las inscripciones que pasan, con el nombre de la edición.
+  inscripciones: string[];
+  partidos: number;
+  movimientos: number;
+  resultadosPropuestos: number;
+  // Si el que queda toma la cuenta vinculada del otro.
+  pasaLaCuenta: boolean;
+  impedimentos: string[];
+};
