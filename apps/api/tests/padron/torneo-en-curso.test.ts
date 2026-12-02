@@ -69,6 +69,17 @@ describe('emparejar', () => {
   it('con un apellido compuesto que comparte una palabra, también pide revisar', () => {
     expect(emparejar('Cristian Ríos', padron)).toMatchObject({ tipo: 'revisar', candidatos: [{ id: 2 }] });
   });
+
+  it('con un error de tipeo va a revisión con el parecido, nunca se crea ni se vincula solo (decisión 186)', () => {
+    const resultado = emparejar('Matias Ibañes', padron);
+    expect(resultado).toMatchObject({ tipo: 'revisar', candidatos: [{ id: 1 }] });
+    expect(resultado.tipo === 'revisar' && resultado.motivo).toBe('Se parece a Matías Ibáñez, del padrón');
+    expect(emparejar('Lisandro Rios Pereira', padron)).toMatchObject({ tipo: 'revisar', candidatos: [{ id: 2 }] });
+  });
+
+  it('si no se parece a nadie sigue siendo nuevo, aunque comparta el nombre de pila', () => {
+    expect(emparejar('Matías Fontaine', padron)).toEqual({ tipo: 'crear' });
+  });
 });
 
 describe('armarZonas y siembra', () => {

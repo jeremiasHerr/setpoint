@@ -7,6 +7,7 @@ import {
   edicionDelTorneo,
   entranAlCampeonatoPorElPuestoSiguiente,
   letrasDeZonas,
+  seParecenLosNombres,
   type ConfigDelTorneo,
   type DatosResultado,
   type TorneoDetectado,
@@ -43,7 +44,9 @@ const PALABRA_MINIMA = 3;
 //   2. Si no, cualquiera que contenga todas las palabras, dos con el mismo nombre, o una palabra que
 //      sea el apellido de alguien del padrón: va a revisión. Solo con eso se evita crear un duplicado
 //      de alguien que ya está.
-//   3. Si nada coincide, es un jugador nuevo.
+//   3. Si nada coincide pero el nombre se parece a alguien, con un error de tipeo (decisión 186): también
+//      va a revisión, nunca se vincula ni se crea solo.
+//   4. Si no se parece a nadie, es un jugador nuevo.
 export function emparejar(enLaPlanilla: string, padron: PersonaDelPadron[]): Emparejamiento {
   const clave = claveDePalabras(enLaPlanilla);
   const busqueda = enLaPlanilla.replace(/[,.]/g, ' ');
@@ -58,6 +61,11 @@ export function emparejar(enLaPlanilla: string, padron: PersonaDelPadron[]): Emp
   const mismoApellido = padron.filter((p) => palabrasDe(p.apellido).some((a) => a.length >= PALABRA_MINIMA && delNombre.includes(a)));
   if (mismoApellido.length > 0) {
     return { tipo: 'revisar', motivo: `Ya hay ${mismoApellido.length === 1 ? 'un jugador' : 'jugadores'} con ese apellido en el padrón`, candidatos: mismoApellido };
+  }
+  const parecidos = padron.filter((p) => seParecenLosNombres(p, busqueda));
+  if (parecidos.length > 0) {
+    const nombres = parecidos.map((p) => `${p.nombre} ${p.apellido}`).join(', ');
+    return { tipo: 'revisar', motivo: `Se parece a ${nombres}, del padrón`, candidatos: parecidos };
   }
   return { tipo: 'crear' };
 }

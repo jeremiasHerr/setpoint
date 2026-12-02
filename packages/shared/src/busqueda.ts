@@ -101,3 +101,21 @@ export function buscarPorNombre<T extends { nombre: string; apellido: string }>(
     .sort((a, b) => a.errores - b.errores || a.orden - b.orden)
     .map((c) => c.item);
 }
+
+// Las palabras de un nombre para compararlo con otro: sin tildes, mayúsculas, comas ni puntos.
+const palabrasDelNombre = (texto: string) => sinTildes(texto.replace(/[,.]/g, ' ')).split(/\s+/).filter(Boolean);
+
+// Si el nombre de una planilla se parece al de alguien del padrón (decisión 186): cada palabra
+// significativa del nombre se parece a alguna palabra entera del de la persona, con la tolerancia de la
+// decisión 168 medida contra la más corta de las dos. No es la búsqueda: no compara con el comienzo de
+// la palabra, porque acá no se escribe de a poco. Va en cualquier orden ("Luconi Marcelo"). Las palabras de
+// menos de 3 letras (de, la, iniciales) no cuentan, salvo que no haya otras: entonces tienen que ser iguales.
+// Dos que solo comparten el nombre de pila no se parecen: el apellido tiene que parecerse también.
+export function seParecenLosNombres(persona: { nombre: string; apellido: string }, nombre: string) {
+  const palabras = palabrasDelNombre(nombre);
+  const delNombre = palabrasDelNombre(`${persona.nombre} ${persona.apellido}`);
+  const significativas = palabras.filter((p) => p.length >= LETRAS_PARA_BUSCAR);
+  const parecida = (a: string, b: string) => distancia(a, b) <= erroresPermitidos(Math.min(a.length, b.length));
+  if (significativas.length === 0) return palabras.length > 0 && palabras.every((p) => delNombre.includes(p));
+  return significativas.every((p) => delNombre.some((d) => parecida(p, d)));
+}

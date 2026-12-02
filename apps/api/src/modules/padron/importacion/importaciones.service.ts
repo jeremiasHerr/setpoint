@@ -27,7 +27,7 @@ import { grillaDeTrozos, type Grilla } from './leer-grilla-zonas';
 import { PdfSinTexto, filasDeTrozos, trozosDelPdf } from './leer-pdf';
 import { leerHojas, type FilaPlanilla } from './leer-planilla';
 import { leerTexto } from './leer-texto';
-import { apellidosNormalizados, decisionSegura, filasARevisar } from './por-excepcion';
+import { decisionSegura, filasARevisar } from './por-excepcion';
 import { procesarHoja, type ContextoImportacion } from './procesar-planilla';
 import { procesarZonas, type TorneoLeido } from './procesar-zonas';
 import { crearTorneoEnCurso } from './crear-torneo-en-curso';
@@ -686,10 +686,9 @@ export async function crearImportacion(slug: string, usuarioId: number, archivos
   const nombreCategoria = new Map((await prisma.categoria.findMany({ where: { organizacionId }, select: { id: true, nombre: true } })).map((c) => [c.id, c.nombre]));
   controlarLote(procesadas.map((p, i) => ({ id: i, ...p })), nombreCategoria);
   // Qué va a revisión, con el control entre hojas ya sumado (decisión 118).
-  const apellidos = apellidosNormalizados(padron);
   for (const { resumen } of procesadas) {
     if (resumen.error || resumen.igualA || resumen.tipo === 'zonas') continue;
-    resumen.revisar = filasARevisar(resumen.propuesta ?? [], resumen.auditoria ?? { globales: [], porFila: [] }, apellidos);
+    resumen.revisar = filasARevisar(resumen.propuesta ?? [], resumen.auditoria ?? { globales: [], porFila: [] }, padron);
     resumen.aplicadas = [];
   }
 
@@ -818,15 +817,15 @@ async function aplicarEnUnaTransaccion(
     }
 
     const categoriaDe = await categoriasDeLasHojas(tx, organizacionId, hojas, elegidas);
-    const padron = await tx.jugador.findMany({ where: { organizacionId, ...DEL_PADRON }, select: { id: true, apellido: true, activo: true } });
+    const padron = await tx.jugador.findMany({ where: { organizacionId, ...DEL_PADRON }, select: { id: true, nombre: true, apellido: true, activo: true } });
     const idsJugadores = new Set(padron.map((j) => j.id));
-    const apellidos = apellidosNormalizados(padron.filter((j) => j.activo));
+    const delPadron = padron.filter((j) => j.activo);
 
     const planes = hojas.map((hoja) => {
       const propuesta = hoja.resumen.propuesta ?? [];
       const auditoria = hoja.resumen.auditoria ?? { globales: [], porFila: [] };
       const primera = primeraVez(hoja);
-      const revisar = primera ? filasARevisar(propuesta, auditoria, apellidos) : hoja.resumen.revisar ?? {};
+      const revisar = primera ? filasARevisar(propuesta, auditoria, delPadron) : hoja.resumen.revisar ?? {};
       const aplicadas = new Set(hoja.resumen.aplicadas ?? []);
       const pendientes = propuesta.filter((f) => !aplicadas.has(f.fila));
       const seguras = primera ? pendientes.filter((f) => revisar[f.fila] === undefined) : [];
@@ -1006,11 +1005,10 @@ export async function leerHojaSalteada(slug: string, usuarioId: number, id: numb
   const lote: HojaDelLote[] = hojas.map((h) => (h.id === hojaId ? { id: h.id, archivoNombre: h.archivoNombre, hoja: h.hoja, resumen } : h));
   const nombreCategoria = new Map((await prisma.categoria.findMany({ where: { organizacionId }, select: { id: true, nombre: true } })).map((c) => [c.id, c.nombre]));
   const cambiadas = controlarLote(lote, nombreCategoria);
-  const apellidos = apellidosNormalizados(padron);
   // En las otras hojas, solo las filas que todavía no se aplicaron: lo aplicado no se toca.
   for (const otra of lote.filter((h) => h.id !== hojaId && cambiadas.has(h.id))) {
     const aplicadas = new Set(otra.resumen.aplicadas ?? []);
-    const nuevas = filasARevisar(otra.resumen.propuesta ?? [], otra.resumen.auditoria ?? { globales: [], porFila: [] }, apellidos);
+    const nuevas = filasARevisar(otra.resumen.propuesta ?? [], otra.resumen.auditoria ?? { globales: [], porFila: [] }, padron);
     otra.resumen.revisar = {
       ...Object.fromEntries(Object.entries(nuevas).filter(([fila]) => !aplicadas.has(Number(fila)))),
       ...Object.fromEntries(Object.entries(otra.resumen.revisar ?? {}).filter(([fila]) => aplicadas.has(Number(fila)))),
@@ -1018,7 +1016,7 @@ export async function leerHojaSalteada(slug: string, usuarioId: number, id: numb
   }
   let aplicarAhora = !resumen.error;
   if (!resumen.error) {
-    resumen.revisar = filasARevisar(resumen.propuesta ?? [], resumen.auditoria ?? { globales: [], porFila: [] }, apellidos);
+    resumen.revisar = filasARevisar(resumen.propuesta ?? [], resumen.auditoria ?? { globales: [], porFila: [] }, padron);
     // Si la importación ya se aplicó, la pregunta sobre lo que se crea en el circuito ya se hizo: lo que
     // esta hoja trae de nuevo no se crea solo, y sus filas van a revisión.
     const comoHoja: HojaLeida = { id: hoja.id, archivoNombre: hoja.archivoNombre, hoja: hoja.hoja, estado: EstadoProcesoIA.PROCESADO, resumen };

@@ -1,7 +1,6 @@
 import type { FilaExtraida } from '@setpoint/shared';
 import { describe, expect, it } from 'vitest';
 import {
-  apellidosNormalizados,
   filasARevisar,
   motivoDeRevision,
 } from '../../src/modules/padron/importacion/por-excepcion';
@@ -19,7 +18,11 @@ function fila(numero: number, apellido: string, coincideCon: number | null, conf
 }
 
 const LIMPIA = { globales: [], porFila: [] };
-const PADRON = apellidosNormalizados([{ apellido: 'Pérez' }, { apellido: 'QUILODRÁN' }]);
+const PADRON = [
+  { nombre: 'Juan', apellido: 'Pérez' },
+  { nombre: 'Lucas', apellido: 'QUILODRÁN' },
+  { nombre: 'Marcelo', apellido: 'Luconi' },
+];
 
 describe('motivoDeRevision', () => {
   it('importa solo a quien coincide con confianza alta', () => {
@@ -33,6 +36,12 @@ describe('motivoDeRevision', () => {
 
   it('importa solo al nuevo con un apellido que no está en el padrón', () => {
     expect(motivoDeRevision(fila(4, 'Painemil', null, null), LIMPIA, PADRON)).toBeNull();
+  });
+
+  it('manda a revisión al nuevo que se parece a alguien del padrón, nombrándolo (decisión 186)', () => {
+    const f = { ...fila(4, 'Lucconi', null, null), nombre: 'Marcelo' };
+    expect(motivoDeRevision(f, LIMPIA, PADRON)).toBe('Se parece a Marcelo Luconi, del padrón');
+    expect(motivoDeRevision({ ...f, apellido: 'Fontaine' }, LIMPIA, PADRON)).toBeNull();
   });
 
   it('manda a revisión al nuevo con un apellido del padrón, sin tildes ni mayúsculas', () => {

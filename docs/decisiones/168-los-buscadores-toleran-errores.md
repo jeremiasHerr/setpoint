@@ -1,5 +1,7 @@
 # 168 — Los buscadores filtran desde la tercera letra y toleran errores de tipeo
 
+> **Reemplazada en parte por la [decisión 186](186-el-parecido-va-a-revision.md):** lo que propone el sistema en la importación sigue sin vincular a nadie por un parecido, pero ya no crea al jugador sin preguntar: un nombre parecido va a revisión.
+
 **Estado:** aceptada — 30 de noviembre de 2026. Reemplaza en parte a la [decisión 146](146-buscar-por-nombre-y-apellido.md): la búsqueda sigue siendo por nombre, apellido o los dos, pero deja de ser exacta.
 
 ## Contexto
