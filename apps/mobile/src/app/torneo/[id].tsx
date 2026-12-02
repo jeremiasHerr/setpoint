@@ -135,7 +135,8 @@ function Acciones({ torneo }: { torneo: TorneoDelJugador }) {
   if (torneo.momento === 'en_juego' && torneo.fase === 'zonas') {
     return (
       <View style={estilos.acciones}>
-        <Boton texto="Ver mi zona" variante="principal" onPress={() => router.navigate('/zona')} />
+        <Boton texto="Ver mi zona" variante="principal" onPress={() => router.navigate({ pathname: '/zona', params: { torneoId: String(torneo.id) } })}
+        />
         <Boton texto="Ver la página del torneo" onPress={abrirLaWeb} />
       </View>
     );

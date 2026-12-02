@@ -22,7 +22,9 @@ jugadorRouter.use(autenticar);
 
 jugadorRouter.get('/zona', async (req, res) => {
   const { slug } = req.params as { slug: string };
-  res.json(await miZona(slug, res.locals.usuarioId));
+  // ?torneoId=: la zona de ese torneo, si está en más de uno (decisión 182).
+  const torneoId = Number(req.query.torneoId);
+  res.json(await miZona(slug, res.locals.usuarioId, Number.isInteger(torneoId) && torneoId > 0 ? torneoId : undefined));
 });
 
 // Tus torneos (decisión 182): en los que está y los que tienen la inscripción abierta.

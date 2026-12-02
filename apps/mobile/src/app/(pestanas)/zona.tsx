@@ -2,7 +2,8 @@
 // posiciones con la línea de corte, de la zona del jugador en su torneo en curso. Con las zonas
 // cerradas, arriba dice a qué cuadro pasó y lleva a verlo en la página en vivo.
 import type { MiZona } from '@setpoint/shared';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { Esqueleto } from '../../components/Esqueleto';
 import { FranjaDelCircuito } from '../../features/auth/FranjaDelCircuito';
@@ -13,7 +14,7 @@ import { PosicionesDeZona } from '../../features/zona/PosicionesDeZona';
 import { ResultadoDeLaZona } from '../../features/zona/ResultadoDeLaZona';
 import { useMiZona } from '../../features/zona/useMiZona';
 import { diasHasta } from '../../lib/fechas';
-import { colores, fuentes, medidas, tabular } from '../../lib/tokens';
+import { colores, fuentes, medidas, radios, tabular } from '../../lib/tokens';
 
 // El doble W.O. también está resuelto: no se presentó ninguno (decisión 135).
 const CON_RESULTADO = new Set(['JUGADA', 'WALKOVER', 'ABANDONO', 'DOBLE_WALKOVER']);
@@ -21,8 +22,13 @@ const CON_RESULTADO = new Set(['JUGADA', 'WALKOVER', 'ABANDONO', 'DOBLE_WALKOVER
 export default function Zona() {
   const espacioBarra = useEspacioBarra();
   const { perfil } = useSesion();
-  const consulta = useMiZona();
+  // El torneo elegido va en la ruta: lo pone el selector y lo pone "Ver mi zona" desde un torneo.
+  const { torneoId } = useLocalSearchParams<{ torneoId?: string }>();
+  const consulta = useMiZona(torneoId);
   if (!perfil) return null;
+
+  const torneos = consulta.data?.torneos ?? [];
+  const elegido = consulta.data?.zona?.torneoId;
 
   return (
     <View style={estilos.pantalla}>
@@ -37,7 +43,29 @@ export default function Zona() {
           />
         }
       >
-        <FranjaDelCircuito />
+        <FranjaDelCircuito>
+          {/* Con zona en más de un torneo, se elige cuál ver (decisión 182). */}
+          {torneos.length > 1 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.selector}>
+              {torneos.map((t) => {
+                const activo = t.torneoId === elegido;
+                return (
+                  <Pressable
+                    key={t.torneoId}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: activo }}
+                    onPress={() => router.setParams({ torneoId: String(t.torneoId) })}
+                    style={[estilos.opcion, activo && estilos.opcionActiva]}
+                  >
+                    <Text style={[estilos.textoOpcion, activo && estilos.textoOpcionActiva]} numberOfLines={1}>
+                      {t.nombre}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          )}
+        </FranjaDelCircuito>
         {consulta.isPending && <Esqueleto forma="lista" />}
         {consulta.error && <ErrorDeCarga error={consulta.error} que="tu zona" onReintentar={() => void consulta.refetch()} />}
         {consulta.data &&
@@ -92,6 +120,31 @@ function Plazo({ vence }: { vence: string }) {
 }
 
 const estilos = StyleSheet.create({
+  selector: {
+    gap: 6,
+    padding: 4,
+    borderRadius: radios.chip,
+    borderWidth: 1,
+    borderColor: colores.bordeNoche,
+    backgroundColor: colores.noche2,
+  },
+  opcion: {
+    height: 40,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: radios.chip,
+  },
+  opcionActiva: {
+    backgroundColor: colores.papel,
+  },
+  textoOpcion: {
+    fontFamily: fuentes.sans[600],
+    fontSize: 14,
+    color: colores.pizarra400,
+  },
+  textoOpcionActiva: {
+    color: colores.noche900,
+  },
   pantalla: {
     flex: 1,
     backgroundColor: colores.niebla,

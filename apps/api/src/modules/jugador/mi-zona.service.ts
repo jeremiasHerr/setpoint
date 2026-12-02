@@ -13,10 +13,11 @@ const WEB_URL = process.env.WEB_URL ?? 'http://localhost:5173';
 const CON_ZONA_EN_JUEGO = [EstadoTorneo.ZONAS_GENERADAS, EstadoTorneo.GRUPOS_EN_CURSO, EstadoTorneo.ELIMINATORIAS];
 const ZONA_ABIERTA: EstadoTorneo[] = [EstadoTorneo.ZONAS_GENERADAS, EstadoTorneo.GRUPOS_EN_CURSO];
 
-// La zona del jugador que pregunta (F11). Si está en más de un torneo, la que se está jugando
-// va antes que una ya cerrada; entre iguales, la del torneo más nuevo.
-// La tabla sale de la misma cuenta que las posiciones de la organización (decisión 019).
-export async function miZona(slug: string, usuarioId: number): Promise<RespuestaMiZona> {
+// La zona del jugador que pregunta (F11). Con torneoId, la de ese torneo (decisión 182). Si no,
+// y está en más de uno, la que se está jugando va antes que una ya cerrada; entre iguales, la del
+// torneo más nuevo. La tabla sale de la misma cuenta que las posiciones de la organización
+// (decisión 019).
+export async function miZona(slug: string, usuarioId: number, torneoId?: number): Promise<RespuestaMiZona> {
   const { organizacionId, jugadorId } = await perfilDeJugador(slug, usuarioId);
 
   const inscripciones = await prisma.inscripcion.findMany({
@@ -26,10 +27,20 @@ export async function miZona(slug: string, usuarioId: number): Promise<Respuesta
       torneo: { organizacionId, sorteoConfirmado: true, estado: { in: CON_ZONA_EN_JUEGO } },
     },
     orderBy: { torneoId: 'desc' },
-    select: { torneoId: true, grupo: true, torneo: { select: { estado: true } } },
+    select: {
+      torneoId: true,
+      grupo: true,
+      torneo: { select: { estado: true, nombre: true, edicion: true, categoria: { select: { nombre: true } } } },
+    },
   });
-  const inscripcion = inscripciones.find((i) => ZONA_ABIERTA.includes(i.torneo.estado)) ?? inscripciones[0];
-  if (!inscripcion) return { zona: null };
+  const torneos = inscripciones.map((i) => ({
+    torneoId: i.torneoId,
+    nombre: `${i.torneo.edicion ?? i.torneo.nombre} · ${i.torneo.categoria.nombre}`,
+    grupo: i.grupo!,
+  }));
+  const pedida = torneoId === undefined ? undefined : inscripciones.find((i) => i.torneoId === torneoId);
+  const inscripcion = pedida ?? inscripciones.find((i) => ZONA_ABIERTA.includes(i.torneo.estado)) ?? inscripciones[0];
+  if (!inscripcion) return { zona: null, torneos };
   const grupo = inscripcion.grupo!;
 
   const [torneo, partidos] = await Promise.all([
@@ -59,6 +70,7 @@ export async function miZona(slug: string, usuarioId: number): Promise<Respuesta
   const limites = partidos.flatMap((p) => (p.fechaLimite ? [p.fechaLimite.getTime()] : []));
 
   return {
+    torneos,
     zona: {
       torneoId: torneo.id,
       nombre: `${torneo.edicion ?? torneo.nombre} · ${torneo.categoria.nombre}`,
