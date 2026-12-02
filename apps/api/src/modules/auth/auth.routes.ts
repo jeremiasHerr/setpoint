@@ -7,6 +7,7 @@ import {
   recuperarContrasenaSchema,
   registroOrganizacionSchema,
   restablecerContrasenaSchema,
+  telefonoDeLaCuentaSchema,
   verificarCodigoSchema,
 } from '@setpoint/shared';
 import { autenticar } from '../../middleware/autenticar';
@@ -22,7 +23,7 @@ import {
   restablecerContrasena,
   verificarCodigo,
 } from './auth.service';
-import { cuentaDe } from './cuenta.service';
+import { cuentaDe, guardarTelefonoDeLaCuenta } from './cuenta.service';
 
 export const authRouter = Router();
 
@@ -75,4 +76,9 @@ authRouter.post('/cambiar-contrasena', autenticar, limitePorIp, validar(cambiarC
 // avisos para mostrar una vez (decisión 054).
 authRouter.get('/cuenta', autenticar, async (_req, res) => {
   res.json(await cuentaDe(res.locals.usuarioId));
+});
+
+// Su teléfono, desde la app (decisión 177). Devuelve la cuenta actualizada.
+authRouter.put('/cuenta/telefono', autenticar, validar(telefonoDeLaCuentaSchema), async (req, res) => {
+  res.json(await guardarTelefonoDeLaCuenta(res.locals.usuarioId, req.body));
 });

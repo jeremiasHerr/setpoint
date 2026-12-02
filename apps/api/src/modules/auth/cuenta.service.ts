@@ -1,6 +1,7 @@
 import { EstadoInscripcion, type Prisma } from '@prisma/client';
-import type { AvisoDeInscripcion, Cuenta, InscripcionEnCurso } from '@setpoint/shared';
+import type { AvisoDeInscripcion, Cuenta, InscripcionEnCurso, TelefonoDeLaCuenta } from '@setpoint/shared';
 import { prisma } from '../../lib/prisma';
+import { pasarTelefonoDeLaCuenta } from '../../lib/vinculacion';
 import { avisosPendientes, estadoDe, estadoEnCurso } from '../inscripcion/estados';
 import { puestoEnLaLista } from '../inscripciones/lista-de-espera';
 import { perfilesDe } from './auth.service';
@@ -97,5 +98,15 @@ export async function cuentaDe(usuarioId: number): Promise<Cuenta> {
     motivo: i.estado === EstadoInscripcion.NO_APROBADA ? 'no_aprobada' : 'vencida',
   }));
 
-  return { usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre }, perfiles, enCurso, avisos };
+  return { usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre, telefono: usuario.telefono }, perfiles, enCurso, avisos };
+}
+
+// El jugador carga su teléfono desde la app (decisión 177). Queda en la cuenta, y si ya tiene
+// perfiles vinculados, pasa también a ellos.
+export async function guardarTelefonoDeLaCuenta(usuarioId: number, { telefono }: TelefonoDeLaCuenta): Promise<Cuenta> {
+  await prisma.$transaction(async (tx) => {
+    await tx.usuario.update({ where: { id: usuarioId }, data: { telefono } });
+    await pasarTelefonoDeLaCuenta(tx, usuarioId);
+  });
+  return cuentaDe(usuarioId);
 }

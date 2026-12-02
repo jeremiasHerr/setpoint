@@ -2,6 +2,7 @@ import { EstadoInscripcion, EstadoPartido, EstadoTorneo, Vinculacion } from '@pr
 import { enviarCorreo } from '../../lib/correo';
 import { DEL_PADRON } from '../../lib/padron';
 import { prisma } from '../../lib/prisma';
+import { pasarTelefonoDeLaCuenta } from '../../lib/vinculacion';
 import { ErrorHttp } from '../../middleware/errores';
 
 // El email del jugador (decisión 174): la organización se lo carga a alguien que ya juega un torneo
@@ -155,6 +156,8 @@ export async function vincularInvitaciones(usuarioId: number, email: string) {
       data: { usuarioId, vinculadoEn: new Date(), vinculadoPor: Vinculacion.INVITACION, revision: null },
     });
     // La cuenta recién creada no tiene nombre: sale del primer perfil que vincula (04 §5.4).
-    if (count > 0) await prisma.usuario.updateMany({ where: { id: usuarioId, nombre: '' }, data: { nombre, apellido } });
+    if (count === 0) continue;
+    await prisma.usuario.updateMany({ where: { id: usuarioId, nombre: '' }, data: { nombre, apellido } });
+    await pasarTelefonoDeLaCuenta(prisma, usuarioId, id);
   }
 }

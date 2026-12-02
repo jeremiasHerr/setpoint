@@ -190,8 +190,21 @@ export type AvisoDeInscripcion = {
 };
 
 export type Cuenta = {
-  usuario: { id: number; email: string; nombre: string };
+  usuario: { id: number; email: string; nombre: string; telefono: string | null };
   perfiles: PerfilDeJugador[];
   enCurso: InscripcionEnCurso[];
   avisos: AvisoDeInscripcion[];
 };
+
+// El teléfono que carga el jugador desde la app, antes de tener circuito (decisión 177). Pasa al
+// perfil del padrón cuando se vincula, y gana sobre el de la organización.
+export const telefonoDeLaCuentaSchema = z.object({
+  telefono: z
+    .string({ error: 'Escribí tu teléfono' })
+    .trim()
+    .min(1, 'Escribí tu teléfono')
+    .max(30, 'Como máximo 30 caracteres')
+    .refine((valor) => /^[\d\s+()-]+$/.test(valor), 'Usá solo números, espacios y +')
+    .refine((valor) => valor.replace(/\D/g, '').length >= 8, 'Revisá el número: le faltan dígitos'),
+});
+export type TelefonoDeLaCuenta = z.infer<typeof telefonoDeLaCuentaSchema>;

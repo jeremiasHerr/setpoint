@@ -238,6 +238,7 @@ Automático por excepción: la organización no aprueba cada vinculación. Decid
 ### 5.10 Datos personales
 
 - **El email** lo ven la persona y las organizaciones en las que se inscribió, para contactarla. No aparece en ninguna pantalla pública ni en respuestas de la API destinadas a otros jugadores.
+- **El teléfono** lo carga la organización en el padrón o el jugador desde la app, mientras todavía no juega en ningún circuito. El del jugador queda en su cuenta y, al vincularse a un perfil, pasa al perfil y pisa el de la organización, que después lo puede corregir ([decisión 177](decisiones/177-el-telefono-lo-carga-el-jugador.md)). Lo ven solo la organización y el rival de un partido pendiente (§6.6).
 - **Un email por persona.** Para un email compartido (un padre que inscribe a dos hijos), la salida es la inscripción manual de la organización ([05-pagos.md](05-pagos.md) §8).
 - **El DNI no se pide.** Puede quedar como dato opcional del padrón, si una organización lo necesita por otro motivo (un seguro, por ejemplo), pero no identifica a nadie ni se usa en la inscripción.
 - **Los pedidos de código y la búsqueda** tienen un límite por email y por IP.

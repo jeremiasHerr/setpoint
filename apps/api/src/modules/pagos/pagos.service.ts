@@ -4,6 +4,7 @@ import { enviarCorreo } from '../../lib/correo';
 import { consultarPago, crearPreferencia, pagoSimulado } from '../../lib/mercadopago';
 import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
 import { prisma } from '../../lib/prisma';
+import { pasarTelefonoDeLaCuenta } from '../../lib/vinculacion';
 import { ErrorHttp } from '../../middleware/errores';
 import { esPosibleHomonimo } from '../inscripcion/busqueda';
 import { estadoDe } from '../inscripcion/estados';
@@ -260,6 +261,7 @@ async function vincularAlPagar(tx: Prisma.TransactionClient, inscripcion: Inscri
       revision: homonimo ? MotivoRevision.HOMONIMO : null,
     },
   });
+  await pasarTelefonoDeLaCuenta(tx, usuarioId, jugador.id);
 
   // El nombre de la persona sale del primer perfil que vincula (decisión 049).
   if (inscripcion.usuario && !inscripcion.usuario.nombre) {
