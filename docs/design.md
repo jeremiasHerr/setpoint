@@ -226,6 +226,10 @@ En las pantallas internas de la organización, las que no están en el menú: la
 
 Alto 56 en móvil y 48 en escritorio, radio 8, fondo `papel`, borde 1px `borde-campo`. El campo activo lleva borde 2px `noche`. El valor va en mono si es un número. Una fecha ocupa todo el ancho, con el valor a la izquierda, y vacía, en una pantalla táctil, dice *Elegí el día*: el celular no muestra el *dd/mm/aaaa* de la compu. **Sobre una tarjeta noche** (las pantallas de acceso): relleno `noche-900`, borde `borde-campo`, texto blanco y rótulo `pizarra-400`; el activo y el inválido llevan borde 2px blanco, y el autocompletado del navegador no los pinta de celeste ([decisión 148](decisiones/148-pantallas-de-acceso-con-tarjeta-noche.md)). La grilla de sets de *Cargar resultado* usa el mismo campo, de 56 de alto, con el número en mono 22.
 
+### Subida de archivos
+
+El área de subida de *Importar planilla* es un recuadro `niebla` con borde 1px `linea` y radio 12, y adentro, dibujadas en `pizarra-400`, las planillas que se aceptan: no hay un párrafo que las explique ([decisión 181](decisiones/181-la-subida-muestra-las-planillas.md)). **El borde es sólido**: el punteado es *pendiente* en este sistema. Al arrastrar archivos encima, el borde pasa a 2px `noche` y el fondo a `papel`, como un campo con foco. Con archivos elegidos, el dibujo se reemplaza por una lista de filas de 48 con su tamaño en mono y «Quitar» de 44 de área de toque.
+
 ### Interruptor
 
 40×24, bolita de 18. **Prendido:** fondo `lona` (lima) y bolita `noche`. **Apagado:** fondo `pizarra-400` y bolita `papel`. Los dos estados se distinguen de un vistazo sobre papel y sobre niebla, por la bolita, su color y su posición ([decisión 173](decisiones/173-la-lona-pasa-a-lima.md)).
