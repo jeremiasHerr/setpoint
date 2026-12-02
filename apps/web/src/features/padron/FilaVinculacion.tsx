@@ -17,11 +17,12 @@ type Props = {
   slug: string;
   organizacion: string;
   alEditar: () => void;
+  alUnir: () => void;
 };
 
 // Una fila de "Nuevas" (decisión 083): quién se vinculó, con qué cuenta, cómo y cuándo. No hay nada
 // que aprobar; las que el sistema no resuelve solo llevan "para revisar" en vez de "nueva".
-export function FilaVinculacion({ jugador, columnas, seleccionado, slug, organizacion, alEditar }: Props) {
+export function FilaVinculacion({ jugador, columnas, seleccionado, slug, organizacion, alEditar, alUnir }: Props) {
   const nombre = `${jugador.nombre} ${jugador.apellido}`;
   const detalle = jugador.revision ? `${jugador.cuenta?.email} · ${motivoCorto(jugador.revision, nombre)}` : jugador.cuenta?.email;
 
@@ -66,7 +67,7 @@ export function FilaVinculacion({ jugador, columnas, seleccionado, slug, organiz
 
       <ConCifras className="text-right text-[13px] text-pizarra-500">{jugador.vinculadoEn ? cuandoSeVinculo(jugador.vinculadoEn) : '—'}</ConCifras>
 
-      <MenuJugador jugador={jugador} slug={slug} organizacion={organizacion} alEditar={alEditar} />
+      <MenuJugador jugador={jugador} slug={slug} organizacion={organizacion} alEditar={alEditar} alUnir={alUnir} />
     </div>
   );
 }

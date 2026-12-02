@@ -1,5 +1,5 @@
 import { EstadoInscripcion, EstadoPartido, EstadoTorneo, MotivoRevision, type Prisma } from '@prisma/client';
-import type { DatosCrearJugador, DatosEditarJugador, JugadorPadron, VisitaPadron } from '@setpoint/shared';
+import type { DatosCrearJugador, DatosEditarJugador, DatosUnirJugadores, JugadorPadron, VisitaPadron } from '@setpoint/shared';
 import { DEL_PADRON } from '../../lib/padron';
 import { organizacionAdministrada } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
@@ -7,6 +7,7 @@ import { COMO_SE_VINCULO, inscripcionesVigentes } from '../../lib/vinculacion';
 import { ErrorHttp } from '../../middleware/errores';
 import { nuevoCodigoDeLink } from '../link-personal/codigo';
 import { mandarInvitacion, revisarEmailLibre } from './invitacion';
+import { planDeUnion, type FichaParaUnir } from './union';
 import { asignarPuestos, puntosVigentes } from '../ranking/ranking';
 
 // Un W.O. cuenta como partido jugado: se registra 6-0 6-0 y entra en la tabla.
@@ -226,4 +227,111 @@ export async function generarLink(slug: string, usuarioId: number, jugadorId: nu
 
   await prisma.jugador.update({ where: { id: jugadorId }, data: { codigoLink: nuevoCodigoDeLink() } });
   return filaDe(organizacionId, jugadorId);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Unir con otro jugador (decisión 187)
+// ---------------------------------------------------------------------------------------------
+
+type Db = Prisma.TransactionClient;
+
+async function fichaParaUnir(db: Db, organizacionId: number, jugadorId: number): Promise<FichaParaUnir> {
+  // El filtro por organización es el aislamiento: el id solo no alcanza.
+  const j = await db.jugador.findFirst({
+    where: { id: jugadorId, organizacionId, ...DEL_PADRON },
+    include: {
+      inscripciones: { select: { torneoId: true, torneo: { select: { nombre: true } } } },
+      _count: { select: { movimientos: true } },
+    },
+  });
+  if (!j) throw new ErrorHttp(404, 'JUGADOR_NO_ENCONTRADO');
+  const [partidos, resultadosPropuestos] = await Promise.all([
+    db.partido.count({ where: { OR: [{ jugadorAId: j.id }, { jugadorBId: j.id }] } }),
+    db.resultadoPropuesto.count({ where: { organizacionId, jugadorId: j.id } }),
+  ]);
+  return {
+    id: j.id,
+    nombre: j.nombre,
+    apellido: j.apellido,
+    usuarioId: j.usuarioId,
+    conRevision: j.revision !== null,
+    telefono: j.telefono,
+    email: j.email,
+    dni: j.dni,
+    fotoUrl: j.fotoUrl,
+    inscripciones: j.inscripciones.map((i) => ({ torneoId: i.torneoId, torneo: i.torneo.nombre })),
+    partidos,
+    movimientos: j._count.movimientos,
+    resultadosPropuestos,
+  };
+}
+
+// La simulación y la unión usan esta misma cuenta: lo que el modal dice es lo que se hace.
+async function planear(db: Db, organizacionId: number, quedaId: number, otroId: number) {
+  if (!Number.isInteger(quedaId) || !Number.isInteger(otroId)) throw new ErrorHttp(404, 'JUGADOR_NO_ENCONTRADO');
+  const [queda, otro] = await Promise.all([fichaParaUnir(db, organizacionId, quedaId), fichaParaUnir(db, organizacionId, otroId)]);
+  const entreSi =
+    queda.id === otro.id
+      ? 0
+      : await db.partido.count({
+          where: {
+            OR: [
+              { jugadorAId: queda.id, jugadorBId: otro.id },
+              { jugadorAId: otro.id, jugadorBId: queda.id },
+            ],
+          },
+        });
+  return planDeUnion(queda, otro, entreSi);
+}
+
+// Qué pasaría al unir, sin escribir nada.
+export async function simularUnion(slug: string, usuarioId: number, quedaId: number, otroId: number) {
+  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  return (await planear(prisma, organizacionId, quedaId, otroId)).simulacion;
+}
+
+// Pasa al que queda todo lo del otro y borra al otro, en una transacción. El ranking y las
+// posiciones se calculan al consultar desde los movimientos y los partidos: no hay nada que recalcular.
+export async function unirJugadores(slug: string, usuarioId: number, quedaId: number, datos: DatosUnirJugadores) {
+  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const { otroId } = datos;
+
+  await prisma.$transaction(
+    async (tx) => {
+      const { simulacion, herencia } = await planear(tx, organizacionId, quedaId, otroId);
+      if (simulacion.impedimentos.length > 0) {
+        throw new ErrorHttp(409, 'NO_SE_PUEDE_UNIR', { impedimento: simulacion.impedimentos.join(' ') });
+      }
+
+      // La cuenta es única por organización: se libera del otro antes de pasarla, con cómo y cuándo se vinculó.
+      const cambios: Prisma.JugadorUncheckedUpdateInput = {};
+      if (herencia.usuarioId !== undefined) {
+        const delOtro = await tx.jugador.findUniqueOrThrow({ where: { id: otroId }, select: { vinculadoEn: true, vinculadoPor: true } });
+        await tx.jugador.update({ where: { id: otroId }, data: SIN_VINCULAR });
+        cambios.usuarioId = herencia.usuarioId;
+        cambios.vinculadoEn = delOtro.vinculadoEn;
+        cambios.vinculadoPor = delOtro.vinculadoPor;
+      }
+      for (const campo of ['telefono', 'email', 'dni', 'fotoUrl'] as const) {
+        if (herencia[campo] !== undefined) cambios[campo] = herencia[campo];
+      }
+      if (datos.nombreDe === 'otro') {
+        cambios.nombre = simulacion.otro.nombre;
+        cambios.apellido = simulacion.otro.apellido;
+      }
+
+      await tx.inscripcion.updateMany({ where: { jugadorId: otroId }, data: { jugadorId: quedaId } });
+      await tx.partido.updateMany({ where: { jugadorAId: otroId }, data: { jugadorAId: quedaId } });
+      await tx.partido.updateMany({ where: { jugadorBId: otroId }, data: { jugadorBId: quedaId } });
+      await tx.partido.updateMany({ where: { ganadorId: otroId }, data: { ganadorId: quedaId } });
+      await tx.movimientoRanking.updateMany({ where: { organizacionId, jugadorId: otroId }, data: { jugadorId: quedaId } });
+      await tx.resultadoPropuesto.updateMany({ where: { organizacionId, jugadorId: otroId }, data: { jugadorId: quedaId } });
+      // Ya no queda nada que apunte al otro: se borra, y con él su link personal.
+      await tx.jugador.delete({ where: { id: otroId } });
+      if (Object.keys(cambios).length > 0) await tx.jugador.update({ where: { id: quedaId }, data: cambios });
+    },
+    { timeout: 20_000 },
+  );
+
+  return filaDe(organizacionId, quedaId);
 }

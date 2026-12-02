@@ -5,6 +5,7 @@ import { Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { FilaJugador } from './FilaJugador';
 import { FilaVinculacion } from './FilaVinculacion';
+import { UnirJugadores } from './UnirJugadores';
 import { esVinculacionNueva, laVisita } from './vinculacion';
 
 type Props = {
@@ -45,6 +46,8 @@ function ordenar(jugadores: JugadorPadron[]) {
 export function TablaPadron({ jugadores, categorias, conRanking, seleccionadoId, anterior, slug, organizacion, alEditar }: Props) {
   const [filtro, setFiltro] = useState<Filtro>(null);
   const [busqueda, setBusqueda] = useState('');
+  // El jugador desde cuyo menú se abrió «Unir con otro jugador» (decisión 187): es el que queda.
+  const [uniendo, setUniendo] = useState<JugadorPadron | null>(null);
 
   const nuevas = anterior === undefined ? [] : jugadores.filter((j) => esVinculacionNueva(j, anterior));
   const paraRevisar = jugadores.filter((j) => j.revision !== null);
@@ -157,6 +160,7 @@ export function TablaPadron({ jugadores, categorias, conRanking, seleccionadoId,
             slug={slug}
             organizacion={organizacion}
             alEditar={() => alEditar(jugador)}
+            alUnir={() => setUniendo(jugador)}
           />
         ))}
 
@@ -171,6 +175,7 @@ export function TablaPadron({ jugadores, categorias, conRanking, seleccionadoId,
           organizacion={organizacion}
           vinculacionNueva={anterior !== undefined && esVinculacionNueva(jugador, anterior)}
           alEditar={() => alEditar(jugador)}
+          alUnir={() => setUniendo(jugador)}
         />
       ))}
 
@@ -198,6 +203,7 @@ export function TablaPadron({ jugadores, categorias, conRanking, seleccionadoId,
           </span>
         </div>
       )}
+      {uniendo && <UnirJugadores jugador={uniendo} jugadores={jugadores} slug={slug} alCerrar={() => setUniendo(null)} />}
     </Tarjeta>
   );
 }
