@@ -171,6 +171,9 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   }
 
   const enRevision = importacion.data?.estado === 'PROCESADO';
+  // Los estados de una sola tarjeta (subir, leer, cómo terminó) van en una columna centrada, con las migas y
+  // el título alineados a la tarjeta. La revisión usa todo el ancho.
+  const angosto = subir.isPending || id === null || (!!importacion.data && !!padron.data && !enRevision);
 
   let contenido;
   if (subir.isPending) {
@@ -239,6 +242,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
         alSalir={cerrarSesion}
       />
 
+      <div className={angosto ? 'mx-auto w-full max-w-[616px]' : 'contents'}>
       <div className="flex flex-col gap-2 px-4 md:px-7 pt-[26px] pb-5">
         <Migas anteriores={esTorneo ? [{ etiqueta: 'Inicio', ruta: '/inicio' }] : [{ etiqueta: 'Jugadores', ruta: '/padron' }]}>
           {esTorneo ? 'Importar un torneo que ya empezó' : 'Importar planilla'}
@@ -263,6 +267,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
       </div>
 
       {contenido}
+      </div>
     </div>
   );
 }
