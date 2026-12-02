@@ -8,6 +8,7 @@ import { Migas } from '../../components/Migas';
 import type { Sesion } from '../auth/sesion';
 import { useCerrarSesion } from '../auth/useCerrarSesion';
 import { iniciales, navegacionOrganizador } from '../organizador/encabezado';
+import { ColumnaDelTorneo } from './ColumnaDelTorneo';
 import { useNavegacionDelTorneo } from './useNavegacionDelTorneo';
 
 // La ruta de cada pestaña cuelga de /torneos/:id. El motivo se muestra al tocar una apagada.
@@ -35,8 +36,10 @@ type Props = {
 };
 
 // El encabezado de las pantallas de un torneo: el de la organización y, debajo, la franja con las
-// migas hasta el torneo (decisión 100) y sus pestañas, igual en las cinco (decisión 095). Las
-// pestañas que todavía no aplican se ven apagadas y, al tocarlas, dicen por qué.
+// migas hasta el torneo (decisión 100). Las pantallas del torneo, iguales en las cinco (decisión 095),
+// van en pestañas debajo de 768 px y en la columna de íconos desde ahí (decisión 177); quien usa el
+// encabezado deja `md:pl-16` para la columna. Las que todavía no aplican se ven apagadas y, al
+// tocarlas, dicen por qué.
 export function EncabezadoDelTorneo({ sesion, torneoId, actual }: Props) {
   const cerrarSesion = useCerrarSesion();
   const navegacion = useNavegacionDelTorneo(sesion.organizacion.slug, torneoId);
@@ -45,6 +48,7 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual }: Props) {
   const datos = navegacion.data;
   // Sin los datos del torneo, el título lleva solo la pantalla.
   const titulo = [PESTANAS[actual].etiqueta, ...(datos ? [datos.nombre] : []), sesion.organizacion.nombre].join(' · ');
+  const alTocarApagada = (clave: PestanaDelTorneo) => setApagadaTocada(apagadaTocada === clave ? null : clave);
 
   return (
     <>
@@ -56,12 +60,14 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual }: Props) {
         activo="Inicio"
         iniciales={iniciales(sesion.usuario.nombre)}
         alSalir={cerrarSesion}
+        // La página deja md:pl-16 para la columna; el encabezado sigue de borde a borde.
+        className="md:-ml-16"
       />
 
       {/* Sin la respuesta, la franja ocupa su lugar vacía: al llegar no empuja la pantalla. Si falla, la
           pantalla ya dice lo suyo. */}
       {!navegacion.isError && (
-        <div className="border-b border-linea px-4 pt-[18px] md:px-7">
+        <div className="border-b border-linea px-4 pt-[18px] md:px-7 md:pb-[18px]">
           <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-3">
             {datos && (
               <>
@@ -82,7 +88,7 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual }: Props) {
 
           {/* Las cinco en una fila miden 444 px y en un celular de 360 hay 328: debajo de sm van en una
               grilla de tres columnas, y la fila de arriba lleva su línea de base (decisión 110). */}
-          <nav aria-label="Pantallas del torneo" className="mt-2.5 grid min-h-11 grid-cols-3 sm:flex sm:flex-wrap sm:gap-x-1">
+          <nav aria-label="Pantallas del torneo" className="mt-2.5 grid min-h-11 grid-cols-3 sm:flex sm:flex-wrap sm:gap-x-1 md:hidden">
             {datos &&
               pestanasDelTorneo.map((clave, i) => {
                 const { etiqueta, ruta } = PESTANAS[clave];
@@ -111,7 +117,7 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual }: Props) {
                     type="button"
                     aria-disabled="true"
                     aria-describedby={apagadaTocada === clave ? 'motivo-pestana' : undefined}
-                    onClick={() => setApagadaTocada(apagadaTocada === clave ? null : clave)}
+                    onClick={() => alTocarApagada(clave)}
                     className={`${pestana} cursor-default border-transparent ${base} font-medium text-pizarra-400`}
                   >
                     {etiqueta}
@@ -120,6 +126,19 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual }: Props) {
               })}
           </nav>
         </div>
+      )}
+
+      {datos && (
+        <ColumnaDelTorneo
+          pantallas={pestanasDelTorneo.map((clave) => ({
+            clave,
+            etiqueta: PESTANAS[clave].etiqueta,
+            ruta: `/torneos/${torneoId}/${PESTANAS[clave].ruta}`,
+            estado: clave === actual ? 'actual' : datos.disponibles[clave] ? 'disponible' : 'apagada',
+          }))}
+          alTocarApagada={alTocarApagada}
+          motivoId={apagadaTocada ? 'motivo-pestana' : undefined}
+        />
       )}
 
       <p id="motivo-pestana" aria-live="polite" className={apagadaTocada ? 'px-4 pt-3 text-sm text-pizarra-500 md:px-7' : 'sr-only'}>
