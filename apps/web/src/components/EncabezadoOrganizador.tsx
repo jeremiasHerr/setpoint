@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { CambiarContrasena } from '../features/auth/CambiarContrasena';
 import { Logo } from './Logo';
 
-// El círculo de las iniciales es un botón que abre Cambiar la contraseña (decisión 162).
+// El círculo de las iniciales abre el menú de la cuenta: Cambiar la contraseña (decisión 162) y Cerrar
+// sesión (decisión 178).
 const circulo =
   'flex size-8 items-center justify-center rounded-full border border-borde-noche bg-noche-2 text-[13px] font-semibold text-white hover:border-pizarra-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
@@ -20,13 +21,13 @@ type Props = {
   activo?: string;
   // Iniciales de quien inició sesión, para el círculo de la derecha.
   iniciales?: string;
-  // Si llega, aparece "Salir" al lado de las iniciales.
+  // Si llega, el menú de la cuenta suma "Cerrar sesión".
   alSalir?: () => void;
   // Clases de más para el encabezado: las pantallas del torneo lo estiran sobre el lugar de la columna.
   className?: string;
 };
 
-// En el celular el menú, las iniciales y Salir no entran en una fila: debajo de
+// En el celular el menú y la cuenta (contraseña y Cerrar sesión, decisión 178) no entran en una fila: debajo de
 // 768 px van en un panel que se abre con "Menú" (decisión 109).
 export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], activo, iniciales, alSalir, className = '' }: Props) {
   const idPanel = useId();
@@ -34,11 +35,35 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
   const panel = useRef<HTMLElement>(null);
   const [abierto, setAbierto] = useState(false);
   const [cambiandoContrasena, setCambiandoContrasena] = useState(false);
+  const [menuCuenta, setMenuCuenta] = useState(false);
+  const cuenta = useRef<HTMLDivElement>(null);
+  const botonCuenta = useRef<HTMLButtonElement>(null);
   const cerrar = () => setAbierto(false);
   const abrirCambio = () => {
     setAbierto(false);
+    setMenuCuenta(false);
     setCambiandoContrasena(true);
   };
+
+  // El menú de la cuenta se cierra al hacer clic afuera, y con Escape, que devuelve el foco al círculo.
+  useEffect(() => {
+    if (!menuCuenta) return;
+    const cerrarAfuera = (evento: MouseEvent) => {
+      if (!cuenta.current?.contains(evento.target as Node)) setMenuCuenta(false);
+    };
+    const cerrarConEscape = (evento: KeyboardEvent) => {
+      if (evento.key === 'Escape') {
+        setMenuCuenta(false);
+        botonCuenta.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', cerrarAfuera);
+    document.addEventListener('keydown', cerrarConEscape);
+    return () => {
+      document.removeEventListener('mousedown', cerrarAfuera);
+      document.removeEventListener('keydown', cerrarConEscape);
+    };
+  }, [menuCuenta]);
   const hayAlgo = navegacion.length > 0 || iniciales || alSalir;
 
   // Al abrir, el foco pasa al primer link para poder recorrer el panel con teclado.
@@ -99,16 +124,37 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
             </nav>
           )}
 
+          {/* Un borde de 1 px sobre papel, sin sombra, como los menús de las filas (design.md §2). */}
           {iniciales && (
-            <button type="button" onClick={abrirCambio} aria-label="Cambiar la contraseña" title="Cambiar la contraseña" className={circulo}>
-              {iniciales}
-            </button>
-          )}
-
-          {alSalir && (
-            <button type="button" onClick={alSalir} className="text-sm text-pizarra-400 hover:text-white">
-              Salir
-            </button>
+            <div ref={cuenta} className="relative">
+              <button
+                ref={botonCuenta}
+                type="button"
+                onClick={() => setMenuCuenta(!menuCuenta)}
+                aria-label="Tu cuenta"
+                title="Tu cuenta"
+                aria-expanded={menuCuenta}
+                className={circulo}
+              >
+                {iniciales}
+              </button>
+              {menuCuenta && (
+                <div className="absolute top-full right-0 mt-2 flex w-[220px] flex-col overflow-hidden rounded-[12px] border border-linea bg-papel py-1 text-left text-noche">
+                  <button type="button" onClick={abrirCambio} className="px-3.5 py-[11px] text-left text-sm font-medium hover:bg-niebla focus-visible:bg-niebla focus-visible:outline-none">
+                    Cambiar la contraseña
+                  </button>
+                  {alSalir && (
+                    <button
+                      type="button"
+                      onClick={alSalir}
+                      className="border-t border-linea-suave px-3.5 py-[11px] text-left text-sm font-medium hover:bg-niebla focus-visible:bg-niebla focus-visible:outline-none"
+                    >
+                      Cerrar sesión
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -162,25 +208,25 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
             {(iniciales || alSalir) && (
               <>
                 <div className="my-2 h-px bg-borde-noche" />
-                <div className="flex min-h-12 items-center justify-between gap-3 px-3">
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    {iniciales && (
-                      <button type="button" onClick={abrirCambio} aria-label="Cambiar la contraseña" className={`${circulo} shrink-0`}>
-                        {iniciales}
-                      </button>
-                    )}
-                    <span className="truncate text-sm text-pizarra-400">{organizacion}</span>
-                  </span>
-                  {alSalir && (
-                    <button
-                      type="button"
-                      onClick={alSalir}
-                      className="flex h-11 shrink-0 items-center px-1 text-[15px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                    >
-                      Salir
-                    </button>
-                  )}
-                </div>
+                {/* Las mismas dos opciones que el menú de la cuenta en la compu, como filas del panel. */}
+                {iniciales && (
+                  <button
+                    type="button"
+                    onClick={abrirCambio}
+                    className="flex h-12 items-center rounded-control px-3 text-left text-base font-medium text-pizarra-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+                  >
+                    Cambiar la contraseña
+                  </button>
+                )}
+                {alSalir && (
+                  <button
+                    type="button"
+                    onClick={alSalir}
+                    className="flex h-12 items-center rounded-control px-3 text-left text-base font-medium text-pizarra-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+                  >
+                    Cerrar sesión
+                  </button>
+                )}
               </>
             )}
           </nav>
