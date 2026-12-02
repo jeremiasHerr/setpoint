@@ -1,4 +1,4 @@
-import { buscarPorNombre, coincideConElNombre, coincideConLaBusqueda, estaBuscando } from '@setpoint/shared';
+import { buscarPorNombre, coincideConElNombre, coincideConLaBusqueda, estaBuscando, seParecenLosNombres } from '@setpoint/shared';
 import { describe, expect, it } from 'vitest';
 
 const juan = { nombre: 'Juan Martín', apellido: 'Pérez' };
@@ -90,3 +90,48 @@ describe('buscarPorNombre', () => {
     expect(buscarPorNombre(lista, 'perez').map((p) => p.nombre + ' ' + p.apellido)).toEqual(['Juan Pérez', 'Luis Pérez', 'Juan Peres']);
   });
 });
+
+describe('seParecenLosNombres (decisión 186)', () => {
+  const de = (nombre: string, apellido: string) => ({ nombre, apellido });
+
+  it('encuentra los repetidos reales: un error de tipeo en el apellido', () => {
+    expect(seParecenLosNombres(de('Marcelo', 'Luconi'), 'Marcelo Lucconi')).toBe(true);
+    expect(seParecenLosNombres(de('Marcelo', 'Tomasela'), 'Marcelo Tomasella')).toBe(true);
+    expect(seParecenLosNombres(de('Javier', 'Villarruel'), 'Javier Villarroel')).toBe(true);
+  });
+
+  it('no distingue tildes, mayúsculas, comas ni el orden', () => {
+    expect(seParecenLosNombres(de('Marcelo', 'Luconi'), 'Luconi, Marcelo')).toBe(true);
+    expect(seParecenLosNombres(de('Matías', 'Ibáñez'), 'IBANEZ MATIAS')).toBe(true);
+    expect(seParecenLosNombres(de('Marcelo', 'Luconi'), 'Lucconi Marcelo')).toBe(true);
+  });
+
+  it('no junta a quienes solo comparten el nombre de pila o el apellido', () => {
+    expect(seParecenLosNombres(de('Javier', 'Brizuela'), 'Javier Fontaine')).toBe(false);
+    expect(seParecenLosNombres(de('Marcelo', 'Rojas'), 'Marcelo López')).toBe(false);
+    expect(seParecenLosNombres(de('Juan', 'Pérez'), 'Pedro Pérez')).toBe(false);
+  });
+
+  it('compara palabras enteras: el comienzo de una palabra no alcanza', () => {
+    expect(seParecenLosNombres(de('Marcelo', 'Luconi'), 'Marcelo Luc')).toBe(false);
+  });
+
+  it('en las palabras cortas tolera un error, y en las de 2 letras ninguno', () => {
+    expect(seParecenLosNombres(de('Ana', 'Ruiz'), 'Anna Ruiz')).toBe(true);
+    expect(seParecenLosNombres(de('Luis', 'Rios'), 'Luis Rivas')).toBe(false);
+    expect(seParecenLosNombres(de('Li', 'Xu'), 'Li Xu')).toBe(true);
+    expect(seParecenLosNombres(de('Li', 'Xu'), 'Lo Xu')).toBe(false);
+  });
+
+  it('en los apellidos compuestos no cuentan las partículas, y alcanza una palabra del apellido', () => {
+    expect(seParecenLosNombres(de('Ana', 'De la Fuente'), 'Ana Fuentes')).toBe(true);
+    expect(seParecenLosNombres(de('Ana', 'De la Fuente'), 'Ana de Fuente')).toBe(true);
+    expect(seParecenLosNombres(de('Ana', 'Ríos Pereyra'), 'Ana Pereira')).toBe(true);
+  });
+
+  it('un nombre vacío no se parece a nadie', () => {
+    expect(seParecenLosNombres(juanPerez, '')).toBe(false);
+  });
+});
+
+const juanPerez = { nombre: 'Juan', apellido: 'Pérez' };

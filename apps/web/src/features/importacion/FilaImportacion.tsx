@@ -1,4 +1,4 @@
-import type { AccionImportacion, DecisionImportacion, FilaPropuesta, JugadorPadron } from '@setpoint/shared';
+import { seParecenLosNombres, type AccionImportacion, type DecisionImportacion, type FilaPropuesta, type JugadorPadron } from '@setpoint/shared';
 import { Numero } from '../../components/Numero';
 import { Selector } from '../../components/Selector';
 import { casillerosComoTexto } from './decisiones';
@@ -102,6 +102,8 @@ export function FilaImportacion({
     return <li className="flex min-h-14 flex-col justify-center border-b border-linea-suave px-[18px] py-2.5">{resumen}</li>;
   }
 
+  // Si la fila va a revisión por parecerse a alguien del padrón (decisión 186), se lo ofrece con un clic.
+  const parecidos = !sugerido && fila.revisar ? padron.filter((j) => j.activo && seParecenLosNombres(j, nombreDe(fila))) : [];
   const otros = padron.filter((j) => j.activo && j.id !== fila.coincideCon);
   const otroElegido = decision.accion === 'vincular' && decision.jugadorId !== fila.coincideCon ? decision.jugadorId : undefined;
 
@@ -144,10 +146,19 @@ export function FilaImportacion({
             detalle={descripcion(sugerido)}
           />
         )}
+        {parecidos.map((j) => (
+          <OpcionDeJugador
+            key={j.id}
+            elegida={decision.accion === 'vincular' && decision.jugadorId === j.id}
+            onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'vincular', jugadorId: j.id })}
+            titulo={nombreDe(j)}
+            detalle={descripcion(j)}
+          />
+        ))}
         <OpcionDeJugador
           elegida={decision.accion === 'crear'}
           onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'crear' })}
-          titulo={sugerido ? 'Es otro, darlo de alta' : 'Darlo de alta'}
+          titulo={sugerido || parecidos.length > 0 ? 'Es otro, darlo de alta' : 'Darlo de alta'}
           detalle={`como ${nombreDe(fila)}`}
         />
         <OpcionDeJugador
