@@ -9,7 +9,7 @@ import { colores, fuentes, tabular } from '../../lib/tokens';
 function estado(partido: PartidoDelJugador) {
   const propuesta = partido.resultadoPropuesto;
   const rival = partido.rival!.nombre;
-  if (propuesta?.estado === 'pendiente') return `Le mandaste ${propuesta.marcador}. Falta que ${rival} lo confirme.`;
+  if (propuesta?.estado === 'pendiente') return `Cargaste ${propuesta.marcador}. Falta que ${rival} lo confirme.`;
   if (propuesta?.estado === 'rechazado') {
     return propuesta.cargadoPor === 'yo'
       ? `${rival} dijo que ${propuesta.marcador} no fue así. Hablalo y cargalo de nuevo.`
