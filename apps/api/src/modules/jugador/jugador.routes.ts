@@ -12,6 +12,7 @@ import {
 } from '../resultado-del-jugador/resultado-del-jugador.service';
 import { miZona } from './mi-zona.service';
 import { guardarPreferenciaTelefono, misPartidos } from './mis-partidos.service';
+import { misTorneos } from './mis-torneos.service';
 
 // Se monta en /api/jugador/:slug. Lo que ve el jugador de sí mismo en la app: pide login y un
 // perfil de jugador activo en la organización (decisión 044).
@@ -22,6 +23,12 @@ jugadorRouter.use(autenticar);
 jugadorRouter.get('/zona', async (req, res) => {
   const { slug } = req.params as { slug: string };
   res.json(await miZona(slug, res.locals.usuarioId));
+});
+
+// Tus torneos (decisión 182): en los que está y los que tienen la inscripción abierta.
+jugadorRouter.get('/torneos', async (req, res) => {
+  const { slug } = req.params as { slug: string };
+  res.json(await misTorneos(slug, res.locals.usuarioId));
 });
 
 jugadorRouter.get('/partidos', async (req, res) => {

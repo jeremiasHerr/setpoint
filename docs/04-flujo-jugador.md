@@ -375,6 +375,8 @@ Vista principal durante el torneo: próximo partido con rival, club, día y hora
 
 Notificación push al generarse el fixture, al acordarse una fecha y como recordatorio previo al partido.
 
+**Tus torneos** ([decisión 182](decisiones/182-tus-torneos-en-la-app.md)): arriba de Cuándo juego, una tarjeta por cada torneo en el que está, del circuito o suelto, y por cada uno con la inscripción abierta en el que se puede anotar. "Ver todos" abre la lista, y cada torneo, su pantalla. Inscribirse sigue en la web.
+
 **Implementado** ([decisión 047](decisiones/047-avisos-push.md)): el fixture llega por push al confirmarse el sorteo; el recordatorio lo programa el celular un día antes de cada partido con fecha. El de la fecha acordada llegó con F14: sale al anotar, cambiar y confirmar una fecha.
 
 ---

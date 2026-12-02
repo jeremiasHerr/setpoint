@@ -1,8 +1,7 @@
-import { useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBarraDelSistemaClara } from '../../lib/barraDelSistema';
 import { colores, medidas } from '../../lib/tokens';
 import { EncabezadoCircuito } from './EncabezadoCircuito';
 
@@ -18,14 +17,7 @@ type Props = {
 // del scroll, a todo el ancho, y llega hasta arriba de la barra del sistema.
 export function FranjaDelCircuito({ derecha, children }: Props) {
   const { top } = useSafeAreaInsets();
-
-  // Sobre noche, los íconos de la barra del sistema van claros; al salir, vuelven a oscuros.
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle('dark');
-    }, []),
-  );
+  useBarraDelSistemaClara();
 
   return (
     <View style={[estilos.franja, { paddingTop: top + 14 }]}>
@@ -38,7 +30,7 @@ export function FranjaDelCircuito({ derecha, children }: Props) {
   );
 }
 
-const estilos = StyleSheet.create({
+export const estilosDeFranja = StyleSheet.create({
   franja: {
     marginHorizontal: -medidas.margen,
     paddingHorizontal: medidas.margen + 4,
@@ -48,6 +40,10 @@ const estilos = StyleSheet.create({
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
   },
+});
+
+const estilos = StyleSheet.create({
+  franja: estilosDeFranja.franja,
   fila: {
     minHeight: 44,
     flexDirection: 'row',

@@ -89,6 +89,9 @@ function Navegacion({ fuentesListas }: { fuentesListas: boolean }) {
           <Stack.Screen name="comparar/[id]" />
           {/* Los cuadros del torneo, una ronda a la vez (F11, decisión 136), desde Mi zona. */}
           <Stack.Screen name="cuadros/[id]" />
+          {/* Tus torneos y cada uno, desde la franja de Cuándo juego (decisión 182). */}
+          <Stack.Screen name="torneos" />
+          <Stack.Screen name="torneo/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={sesion !== null && !sinCircuitos} redirectTo="/">
           <Stack.Screen name="circuitos" />

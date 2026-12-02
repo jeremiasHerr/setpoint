@@ -19,11 +19,14 @@ import { TarjetaProximo } from '../../features/partidos/TarjetaProximo';
 import { useMisPartidos } from '../../features/partidos/useMisPartidos';
 import { FaltaElResultado } from '../../features/resultado/FaltaElResultado';
 import { ResultadoPorConfirmar } from '../../features/resultado/ResultadoPorConfirmar';
-import { colores, fuentes, medidas, radios, tabular } from '../../lib/tokens';
+import { FranjaDeTorneos } from '../../features/torneos/FranjaDeTorneos';
+import { useMisTorneos } from '../../features/torneos/useMisTorneos';
+import { colores, fuentes, medidas, tabular } from '../../lib/tokens';
 
 export default function CuandoJuego() {
   const espacioBarra = useEspacioBarra();
   const consulta = useMisPartidos();
+  const torneos = useMisTorneos();
   const { cuenta } = useSesion();
   const partidos = consulta.data?.partidos?.partidos;
 
@@ -42,21 +45,15 @@ export default function CuandoJuego() {
             onRefresh={() => {
               consulta.refetch();
               cuenta.refetch();
+              torneos.refetch();
             }}
           />
         }
       >
-        <FranjaDelCircuito
-          derecha={
-            consulta.data?.partidos?.torneos.length === 1 && (
-              <View style={estilos.torneo}>
-                <Text style={estilos.textoTorneo} numberOfLines={1}>
-                  {consulta.data.partidos.torneos[0]}
-                </Text>
-              </View>
-            )
-          }
-        />
+        {/* Todos sus torneos, también el que se acaba de publicar y los sueltos (decisión 182). */}
+        <FranjaDelCircuito>
+          <FranjaDeTorneos />
+        </FranjaDelCircuito>
         <Text style={estilos.titulo} accessibilityRole="header">
           Cuándo juego
         </Text>
@@ -159,22 +156,6 @@ const estilos = StyleSheet.create({
     lineHeight: 30,
     letterSpacing: -0.52,
     color: colores.noche,
-  },
-  torneo: {
-    flexShrink: 1,
-    minHeight: 34,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colores.bordeNoche,
-    backgroundColor: colores.noche2,
-    borderRadius: radios.chip,
-  },
-  textoTorneo: {
-    fontFamily: fuentes.mono[400],
-    fontSize: 14,
-    color: colores.blanco,
-    ...tabular,
   },
   aviso: {
     fontFamily: fuentes.sans[400],
