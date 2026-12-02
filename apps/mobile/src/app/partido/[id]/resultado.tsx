@@ -117,7 +117,7 @@ function Formulario({ carga, rival, recargar }: { carga: CargaDelResultado; riva
       {mio && (
         <View style={estilos.aviso}>
           <Text style={estilos.textoAviso}>
-            Ya le mandaste {mio.marcador} y {rival.nombre} todavía no lo confirmó. Si lo cargás de nuevo, va a ver el nuevo.
+            Ya cargaste {mio.marcador} y {rival.nombre} todavía no lo confirmó. Si cargás un nuevo resultado, se reemplaza por el nuevo.
           </Text>
         </View>
       )}
