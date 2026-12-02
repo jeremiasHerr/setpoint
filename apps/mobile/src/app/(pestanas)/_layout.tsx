@@ -1,4 +1,4 @@
-// Las pantallas del jugador con sesión y circuito, con una barra de pestañas abajo (decisión 045).
+// Las pantallas del jugador con sesión y circuito, con la barra flotante abajo (decisión 181).
 import { Tabs } from 'expo-router';
 import { useEffect } from 'react';
 import { BarraDePestanas } from '../../components/BarraDePestanas';

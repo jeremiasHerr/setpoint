@@ -3,9 +3,9 @@
 // cerradas, arriba dice a qué cuadro pasó y lleva a verlo en la página en vivo.
 import type { MiZona } from '@setpoint/shared';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { Esqueleto } from '../../components/Esqueleto';
-import { EncabezadoCircuito } from '../../features/auth/EncabezadoCircuito';
+import { FranjaDelCircuito } from '../../features/auth/FranjaDelCircuito';
 import { ErrorDeCarga } from '../../features/auth/ErrorDeCarga';
 import { useSesion } from '../../features/auth/SesionProvider';
 import { LeyendaDeZona, MatrizDeZona } from '../../features/zona/MatrizDeZona';
@@ -19,14 +19,15 @@ import { colores, fuentes, medidas, tabular } from '../../lib/tokens';
 const CON_RESULTADO = new Set(['JUGADA', 'WALKOVER', 'ABANDONO', 'DOBLE_WALKOVER']);
 
 export default function Zona() {
+  const espacioBarra = useEspacioBarra();
   const { perfil } = useSesion();
   const consulta = useMiZona();
   if (!perfil) return null;
 
   return (
-    <SafeAreaView style={estilos.pantalla} edges={['top']}>
+    <View style={estilos.pantalla}>
       <ScrollView
-        contentContainerStyle={estilos.contenido}
+        contentContainerStyle={[estilos.contenido, { paddingBottom: espacioBarra }]}
         refreshControl={
           <RefreshControl
             refreshing={consulta.isRefetching}
@@ -36,7 +37,7 @@ export default function Zona() {
           />
         }
       >
-        <EncabezadoCircuito />
+        <FranjaDelCircuito />
         {consulta.isPending && <Esqueleto forma="lista" />}
         {consulta.error && <ErrorDeCarga error={consulta.error} que="tu zona" onReintentar={() => void consulta.refetch()} />}
         {consulta.data &&
@@ -48,7 +49,7 @@ export default function Zona() {
             </Text>
           ))}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -97,7 +98,7 @@ const estilos = StyleSheet.create({
   },
   contenido: {
     paddingHorizontal: medidas.margen,
-    paddingTop: 20,
+    paddingTop: 0,
     paddingBottom: 28,
     gap: 18,
   },

@@ -18,14 +18,19 @@ export const colores = {
   // El texto sobre noche: el mismo valor que el papel, con otro rol.
   blanco: '#FFFFFF',
   cal: '#E9E2D6',
-  lona: '#62BB78',
-  lonaBorde: '#93D2A3',
-  lonaFondo: '#E4F8E7',
-  lonaTexto: '#1B6236',
+  // La lona es el lima del logo (decisión 173): relleno con texto noche encima. Como texto o punto
+  // sobre papel va lonaTexto, que es noche, porque el lima sobre blanco no se lee.
+  lona: '#CDF546',
+  lonaBorde: '#CDF546',
+  lonaFondo: '#F0FCC8',
+  lonaTexto: '#101A2C',
   pelota: '#CDF546',
   azul: '#3567D6',
   azulTexto: '#2A55BC',
   azulFondo: '#E5EDFE',
+  // Las marcas de "en juego" y "en preparación" sobre noche, como en el inicio de la web.
+  azulClaro: '#6F97F0',
+  amarilloClaro: '#D9A441',
   rojo: '#E5484D',
   rojoTexto: '#C62A2F',
   rojoFondo: '#FEF6F6',

@@ -3,10 +3,10 @@
 import type { RankingPublico } from '@setpoint/shared';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { Chip } from '../../components/Chip';
 import { Esqueleto } from '../../components/Esqueleto';
-import { EncabezadoCircuito } from '../../features/auth/EncabezadoCircuito';
+import { FranjaDelCircuito } from '../../features/auth/FranjaDelCircuito';
 import { useSesion } from '../../features/auth/SesionProvider';
 import { FilaRanking } from '../../features/ranking/FilaRanking';
 import { TarjetaPropia } from '../../features/ranking/TarjetaPropia';
@@ -20,14 +20,15 @@ function mensajeDeError(error: Error) {
 }
 
 export default function Ranking() {
+  const espacioBarra = useEspacioBarra();
   const { perfil } = useSesion();
   const ranking = useRanking(perfil?.organizacion.slug ?? '');
   if (!perfil) return null;
 
   return (
-    <SafeAreaView style={estilos.pantalla} edges={['top']}>
+    <View style={estilos.pantalla}>
       <ScrollView
-        contentContainerStyle={estilos.contenido}
+        contentContainerStyle={[estilos.contenido, { paddingBottom: espacioBarra }]}
         refreshControl={
           <RefreshControl
             refreshing={ranking.isRefetching}
@@ -37,7 +38,7 @@ export default function Ranking() {
           />
         }
       >
-        <EncabezadoCircuito />
+        <FranjaDelCircuito />
         {ranking.isPending && <Esqueleto forma="lista" />}
         {ranking.error && <Text style={estilos.aviso}>{mensajeDeError(ranking.error)}</Text>}
         {ranking.data &&
@@ -53,7 +54,7 @@ export default function Ranking() {
             <Text style={estilos.aviso}>Este circuito no lleva ranking.</Text>
           ))}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -133,7 +134,7 @@ const estilos = StyleSheet.create({
   },
   contenido: {
     paddingHorizontal: medidas.margen,
-    paddingTop: 20,
+    paddingTop: 0,
     paddingBottom: 28,
     gap: 18,
   },

@@ -4,8 +4,9 @@ import { Logo } from '../../components/Logo';
 import { colores, fuentes } from '../../lib/tokens';
 import { useSesion } from './SesionProvider';
 
-// El encabezado de las pantallas del jugador. El nombre del circuito abre el menú para cambiar de
-// circuito o cerrar sesión (decisión 040); el chevron dice que se puede tocar.
+// El encabezado de las pantallas del jugador, sobre la franja noche (decisión 181). El nombre del
+// circuito abre el menú para cambiar de circuito o cerrar sesión (decisión 040); el chevron dice
+// que se puede tocar.
 export function EncabezadoCircuito() {
   const { perfil } = useSesion();
   const nombre = perfil?.organizacion.nombre ?? '';
@@ -19,7 +20,7 @@ export function EncabezadoCircuito() {
       onPress={() => router.push('/circuitos')}
       style={({ pressed }) => [estilos.fila, pressed && estilos.apretado]}
     >
-      <Logo />
+      <Logo sobreNoche />
       <Text style={estilos.nombre} numberOfLines={1}>
         {nombre}
       </Text>
@@ -41,9 +42,9 @@ const estilos = StyleSheet.create({
   nombre: {
     flexShrink: 1,
     fontFamily: fuentes.sans[600],
-    fontSize: 16,
+    fontSize: 17,
     letterSpacing: -0.24,
-    color: colores.noche,
+    color: colores.blanco,
   },
   // Un ángulo hecho con dos bordes: para un solo ícono no se suma react-native-svg.
   chevron: {
@@ -53,7 +54,7 @@ const estilos = StyleSheet.create({
     marginLeft: 2,
     borderRightWidth: 1.8,
     borderBottomWidth: 1.8,
-    borderColor: colores.pizarra500,
+    borderColor: colores.pizarra400,
     transform: [{ rotate: '45deg' }],
   },
 });

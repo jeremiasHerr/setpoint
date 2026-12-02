@@ -3,10 +3,10 @@
 import type { MisPartidos } from '@setpoint/shared';
 import { useEffect } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { AvisoInscripcion } from '../../components/AvisoInscripcion';
 import { Esqueleto } from '../../components/Esqueleto';
-import { EncabezadoCircuito } from '../../features/auth/EncabezadoCircuito';
+import { FranjaDelCircuito } from '../../features/auth/FranjaDelCircuito';
 import { ErrorDeCarga } from '../../features/auth/ErrorDeCarga';
 import { useSesion } from '../../features/auth/SesionProvider';
 import { programarRecordatorios } from '../../features/avisos/recordatorios';
@@ -19,10 +19,14 @@ import { TarjetaProximo } from '../../features/partidos/TarjetaProximo';
 import { useMisPartidos } from '../../features/partidos/useMisPartidos';
 import { FaltaElResultado } from '../../features/resultado/FaltaElResultado';
 import { ResultadoPorConfirmar } from '../../features/resultado/ResultadoPorConfirmar';
-import { colores, fuentes, medidas, radios, tabular } from '../../lib/tokens';
+import { FranjaDeTorneos } from '../../features/torneos/FranjaDeTorneos';
+import { useMisTorneos } from '../../features/torneos/useMisTorneos';
+import { colores, fuentes, medidas, tabular } from '../../lib/tokens';
 
 export default function CuandoJuego() {
+  const espacioBarra = useEspacioBarra();
   const consulta = useMisPartidos();
+  const torneos = useMisTorneos();
   const { cuenta } = useSesion();
   const partidos = consulta.data?.partidos?.partidos;
 
@@ -32,29 +36,24 @@ export default function CuandoJuego() {
   }, [partidos]);
 
   return (
-    <SafeAreaView style={estilos.pantalla} edges={['top']}>
+    <View style={estilos.pantalla}>
       <ScrollView
-        contentContainerStyle={estilos.contenido}
+        contentContainerStyle={[estilos.contenido, { paddingBottom: espacioBarra }]}
         refreshControl={
           <RefreshControl
             refreshing={consulta.isRefetching}
             onRefresh={() => {
               consulta.refetch();
               cuenta.refetch();
+              torneos.refetch();
             }}
           />
         }
       >
-        <View style={estilos.encabezado}>
-          <EncabezadoCircuito />
-          {consulta.data?.partidos?.torneos.length === 1 && (
-            <View style={estilos.torneo}>
-              <Text style={estilos.textoTorneo} numberOfLines={1}>
-                {consulta.data.partidos.torneos[0]}
-              </Text>
-            </View>
-          )}
-        </View>
+        {/* Todos sus torneos, también el que se acaba de publicar y los sueltos (decisión 182). */}
+        <FranjaDelCircuito>
+          <FranjaDeTorneos />
+        </FranjaDelCircuito>
         <Text style={estilos.titulo} accessibilityRole="header">
           Cuándo juego
         </Text>
@@ -75,7 +74,7 @@ export default function CuandoJuego() {
             </Text>
           ))}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -146,15 +145,9 @@ const estilos = StyleSheet.create({
   },
   contenido: {
     paddingHorizontal: medidas.margen,
-    paddingTop: 20,
+    paddingTop: 0,
     paddingBottom: 28,
     gap: 20,
-  },
-  encabezado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
   },
   // El título de la pantalla, como "Zona C" en Mi zona (design.md §4, escala móvil).
   titulo: {
@@ -163,21 +156,6 @@ const estilos = StyleSheet.create({
     lineHeight: 30,
     letterSpacing: -0.52,
     color: colores.noche,
-  },
-  torneo: {
-    flexShrink: 1,
-    minHeight: 34,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colores.linea,
-    borderRadius: radios.chip,
-  },
-  textoTorneo: {
-    fontFamily: fuentes.mono[400],
-    fontSize: 15,
-    color: colores.pizarra500,
-    ...tabular,
   },
   aviso: {
     fontFamily: fuentes.sans[400],
