@@ -222,6 +222,9 @@ model Usuario {
   // Si sus rivales ven su teléfono para escribirle (decisión 128). null: todavía no vio el aviso, y
   // mientras tanto se muestra, como antes. Vale para todos sus circuitos.
   muestraTelefonoARivales Boolean?
+  // El que carga el jugador en la app antes de tener circuito (decisión 177). Al vincularse a un
+  // perfil del padrón, pasa al perfil y pisa el que haya cargado la organización.
+  telefono                String?
   apellido                String
   creadoEn                DateTime @default(now())
   actualizadoEn           DateTime @updatedAt

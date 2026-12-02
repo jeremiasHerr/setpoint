@@ -2,16 +2,20 @@
 // ve quien todavía no juega en ningún circuito (decisión 054): su perfil pendiente no es un circuito,
 // pero sí ve en qué quedó su inscripción. Cuando se confirma el pago, el circuito aparece y la app
 // pasa sola al inicio.
-import type { AvisoDeInscripcion, InscripcionEnCurso } from '@setpoint/shared';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { telefonoDeLaCuentaSchema, type AvisoDeInscripcion, type InscripcionEnCurso } from '@setpoint/shared';
+import { useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '../components/Boton';
+import { Campo } from '../components/Campo';
 import { Logo } from '../components/Logo';
 import { Esqueleto } from '../components/Esqueleto';
 import { ErrorDeCarga } from '../features/auth/ErrorDeCarga';
 import { useSesion } from '../features/auth/SesionProvider';
 import { Marca, Reloj, Vence } from '../features/cuenta/piezas';
 import { Pagar } from '../features/cuenta/Pagar';
+import { useGuardarTelefono } from '../features/cuenta/useGuardarTelefono';
+import { ErrorApi } from '../lib/api';
 import { colores, fuentes, medidas, radios, tabular } from '../lib/tokens';
 
 export default function Inscripciones() {
@@ -66,6 +70,7 @@ export default function Inscripciones() {
                   Mirar el ranking, las zonas y los cuadros no necesita cuenta: se abren desde el link que comparte la organización.
                 </Text>
               </View>
+              <TuTelefono guardado={cuenta.data.usuario.telefono} />
             </>
           ))}
 
@@ -124,6 +129,93 @@ function Tarjeta({ inscripcion }: { inscripcion: InscripcionEnCurso }) {
           <Pagar inscripcion={inscripcion} />
         </>
       )}
+    </View>
+  );
+}
+
+// Su teléfono, para que la organización lo pueda contactar (decisión 177). Queda en la cuenta y,
+// cuando entra a un circuito, pasa a su perfil y gana sobre el que haya cargado la organización.
+function TuTelefono({ guardado }: { guardado: string | null }) {
+  const guardar = useGuardarTelefono();
+  const [editando, setEditando] = useState(!guardado);
+  const [telefono, setTelefono] = useState(guardado ?? '');
+  const [error, setError] = useState<string | null>(null);
+
+  function enviar() {
+    const datos = telefonoDeLaCuentaSchema.safeParse({ telefono });
+    if (!datos.success) {
+      setError(datos.error.issues[0]?.message ?? 'Revisá el número');
+      return;
+    }
+    setError(null);
+    guardar.mutate(datos.data, {
+      onSuccess: () => setEditando(false),
+      onError: (e) => {
+        if (e instanceof ErrorApi && e.codigo === 'SIN_CONEXION') {
+          setError('No pudimos conectarnos. Revisá tu conexión y probá de nuevo.');
+        } else {
+          setError((e instanceof ErrorApi && e.campos.telefono) || 'No pudimos guardarlo. Probá de nuevo.');
+        }
+      },
+    });
+  }
+
+  function cancelar() {
+    setTelefono(guardado ?? '');
+    setError(null);
+    setEditando(false);
+  }
+
+  return (
+    <View style={estilos.tarjeta}>
+      <View style={estilos.datos}>
+        <Text style={estilos.tituloTelefono}>Tu teléfono</Text>
+        <Text style={estilos.textoTarjeta}>
+          Es muy importante que la organización pueda contactarte ante cualquier inconveniente con un partido. Cuando entres a tu
+          circuito, queda en tu perfil, aunque la organización tenga otro número cargado.
+        </Text>
+      </View>
+
+      {editando ? (
+        <>
+          <Campo
+            rotulo="Número de celular"
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+            placeholder="Ej.: 299 412 3456"
+            value={telefono}
+            onChangeText={setTelefono}
+            onSubmitEditing={enviar}
+            returnKeyType="done"
+            maxLength={30}
+          />
+          {error && (
+            <Text style={estilos.error} accessibilityLiveRegion="polite">
+              {error}
+            </Text>
+          )}
+          <Boton
+            texto={guardar.isPending ? 'Guardando…' : 'Guardar el teléfono'}
+            variante="organizador"
+            disabled={guardar.isPending}
+            onPress={enviar}
+          />
+          {guardado && (
+            <Pressable accessibilityRole="button" onPress={cancelar} hitSlop={12}>
+              <Text style={estilos.enlace}>Cancelar</Text>
+            </Pressable>
+          )}
+        </>
+      ) : (
+        <View style={estilos.filaTelefono}>
+          <Text style={estilos.telefono}>{guardado}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Cambiar el teléfono" onPress={() => setEditando(true)} hitSlop={12}>
+            <Text style={estilos.enlace}>Cambiar</Text>
+          </Pressable>
+        </View>
+      )}
+      <Text style={estilos.textoReloj}>Tus rivales lo ven solo para escribirte por un partido que todavía no jugaron.</Text>
     </View>
   );
 }
@@ -256,6 +348,38 @@ const estilos = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     color: colores.pizarra700,
+  },
+  tituloTelefono: {
+    fontFamily: fuentes.sans[600],
+    fontSize: 19,
+    letterSpacing: -0.4,
+    color: colores.noche,
+  },
+  filaTelefono: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  telefono: {
+    fontFamily: fuentes.mono[500],
+    fontSize: 20,
+    color: colores.noche,
+    ...tabular,
+  },
+  enlace: {
+    fontFamily: fuentes.sans[500],
+    fontSize: 15,
+    color: colores.noche,
+    textDecorationLine: 'underline',
+    textAlign: 'center',
+  },
+  // Los errores van en noche, no en rojo: el rojo es solo vencimiento (decisión 099).
+  error: {
+    fontFamily: fuentes.sans[500],
+    fontSize: 15,
+    lineHeight: 21,
+    color: colores.noche,
   },
   pie: {
     marginTop: 'auto',

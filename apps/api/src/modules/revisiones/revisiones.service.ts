@@ -10,7 +10,7 @@ import type {
 import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
 import { organizacionAdministrada } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
-import { COMO_SE_VINCULO, inscripcionesVigentes } from '../../lib/vinculacion';
+import { COMO_SE_VINCULO, inscripcionesVigentes, pasarTelefonoDeLaCuenta } from '../../lib/vinculacion';
 import { ErrorHttp } from '../../middleware/errores';
 import { homonimosDe } from '../inscripcion/busqueda';
 import { padronDe, SIN_VINCULAR } from '../jugadores/jugadores.service';
@@ -190,6 +190,7 @@ export async function resolverRevision(slug: string, usuarioId: number, jugadorI
             vinculadoPor: Vinculacion.ORGANIZACION,
           },
         });
+        await pasarTelefonoDeLaCuenta(tx, reclamante, jugador.id);
         return;
       }
 
@@ -236,6 +237,7 @@ export async function resolverRevision(slug: string, usuarioId: number, jugadorI
           await tx.inscripcion.delete({ where: { id: previa.id } });
         }
         await tx.inscripcion.update({ where: { id: inscripcion.id }, data: { jugadorId: destinoId } });
+        await pasarTelefonoDeLaCuenta(tx, jugador.usuario.id, destinoId);
         return;
       }
     }
