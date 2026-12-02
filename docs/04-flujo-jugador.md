@@ -385,7 +385,9 @@ Notificación push al generarse el fixture, al acordarse una fecha y como record
 
 Tabla de posiciones del grupo en vivo, con la línea de corte marcada — arriba clasifican al cuadro principal, abajo al cuadro consuelo si el torneo lo tiene. Los cuadros son navegables.
 
-**Cuando cierran las zonas**, *Mi zona* en la app abre con una tarjeta que dice a qué cuadro pasó el jugador y en qué puesto salió, y "Ver el cuadro" abre los cuadros en la app, una ronda a la vez, en el cuadro al que pasó y en la ronda donde juega ([decisión 136](decisiones/136-cuadros-en-la-app.md)). Usa la misma ruta pública que la página en vivo.
+**Cuando cierran las zonas**, *Mi zona* en la app abre con una tarjeta que dice a qué cuadro pasó el jugador y en qué puesto salió, y "Ver el cuadro" abre los cuadros en la app, una ronda a la vez, en el cuadro al que pasó y en la ronda donde juega ([decisión 136](decisiones/136-cuadros-en-la-app.md)). Usa la misma ruta pública que la página en vivo. Arriba de su partido sin jugar, una línea dice con quién juega si gana.
+
+**Con zona en más de un torneo**, *Mi zona* los ofrece arriba, en la franja noche, para elegir cuál ver; abre en el que se está jugando, y "Ver mi zona" desde un torneo abre la de ese ([decisión 182](decisiones/182-tus-torneos-en-la-app.md)).
 
 ---
 

@@ -30,6 +30,8 @@ La opción 1 en las dos. Lo eligió el grupo.
 - **Cada torneo dice su momento** (inscripción abierta, por sortear, en juego con zonas o cuadros, terminado), su inscripción, el cupo ocupado y el link de su página. "Nuevo" es un torneo con la inscripción abierta, sin anotarse, creado hace menos de una semana: el torneo no guarda cuándo se publicó.
 - **En la app:** la franja de Cuándo juego tiene una tarjeta por torneo que se desliza de costado. *Tus torneos* los agrupa por momento, con un filtro Todos / Del circuito / Sueltos; los sueltos llevan una etiqueta punteada y los del circuito una llena. Cada torneo abre su pantalla, con el cupo como marcas, las fechas, cómo se juega y lo que se puede hacer: "Inscribirme por $ …" abre la web ([decisiones 130 y 132](130-el-link-del-torneo-abre-la-web.md)), y en juego, "Ver mi zona" o "Ver los cuadros".
 
+- **Mi zona elige el torneo.** `GET /zona` acepta `?torneoId=` y devuelve, además de la zona, los torneos en los que tiene una: con más de uno, Mi zona los ofrece arriba. Sin `torneoId` sigue abriendo en el que se está jugando.
+
 ## Por qué
 
 - **El torneo que se acaba de publicar se ve al abrir la app**, aunque se esté jugando otro.

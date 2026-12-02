@@ -1,10 +1,11 @@
 import { alConsuelo, consueloEnFrase, type MiZona } from '@setpoint/shared';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colores, fuentes, medidas, radios, tabular } from '../../lib/tokens';
+import { colores, fuentes, radios, tabular } from '../../lib/tokens';
 
 // Con las zonas cerradas, lo primero de Mi zona: a qué cuadro pasó el jugador y cómo verlo. Los
-// cuadros se abren en la app, en el suyo y en la ronda donde juega (decisión 136).
+// cuadros se abren en la app, en el suyo y en la ronda donde juega (decisión 136). Va en papel,
+// debajo de la franja noche, con el puesto en lima si clasificó (decisión 181).
 export function ResultadoDeLaZona({ zona, jugadorId }: { zona: MiZona; jugadorId: number }) {
   const fila = zona.filas.find((f) => f.jugadorId === jugadorId);
   if (!fila) return null;
@@ -18,76 +19,87 @@ export function ResultadoDeLaZona({ zona, jugadorId }: { zona: MiZona; jugadorId
 
   return (
     <View style={estilos.tarjeta}>
-      <Text style={estilos.rotulo}>zona {zona.grupo} · terminada</Text>
-      <Text style={estilos.titulo}>{titulo}</Text>
-      <Text style={estilos.detalle}>
-        Saliste <Text style={estilos.puesto}>{fila.posicion}º</Text> en la zona.
-        {fila.destino === null && ` Sin ${consueloEnFrase(zona.nombreCuadroConsuelo)}, tu torneo terminó acá.`}
-      </Text>
-      <Pressable
-        accessibilityRole="link"
-        onPress={() =>
-          router.push({
-            pathname: '/cuadros/[id]',
-            params: { id: String(zona.torneoId), ...(fila.destino ? { cuadro: fila.destino } : {}) },
-          })
-        }
-        style={({ pressed }) => [estilos.boton, pressed && estilos.apretado]}
+      <View
+        style={[estilos.puesto, fila.destino === 'campeonato' && estilos.puestoClasificado]}
+        accessible
+        accessibilityLabel={`Saliste ${fila.posicion}º en la zona`}
       >
-        <Text style={estilos.textoBoton}>{fila.destino ? 'Ver el cuadro' : 'Ver los cuadros'}</Text>
-      </Pressable>
+        <Text style={estilos.numero}>{fila.posicion}º</Text>
+      </View>
+      <View style={estilos.textos}>
+        <Text style={estilos.titulo}>{titulo}</Text>
+        {fila.destino === null && (
+          <Text style={estilos.detalle}>Sin {consueloEnFrase(zona.nombreCuadroConsuelo)}, tu torneo terminó acá.</Text>
+        )}
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={10}
+          onPress={() =>
+            router.push({
+              pathname: '/cuadros/[id]',
+              params: { id: String(zona.torneoId), ...(fila.destino ? { cuadro: fila.destino } : {}) },
+            })
+          }
+          style={({ pressed }) => pressed && estilos.apretado}
+        >
+          <Text style={estilos.enlace}>{fila.destino ? 'Ver el cuadro' : 'Ver los cuadros'}</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
   tarjeta: {
-    backgroundColor: colores.noche,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    padding: 18,
     borderRadius: radios.superficie,
-    paddingTop: 22,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-    gap: 12,
+    borderWidth: 1,
+    borderColor: colores.linea,
+    backgroundColor: colores.papel,
   },
-  rotulo: {
-    fontFamily: fuentes.mono[500],
-    fontSize: 15,
-    color: colores.pizarra400,
+  puesto: {
+    width: 64,
+    height: 64,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colores.niebla,
+  },
+  puestoClasificado: {
+    backgroundColor: colores.lona,
+  },
+  numero: {
+    fontFamily: fuentes.mono[600],
+    fontSize: 26,
+    color: colores.noche900,
     ...tabular,
   },
+  textos: {
+    flex: 1,
+    gap: 6,
+  },
   titulo: {
-    fontFamily: fuentes.sans[600],
-    fontSize: 30,
-    lineHeight: 33,
-    letterSpacing: -1,
-    color: colores.blanco,
+    fontFamily: fuentes.display[600],
+    fontSize: 21,
+    lineHeight: 25,
+    color: colores.noche,
   },
   detalle: {
     fontFamily: fuentes.sans[400],
-    fontSize: 17,
-    lineHeight: 24,
-    color: colores.pizarra400,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colores.pizarra500,
   },
-  puesto: {
-    fontFamily: fuentes.mono[500],
-    color: colores.blanco,
-    ...tabular,
-  },
-  // Sobre la tarjeta noche, el botón principal va dado vuelta: papel con el texto noche (decisión 115).
-  boton: {
-    marginTop: 6,
-    height: medidas.toque,
-    borderRadius: 12,
-    backgroundColor: colores.papel,
-    alignItems: 'center',
-    justifyContent: 'center',
+  enlace: {
+    fontFamily: fuentes.sans[600],
+    fontSize: 16,
+    color: colores.noche,
+    textDecorationLine: 'underline',
   },
   apretado: {
-    opacity: 0.85,
-  },
-  textoBoton: {
-    fontFamily: fuentes.sans[600],
-    fontSize: 17,
-    color: colores.noche900,
+    opacity: 0.6,
   },
 });

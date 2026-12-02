@@ -63,3 +63,29 @@ export function marcadorDelLado(partido: PartidoDelCuadro, lado: 'A' | 'B'): str
   if (partido.estado === 'abandono' && partido.sets.length === 0) return esGanador ? 'ab.' : '';
   return partido.sets.map((s) => (lado === 'A' ? s.gamesA : s.gamesB)).join(' ');
 }
+
+// Con un partido suyo sin jugar en esta ronda, con quién juega si gana: el ganador del partido de
+// al lado, o quien pasó directo (decisión 182). null si no hay nada que decir todavía.
+export function siGanas(cuadro: CuadroEliminatorio, ronda: number, jugadorId: number | undefined): string | null {
+  if (jugadorId === undefined || ronda >= cuadro.rondas) return null;
+  const lugares = lugaresDeLaRonda(cuadro, ronda);
+  const i = lugares.findIndex(
+    (l) =>
+      l?.tipo === 'partido' &&
+      !tieneResultado(l.partido) &&
+      (l.partido.jugadorA?.jugadorId === jugadorId || l.partido.jugadorB?.jugadorId === jugadorId),
+  );
+  if (i < 0) return null;
+  const vecino = lugares[i % 2 === 0 ? i + 1 : i - 1];
+  const siguiente = rotuloDeRonda(ronda + 1, cuadro.rondas);
+  const en = siguiente === 'final' || siguiente.startsWith('ronda') ? `en la ${siguiente}` : `en ${siguiente}`;
+  if (!vecino) return null;
+  if (vecino.tipo === 'pase') return `Si ganás, ${en} jugás con ${vecino.jugador.apellido}.`;
+  const { jugadorA: a, jugadorB: b } = vecino.partido;
+  if (tieneResultado(vecino.partido)) {
+    const ganador = vecino.partido.ganadorId === a?.jugadorId ? a : b;
+    return ganador ? `Si ganás, ${en} jugás con ${ganador.apellido}.` : null;
+  }
+  if (a && b) return `Si ganás, ${en} jugás con quien gane ${a.apellido} – ${b.apellido}.`;
+  return null;
+}

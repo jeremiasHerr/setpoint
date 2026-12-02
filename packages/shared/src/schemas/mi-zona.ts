@@ -37,4 +37,9 @@ export type MiZona = {
 };
 
 // zona null: el jugador no está en ninguna zona en juego.
-export type RespuestaMiZona = { zona: MiZona | null };
+// Un torneo en el que tiene zona, para elegir cuál ver (decisión 182).
+export type TorneoConZona = { torneoId: number; nombre: string; grupo: string };
+
+// La zona que se pidió, o la que se está jugando, y todos los torneos en los que tiene zona: con
+// más de uno, Mi zona los ofrece arriba para cambiar.
+export type RespuestaMiZona = { zona: MiZona | null; torneos: TorneoConZona[] };

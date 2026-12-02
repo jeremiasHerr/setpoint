@@ -1,11 +1,10 @@
 // Los cuadros en la app (F11, decisión 136): una ronda a la vez, como en el celular de la web
-// (decisión 038). Usa la misma ruta pública que la página de los cuadros y se abre desde Mi zona.
+// (decisión 038), con la franja noche y la línea de con quién juega si gana (decisión 182).
 import type { ClaveCuadro, CuadroEliminatorio, JugadorDelCuadro, PartidoDelCuadro } from '@setpoint/shared';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Chip } from '../../components/Chip';
+import { FranjaDeVuelta } from '../../components/FranjaDeVuelta';
 import { Esqueleto } from '../../components/Esqueleto';
 import { useSesion } from '../../features/auth/SesionProvider';
 import {
@@ -14,6 +13,7 @@ import {
   rondaParaAbrir,
   rotuloDelPaseDirecto,
   rotuloDeRonda,
+  siGanas,
   tieneResultado,
 } from '../../features/cuadros/cuadro';
 import { useCuadros } from '../../features/cuadros/useCuadros';
@@ -37,40 +37,45 @@ export default function Cuadros() {
   const nombreDe = (clave: ClaveCuadro) => (clave === 'campeonato' ? 'Campeonato' : (datos?.nombreCuadroConsuelo ?? ''));
 
   return (
-    <SafeAreaView style={estilos.pantalla}>
+    <View style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={estilos.contenido}
         refreshControl={<RefreshControl refreshing={consulta.isRefetching} onRefresh={() => void consulta.refetch()} />}
       >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Volver"
-          onPress={() => router.back()}
-          hitSlop={8}
-          style={({ pressed }) => [estilos.volver, pressed && estilos.apretado]}
-        >
-          <View style={estilos.flecha} />
-        </Pressable>
+        <FranjaDeVuelta titulo="Cuadros" bajada={datos?.nombre}>
+          {/* Cada cuadro con su color de design.md: ámbar el principal, petróleo el consuelo. */}
+          {datos && datos.cuadros.length > 1 && (
+            <View style={estilos.selector} accessibilityRole="tablist">
+              {datos.cuadros.map((c) => {
+                const activo = c.cuadro === cuadro?.cuadro;
+                const principal = c.cuadro === 'campeonato';
+                return (
+                  <Pressable
+                    key={c.cuadro}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: activo }}
+                    onPress={() => setElegido(c.cuadro)}
+                    style={[estilos.opcion, activo && (principal ? estilos.opcionPrincipal : estilos.opcionConsuelo)]}
+                  >
+                    <Text
+                      style={[estilos.textoOpcion, activo && (principal ? estilos.textoPrincipal : estilos.textoConsuelo)]}
+                      numberOfLines={1}
+                    >
+                      {nombreDe(c.cuadro)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+        </FranjaDeVuelta>
 
         {consulta.isPending && <Esqueleto forma="lista" />}
         {consulta.error && <Text style={estilos.aviso}>{mensajeDeError(consulta.error)}</Text>}
-        {datos && (
-          <View style={estilos.cabecera}>
-            <Text style={estilos.titulo}>Cuadros</Text>
-            <Text style={estilos.bajada}>{datos.nombre}</Text>
-          </View>
-        )}
-        {datos && datos.cuadros.length > 1 && (
-          <View style={estilos.chips}>
-            {datos.cuadros.map((c) => (
-              <Chip key={c.cuadro} texto={nombreDe(c.cuadro)} activo={c.cuadro === cuadro?.cuadro} onPress={() => setElegido(c.cuadro)} />
-            ))}
-          </View>
-        )}
         {cuadro && <CuadroPorRonda key={cuadro.cuadro} cuadro={cuadro} jugadorId={perfil?.jugador.id} />}
         {datos && datos.cuadros.length === 0 && <Text style={estilos.aviso}>Este torneo todavía no tiene cuadros.</Text>}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -79,13 +84,34 @@ function CuadroPorRonda({ cuadro, jugadorId }: { cuadro: CuadroEliminatorio; jug
   const [ronda, setRonda] = useState(() => rondaParaAbrir(cuadro, jugadorId));
   const rondas = Array.from({ length: cuadro.rondas }, (_, i) => i + 1);
 
+  const camino = siGanas(cuadro, ronda, jugadorId);
+
   return (
     <View style={estilos.cuadro}>
-      <View style={estilos.chips}>
-        {rondas.map((r) => (
-          <Chip key={r} texto={rotuloDeRonda(r, cuadro.rondas)} activo={r === ronda} onPress={() => setRonda(r)} />
-        ))}
+      <View style={estilos.rondas} accessibilityRole="tablist">
+        {rondas.map((r) => {
+          const activa = r === ronda;
+          return (
+            <Pressable
+              key={r}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: activa }}
+              onPress={() => setRonda(r)}
+              style={({ pressed }) => [estilos.ronda, activa ? estilos.rondaActiva : pressed && estilos.rondaApretada]}
+            >
+              <Text style={[estilos.textoRonda, activa && estilos.textoRondaActiva]} numberOfLines={1}>
+                {rotuloDeRonda(r, cuadro.rondas)}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
+      {camino && (
+        <View style={estilos.camino}>
+          <View style={estilos.caminoRaya} />
+          <Text style={estilos.caminoTexto}>{camino}</Text>
+        </View>
+      )}
       {lugaresDeLaRonda(cuadro, ronda).map((lugar, i) =>
         lugar?.tipo === 'partido' ? (
           <TarjetaPartido key={lugar.partido.id} partido={lugar.partido} jugadorId={jugadorId} />
@@ -118,7 +144,7 @@ function TarjetaPartido({ partido, jugadorId }: { partido: PartidoDelCuadro; jug
 function Fila({ jugador, gano, marcador, jugadorId }: { jugador: JugadorDelCuadro | null; gano: boolean; marcador: string; jugadorId: number | undefined }) {
   const vos = jugador !== null && jugador.jugadorId === jugadorId;
   return (
-    <View style={estilos.fila}>
+    <View style={[estilos.fila, gano && estilos.filaGanadora]}>
       <Text style={[estilos.nombre, !jugador && estilos.aDefinir, gano && estilos.ganador]} numberOfLines={1}>
         {jugador ? `${jugador.nombre} ${jugador.apellido}` : 'a definir'}
         {vos && <Text style={estilos.vos}> · vos</Text>}
@@ -130,52 +156,68 @@ function Fila({ jugador, gano, marcador, jugadorId }: { jugador: JugadorDelCuadr
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.niebla },
-  contenido: { paddingHorizontal: medidas.margen, paddingTop: 20, paddingBottom: 28, gap: 18 },
+  contenido: { paddingHorizontal: medidas.margen, paddingBottom: 40, gap: 18 },
   aviso: { fontFamily: fuentes.sans[400], fontSize: 15, lineHeight: 22, color: colores.pizarra700 },
-  volver: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
+  selector: {
+    flexDirection: 'row',
+    gap: 4,
+    padding: 4,
+    borderRadius: radios.chip,
     borderWidth: 1,
-    borderColor: colores.linea,
+    borderColor: colores.bordeNoche,
+    backgroundColor: colores.noche2,
+  },
+  opcion: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, borderRadius: radios.chip },
+  opcionPrincipal: { backgroundColor: colores.ambarFondo },
+  opcionConsuelo: { backgroundColor: colores.petroleoFondo },
+  textoOpcion: { fontFamily: fuentes.sans[600], fontSize: 14, color: colores.pizarra400 },
+  textoPrincipal: { color: colores.ambar },
+  textoConsuelo: { color: colores.petroleo },
+  cuadro: { gap: 12 },
+  rondas: { flexDirection: 'row', gap: 6 },
+  ronda: {
+    flex: 1,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: radios.tarjeta,
+    borderWidth: 1,
+    borderColor: colores.linea,
     backgroundColor: colores.papel,
   },
-  apretado: { opacity: 0.6 },
-  flecha: {
-    width: 9,
-    height: 9,
-    marginLeft: 4,
-    borderLeftWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: colores.noche,
-    transform: [{ rotate: '45deg' }],
+  rondaActiva: { backgroundColor: colores.noche, borderColor: colores.noche },
+  rondaApretada: { backgroundColor: colores.niebla },
+  textoRonda: { fontFamily: fuentes.sans[600], fontSize: 14, color: colores.noche },
+  textoRondaActiva: { color: colores.blanco },
+  camino: {
+    flexDirection: 'row',
+    gap: 10,
+    padding: 12,
+    borderRadius: radios.tarjeta,
+    backgroundColor: colores.lonaFondo,
   },
-  cabecera: { gap: 4 },
-  titulo: { fontFamily: fuentes.display[600], fontSize: 30, lineHeight: 33, letterSpacing: -0.6, color: colores.noche },
-  bajada: { fontFamily: fuentes.sans[400], fontSize: 15, color: colores.pizarra500 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  cuadro: { gap: 12 },
+  caminoRaya: { width: 4, borderRadius: 2, backgroundColor: colores.noche },
+  caminoTexto: { flex: 1, fontFamily: fuentes.sans[400], fontSize: 14, lineHeight: 20, color: colores.noche },
   tarjeta: {
     backgroundColor: colores.papel,
     borderWidth: 1,
     borderColor: colores.linea,
     borderRadius: radios.tarjeta,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
+    overflow: 'hidden',
   },
   // Su propio partido, con el borde noche: es lo que vino a buscar.
-  tarjetaMia: { borderColor: colores.noche, borderWidth: 1.5 },
+  tarjetaMia: { borderColor: colores.noche, borderWidth: 2 },
   separador: { height: 1, backgroundColor: colores.lineaSuave },
-  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 },
+  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 46, paddingHorizontal: 14 },
+  // El ganador, en lima claro como la celda ganada de la zona (design.md §6).
+  filaGanadora: { backgroundColor: colores.lonaFondo },
   nombre: { flex: 1, fontFamily: fuentes.sans[400], fontSize: 16, color: colores.pizarra700 },
   aDefinir: { color: colores.pizarra450 },
   ganador: { fontFamily: fuentes.sans[600], color: colores.noche },
   vos: { fontFamily: fuentes.sans[400], fontSize: 14, color: colores.pizarra500 },
   marcador: { fontFamily: fuentes.mono[500], fontSize: 15, color: colores.pizarra500, ...tabular },
   marcadorGanador: { fontFamily: fuentes.mono[600], color: colores.noche },
-  pie: { fontFamily: fuentes.sans[400], fontSize: 13, color: colores.pizarra500, paddingBottom: 8 },
+  pie: { fontFamily: fuentes.sans[400], fontSize: 13, color: colores.pizarra500, paddingHorizontal: 14, paddingVertical: 8 },
   // Quien pasa directo por un bye: tenue, sin borde de tarjeta (decisión 083).
   pase: { backgroundColor: colores.lineaSuave, borderRadius: radios.tarjeta, paddingHorizontal: 14, paddingVertical: 12, gap: 2 },
   paseNombre: { fontFamily: fuentes.sans[500], fontSize: 16, color: colores.pizarra700 },
