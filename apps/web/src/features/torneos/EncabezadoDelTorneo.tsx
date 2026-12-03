@@ -32,7 +32,9 @@ type Props = {
   sesion: Sesion;
   torneoId: number;
   // La pantalla en la que se está.
-  actual: PestanaDelTorneo;
+  actual?: PestanaDelTorneo;
+  // Fuera de las cinco pantallas (la ficha de un jugador, decisión 190): la última miga y el título.
+  aqui?: string;
 };
 
 // El encabezado de las pantallas de un torneo: el de la organización y, debajo, la franja con las
@@ -40,14 +42,15 @@ type Props = {
 // van en pestañas debajo de 768 px y en la columna de íconos desde ahí (decisión 177); quien usa el
 // encabezado deja `md:pl-16` para la columna. Las que todavía no aplican se ven apagadas y, al
 // tocarlas, dicen por qué.
-export function EncabezadoDelTorneo({ sesion, torneoId, actual }: Props) {
+export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui }: Props) {
   const cerrarSesion = useCerrarSesion();
   const navegacion = useNavegacionDelTorneo(sesion.organizacion.slug, torneoId);
   const navegar = useNavigate();
   const [apagadaTocada, setApagadaTocada] = useState<PestanaDelTorneo | null>(null);
   const datos = navegacion.data;
   // Sin los datos del torneo, el título lleva solo la pantalla.
-  const titulo = [PESTANAS[actual].etiqueta, ...(datos ? [datos.nombre] : []), sesion.organizacion.nombre].join(' · ');
+  const pantalla = aqui ?? (actual ? PESTANAS[actual].etiqueta : null);
+  const titulo = [...(pantalla ? [pantalla] : []), ...(datos ? [datos.nombre] : []), sesion.organizacion.nombre].join(' · ');
   const alTocarApagada = (clave: PestanaDelTorneo) => setApagadaTocada(apagadaTocada === clave ? null : clave);
 
   return (
@@ -72,14 +75,26 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual }: Props) {
             {datos && (
               <>
                 <div className="flex min-w-0 flex-wrap items-center gap-3">
-                  {/* El tercer nivel es la pestaña activa, justo debajo. */}
-                  <Migas anteriores={[{ etiqueta: 'Inicio', ruta: '/inicio' }]}>
-                    <span className="font-medium text-noche">{datos.nombre}</span>
-                  </Migas>
+                  {/* El tercer nivel es la pestaña activa, justo debajo. Fuera de las cinco pantallas, como
+                      en la ficha de un jugador, el torneo es un link y lo último es dónde se está. */}
+                  {aqui ? (
+                    <Migas
+                      anteriores={[
+                        { etiqueta: 'Inicio', ruta: '/inicio' },
+                        { etiqueta: datos.nombre, ruta: `/torneos/${torneoId}/${PESTANAS[datos.disponibles.tablero ? 'tablero' : 'inscripciones'].ruta}` },
+                      ]}
+                    >
+                      <span className="font-medium text-noche">{aqui}</span>
+                    </Migas>
+                  ) : (
+                    <Migas anteriores={[{ etiqueta: 'Inicio', ruta: '/inicio' }]}>
+                      <span className="font-medium text-noche">{datos.nombre}</span>
+                    </Migas>
+                  )}
                   <EstadoDelTorneo estado={datos.estado} />
                 </div>
                 {/* La edición vuelve, por sus migas, a esta categoría y no a la primera de la convocatoria. */}
-                {datos.sePuedeEditar && (
+                {datos.sePuedeEditar && !aqui && (
                   <Boton onClick={() => navegar(`/torneos/${datos.convocatoriaId}`, { state: { desde: torneoId } })}>Editar el torneo</Boton>
                 )}
               </>
