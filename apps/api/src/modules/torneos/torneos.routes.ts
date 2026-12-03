@@ -3,6 +3,7 @@ import { convocatoriaSchema } from '@setpoint/shared';
 import { autenticar } from '../../middleware/autenticar';
 import { validar } from '../../middleware/validar';
 import {
+  borrarTorneo,
   crearConvocatoria,
   editarConvocatoria,
   listarConvocatorias,
@@ -35,6 +36,13 @@ torneosRouter.get('/:id', async (req, res) => {
 torneosRouter.put('/:id', validar(convocatoriaSchema), async (req, res) => {
   const { slug, id } = req.params as { slug: string; id: string };
   res.json(await editarConvocatoria(slug, res.locals.usuarioId, Number(id), req.body));
+});
+
+// Borra la categoría de la tarjeta, o el borrador entero (decisión 189). 409 si ya no se puede.
+torneosRouter.delete('/:id', async (req, res) => {
+  const { slug, id } = req.params as { slug: string; id: string };
+  await borrarTorneo(slug, res.locals.usuarioId, Number(id));
+  res.status(204).end();
 });
 
 // Pasa la convocatoria de borrador a publicada y abre la inscripción.

@@ -9,7 +9,8 @@ type Props = {
   nombre: string;
   detalle: string;
   etiqueta?: ReactNode;
-  // Arriba a la derecha, en la fila de `calendario`: el engranaje para editar (decisión 101).
+  // Arriba a la derecha, en la fila de `calendario`: el engranaje para editar y el tachito para
+  // borrar (decisiones 101 y 189), cada uno con un área de toque de 44.
   esquina?: ReactNode;
   children?: ReactNode;
   acciones: ReactNode;
@@ -21,7 +22,8 @@ export function TarjetaDeColumna({ calendario, nombre, detalle, etiqueta, esquin
     <Tarjeta className="flex flex-col gap-3.5 p-4">
       <div className="flex items-start justify-between gap-2">
         <span className="rounded-md bg-linea-suave px-2 py-[3px] text-[12.5px] font-medium text-noche">{calendario}</span>
-        {esquina}
+        {/* El margen negativo deja los botones de 44 sin agrandar la fila. */}
+        {esquina && <div className="-m-2.5 flex shrink-0">{esquina}</div>}
       </div>
       <div className="flex flex-col gap-0.5">
         <div className="flex flex-wrap items-center gap-2">

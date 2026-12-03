@@ -177,6 +177,11 @@ export type ResumenTorneo = {
     // El ganador de la final del cuadro principal.
     campeon: { nombre: string; apellido: string } | null;
   } | null;
+  // El tachito de su tarjeta en el inicio: en borrador o con la inscripción abierta, sin pagos, sin
+  // partidos y sin puntos (decisión 189).
+  sePuedeBorrar: boolean;
+  // Reservas, solicitudes y lista de espera sin pagar, que se borran con el torneo.
+  esperando: number;
 };
 
 export type AvanceDelTorneo = {

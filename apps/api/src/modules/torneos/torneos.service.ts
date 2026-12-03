@@ -368,6 +368,38 @@ export async function publicarConvocatoria(slug: string, usuarioId: number, torn
   return obtenerConvocatoria(slug, usuarioId, torneos[0].id);
 }
 
+// Un torneo se puede borrar mientras no haya pasado nada que haga falta recordar (decisión 189):
+// en borrador o con la inscripción abierta, sin pagos, sin partidos y sin puntos. Un pago pendiente
+// también lo impide, porque MercadoPago puede acreditarlo después; la inscripción a mano no tiene
+// preferencia pero sí su pago aprobado. Las reservas y solicitudes sin pago se borran con él.
+const SE_PUEDE_BORRAR = {
+  estado: { in: [EstadoTorneo.BORRADOR, EstadoTorneo.PUBLICADO] },
+  inscripciones: { none: { OR: [{ estado: EstadoInscripcion.PAGADA }, { pago: { isNot: null } }] } },
+  partidos: { none: {} },
+  movimientos: { none: {} },
+} satisfies Prisma.TorneoWhereInput;
+
+// Las que siguen esperando algo y se pierden al borrar: el modal las nombra.
+const ESPERANDO: EstadoInscripcion[] = [
+  EstadoInscripcion.SOLICITADA,
+  EstadoInscripcion.APROBADA,
+  EstadoInscripcion.PENDIENTE_PAGO,
+  EstadoInscripcion.EN_LISTA_ESPERA,
+];
+
+// Borra la categoría de la tarjeta. Un borrador es una sola tarjeta para toda la convocatoria, así
+// que se borra entero; con la inscripción abierta, cada categoría tiene la suya y las demás quedan.
+// La condición va en el mismo DELETE: si alguien pagó entre que se abrió el modal y el clic, no se
+// borra nada.
+export async function borrarTorneo(slug: string, usuarioId: number, torneoId: number) {
+  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const torneos = await torneosDeLaConvocatoria(organizacionId, torneoId);
+  const ids = torneos.every((t) => t.estado === EstadoTorneo.BORRADOR) ? torneos.map((t) => t.id) : [torneoId];
+
+  const { count } = await prisma.torneo.deleteMany({ where: { id: { in: ids }, organizacionId, ...SE_PUEDE_BORRAR } });
+  if (count !== ids.length) throw new ErrorHttp(409, 'TORNEO_NO_BORRABLE');
+}
+
 // Desde el sorteo confirmado hasta el cierre: los que el inicio muestra en juego (decisión 080).
 const EN_JUEGO: EstadoTorneo[] = [EstadoTorneo.ZONAS_GENERADAS, EstadoTorneo.GRUPOS_EN_CURSO, EstadoTorneo.ELIMINATORIAS];
 
@@ -428,8 +460,19 @@ export async function listarConvocatorias(slug: string, usuarioId: number): Prom
     torneos.filter((t) => t.estado === EstadoTorneo.FINALIZADO).map((t) => t.id),
   );
   const dia = hoy();
+  // Con la misma condición que borrarTorneo, para que el tachito aparezca solo donde se puede.
+  const [borrables, esperando] = await Promise.all([
+    prisma.torneo.findMany({ where: { organizacionId, ...SE_PUEDE_BORRAR }, select: { id: true } }),
+    prisma.inscripcion.groupBy({
+      by: ['torneoId'],
+      where: { torneo: { organizacionId, estado: { in: [EstadoTorneo.BORRADOR, EstadoTorneo.PUBLICADO] } }, estado: { in: ESPERANDO } },
+      _count: true,
+    }),
+  ]);
+  const sePuedeBorrar = new Set(borrables.map((t) => t.id));
+  const esperandoPorTorneo = new Map(esperando.map((e) => [e.torneoId, e._count]));
 
-  const avance = (t: (typeof torneos)[number]): AvanceDelTorneo | null =>
+  const avance =(t: (typeof torneos)[number]): AvanceDelTorneo | null =>
     EN_JUEGO.includes(t.estado)
       ? { fase: t.estado === EstadoTorneo.ELIMINATORIAS ? 'cuadros' : 'zonas', ...avanceDelTorneo(partidos.get(t.id) ?? [], dia, new Date()) }
       : null;
@@ -461,6 +504,8 @@ export async function listarConvocatorias(slug: string, usuarioId: number): Prom
           minimoParaSortear: t.cantidadGrupos * MINIMO_POR_ZONA,
           avance: avance(t),
           terminado: terminado(t),
+          sePuedeBorrar: sePuedeBorrar.has(t.id),
+          esperando: esperandoPorTorneo.get(t.id) ?? 0,
         })),
         cierreInscripcion: c.cierreInscripcion,
         diasParaElCierre: c.cierreInscripcion === null ? null : diasEntre(dia, c.cierreInscripcion),
