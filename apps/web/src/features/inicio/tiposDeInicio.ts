@@ -9,6 +9,9 @@ export type TorneoEnBorrador = {
   calendario: string;
   nombre: string;
   detalle: string;
+  // El tachito: un borrador se borra entero, con todas sus categorías (decisión 189).
+  sePuedeBorrar: boolean;
+  categorias: number;
 };
 
 export type TorneoEnJuego = {
@@ -35,6 +38,12 @@ export type TorneoConInscripcionAbierta = {
   detalle: string;
   pagaron: number;
   cupo: number;
+  // El tachito: mientras nadie pagó (decisión 189). `esperando` son las reservas, solicitudes y
+  // lista de espera sin pagar que se borran con ella.
+  sePuedeBorrar: boolean;
+  esperando: number;
+  // Las otras categorías de la convocatoria, que no se borran con esta.
+  otrasCategorias: number;
 };
 
 // Una categoría con la inscripción cerrada que todavía no se sorteó.

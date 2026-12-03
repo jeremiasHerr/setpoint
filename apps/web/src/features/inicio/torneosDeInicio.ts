@@ -87,6 +87,8 @@ export function aTorneosDeInicio(convocatorias: ResumenConvocatoria[], circuito:
       calendario: calendarioDe(c),
       nombre: nombreDelBorrador(c),
       detalle: detalleDeFechas(c),
+      sePuedeBorrar: c.torneos.every((t) => t.sePuedeBorrar),
+      categorias: c.torneos.length,
     })),
     conInscripcionAbierta: abiertas.map(({ convocatoria, torneo, nombre, calendario }) => ({
       id: torneo.id,
@@ -98,6 +100,9 @@ export function aTorneosDeInicio(convocatorias: ResumenConvocatoria[], circuito:
       detalle: detalleDeFechas(convocatoria),
       pagaron: torneo.inscriptos,
       cupo: torneo.cupo,
+      sePuedeBorrar: torneo.sePuedeBorrar,
+      esperando: torneo.esperando,
+      otrasCategorias: convocatoria.torneos.length - 1,
     })),
     paraSortear: paraSortear.map(({ convocatoria, torneo, nombre, calendario }) => ({
       id: torneo.id,

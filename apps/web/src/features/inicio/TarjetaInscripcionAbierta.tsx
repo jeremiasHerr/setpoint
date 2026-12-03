@@ -1,9 +1,21 @@
 import { Link } from 'react-router-dom';
 import { BotonLink } from '../../components/Boton';
 import { IconoEngranaje } from '../../components/IconoEngranaje';
+import { BotonBorrarTorneo } from './BotonBorrarTorneo';
 import { BotonCopiarLink } from './BotonCopiarLink';
 import { CuentaDelCupo, TarjetaDeColumna } from './TarjetaDeColumna';
 import type { TorneoConInscripcionAbierta } from './tiposDeInicio';
+
+// Lo que pasa al borrar una categoría con la inscripción abierta, sin lo que vale 0.
+function consecuenciasDeBorrar({ esperando, otrasCategorias }: TorneoConInscripcionAbierta) {
+  return [
+    'Se borra la inscripción de esta categoría y su link deja de funcionar.',
+    ...(esperando > 0
+      ? [`Se cancela${esperando === 1 ? ' 1 reserva o solicitud' : `n ${esperando} reservas o solicitudes`} sin pagar, sin avisarles.`]
+      : []),
+    ...(otrasCategorias > 0 ? ['Las otras categorías del torneo siguen como están.'] : []),
+  ];
+}
 
 export function TarjetaInscripcionAbierta({ torneo }: { torneo: TorneoConInscripcionAbierta }) {
 
@@ -13,18 +25,25 @@ export function TarjetaInscripcionAbierta({ torneo }: { torneo: TorneoConInscrip
       nombre={torneo.nombre}
       detalle={torneo.detalle}
       esquina={
-        // Solo mientras se puede editar: si apareciera para decir que no, confundiría (decisión 101).
-        // El área de toque es de 44; el margen negativo la deja sin agrandar la fila.
-        torneo.sePuedeEditar && (
-          <Link
-            to={`/torneos/${torneo.convocatoriaId}`}
-            state={{ desde: torneo.id }}
-            aria-label="Editar el torneo"
-            title="Editar el torneo"
-            className="-m-2.5 flex size-11 shrink-0 items-center justify-center rounded-control text-pizarra-500 hover:text-noche"
-          >
-            <IconoEngranaje className="size-5" />
-          </Link>
+        // Cada uno solo mientras se puede: si apareciera para decir que no, confundiría (decisiones
+        // 101 y 189).
+        (torneo.sePuedeEditar || torneo.sePuedeBorrar) && (
+          <>
+            {torneo.sePuedeEditar && (
+              <Link
+                to={`/torneos/${torneo.convocatoriaId}`}
+                state={{ desde: torneo.id }}
+                aria-label="Editar el torneo"
+                title="Editar el torneo"
+                className="flex size-11 shrink-0 items-center justify-center rounded-control text-pizarra-500 hover:text-noche"
+              >
+                <IconoEngranaje className="size-5" />
+              </Link>
+            )}
+            {torneo.sePuedeBorrar && (
+              <BotonBorrarTorneo id={torneo.id} nombre={torneo.nombre} consecuencias={consecuenciasDeBorrar(torneo)} />
+            )}
+          </>
         )
       }
       acciones={
