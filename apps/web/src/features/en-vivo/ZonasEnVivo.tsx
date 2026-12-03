@@ -240,7 +240,7 @@ export function ZonasEnVivo({ torneo, slug }: { torneo: TorneoEnVivo; slug: stri
   const puesto = puestoSiguiente(torneo.clasificanPorGrupo);
   const mejores = entran === 0 ? '' : entran === 1 ? ` y el mejor ${puesto.singular}` : ` y los ${entran} mejores ${puesto.plural}`;
   const consuelo = torneo.tieneComplementaria ? `${entran > 0 ? ',' : ''} y el resto ${alConsuelo(torneo.nombreCuadroConsuelo)}` : '';
-  const vuelta = { ruta: `/c/${slug}/torneos/${torneo.torneoId}/en-vivo?ver=zonas`, etiqueta: `${torneo.nombre} en vivo` };
+  const vuelta = { ruta: `/c/${slug}/torneos/${torneo.torneoId}/en-vivo?ver=zonas`, etiqueta: `${torneo.nombre} en vivo`, torneoId: torneo.torneoId };
   const primeros = torneo.clasificanPorGrupo === 1 ? 'El primero de cada zona' : `Los ${torneo.clasificanPorGrupo} primeros de cada zona`;
   const verbo = torneo.clasificanPorGrupo === 1 && entran === 0 ? 'va' : 'van';
   return (
