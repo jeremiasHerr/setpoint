@@ -35,6 +35,9 @@ type Props = {
   actual?: PestanaDelTorneo;
   // Fuera de las cinco pantallas (la ficha de un jugador, decisión 190): la última miga y el título.
   aqui?: string;
+  // Sin las pantallas del torneo: ni la columna ni las pestañas. La ficha del jugador las saca
+  // (decisión 192), y la página no deja md:pl-16.
+  sinPantallas?: boolean;
 };
 
 // El encabezado de las pantallas de un torneo: el de la organización y, debajo, la franja con las
@@ -42,7 +45,7 @@ type Props = {
 // van en pestañas debajo de 768 px y en la columna de íconos desde ahí (decisión 177); quien usa el
 // encabezado deja `md:pl-16` para la columna. Las que todavía no aplican se ven apagadas y, al
 // tocarlas, dicen por qué.
-export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui }: Props) {
+export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui, sinPantallas = false }: Props) {
   const cerrarSesion = useCerrarSesion();
   const navegacion = useNavegacionDelTorneo(sesion.organizacion.slug, torneoId);
   const navegar = useNavigate();
@@ -64,7 +67,7 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui }: Props) {
         iniciales={iniciales(sesion.usuario.nombre)}
         alSalir={cerrarSesion}
         // La página deja md:pl-16 para la columna; el encabezado sigue de borde a borde.
-        className="md:-ml-16"
+        className={sinPantallas ? '' : 'md:-ml-16'}
       />
 
       {/* Sin la respuesta, la franja ocupa su lugar vacía: al llegar no empuja la pantalla. Si falla, la
@@ -103,6 +106,7 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui }: Props) {
 
           {/* Las cinco en una fila miden 444 px y en un celular de 360 hay 328: debajo de sm van en una
               grilla de tres columnas, y la fila de arriba lleva su línea de base (decisión 110). */}
+          {!sinPantallas && (
           <nav aria-label="Pantallas del torneo" className="mt-2.5 grid min-h-11 grid-cols-3 sm:flex sm:flex-wrap sm:gap-x-1 md:hidden">
             {datos &&
               pestanasDelTorneo.map((clave, i) => {
@@ -140,10 +144,11 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui }: Props) {
                 );
               })}
           </nav>
+          )}
         </div>
       )}
 
-      {datos && (
+      {datos && !sinPantallas && (
         <ColumnaDelTorneo
           pantallas={pestanasDelTorneo.map((clave) => ({
             clave,
