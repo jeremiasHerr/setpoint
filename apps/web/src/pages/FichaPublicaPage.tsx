@@ -62,11 +62,11 @@ export function FichaPublicaPage() {
     );
   }
 
-  // Con un torneo de contexto, la página deja md:pl-16 para su columna, como las pantallas del torneo.
+  // Con un torneo de contexto, sus migas, sin la columna ni las pestañas del torneo (decisión 192).
   return (
-    <div className={`min-h-screen bg-papel ${torneoId ? 'md:pl-16' : ''}`}>
+    <div className="min-h-screen bg-papel">
       {torneoId ? (
-        <EncabezadoDelTorneo sesion={administra} torneoId={torneoId} aqui={nombre ?? 'Ficha'} />
+        <EncabezadoDelTorneo sesion={administra} torneoId={torneoId} aqui={nombre ?? 'Ficha'} sinPantallas />
       ) : (
         <EncabezadoJugadores sesion={administra} nombre={nombre} />
       )}

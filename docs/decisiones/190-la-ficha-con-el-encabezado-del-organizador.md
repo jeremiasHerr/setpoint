@@ -1,6 +1,6 @@
 # 190 — Quien administra el circuito ve la ficha del jugador con su encabezado
 
-**Estado:** aceptada — 3 de diciembre de 2026
+**Estado:** aceptada — 3 de diciembre de 2026. Reemplazada en parte por la [192](192-la-ficha-sin-la-columna-del-torneo.md): la ficha ya no lleva la columna del torneo.
 
 ## Contexto
 
