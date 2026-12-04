@@ -14,7 +14,7 @@ function CirculoDeEtapa({ indice }: { indice: number }) {
     relleno = <path d={`M6 6V2A4 4 0 ${fraccion > 0.5 ? 1 : 0} 1 ${x} ${y}Z`} fill="currentColor" />;
   }
   return (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="shrink-0">
+    <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" className="shrink-0">
       <circle cx="6" cy="6" r="5.2" fill="none" stroke="currentColor" strokeWidth="1.3" strokeDasharray={indice === 0 ? '2 1.6' : undefined} />
       {relleno}
     </svg>
@@ -25,7 +25,7 @@ function CirculoDeEtapa({ indice }: { indice: number }) {
 export function EtiquetaDeEtapa({ etapa }: { etapa: ClaveEtapa }) {
   const { texto, indice, etiqueta } = ETAPAS[etapa];
   return (
-    <span className={`inline-flex h-6 items-center gap-1.5 rounded-full pr-2.5 pl-[7px] text-[12.5px] leading-none font-semibold whitespace-nowrap ${etiqueta}`}>
+    <span className={`inline-flex h-7 items-center gap-[7px] rounded-full pr-3 pl-2 text-[14px] leading-none font-semibold whitespace-nowrap ${etiqueta}`}>
       <CirculoDeEtapa indice={indice} />
       {texto}
     </span>
@@ -34,5 +34,5 @@ export function EtiquetaDeEtapa({ etapa }: { etapa: ClaveEtapa }) {
 
 // El cuadradito del color de una etapa: la leyenda de la cabecera de la línea y de los hitos de la semana.
 export function CuadritoDeEtapa({ etapa }: { etapa: ClaveEtapa }) {
-  return <span aria-hidden="true" className={`inline-block size-2.5 shrink-0 rounded-[3px] ${ETAPAS[etapa].cuadrito}`} />;
+  return <span aria-hidden="true" className={`inline-block size-3 shrink-0 rounded-[3px] ${ETAPAS[etapa].cuadrito}`} />;
 }

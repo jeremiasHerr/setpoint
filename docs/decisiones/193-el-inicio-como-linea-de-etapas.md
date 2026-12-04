@@ -74,6 +74,8 @@ Para las etiquetas de etapa se compararon tres paletas:
 
 **En el celular**, debajo de 1024 px, cada fila es una tarjeta con una fila de cinco puntos en lugar de la línea, y el panel queda debajo.
 
+**Un escalón más grande que el resto.** Los rótulos van en 14 px y la cabecera de la línea en 15, en lugar de los 12,5 de design.md; los nombres de los torneos, en 18, y las marcas, en 24 de alto. Al probarlo en la compu, la cabecera y los rótulos se leían chicos: es la pantalla que se mira de un vistazo y con más cosas a la vez.
+
 **Lo que agrega la API:**
 - **El avance de cada torneo trae la situación de cada partido**, por zona y por ronda de cada cuadro, con la misma cuenta que el tablero. Hasta ahora traía solo los totales.
 - **Un pedido nuevo, `GET /api/organizaciones/:slug/panel`**, junta:

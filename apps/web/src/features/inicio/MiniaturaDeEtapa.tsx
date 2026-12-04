@@ -27,13 +27,13 @@ function marcaDe(situacion: SituacionDelPartido): EstadoDeMarca {
 // todas miden lo mismo entre grupos.
 function GrupoDeMarcas({ marcas, rotulo }: { marcas: EstadoDeMarca[]; rotulo?: string }) {
   return (
-    <div style={{ flexGrow: marcas.length }} className="flex min-w-0 basis-0 flex-col gap-1.5">
-      <div style={{ gridTemplateColumns: `repeat(${marcas.length}, minmax(0, 1fr))` }} className="grid gap-[3px]">
+    <div style={{ flexGrow: marcas.length }} className="flex min-w-0 basis-0 flex-col gap-2">
+      <div style={{ gridTemplateColumns: `repeat(${marcas.length}, minmax(0, 1fr))` }} className="grid gap-1">
         {marcas.map((marca, i) => (
-          <span key={i} className={`block h-5 rounded-[2px] ${MARCA[marca]}`} />
+          <span key={i} className={`block h-6 rounded-[3px] ${MARCA[marca]}`} />
         ))}
       </div>
-      {rotulo && <span className="text-[12.5px] whitespace-nowrap text-pizarra-450">{rotulo}</span>}
+      {rotulo && <span className="text-[14px] whitespace-nowrap text-pizarra-450">{rotulo}</span>}
     </div>
   );
 }
@@ -44,11 +44,11 @@ export function MiniaturaDeEtapa({ miniatura, nombreCuadroConsuelo }: { miniatur
   if (miniatura.tipo === 'cierre') {
     return (
       // Apilado: en la columna de Cierre, el nombre y la fecha en un renglón se cortaban por la mitad.
-      <p className="flex flex-col gap-0.5 text-[13px] text-pizarra-450">
+      <p className="flex flex-col gap-0.5 text-[14.5px] text-pizarra-450">
         {miniatura.campeon ? (
           <>
             <span>Campeón</span>
-            <b className="text-sm font-semibold text-noche">{miniatura.campeon}</b>
+            <b className="text-[15px] font-semibold text-noche">{miniatura.campeon}</b>
             {miniatura.termino && <ConCifras>{`terminó el ${miniatura.termino}`}</ConCifras>}
           </>
         ) : (
@@ -64,10 +64,10 @@ export function MiniaturaDeEtapa({ miniatura, nombreCuadroConsuelo }: { miniatur
       : [miniatura.titulo, miniatura.hechos, miniatura.total, miniatura.nota];
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[13px] text-pizarra-450">
-        <b className="text-sm font-semibold text-noche">{titulo}</b>
-        <Numero className="text-sm font-medium text-noche">
+    <div className="flex min-w-0 flex-1 flex-col gap-3">
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[14.5px] text-pizarra-450">
+        <b className="text-[15px] font-semibold text-noche">{titulo}</b>
+        <Numero className="text-[15px] font-medium text-noche">
           {hechos} / {total}
         </Numero>
         {nota && <ConCifras>{String(nota)}</ConCifras>}
@@ -77,7 +77,7 @@ export function MiniaturaDeEtapa({ miniatura, nombreCuadroConsuelo }: { miniatur
         <div
           role="img"
           aria-label={`${miniatura.pagaron} de ${miniatura.cupo} pagaron`}
-          className="flex max-w-[360px]"
+          className="flex max-w-[420px]"
         >
           <GrupoDeMarcas
             marcas={Array.from({ length: miniatura.cupo }, (_, i): EstadoDeMarca => (i < miniatura.pagaron ? 'hecho' : 'pendiente'))}
@@ -95,10 +95,10 @@ export function MiniaturaDeEtapa({ miniatura, nombreCuadroConsuelo }: { miniatur
 
       {miniatura.tipo === 'cuadros' &&
         miniatura.cuadros.map(({ cuadro, rondas }) => (
-          <div key={cuadro} role="img" aria-label={`${nombreDelCuadro(cuadro, nombreCuadroConsuelo)}: ${rondas.length} rondas`} className="flex flex-col items-start gap-1.5">
+          <div key={cuadro} role="img" aria-label={`${nombreDelCuadro(cuadro, nombreCuadroConsuelo)}: ${rondas.length} rondas`} className="flex flex-col items-start gap-2">
             {/* El Campeonato en ámbar y el consuelo en petróleo, como en los cuadros. */}
             <span
-              className={`rounded-full px-[9px] py-px text-[12.5px] leading-normal font-medium ${cuadro === 'campeonato' ? 'bg-ambar-fondo text-ambar' : 'bg-petroleo-fondo text-petroleo'}`}
+              className={`rounded-full px-2.5 py-0.5 text-[14px] leading-normal font-medium ${cuadro === 'campeonato' ? 'bg-ambar-fondo text-ambar' : 'bg-petroleo-fondo text-petroleo'}`}
             >
               {nombreDelCuadro(cuadro, nombreCuadroConsuelo)}
             </span>

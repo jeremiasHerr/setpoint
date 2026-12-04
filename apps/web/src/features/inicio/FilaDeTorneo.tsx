@@ -11,7 +11,7 @@ import type { FilaDeTorneo as Fila } from './tiposDeInicio';
 
 // Las columnas de la línea en la compu: el torneo, las cinco estaciones y la acción. La cabecera
 // y las filas la comparten.
-export const COLUMNAS_DE_LA_LINEA = 'lg:grid lg:grid-cols-[270px_repeat(5,minmax(0,1fr))_230px]';
+export const COLUMNAS_DE_LA_LINEA = 'lg:grid lg:grid-cols-[300px_repeat(5,minmax(0,1fr))_250px]';
 
 // Lo que pasa al borrar una categoría con la inscripción abierta, sin lo que vale 0 (decisión 189).
 function consecuenciasDeBorrar({ esperando, otrasCategorias }: Fila) {
@@ -33,26 +33,26 @@ function destinoDe({ id, etapa }: Fila) {
 
 // El botón del momento (null si no hay), uno solo y principal como mucho. Ocupa todo el ancho en el celular.
 function accionDe(fila: Fila) {
-  const ancho = 'w-full lg:w-auto text-sm';
+  const ancho = 'w-full lg:w-auto text-[15px]';
   switch (fila.etapa) {
     case 'inscripcion':
-      return <BotonCopiarLink torneo={fila} className={`${ancho} h-12 lg:h-10 px-4`} />;
+      return <BotonCopiarLink torneo={fila} className={`${ancho} h-12 lg:h-11 px-4`} />;
     case 'sorteo':
       return (
-        <BotonLink variante="principal" className={`${ancho} h-12 font-semibold lg:h-10`} to={`/torneos/${fila.id}/sorteo`}>
+        <BotonLink variante="principal" className={`${ancho} h-12 font-semibold lg:h-11`} to={`/torneos/${fila.id}/sorteo`}>
           Sortear las zonas
         </BotonLink>
       );
     case 'zonas':
       // El botón de cerrar las zonas está en el tablero.
       return fila.sePuedeCerrar ? (
-        <BotonLink variante="principal" className={`${ancho} h-12 font-semibold lg:h-10`} to={`/torneos/${fila.id}/tablero`}>
+        <BotonLink variante="principal" className={`${ancho} h-12 font-semibold lg:h-11`} to={`/torneos/${fila.id}/tablero`}>
           Cerrar las zonas
         </BotonLink>
       ) : null;
     case 'cuadros':
       return fila.sePuedeCerrar ? (
-        <BotonLink variante="principal" className={`${ancho} h-12 font-semibold lg:h-10`} to={`/torneos/${fila.id}/cierre`}>
+        <BotonLink variante="principal" className={`${ancho} h-12 font-semibold lg:h-11`} to={`/torneos/${fila.id}/cierre`}>
           Cerrar el torneo
         </BotonLink>
       ) : null;
@@ -82,7 +82,7 @@ function PuntosDeEtapa({ etapa }: { etapa: ClaveEtapa }) {
 
 function Chevron() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true">
       <path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -98,14 +98,14 @@ export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombr
   const borrar = fila.etapa === 'inscripcion' && fila.sePuedeBorrar;
 
   return (
-    <div className={`relative flex min-h-[100px] flex-col gap-3.5 border-t border-linea px-0 py-4 lg:gap-0 lg:p-0 ${COLUMNAS_DE_LA_LINEA}`}>
-      <div className="flex flex-col items-start gap-0.5 pr-12 lg:px-5 lg:py-[18px] lg:pr-5">
-        <div className="mb-1.5 flex items-center gap-2">
+    <div className={`relative flex min-h-[112px] flex-col gap-3.5 border-t border-linea px-0 py-4 lg:gap-0 lg:p-0 ${COLUMNAS_DE_LA_LINEA}`}>
+      <div className="flex flex-col items-start gap-0.5 pr-12 lg:px-6 lg:py-[22px] lg:pr-6">
+        <div className="mb-2 flex items-center gap-2.5">
           <EtiquetaDeEtapa etapa={fila.etapa} />
-          <span className="text-[13px] text-pizarra-450">{fila.calendario}</span>
+          <span className="text-[14.5px] text-pizarra-450">{fila.calendario}</span>
         </div>
-        <h3 className="text-base font-semibold tracking-[-0.02em]">{fila.nombre}</h3>
-        <p className="text-[13px] text-pizarra-450">
+        <h3 className="text-lg font-semibold tracking-[-0.02em]">{fila.nombre}</h3>
+        <p className="text-[14.5px] text-pizarra-450">
           <ConCifras>{fila.detalle}</ConCifras>
         </p>
         {(editar || borrar) && (
@@ -133,10 +133,10 @@ export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombr
       {/* Las estaciones que ya pasaron: un punto y la línea que sigue, con su leyenda. */}
       {fila.pasadas.slice(0, estacion).map((leyenda, i) => (
         <div key={ESTACIONES[i].etapa} className="relative hidden items-center lg:flex">
-          <span className="absolute top-1/2 right-0 left-1.5 -mt-px h-0.5 bg-noche" />
-          <i className="relative size-3 rounded-full bg-noche" />
+          <span className="absolute top-1/2 right-0 left-[7px] -mt-px h-0.5 bg-noche" />
+          <i className="relative size-3.5 rounded-full bg-noche" />
           {leyenda && (
-            <span className="absolute top-[calc(50%+12px)] left-0 text-[12.5px] whitespace-nowrap text-pizarra-450">
+            <span className="absolute top-[calc(50%+14px)] left-0 text-[14px] whitespace-nowrap text-pizarra-450">
               <ConCifras>{leyenda}</ConCifras>
             </span>
           )}
@@ -147,13 +147,13 @@ export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombr
           Sin acción, ocupa también su columna: en Cierre, la sola columna no alcanza para el campeón. */}
       <div
         style={{ gridColumn: `${estacion + 2} / ${accion ? 7 : 8}` }}
-        className={`flex items-center gap-3.5 lg:py-[18px] ${accion ? 'lg:pr-4' : 'lg:pr-16'}`}
+        className={`flex items-center gap-4 lg:py-[22px] ${accion ? 'lg:pr-5' : 'lg:pr-16'}`}
       >
-        <i className={`hidden size-4 shrink-0 rounded-full border-4 bg-papel outline-1 outline-noche lg:block ${ETAPAS[fila.etapa].anillo}`} />
+        <i className={`hidden size-5 shrink-0 rounded-full border-[5px] bg-papel outline-1 outline-noche lg:block ${ETAPAS[fila.etapa].anillo}`} />
         <MiniaturaDeEtapa miniatura={fila.miniatura} nombreCuadroConsuelo={nombreCuadroConsuelo} />
       </div>
 
-      <div className={`flex items-center justify-end gap-2.5 lg:px-4 lg:pl-2 ${accion ? '' : 'max-lg:-mt-3.5 lg:absolute lg:inset-y-0 lg:right-0'}`}>
+      <div className={`flex items-center justify-end gap-2.5 lg:px-5 lg:pl-2 ${accion ? '' : 'max-lg:-mt-3.5 lg:absolute lg:inset-y-0 lg:right-0'}`}>
         {accion}
         {/* El link de la fila entera: en el celular va arriba a la derecha de la tarjeta. */}
         <Link
@@ -171,10 +171,10 @@ export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombr
 // La cabecera de la línea: el nombre de cada estación con su color, que hace de leyenda.
 export function CabeceraDeLaLinea() {
   return (
-    <div className={`hidden items-center bg-niebla text-[12.5px] font-medium ${COLUMNAS_DE_LA_LINEA}`}>
-      <div className="py-[11px] pl-5">Torneo</div>
+    <div className={`hidden items-center bg-niebla text-[14px] font-medium ${COLUMNAS_DE_LA_LINEA}`}>
+      <div className="py-3.5 pl-6">Torneo</div>
       {ESTACIONES.map(({ etapa, nombre }) => (
-        <div key={etapa} className="flex items-center gap-[7px] py-[11px]">
+        <div key={etapa} className="flex items-center gap-2 py-3.5">
           <CuadritoDeEtapa etapa={etapa} />
           {nombre}
         </div>

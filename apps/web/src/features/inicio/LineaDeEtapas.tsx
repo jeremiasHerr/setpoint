@@ -23,8 +23,8 @@ export function LineaDeEtapas({ torneos }: { torneos: TorneosDeInicio }) {
         <FilaDeTorneo key={fila.id} fila={fila} nombreCuadroConsuelo={torneos.nombreCuadroConsuelo} />
       ))}
       {ocultos > 0 && (
-        <div className="border-t border-linea py-1 lg:px-5">
-          <button type="button" onClick={() => setTodosLosTerminados(true)} className="min-h-11 text-sm font-medium underline underline-offset-4 hover:text-pizarra-500">
+        <div className="border-t border-linea py-1.5 lg:px-6">
+          <button type="button" onClick={() => setTodosLosTerminados(true)} className="min-h-11 text-[15px] font-medium underline underline-offset-4 hover:text-pizarra-500">
             Ver los <Numero>{ocultos}</Numero> anteriores
           </button>
         </div>
