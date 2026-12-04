@@ -1,6 +1,6 @@
 # 148 — Las pantallas de acceso: franja noche y el formulario en una tarjeta noche
 
-**Estado:** aceptada — 24 de noviembre de 2026.
+**Estado:** reemplazada en parte por la [195](195-la-pintura-de-fondo-en-el-acceso.md) (el fondo pasa a la pintura del club). Aceptada — 24 de noviembre de 2026.
 
 ## Contexto
 
