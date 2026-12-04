@@ -97,20 +97,24 @@ export function partidosDelCaraACara(
   return lista;
 }
 
-// Contra quiénes tiene partidos con resultado, de más a menos partidos y, a igual cantidad, por id.
-// Los partidos tienen que ser todos del jugador.
+// Contra quiénes tiene partidos con resultado, de más a menos partidos y, a igual cantidad, por id,
+// con cuántos le ganó y le perdió a cada uno, contados como el resumen. Los partidos tienen que ser
+// todos del jugador.
 export function rivalesConPartidos(
   jugadorId: number,
   partidos: Pick<PartidoDeLaFichaLeido, 'estado' | 'ganadorId' | 'jugadorAId' | 'jugadorBId'>[],
 ) {
-  const cuenta = new Map<number, number>();
+  const porRival = new Map<number, ConResultado[]>();
   for (const p of partidos) {
     if (!tieneResultado(p)) continue;
     const rival = p.jugadorAId === jugadorId ? p.jugadorBId : p.jugadorAId;
     if (rival === null) continue;
-    cuenta.set(rival, (cuenta.get(rival) ?? 0) + 1);
+    porRival.set(rival, [...(porRival.get(rival) ?? []), p]);
   }
-  return [...cuenta]
-    .map(([rivalId, cantidad]) => ({ rivalId, partidos: cantidad }))
+  return [...porRival]
+    .map(([rivalId, conEl]) => {
+      const { ganadosA, ganadosB } = resumenDelCaraACara(jugadorId, conEl);
+      return { rivalId, partidos: conEl.length, ganados: ganadosA, perdidos: ganadosB };
+    })
     .sort((x, y) => y.partidos - x.partidos || x.rivalId - y.rivalId);
 }

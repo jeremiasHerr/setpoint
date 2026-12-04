@@ -135,7 +135,19 @@ export async function rivalesDelJugador(slug: string, jugadorId: number): Promis
     // Sin los dados de baja o fuera del padrón: no tienen ficha adonde llevar.
     rivales: cuentas.flatMap((c) => {
       const r = padron.find((p) => p.id === c.rivalId);
-      return r ? [{ jugadorId: r.id, nombre: r.nombre, apellido: r.apellido, categoria: r.categoria?.nombre ?? null, partidos: c.partidos }] : [];
+      return r
+        ? [
+            {
+              jugadorId: r.id,
+              nombre: r.nombre,
+              apellido: r.apellido,
+              categoria: r.categoria?.nombre ?? null,
+              partidos: c.partidos,
+              ganados: c.ganados,
+              perdidos: c.perdidos,
+            },
+          ]
+        : [];
     }),
   };
 }

@@ -70,7 +70,11 @@ export type RivalDelJugador = {
   nombre: string;
   apellido: string;
   categoria: string | null;
+  // Con resultado, W.O. incluidos.
   partidos: number;
+  // Desde el lado del jugador y sin los W.O., que no se jugaron, como el resumen del cara a cara.
+  ganados: number;
+  perdidos: number;
 };
 
 export type RivalesDelJugador = {
