@@ -1,6 +1,6 @@
 # 123 — El Inicio en columnas noche, fondo blanco y rótulos sin mono
 
-**Estado:** aceptada — 21 de noviembre de 2026. Reemplaza la [decisión 116](116-cemento-y-columnas-por-estado.md) (el fondo `cemento` y las columnas por color de estado) y toca la regla de los rótulos en mono de [design.md](../design.md).
+**Estado:** aceptada — 21 de noviembre de 2026. Reemplaza la [decisión 116](116-cemento-y-columnas-por-estado.md) (el fondo `cemento` y las columnas por color de estado) y toca la regla de los rótulos en mono de [design.md](../design.md). Reemplazada en parte por la [decisión 193](193-el-inicio-como-linea-de-etapas.md): el inicio ya no tiene columnas; el fondo blanco y los rótulos sin mono siguen.
 
 ## Contexto
 

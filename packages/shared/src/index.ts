@@ -29,6 +29,7 @@ export * from './schemas/mis-torneos';
 export * from './schemas/coordinacion';
 export * from './schemas/avisos';
 export * from './schemas/salud';
+export * from './schemas/panel';
 export * from './formato';
 export * from './desempate';
 export * from './superficie';

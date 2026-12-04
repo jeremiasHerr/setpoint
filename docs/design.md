@@ -81,11 +81,11 @@ Todo el sistema sale de que hay dos personas usando esto en situaciones opuestas
 - **El lima no es texto sobre claro.** Sobre papel da 1,25:1. Va como relleno, con texto noche encima, o sobre noche; como texto o punto sobre papel, la lona va en noche ([decisión 173](decisiones/173-la-lona-pasa-a-lima.md)).
 - **La lona tiene dos caras.** Como relleno de una marca (`lona`, lima) lleva texto `noche-900` encima (14,94:1). Como texto o punto sobre papel va `lona-texto`, que es noche (17,41:1). Sobre noche, un punto o una barra van en `lona` (13,89:1). Una marca lima sobre papel se distingue por el tono, pero no llega al 3:1 de un gráfico: si tiene que leerse sola, lleva texto o borde noche.
 - **El botón principal es `noche-900` con texto blanco** (18,72:1), el mismo noche de la barra: el color queda para los estados. Sobre una superficie noche va dado vuelta, `papel` con texto `noche-900` ([decisión 115](decisiones/115-boton-principal-noche.md)).
-- **Las columnas del inicio son recuadros `noche`** de radio 20, con las tarjetas de los torneos en `papel` adentro, sobre el fondo blanco de la página. El estado lo dice la marca de 9 px del título: En preparación en `amarillo-claro` (punteada), Inscripción en `lona`, En juego en `azul-claro` y Terminados en `pizarra-400`. Sobre noche van en blanco el título, la columna vacía y "Armar el próximo torneo"; la ayuda va en `pizarra-400` y el contador es una píldora `noche-2` con borde `borde-noche` ([decisión 123](decisiones/123-inicio-en-noche-y-rotulos-sin-mono.md)).
+- **El inicio es una línea de etapas** sobre el fondo blanco: una fila por torneo con las cinco estaciones (Inscripción, Sorteo, Zonas, Cuadros y Cierre), lo hecho como un punto `noche` con su cifra y la etapa actual con un anillo de su color y la barra de marcas de lo que está pasando. Debajo va el panel *El circuito*: esta semana, jugadores, ranking y cobros. En el celular cada fila es una tarjeta ([decisión 193](decisiones/193-el-inicio-como-linea-de-etapas.md), que reemplaza las columnas noche de la 123).
 - **El rojo solo significa vencimiento.** No se usa para "error de formulario" ni para eliminar. Un partido que venció sin jugarse es lo único urgente del sistema.
 - **La derrota se dibuja en pizarra, no en rojo.** En tablas y matrices, el ganador va en `noche` con peso 600 y el perdedor en `pizarra-450`.
 - **Sobre noche, los números van en blanco.** El lima de antes sobre las tarjetas oscuras pasa a blanco: la fecha del próximo partido, los puntos propios, la conciliación.
-- **Contrastes verificados:** `noche` sobre `niebla` 15,97:1 y sobre papel 17,41:1. `pizarra-500` sobre papel 7,61:1. `pizarra-450` sobre papel 6,14:1, sobre niebla 5,63:1 y sobre `cal` 4,77:1. `amarillo-claro`, `lona`, `azul-claro` y `pizarra-400` sobre noche, 6,9:1, 13,89:1, 5,3:1 y 7,00:1. `noche` sobre `lona-fondo` 16,14:1. `pizarra-400` sobre noche 7,00:1. Blanco sobre `noche-2` 14,91:1. `cal` sobre `noche-900` 14,55:1. `azul-texto` sobre `azul-fondo` 5,72:1. `rojo-texto` sobre `rojo-fondo` 5,23:1. `ambar` y `petroleo` sobre sus fondos, 5,66:1 y 6,28:1. `borde-campo` sobre papel 3,2:1, el mínimo para el borde de un control.
+- **Contrastes verificados:** `noche` sobre `niebla` 15,97:1 y sobre papel 17,41:1. `pizarra-500` sobre papel 7,61:1. `pizarra-450` sobre papel 6,14:1, sobre niebla 5,63:1 y sobre `cal` 4,77:1. `amarillo-claro`, `lona`, `azul-claro` y `pizarra-400` sobre noche, 6,9:1, 13,89:1, 5,3:1 y 7,00:1. `noche` sobre `lona-fondo` 16,14:1. `pizarra-400` sobre noche 7,00:1. Blanco sobre `noche-2` 14,91:1. `cal` sobre `noche-900` 14,55:1. `azul-texto` sobre `azul-fondo` 5,72:1. `rojo-texto` sobre `rojo-fondo` 5,23:1. `ambar` y `petroleo` sobre sus fondos, 5,66:1 y 6,28:1. `borde-campo` sobre papel 3,2:1, el mínimo para el borde de un control. Las etiquetas de etapa: blanco sobre `azul` 5,17:1, `noche-900` sobre `amarillo-claro` 8,32:1, `pizarra-700` sobre `linea-suave` 8,2:1 y el borde punteado `amarillo` sobre papel 3,43:1.
 
 ---
 
@@ -178,7 +178,7 @@ En la app es el mismo dibujo, con cuatro `View` para no sumar `react-native-svg`
 
 ### Encabezado del organizador
 
-Franja `noche-900` de 56 de alto, el mismo noche que rodea la landing: el logo, la organización en `pizarra-400` y, a la derecha, el menú. Debajo va el fondo blanco de la página, con el bloque del circuito del inicio y la franja del torneo sin bandas propias ([decisión 123](decisiones/123-inicio-en-noche-y-rotulos-sin-mono.md)); lo oscuro del inicio son las columnas. Ítem activo con fondo `noche-2` y texto blanco; los demás en `pizarra-400`, blancos con el mouse encima. **Queda fija arriba al bajar**, en todas las pantallas del organizador; los paneles laterales fijos van debajo de ella ([decisión 149](decisiones/149-encabezado-fijo.md)).
+Franja `noche-900` de 56 de alto, el mismo noche que rodea la landing: el logo, la organización en `pizarra-400` y, a la derecha, el menú. Debajo va el fondo blanco de la página, con el encabezado del inicio y la franja del torneo sin bandas propias ([decisión 123](decisiones/123-inicio-en-noche-y-rotulos-sin-mono.md)). Ítem activo con fondo `noche-2` y texto blanco; los demás en `pizarra-400`, blancos con el mouse encima. **Queda fija arriba al bajar**, en todas las pantallas del organizador; los paneles laterales fijos van debajo de ella ([decisión 149](decisiones/149-encabezado-fijo.md)).
 
 **El círculo de las iniciales abre el menú de la cuenta**, y no hay "Salir" en la barra ([decisión 178](decisiones/178-menu-de-la-cuenta-en-las-iniciales.md)). El menú baja alineado a la derecha, sobre papel con borde `linea`, radio 12 y sin sombra, como el de las filas del padrón: "Cambiar la contraseña", que abre su modal ([decisión 162](decisiones/162-cambiar-la-contrasena-desde-las-iniciales.md)), y "Cerrar sesión", en filas de 14 que con el mouse o el teclado pasan a `niebla`. Se cierra con un clic afuera o con Escape. Con el mouse, su borde pasa a `pizarra-400`; con el teclado, el anillo blanco de todo lo que va sobre noche.
 
@@ -346,7 +346,20 @@ Cómo está conectado un perfil del padrón con la persona ([04-flujo-jugador.md
 
 ### Torneo
 
-`borrador` · `publicado` · `inscripciones cerradas` · `zonas generadas` · `grupos en curso` · `cuadros` · `finalizado`. Se muestran como chip en minúscula, con un solo componente (`EstadoDelTorneo`) en la franja del torneo y en las tarjetas del inicio.
+`borrador` · `publicado` · `inscripciones cerradas` · `zonas generadas` · `grupos en curso` · `cuadros` · `finalizado`. Se muestran como chip en minúscula, con un solo componente (`EstadoDelTorneo`), en la franja del torneo.
+
+**Etiqueta de etapa.** En el inicio, el estado se agrupa en seis etapas, y cada una tiene su etiqueta: una píldora en minúscula con un círculo de 12 px que se llena con la etapa, vacío y punteado a medio armar y lleno al terminar. El círculo y el texto dicen la etapa sin depender del color ([decisión 193](decisiones/193-el-inicio-como-linea-de-etapas.md)).
+
+| Etapa | Estados | Etiqueta |
+|---|---|---|
+| `a medio armar` | borrador | Borde punteado `amarillo`, sin relleno, texto `noche` |
+| `inscripción abierta` | publicado | `lona` con texto `noche-900` |
+| `para sortear` | inscripciones cerradas | `amarillo-claro` con texto `noche-900` |
+| `zonas` | zonas generadas, grupos en curso | `azul` con texto blanco |
+| `cuadros` | cuadros | `noche` con texto blanco |
+| `terminado` | finalizado | `linea-suave` con texto `pizarra-700` |
+
+El mismo color marca la estación en la cabecera de la línea, que hace de leyenda, y el anillo de la etapa actual, con un contorno de 1 px `noche`.
 
 ---
 

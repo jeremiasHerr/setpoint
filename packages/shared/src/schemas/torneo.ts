@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import type { SituacionDelPartido } from './tablero';
+import type { ClaveCuadro } from './cuadros';
 
 // Una convocatoria es lo que la organización publica en una sola pantalla: "Primavera 2026,
 // Tercera y Segunda". En la base son varios Torneo, uno por categoría, que comparten todo
@@ -197,6 +199,12 @@ export type AvanceDelTorneo = {
   // En los cuadros, la ronda del partido que marca el plazo, para nombrarla ("cuartos de final").
   // null en las zonas o sin plazo.
   ronda: { ronda: number; rondas: number } | null;
+  // Lo que dibuja la línea de etapas del inicio (decisión 193): la situación de cada partido, con
+  // la misma cuenta que el tablero. Una entrada por zona, en orden de letra.
+  zonas: { grupo: string; partidos: SituacionDelPartido[] }[];
+  // Desde que se arman los cuadros: uno por cuadro, el Campeonato primero, con una lista por ronda
+  // (la primera es la ronda 1). Vacío en las zonas.
+  cuadros: { cuadro: ClaveCuadro; rondas: SituacionDelPartido[][] }[];
 };
 
 // Una fila del listado de torneos de la organización: una por convocatoria, no por categoría.
