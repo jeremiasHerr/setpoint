@@ -14,12 +14,12 @@ import type { TorneosDeInicio } from './tiposDeInicio';
 import { usePanelDelCircuito } from './useTorneos';
 
 const plata = (monto: number) => `$${monto.toLocaleString('es-AR')}`;
-const enlace = 'text-sm font-medium underline underline-offset-[3px] hover:text-pizarra-500';
+const enlace = 'text-[15px] font-medium underline underline-offset-[3px] hover:text-pizarra-500';
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <Tarjeta className="flex flex-col gap-2.5 p-4 lg:px-5 lg:py-[18px]">
-      <h3 className="text-base font-semibold">{titulo}</h3>
+    <Tarjeta className="flex flex-col gap-3 p-5 lg:px-6 lg:py-[22px]">
+      <h3 className="text-lg font-semibold">{titulo}</h3>
       {children}
     </Tarjeta>
   );
@@ -33,8 +33,8 @@ function Jugadores({ slug, panel }: { slug: string; panel: Panel }) {
 
   return (
     <Seccion titulo="Jugadores">
-      <p className="flex items-baseline gap-2 text-sm text-pizarra-700">
-        <Numero className="text-[30px] leading-[1.1] font-medium text-noche">{total}</Numero>
+      <p className="flex items-baseline gap-2 text-[15px] text-pizarra-700">
+        <Numero className="text-[34px] leading-[1.1] font-medium text-noche">{total}</Numero>
         en el padrón
       </p>
       <BarraDeMarcas
@@ -44,9 +44,9 @@ function Jugadores({ slug, panel }: { slug: string; panel: Panel }) {
           { cantidad: sinVincular, estado: 'pendiente' },
         ]}
       />
-      <div className="flex flex-col gap-0.5 text-[13.5px] text-pizarra-700">
+      <div className="flex flex-col gap-0.5 text-[15px] text-pizarra-700">
         <span className="flex items-center gap-2">
-          <i className={`h-3.5 w-2.5 shrink-0 rounded-[2px] ${MARCA.hecho}`} />
+          <i className={`h-4 w-3 shrink-0 rounded-[2px] ${MARCA.hecho}`} />
           <span>
             <Numero>{conCuenta}</Numero> con cuenta: ven sus partidos en la app
           </span>
@@ -59,7 +59,7 @@ function Jugadores({ slug, panel }: { slug: string; panel: Panel }) {
         </span>
       </div>
       {paraRevisar > 0 && (
-        <p className="flex items-baseline justify-between gap-3 border-t border-linea-suave pt-2.5 text-sm">
+        <p className="flex items-baseline justify-between gap-3 border-t border-linea-suave pt-2.5 text-[15px]">
           <span>
             <Numero>{paraRevisar}</Numero> para revisar
           </span>
@@ -69,7 +69,7 @@ function Jugadores({ slug, panel }: { slug: string; panel: Panel }) {
         </p>
       )}
       {sinCategoria > 0 && (
-        <p className="flex items-baseline justify-between gap-3 border-t border-linea-suave pt-2.5 text-sm">
+        <p className="flex items-baseline justify-between gap-3 border-t border-linea-suave pt-2.5 text-[15px]">
           <span>
             <Numero>{sinCategoria}</Numero> sin categoría
           </span>
@@ -101,27 +101,27 @@ function Ranking({ panel, casilleros }: { panel: Panel; casilleros: TorneosDeIni
         {panel.ranking.map(({ categoriaId, categoria, primero }) => (
           <li
             key={categoriaId}
-            className="grid grid-cols-[78px_minmax(0,1fr)_auto] items-baseline gap-2.5 border-t border-linea-suave py-2.5 first:border-t-0 first:pt-0"
+            className="grid grid-cols-[88px_minmax(0,1fr)_auto] items-baseline gap-2.5 border-t border-linea-suave py-2.5 first:border-t-0 first:pt-0"
           >
-            <span className="text-[13px] text-pizarra-450">{categoria}</span>
+            <span className="text-[14.5px] text-pizarra-450">{categoria}</span>
             {primero ? (
               <>
                 <b className="font-semibold">
                   {primero.nombre.charAt(0)}. {primero.apellido}
                 </b>
-                <span className="text-[13.5px] text-pizarra-700">
-                  <Numero className="text-[15px] font-medium text-noche">{primero.puntos}</Numero> puntos
+                <span className="text-[15px] text-pizarra-700">
+                  <Numero className="text-[17px] font-medium text-noche">{primero.puntos}</Numero> puntos
                 </span>
               </>
             ) : (
-              <span className="col-span-2 text-[13.5px] text-pizarra-450">Nadie tiene puntos todavía</span>
+              <span className="col-span-2 text-[15px] text-pizarra-450">Nadie tiene puntos todavía</span>
             )}
           </li>
         ))}
       </ul>
-      {casillero && <p className="text-[13px] text-pizarra-450">{casillero}</p>}
+      {casillero && <p className="text-[14.5px] text-pizarra-450">{casillero}</p>}
       {/* El enlace del ranking para el grupo, que hoy recibe la planilla por mensaje (F09). */}
-      <BotonCopiarLink ruta="/ranking" texto="Copiar el link del ranking" className="h-12 w-full text-sm lg:mt-auto lg:h-10 lg:w-auto lg:self-start" />
+      <BotonCopiarLink ruta="/ranking" texto="Copiar el link del ranking" className="h-12 w-full text-[15px] lg:mt-auto lg:h-11 lg:w-auto lg:self-start" />
     </Seccion>
   );
 }
@@ -133,7 +133,7 @@ function Cobros({ circuito, torneos }: { circuito: Circuito; torneos: TorneosDeI
   return (
     <Seccion titulo="Cobros">
       {conectada ? (
-        <p className="flex items-center gap-2 text-sm font-medium">
+        <p className="flex items-center gap-2 text-[15px] font-medium">
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" className="shrink-0">
             <circle cx="9" cy="9" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
             <path d="M5.8 9.2l2.2 2.2 4.2-4.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -142,7 +142,7 @@ function Cobros({ circuito, torneos }: { circuito: Circuito; torneos: TorneosDeI
         </p>
       ) : (
         // Sin cuenta conectada, solo se publican torneos gratis (decisión 137).
-        <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
+        <p className="flex flex-wrap items-baseline gap-x-3 text-[15px]">
           <span className="font-medium">Sin MercadoPago: solo torneos gratis</span>
           <Link to="/circuito" className={enlace}>
             Conectar
@@ -150,18 +150,18 @@ function Cobros({ circuito, torneos }: { circuito: Circuito; torneos: TorneosDeI
         </p>
       )}
 
-      <p className="flex items-baseline gap-2 text-sm text-pizarra-700">
-        <Numero className="text-[30px] leading-[1.1] font-medium text-noche">{plata(torneos.recaudadoEnInscripcionesAbiertas)}</Numero>
+      <p className="flex items-baseline gap-2 text-[15px] text-pizarra-700">
+        <Numero className="text-[34px] leading-[1.1] font-medium text-noche">{plata(torneos.recaudadoEnInscripcionesAbiertas)}</Numero>
         en inscripciones abiertas
       </p>
 
       {abiertas.length === 0 ? (
-        <p className="text-[13px] text-pizarra-450">No hay inscripciones abiertas.</p>
+        <p className="text-[14.5px] text-pizarra-450">No hay inscripciones abiertas.</p>
       ) : (
         abiertas
           .filter((f) => f.precio > 0)
           .map((f) => (
-            <p key={f.id} className="text-[13px] text-pizarra-450">
+            <p key={f.id} className="text-[14.5px] text-pizarra-450">
               {f.nombre}: pagaron <Numero>{f.pagaron}</Numero> de <Numero>{f.cupo}</Numero>. Con el cupo lleno, a <Numero>{plata(f.precio)}</Numero> cada
               uno, son <Numero>{plata(f.precio * f.cupo)}</Numero>.
             </p>
@@ -169,7 +169,7 @@ function Cobros({ circuito, torneos }: { circuito: Circuito; torneos: TorneosDeI
       )}
 
       {abiertas.length > 0 && (
-        <BotonLink to={`/torneos/${abiertas[0].id}/inscripciones`} className="h-12 w-full text-sm lg:mt-auto lg:h-10 lg:w-auto lg:self-start">
+        <BotonLink to={`/torneos/${abiertas[0].id}/inscripciones`} className="h-12 w-full text-[15px] lg:mt-auto lg:h-11 lg:w-auto lg:self-start">
           Ver las inscripciones
         </BotonLink>
       )}
