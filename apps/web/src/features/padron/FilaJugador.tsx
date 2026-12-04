@@ -1,4 +1,5 @@
 import type { JugadorPadron } from '@setpoint/shared';
+import { Link } from 'react-router-dom';
 import { Numero } from '../../components/Numero';
 import { EnlaceParaRevisar } from '../revisiones/piezas';
 import { MenuJugador } from './MenuJugador';
@@ -48,9 +49,20 @@ export function FilaJugador({ jugador, columnas, conRanking, seleccionado, slug,
 
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-[9px] gap-y-1 md:flex-nowrap">
-          <span className="max-w-full shrink-0 truncate text-base font-medium md:shrink">
-            {jugador.nombre} {jugador.apellido}
-          </span>
+          {/* El nombre abre su ficha, con las migas de Jugadores (decisión 190). Quien está de baja no
+              tiene ficha: la API solo la da para el padrón activo. */}
+          {jugador.activo ? (
+            <Link
+              to={`/c/${slug}/jugadores/${jugador.id}`}
+              className="max-w-full shrink-0 truncate rounded-sm text-base font-medium underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche md:shrink"
+            >
+              {jugador.nombre} {jugador.apellido}
+            </Link>
+          ) : (
+            <span className="max-w-full shrink-0 truncate text-base font-medium md:shrink">
+              {jugador.nombre} {jugador.apellido}
+            </span>
+          )}
           {esNuevo && <span className="shrink-0 rounded-full bg-lona-fondo text-lona-texto px-[7px] py-0.5 text-[12.5px] font-medium whitespace-nowrap">nuevo</span>}
           {vinculacionNueva && (
             <span className="shrink-0 rounded-full bg-lona-fondo text-lona-texto px-[7px] py-0.5 text-[12.5px] font-medium whitespace-nowrap">nueva</span>

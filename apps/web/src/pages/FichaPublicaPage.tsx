@@ -29,8 +29,8 @@ function mensajeDeError(error: Error) {
 }
 
 // La ficha del jugador para cualquiera con el enlace, sin cuenta (F17): sus números, sus puntos por
-// torneo del calendario, los torneos que jugó y sus partidos. Se llega desde el ranking y desde las
-// zonas del torneo en vivo (decisión 074), y vuelve a la página desde la que se llegó (decisión 102).
+// torneo del calendario, los torneos que jugó y sus partidos. Se llega desde el ranking, desde las
+// zonas del torneo en vivo (decisión 074) y, quien administra, desde el nombre en Jugadores; vuelve a la página desde la que se llegó (decisión 102).
 // Ningún dato de contacto. Quien administra el circuito la ve con su encabezado, el fondo blanco de
 // sus pantallas y, si llegó desde un torneo, la columna de ese torneo (decisión 190).
 export function FichaPublicaPage() {
