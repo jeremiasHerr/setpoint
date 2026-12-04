@@ -2,21 +2,18 @@ import type { FichaDelJugador, RecordDelJugador } from '@setpoint/shared';
 import type { ReactNode } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { BotonLink } from '../components/Boton';
-import { EncabezadoOrganizador } from '../components/EncabezadoOrganizador';
 import { EncabezadoPublico } from '../components/EncabezadoPublico';
 import { Esqueleto } from '../components/Esqueleto';
 import { LinkDeVuelta } from '../components/LinkDeVuelta';
-import { Migas } from '../components/Migas';
 import { Numero } from '../components/Numero';
-import { leerSesion, type Sesion } from '../features/auth/sesion';
-import { useCerrarSesion } from '../features/auth/useCerrarSesion';
+import { leerSesion } from '../features/auth/sesion';
 import { BotonCompartir } from '../features/cuadros/BotonCompartir';
+import { EncabezadoDeJugadores } from '../features/ficha/EncabezadoDeJugadores';
 import { PartidosDeLaFicha } from '../features/ficha/PartidosDeLaFicha';
 import { PuntosPorTorneo } from '../features/ficha/PuntosPorTorneo';
 import { TorneosDeLaFicha } from '../features/ficha/TorneosDeLaFicha';
 import { useFichaPublica } from '../features/ficha/useFichaPublica';
 import { vueltaDelEstado, type VueltaDeLaFicha } from '../features/ficha/vuelta';
-import { iniciales, navegacionOrganizador } from '../features/organizador/encabezado';
 import { EncabezadoDelTorneo } from '../features/torneos/EncabezadoDelTorneo';
 import { ErrorApi } from '../lib/api';
 
@@ -68,32 +65,11 @@ export function FichaPublicaPage() {
       {torneoId ? (
         <EncabezadoDelTorneo sesion={administra} torneoId={torneoId} aqui={nombre ?? 'Ficha'} sinPantallas />
       ) : (
-        <EncabezadoJugadores sesion={administra} nombre={nombre} />
+        // Sin un torneo de contexto (desde Jugadores o el ranking), el encabezado en Jugadores.
+        <EncabezadoDeJugadores sesion={administra} aqui={nombre ?? 'Ficha'} />
       )}
       <main className="mx-auto flex max-w-[480px] flex-col gap-[22px] px-4 pt-6 pb-10 lg:max-w-[1180px] lg:px-8">{contenido}</main>
     </div>
-  );
-}
-
-// Sin un torneo de contexto (desde Jugadores o el ranking), el encabezado del organizador en
-// Jugadores, con sus migas.
-function EncabezadoJugadores({ sesion, nombre }: { sesion: Sesion; nombre?: string }) {
-  const cerrarSesion = useCerrarSesion();
-  return (
-    <>
-      <EncabezadoOrganizador
-        organizacion={sesion.organizacion.nombre}
-        navegacion={navegacionOrganizador}
-        activo="Jugadores"
-        iniciales={iniciales(sesion.usuario.nombre)}
-        alSalir={cerrarSesion}
-      />
-      <div className="border-b border-linea px-4 py-[18px] md:px-7">
-        <Migas anteriores={[{ etiqueta: 'Jugadores', ruta: '/padron' }]}>
-          <span className="font-medium text-noche">{nombre ?? 'Ficha'}</span>
-        </Migas>
-      </div>
-    </>
   );
 }
 

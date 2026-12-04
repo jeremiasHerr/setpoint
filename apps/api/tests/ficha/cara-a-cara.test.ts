@@ -187,18 +187,24 @@ describe('cruceEnCadaSuperficie', () => {
 });
 
 describe('rivalesConPartidos', () => {
-  it('cuenta los partidos con resultado por rival, de más a menos', () => {
+  it('cuenta los partidos con resultado por rival, de más a menos, con los ganados y los perdidos', () => {
     const rivales = rivalesConPartidos(A, [
       partido({ ganadorId: A }),
       partido({ ganadorId: A, jugadorBId: 3 }),
-      partido({ ganadorId: B, jugadorBId: 3 }),
+      partido({ ganadorId: 3, jugadorBId: 3 }),
       partido({ ganadorId: A, alReves: true, jugadorAId: 4, jugadorBId: A }),
       partido({ estado: 'PENDIENTE_COORDINACION', jugadorBId: 5 }),
     ]);
     expect(rivales).toEqual([
-      { rivalId: 3, partidos: 2 },
-      { rivalId: 2, partidos: 1 },
-      { rivalId: 4, partidos: 1 },
+      { rivalId: 3, partidos: 2, ganados: 1, perdidos: 1 },
+      { rivalId: 2, partidos: 1, ganados: 1, perdidos: 0 },
+      { rivalId: 4, partidos: 1, ganados: 1, perdidos: 0 },
+    ]);
+  });
+
+  it('el W.O. cuenta como partido, pero no como ganado ni perdido', () => {
+    expect(rivalesConPartidos(A, [partido({ ganadorId: A, estado: 'WALKOVER' })])).toEqual([
+      { rivalId: B, partidos: 1, ganados: 0, perdidos: 0 },
     ]);
   });
 });
