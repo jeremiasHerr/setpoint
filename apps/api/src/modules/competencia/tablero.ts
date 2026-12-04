@@ -56,7 +56,12 @@ export function plazoQueCorre(partidos: PartidoParaElTablero[], hoy: string, aho
 
 // Un partido para la tarjeta del inicio: el del tablero, más dónde va en los cuadros. Los de zona
 // no tienen cuadro ni ronda.
-export type PartidoDelAvance = PartidoParaElTablero & { cuadro: 'CAMPEONATO' | 'COMPLEMENTARIA' | null; ronda: number | null };
+export type PartidoDelAvance = PartidoParaElTablero & {
+  id: number;
+  grupo: string | null;
+  cuadro: 'CAMPEONATO' | 'COMPLEMENTARIA' | null;
+  ronda: number | null;
+};
 
 // Cómo viene el torneo, para su tarjeta en el inicio (decisión 080). Con las mismas cuentas que el
 // tablero: un vencido o el plazo que corre son lo mismo en las dos pantallas.
@@ -80,7 +85,30 @@ export function avanceDelTorneo(partidos: PartidoDelAvance[], hoy: string, ahora
     ? { ronda: marca.ronda!, rondas: Math.max(...partidos.filter((p) => p.cuadro === marca.cuadro).map((p) => p.ronda!)) }
     : null;
 
-  return { partidos: partidos.length, jugados: cuantos('jugado'), vencidos: cuantos('vencido'), plazo, ronda };
+  // Lo que dibuja la línea de etapas del inicio (decisión 193): la situación de cada partido, por
+  // zona (en orden de letra) y por ronda de cada cuadro, siempre en orden de id.
+  const ordenados = partidos
+    .map((p, i) => ({ p, situacion: situaciones[i] }))
+    .sort((a, b) => a.p.id - b.p.id);
+
+  const porGrupo = new Map<string, SituacionDelPartido[]>();
+  for (const { p, situacion } of ordenados) {
+    if (p.cuadro !== null || p.grupo === null) continue;
+    porGrupo.set(p.grupo, [...(porGrupo.get(p.grupo) ?? []), situacion]);
+  }
+  const zonas = [...porGrupo.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([grupo, delGrupo]) => ({ grupo, partidos: delGrupo }));
+
+  const cuadros = (['CAMPEONATO', 'COMPLEMENTARIA'] as const).flatMap((cuadro) => {
+    const delCuadro = ordenados.filter(({ p }) => p.cuadro === cuadro && p.ronda !== null);
+    if (delCuadro.length === 0) return [];
+    const maxima = Math.max(...delCuadro.map(({ p }) => p.ronda!));
+    const rondas = Array.from({ length: maxima }, (_, i) => delCuadro.filter(({ p }) => p.ronda === i + 1).map(({ situacion }) => situacion));
+    return [{ cuadro: cuadro.toLowerCase() as 'campeonato' | 'complementaria', rondas }];
+  });
+
+  return { partidos: partidos.length, jugados: cuantos('jugado'), vencidos: cuantos('vencido'), plazo, ronda, zonas, cuadros };
 }
 
 // Lo que falta, del plazo más viejo al más nuevo: un vencido hace más días va primero. Sin fecha

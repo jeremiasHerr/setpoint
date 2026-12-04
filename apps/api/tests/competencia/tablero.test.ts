@@ -144,9 +144,18 @@ describe('porUrgencia', () => {
 });
 
 describe('avanceDelTorneo', () => {
-  const deZona = (cambios: Partial<PartidoParaElTablero> = {}): PartidoDelAvance => ({ ...partido(cambios), cuadro: null, ronda: null });
-  const deCuadro = (cuadro: PartidoDelAvance['cuadro'], ronda: number, cambios: Partial<PartidoParaElTablero> = {}): PartidoDelAvance => ({
+  let siguienteId = 1;
+  const deZona = (cambios: Partial<PartidoParaElTablero> = {}, grupo = 'A', id = siguienteId++): PartidoDelAvance => ({
     ...partido(cambios),
+    id,
+    grupo,
+    cuadro: null,
+    ronda: null,
+  });
+  const deCuadro = (cuadro: PartidoDelAvance['cuadro'], ronda: number, cambios: Partial<PartidoParaElTablero> = {}, id = siguienteId++): PartidoDelAvance => ({
+    ...partido(cambios),
+    id,
+    grupo: null,
     cuadro,
     ronda,
   });
@@ -196,7 +205,53 @@ describe('avanceDelTorneo', () => {
 
   it('con todo jugado no hay plazo ni ronda', () => {
     const avance = avanceDelTorneo([deCuadro('CAMPEONATO', 1, { estado: 'JUGADA' })], HOY);
-    expect(avance).toEqual({ partidos: 1, jugados: 1, vencidos: 0, plazo: null, ronda: null });
+    expect(avance).toEqual({
+      partidos: 1,
+      jugados: 1,
+      vencidos: 0,
+      plazo: null,
+      ronda: null,
+      zonas: [],
+      cuadros: [{ cuadro: 'campeonato', rondas: [['jugado']] }],
+    });
+  });
+
+  it('desglosa las zonas en orden de letra, con la situación de cada partido en orden de id', () => {
+    const avance = avanceDelTorneo(
+      [
+        deZona({ estado: 'ANOTADA' }, 'B', 5),
+        deZona({ estado: 'JUGADA' }, 'A', 3),
+        deZona({ fechaLimite: limite('2026-10-29') }, 'A', 2),
+        deZona({}, 'B', 4),
+      ],
+      HOY,
+    );
+    expect(avance.zonas).toEqual([
+      { grupo: 'A', partidos: ['vencido', 'jugado'] },
+      { grupo: 'B', partidos: ['sin_coordinar', 'con_fecha'] },
+    ]);
+    expect(avance.cuadros).toEqual([]);
+  });
+
+  it('desglosa los cuadros por ronda, con byes, y el consuelo después del Campeonato', () => {
+    const avance = avanceDelTorneo(
+      [
+        deCuadro('COMPLEMENTARIA', 1, { estado: 'JUGADA' }, 10),
+        deCuadro('COMPLEMENTARIA', 2, { jugadorAId: null }, 11),
+        // Campeonato de 6: dos partidos en la ronda 1 (los otros dos pasan por bye), dos en semis y la final.
+        deCuadro('CAMPEONATO', 3, {}, 3),
+        deCuadro('CAMPEONATO', 2, { jugadorBId: null }, 2),
+        deCuadro('CAMPEONATO', 1, { estado: 'WALKOVER' }, 1),
+        deCuadro('CAMPEONATO', 2, { estado: 'ANOTADA' }, 4),
+        deCuadro('CAMPEONATO', 1, {}, 5),
+      ],
+      HOY,
+    );
+    expect(avance.cuadros).toEqual([
+      { cuadro: 'campeonato', rondas: [['jugado', 'sin_coordinar'], ['esperando', 'con_fecha'], ['sin_coordinar']] },
+      { cuadro: 'complementaria', rondas: [['jugado'], ['esperando']] },
+    ]);
+    expect(avance.zonas).toEqual([]);
   });
 });
 

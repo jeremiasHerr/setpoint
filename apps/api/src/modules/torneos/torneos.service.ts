@@ -404,7 +404,9 @@ export async function borrarTorneo(slug: string, usuarioId: number, torneoId: nu
 const EN_JUEGO: EstadoTorneo[] = [EstadoTorneo.ZONAS_GENERADAS, EstadoTorneo.GRUPOS_EN_CURSO, EstadoTorneo.ELIMINATORIAS];
 
 const PARA_EL_INICIO = {
+  id: true,
   torneoId: true,
+  grupo: true,
   cuadro: true,
   ronda: true,
   estado: true,
@@ -427,6 +429,7 @@ async function partidosParaElInicio(enJuego: number[], cerrados: number[]) {
       OR: [{ torneoId: { in: enJuego } }, { torneoId: { in: cerrados }, cuadro: Cuadro.CAMPEONATO }],
     },
     select: PARA_EL_INICIO,
+    orderBy: { id: 'asc' },
   });
   for (const p of partidos) porTorneo.set(p.torneoId, [...(porTorneo.get(p.torneoId) ?? []), p]);
   return porTorneo;

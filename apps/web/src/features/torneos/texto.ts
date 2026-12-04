@@ -50,3 +50,8 @@ export function diaYMes(dia: string) {
   const [, mes, numero] = dia.split('-').map(Number);
   return `${numero}/${mes}`;
 }
+
+// "19:00": solo la hora de una fecha acordada, en Argentina.
+export function laHora(fechaHora: string) {
+  return hora.format(new Date(fechaHora));
+}

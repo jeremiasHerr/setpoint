@@ -80,6 +80,7 @@ function Inicio({ sesion }: { sesion: Sesion }) {
         <InicioConTorneos
           torneos={aTorneosDeInicio(torneos.data, circuito.data)}
           slug={slug}
+          circuito={circuito.data}
           primerosPasos={primerosPasos(circuito.data.jugadores, torneos.data)}
         />
       ) : (
