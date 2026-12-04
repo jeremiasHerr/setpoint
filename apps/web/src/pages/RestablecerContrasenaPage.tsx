@@ -51,7 +51,7 @@ export function RestablecerContrasenaPage() {
     <PantallaAcceso titulo="Elegí una contraseña nueva" pregunta="¿Te acordaste?" enlace={{ texto: 'Ingresar', a: '/ingresar' }}>
       <div className="mx-auto w-full max-w-[420px]">
         {cambio.isSuccess ? (
-          <Tarjeta variante="noche" className="flex flex-col gap-5">
+          <Tarjeta variante="noche" className="flex flex-col gap-5 border border-borde-noche shadow-[0_30px_80px_-20px_rgba(11,18,32,0.85)]">
             <div className="flex flex-col gap-1.5">
               <h1 className="text-2xl font-display font-semibold tracking-[-0.02em]">Listo, ya la cambiaste</h1>
               <p className="text-[15px] text-pizarra-400">Ingresá con tu email y la contraseña nueva.</p>

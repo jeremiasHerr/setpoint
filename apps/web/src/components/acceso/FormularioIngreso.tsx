@@ -24,7 +24,7 @@ export function FormularioIngreso({ alEnviar, enviando = false, error }: Props) 
   }
 
   return (
-    <Tarjeta variante="noche">
+    <Tarjeta variante="noche" className="border border-borde-noche shadow-[0_30px_80px_-20px_rgba(11,18,32,0.85)]">
       <form onSubmit={manejarEnvio} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-2xl font-display font-semibold tracking-[-0.02em]">Ingresar</h1>

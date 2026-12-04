@@ -23,7 +23,7 @@ export function FormularioRecuperarContrasena({ alEnviar, enviando = false, envi
 
   if (enviado) {
     return (
-      <Tarjeta variante="noche" className="flex flex-col gap-5">
+      <Tarjeta variante="noche" className="flex flex-col gap-5 border border-borde-noche shadow-[0_30px_80px_-20px_rgba(11,18,32,0.85)]">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-2xl font-display font-semibold tracking-[-0.02em]">Revisá tu email</h1>
           {/* No confirmamos si la cuenta existe, para no revelar qué emails están registrados. */}
@@ -43,7 +43,7 @@ export function FormularioRecuperarContrasena({ alEnviar, enviando = false, envi
   }
 
   return (
-    <Tarjeta variante="noche">
+    <Tarjeta variante="noche" className="border border-borde-noche shadow-[0_30px_80px_-20px_rgba(11,18,32,0.85)]">
       <form onSubmit={manejarEnvio} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-2xl font-display font-semibold tracking-[-0.02em]">Recuperar la contraseña</h1>

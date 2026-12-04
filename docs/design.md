@@ -240,7 +240,7 @@ Fondo `noche`, radio 20, padding 20–22, texto blanco y rótulos en `pizarra-40
 
 ### Pantallas de acceso
 
-*Ingresar*, *Registrar la organización* y *Recuperar la contraseña* llevan la franja del encabezado del organizador, con el logo que lleva a la landing y, a la derecha, la pregunta y el enlace a la otra pantalla; en el celular, solo el enlace. Debajo, el fondo `niebla` y el formulario en una tarjeta noche, al medio de la pantalla, con el botón principal dado vuelta. En el registro, "Lo que sigue" va en papel: la tarjeta noche es la del formulario ([decisión 148](decisiones/148-pantallas-de-acceso-con-tarjeta-noche.md)).
+*Ingresar*, *Registrar la organización* y *Recuperar la contraseña* llevan la franja del encabezado del organizador, con el logo que lleva a la landing y, a la derecha, la pregunta y el enlace a la otra pantalla; en el celular, solo el enlace. Debajo, la pintura del club de la landing, en un recorte a la medida de la pantalla ([decisión 195](decisiones/195-la-pintura-de-fondo-en-el-acceso.md)), y el formulario en una tarjeta noche con borde `borde-noche` y sombra, al medio de la pantalla, con el botón principal dado vuelta. En el registro, "Lo que sigue" va en papel: la tarjeta noche es la del formulario ([decisión 148](decisiones/148-pantallas-de-acceso-con-tarjeta-noche.md)).
 
 ### Barra de marcas
 
