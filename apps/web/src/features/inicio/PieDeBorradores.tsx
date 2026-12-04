@@ -16,11 +16,11 @@ function consecuenciasDeBorrar({ categorias }: TorneoEnBorrador) {
 // "Importar un torneo que ya empezó" estaba al pie de la columna En juego (decisión 169).
 export function PieDeBorradores({ borradores }: { borradores: TorneoEnBorrador[] }) {
   return (
-    <div className="flex flex-col gap-4 border-t border-linea py-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6 lg:bg-niebla lg:px-5">
+    <div className="flex flex-col gap-4 border-t border-linea py-5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6 lg:bg-niebla lg:px-6">
       <div className="flex flex-col items-start gap-2.5 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-5">
         <EtiquetaDeEtapa etapa="armando" />
         {borradores.map((borrador) => (
-          <div key={borrador.id} className="flex flex-wrap items-center gap-x-2.5 text-sm">
+          <div key={borrador.id} className="flex flex-wrap items-center gap-x-2.5 text-[15px]">
             <b className="font-semibold">{borrador.nombre}</b>
             <Link to={`/torneos/${borrador.id}`} className="font-medium underline underline-offset-[3px] hover:text-pizarra-500">
               Seguir editando
@@ -30,15 +30,15 @@ export function PieDeBorradores({ borradores }: { borradores: TorneoEnBorrador[]
             )}
           </div>
         ))}
-        {borradores.length === 0 && <span className="text-sm text-pizarra-450">No hay ninguno a medio armar.</span>}
+        {borradores.length === 0 && <span className="text-[15px] text-pizarra-450">No hay ninguno a medio armar.</span>}
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-5">
-        <Link to="/padron/importar?para=torneo" className="text-sm font-medium underline underline-offset-[3px] hover:text-pizarra-500">
+        <Link to="/padron/importar?para=torneo" className="text-[15px] font-medium underline underline-offset-[3px] hover:text-pizarra-500">
           Importar un torneo que ya empezó
         </Link>
-        <BotonLink to="/torneos/nuevo" className="h-12 w-full text-sm lg:h-10 lg:w-auto">
-          <IconoMas className="size-[13px] stroke-[2.4]" />
+        <BotonLink to="/torneos/nuevo" className="h-12 w-full text-[15px] lg:h-11 lg:w-auto">
+          <IconoMas className="size-3.5 stroke-[2.4]" />
           Armar el próximo torneo
         </BotonLink>
       </div>
