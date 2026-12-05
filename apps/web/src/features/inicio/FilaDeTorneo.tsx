@@ -104,7 +104,11 @@ export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombr
           <EtiquetaDeEtapa etapa={fila.etapa} />
           <span className="text-[14.5px] text-pizarra-450">{fila.calendario}</span>
         </div>
-        <h3 className="text-lg font-semibold tracking-[-0.02em]">{fila.nombre}</h3>
+        <h3 className="text-lg font-semibold tracking-[-0.02em]">
+          <Link to={destinoDe(fila)} className="rounded-control underline-offset-4 hover:underline">
+            {fila.nombre}
+          </Link>
+        </h3>
         <p className="text-[14.5px] text-pizarra-450">
           <ConCifras>{fila.detalle}</ConCifras>
         </p>
@@ -155,10 +159,12 @@ export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombr
 
       <div className={`flex items-center justify-end gap-2.5 lg:px-5 lg:pl-2 ${accion ? '' : 'max-lg:-mt-3.5 lg:absolute lg:inset-y-0 lg:right-0'}`}>
         {accion}
-        {/* El link de la fila entera: en el celular va arriba a la derecha de la tarjeta. */}
+        {/* El chevron repite el link del nombre: fuera del tab y del lector, para no anunciarlo dos veces.
+            En el celular va arriba a la derecha de la tarjeta. */}
         <Link
           to={destinoDe(fila)}
-          aria-label={`Abrir ${fila.nombre}`}
+          tabIndex={-1}
+          aria-hidden="true"
           className="absolute top-2 right-0 flex size-11 items-center justify-center rounded-control text-pizarra-450 hover:text-noche lg:static"
         >
           <Chevron />
