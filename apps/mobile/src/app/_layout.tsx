@@ -13,12 +13,14 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
+import { SplashAnimado } from '../components/SplashAnimado';
 import { SesionProvider, useSesion } from '../features/auth/SesionProvider';
 
-// La splash queda hasta que están las fuentes y se leyó la sesión guardada: así ningún texto aparece
-// con la fuente del sistema y no se ve el ingreso un instante antes de saber que había sesión.
+// La splash del sistema se cambia enseguida por la animada (decisión 200), que queda hasta que están
+// las fuentes y se leyó la sesión guardada: así ningún texto aparece con la fuente del sistema y no
+// se ve el ingreso un instante antes de saber que había sesión.
 // Las fuentes se cargan en tiempo de ejecución porque Expo Go no lee el plugin de expo-font.
 SplashScreen.preventAutoHideAsync();
 
@@ -62,18 +64,31 @@ function Navegacion({ fuentesListas }: { fuentesListas: boolean }) {
   const listo = fuentesListas && !cargando;
   const sinCircuitos = sesion !== null && perfiles.length === 0;
 
+  const [splash, setSplash] = useState(true);
+  const sacarSplash = useCallback(() => setSplash(false), []);
+
+  // La splash animada ya está en pantalla, igual a la del sistema: se la puede sacar sin que se note.
   useEffect(() => {
-    if (listo) SplashScreen.hideAsync();
-  }, [listo]);
+    void SplashScreen.hideAsync();
+  }, []);
 
-  if (!listo) return null;
+  // La splash va siempre en el mismo lugar: si cambiara de lugar al estar lista la app, se
+  // reiniciaría a mitad de la vuelta.
+  return (
+    <>
+      {listo && <Pantallas perfil={perfil !== null} sesion={sesion !== null} sinCircuitos={sinCircuitos} />}
+      {splash && <SplashAnimado listo={listo} alTerminar={sacarSplash} />}
+    </>
+  );
+}
 
+function Pantallas({ perfil, sesion, sinCircuitos }: { perfil: boolean; sesion: boolean; sinCircuitos: boolean }) {
   return (
     <>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected
-          guard={perfil !== null}
+          guard={perfil}
           redirectTo={!sesion ? '/ingresar' : sinCircuitos ? '/inscripciones' : '/circuitos'}
         >
           <Stack.Screen name="(pestanas)" />
@@ -93,13 +108,13 @@ function Navegacion({ fuentesListas }: { fuentesListas: boolean }) {
           <Stack.Screen name="torneos" />
           <Stack.Screen name="torneo/[id]" />
         </Stack.Protected>
-        <Stack.Protected guard={sesion !== null && !sinCircuitos} redirectTo="/">
+        <Stack.Protected guard={sesion && !sinCircuitos} redirectTo="/">
           <Stack.Screen name="circuitos" />
         </Stack.Protected>
         <Stack.Protected guard={sinCircuitos} redirectTo="/">
           <Stack.Screen name="inscripciones" />
         </Stack.Protected>
-        <Stack.Protected guard={sesion === null} redirectTo="/">
+        <Stack.Protected guard={!sesion} redirectTo="/">
           <Stack.Screen name="ingresar" />
         </Stack.Protected>
       </Stack>
