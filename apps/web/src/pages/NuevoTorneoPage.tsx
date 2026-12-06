@@ -393,16 +393,6 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             puntosSuperTieBreak={datos.puntosSuperTieBreak}
             alCambiar={(campo, valor) => cambiar(campo, valor)}
           />
-          <SeccionPlazos
-            plazoGruposDias={datos.plazoGruposDias}
-            plazoPorRondaDias={datos.plazoPorRondaDias}
-            reprogramacionesPermitidas={datos.reprogramacionesPermitidas}
-            horasAntelacionReprogramar={datos.horasAntelacionReprogramar}
-            fechaInicio={datos.fechaInicio}
-            cronograma={formato.cronograma}
-            errores={errores}
-            alCambiar={(campo, valor) => cambiar(campo, valor)}
-          />
           <SeccionInscripcion
             precio={datos.precio}
             categorias={datos.categorias}
@@ -413,6 +403,16 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             cantidadGrupos={datos.cantidadGrupos}
             jugadoresPorGrupo={datos.jugadoresPorGrupo}
             padronVacio={circuito.jugadores === 0}
+            errores={errores}
+            alCambiar={(campo, valor) => cambiar(campo, valor)}
+          />
+          <SeccionPlazos
+            plazoGruposDias={datos.plazoGruposDias}
+            plazoPorRondaDias={datos.plazoPorRondaDias}
+            reprogramacionesPermitidas={datos.reprogramacionesPermitidas}
+            horasAntelacionReprogramar={datos.horasAntelacionReprogramar}
+            fechaInicio={datos.fechaInicio}
+            cronograma={formato.cronograma}
             errores={errores}
             alCambiar={(campo, valor) => cambiar(campo, valor)}
           />
