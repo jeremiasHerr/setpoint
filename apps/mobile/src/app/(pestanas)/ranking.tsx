@@ -2,7 +2,8 @@
 // pública y le suma lo que depende de la sesión: tu tarjeta y tu fila.
 import type { RankingPublico } from '@setpoint/shared';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
 import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { Chip } from '../../components/Chip';
 import { Esqueleto } from '../../components/Esqueleto';
@@ -29,14 +30,7 @@ export default function Ranking() {
     <View style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={[estilos.contenido, { paddingBottom: espacioBarra }]}
-        refreshControl={
-          <RefreshControl
-            refreshing={ranking.isRefetching}
-            onRefresh={() => {
-              ranking.refetch();
-            }}
-          />
-        }
+        refreshControl={tirarParaActualizar(ranking.isRefetching, () => void ranking.refetch())}
       >
         <FranjaDelCircuito />
         {ranking.isPending && <Esqueleto forma="lista" />}
@@ -54,6 +48,7 @@ export default function Ranking() {
             <Text style={estilos.aviso}>Este circuito no lleva ranking.</Text>
           ))}
       </ScrollView>
+      <PelotaActualizando visible={ranking.isRefetching} />
     </View>
   );
 }

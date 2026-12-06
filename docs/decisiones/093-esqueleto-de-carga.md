@@ -1,6 +1,6 @@
 # 093 — Un esqueleto común mientras carga, que aparece si tarda
 
-**Estado:** aceptada — 12 de noviembre de 2026. Reemplazada en parte por la [197](197-la-carga-es-una-pelota-que-pica.md): en la web, la carga es una pelota que pica.
+**Estado:** aceptada — 12 de noviembre de 2026. Reemplazada en parte por la [197](197-la-carga-es-una-pelota-que-pica.md), a la que a su vez reemplaza la [199](199-la-pelota-en-las-esperas-largas.md): vuelve a valer entera.
 
 ## Contexto
 

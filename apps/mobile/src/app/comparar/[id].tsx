@@ -4,7 +4,8 @@
 import { coincideConLaBusqueda } from '@setpoint/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Campo } from '../../components/Campo';
 import { Esqueleto } from '../../components/Esqueleto';
@@ -31,7 +32,7 @@ export default function Comparar() {
       <ScrollView
         contentContainerStyle={estilos.contenido}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={consulta.isRefetching} onRefresh={() => void consulta.refetch()} />}
+        refreshControl={tirarParaActualizar(consulta.isRefetching, () => void consulta.refetch())}
       >
         <View style={estilos.encabezado}>
           <Pressable
@@ -101,6 +102,7 @@ export default function Comparar() {
             </>
           ))}
       </ScrollView>
+      <PelotaActualizando visible={consulta.isRefetching} sobre="claro" />
     </SafeAreaView>
   );
 }

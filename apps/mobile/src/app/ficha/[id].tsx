@@ -2,7 +2,8 @@
 // ruta pública que la web y se abre desde el ranking (decisión 074). Ningún dato de contacto. Arriba,
 // la franja noche con el nombre, los puntos, el puesto y los casilleros, como en la web (decisión 191).
 import { router, useLocalSearchParams } from 'expo-router';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
 import { Boton } from '../../components/Boton';
 import { Esqueleto } from '../../components/Esqueleto';
 import { FranjaDeVuelta } from '../../components/FranjaDeVuelta';
@@ -32,7 +33,7 @@ export default function Ficha() {
     <View style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={estilos.contenido}
-        refreshControl={<RefreshControl refreshing={consulta.isRefetching} onRefresh={() => void consulta.refetch()} />}
+        refreshControl={tirarParaActualizar(consulta.isRefetching, () => void consulta.refetch())}
       >
         <FranjaDeVuelta
           titulo={ficha ? `${ficha.nombre} ${ficha.apellido}` : 'Ficha'}
@@ -87,6 +88,7 @@ export default function Ficha() {
           </>
         )}
       </ScrollView>
+      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }

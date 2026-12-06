@@ -1,15 +1,10 @@
 import { useEffect, useState } from 'react';
-import { BarraProgreso } from '../../components/BarraProgreso';
 import { Numero } from '../../components/Numero';
+import { PelotaQuePica } from '../../components/PelotaQuePica';
 import { Tarjeta } from '../../components/Tarjeta';
-
-// Lo que suele tardar una planilla de un circuito como POLENTA; un PDF lleva más. Si hay que reintentar, más.
-const SEGUNDOS_CON_EXCEL = 30;
-const SEGUNDOS_CON_PDF = 60;
 
 export function EstadoProcesando({ archivo, archivos }: { archivo: string; archivos: File[] }) {
   const hayPdf = archivos.some((a) => a.name.toLowerCase().endsWith('.pdf'));
-  const segundosEstimados = hayPdf ? SEGUNDOS_CON_PDF : SEGUNDOS_CON_EXCEL;
   const [segundos, setSegundos] = useState(0);
 
   useEffect(() => {
@@ -26,8 +21,8 @@ export function EstadoProcesando({ archivo, archivos }: { archivo: string; archi
           archivo, para que no entre ninguno que no esté.
         </p>
       </div>
-      {/* No hay avance real que medir: la barra marca el tiempo y se queda cerca del final. */}
-      <BarraProgreso valor={Math.min(segundos, segundosEstimados * 0.95)} total={segundosEstimados} rotulo="Tiempo de lectura" />
+      {/* No hay avance real que medir: la pelota dice que sigue leyendo, y el tiempo va abajo. */}
+      <PelotaQuePica className="size-16 self-center" />
       <p className="text-sm text-pizarra-500">
         <Numero>{segundos}</Numero> s · suele tardar {hayPdf ? 'alrededor de' : 'menos de'} un minuto. No cierres esta pestaña.
       </p>

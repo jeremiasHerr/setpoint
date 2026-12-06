@@ -3,7 +3,8 @@
 // cerradas, arriba dice a qué cuadro pasó y lleva a verlo en la página en vivo.
 import type { MiZona } from '@setpoint/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
 import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { Esqueleto } from '../../components/Esqueleto';
 import { FranjaDelCircuito } from '../../features/auth/FranjaDelCircuito';
@@ -34,14 +35,7 @@ export default function Zona() {
     <View style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={[estilos.contenido, { paddingBottom: espacioBarra }]}
-        refreshControl={
-          <RefreshControl
-            refreshing={consulta.isRefetching}
-            onRefresh={() => {
-              consulta.refetch();
-            }}
-          />
-        }
+        refreshControl={tirarParaActualizar(consulta.isRefetching, () => void consulta.refetch())}
       >
         <FranjaDelCircuito>
           {/* Con zona en más de un torneo, se elige cuál ver (decisión 182). */}
@@ -77,6 +71,7 @@ export default function Zona() {
             </Text>
           ))}
       </ScrollView>
+      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }
