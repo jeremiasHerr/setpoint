@@ -1,7 +1,9 @@
 import type { DatosCrearJugador, EstadoDelHistorial, ImportacionDelHistorial, JugadorPadron } from '@setpoint/shared';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { MensajeError } from '../components/Aviso';
 import { Boton } from '../components/Boton';
+import { Confirmacion } from '../components/Confirmacion';
 import { EncabezadoOrganizador } from '../components/EncabezadoOrganizador';
 import { IconoMas } from '../components/IconoMas';
 import { leerSesion, type Sesion } from '../features/auth/sesion';
@@ -10,7 +12,7 @@ import { useSesionInvalida } from '../features/auth/useSesionInvalida';
 import { useCircuito } from '../features/circuito/useCircuito';
 import { iniciales, navegacionOrganizador } from '../features/organizador/encabezado';
 import { cuandoSeImporto, ESTADO_DEL_HISTORIAL, loQueCreo } from '../features/importacion/historial';
-import { useHistorialDeImportaciones } from '../features/importacion/useImportacion';
+import { useBorrarImportacion, useHistorialDeImportaciones, useLimpiarImportaciones } from '../features/importacion/useImportacion';
 import { PanelJugador, type ErroresJugador } from '../features/padron/PanelJugador';
 import { TablaPadron } from '../features/padron/TablaPadron';
 import { useCrearJugador, useDesvincularCuenta, useEditarJugador, usePadron, useReenviarInvitacion, useVisitaPadron } from '../features/padron/usePadron';
@@ -223,7 +225,7 @@ function Padron({ sesion }: { sesion: Sesion }) {
             </div>
           </aside>
         </main>
-        {importaciones.data && importaciones.data.length > 0 && <Importaciones importaciones={importaciones.data} />}
+        {importaciones.data && importaciones.data.length > 0 && <Importaciones slug={slug} importaciones={importaciones.data} />}
         </>
       )}
     </div>
@@ -243,16 +245,50 @@ const ESTILO_DEL_ESTADO: Record<EstadoDelHistorial, string> = {
 };
 
 // Las últimas importaciones, para volver a una y deshacerla sin conocer la URL (decisión 171). En el
-// celular cada fila pasa a bloque, con el estado y "Abrir" abajo.
-function Importaciones({ importaciones }: { importaciones: ImportacionDelHistorial[] }) {
+// celular cada fila pasa a bloque, con el estado y "Abrir" abajo. Las que no dejaron nada en el circuito
+// se borran con la X de su fila o todas juntas con «Limpiar el historial»; las confirmadas y aplicadas
+// no, porque sin la fila no se podrían deshacer (decisión 203).
+const CON_EFECTO: EstadoDelHistorial[] = ['aplicada', 'confirmada'];
+
+function Importaciones({ slug, importaciones }: { slug: string; importaciones: ImportacionDelHistorial[] }) {
+  const borrar = useBorrarImportacion(slug);
+  const limpiar = useLimpiarImportaciones(slug);
+  // La que está en revisión se confirma antes de borrarla: se pierde lo que faltaba revisar.
+  const [aBorrar, setABorrar] = useState<ImportacionDelHistorial | null>(null);
+  const [limpiando, setLimpiando] = useState(false);
+  const borrables = importaciones.filter((i) => !CON_EFECTO.includes(i.estado));
+  const quedan = importaciones.length - borrables.length;
+
+  function tocarX(importacion: ImportacionDelHistorial) {
+    borrar.reset();
+    if (importacion.estado === 'en_revision') setABorrar(importacion);
+    else borrar.mutate(importacion.id);
+  }
+
   return (
     <section aria-labelledby="importaciones" className="flex flex-col gap-3 px-4 md:px-7 pb-8">
-      <h2 id="importaciones" className="text-[17px] font-semibold">
-        Importaciones
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="importaciones" className="text-[17px] font-semibold">
+          Importaciones
+        </h2>
+        {borrables.length > 0 && (
+          <Boton
+            onClick={() => {
+              limpiar.reset();
+              setLimpiando(true);
+            }}
+          >
+            Limpiar el historial
+          </Boton>
+        )}
+      </div>
+      {borrar.isError && !aBorrar && (
+        <MensajeError>No pudimos borrar la importación. Recargá la página y probá de nuevo.</MensajeError>
+      )}
       <ul className="flex flex-col rounded-tarjeta border border-linea bg-papel">
         {importaciones.map((i) => {
           const creo = loQueCreo(i);
+          const seBorra = !CON_EFECTO.includes(i.estado);
           return (
             <li
               key={i.id}
@@ -276,18 +312,69 @@ function Importaciones({ importaciones }: { importaciones: ImportacionDelHistori
                 <span className={`inline-flex h-6 shrink-0 items-center rounded-full px-[9px] text-xs leading-none whitespace-nowrap ${ESTILO_DEL_ESTADO[i.estado]}`}>
                   {ESTADO_DEL_HISTORIAL[i.estado]}
                 </span>
-                <Link
-                  to={`/padron/importar?id=${i.id}`}
-                  className="rounded-control px-1 text-[15px] font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
-                >
-                  Abrir
-                  <span className="sr-only"> la importación de {i.archivoNombre}</span>
-                </Link>
+                <div className="flex items-center gap-1">
+                  <Link
+                    to={`/padron/importar?id=${i.id}`}
+                    className="rounded-control px-1 text-[15px] font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
+                  >
+                    Abrir
+                    <span className="sr-only"> la importación de {i.archivoNombre}</span>
+                  </Link>
+                  {seBorra ? (
+                    <button
+                      type="button"
+                      onClick={() => tocarX(i)}
+                      disabled={borrar.isPending && borrar.variables === i.id}
+                      title="Borrar del historial"
+                      className="grid size-8 place-items-center rounded-control text-pizarra-500 not-disabled:hover:bg-linea-suave not-disabled:hover:text-noche disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="size-[14px]" aria-hidden="true">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                      </svg>
+                      <span className="sr-only">Borrar la importación de {i.archivoNombre}</span>
+                    </button>
+                  ) : (
+                    // El hueco de la X, para que los «Abrir» queden alineados.
+                    <span className="size-8" aria-hidden="true" />
+                  )}
+                </div>
               </div>
             </li>
           );
         })}
       </ul>
+
+      <Confirmacion
+        abierta={aBorrar !== null}
+        titulo="¿Borrar la importación en revisión?"
+        consecuencias={[
+          <>Se pierde lo que faltaba revisar de {aBorrar?.archivoNombre}. El padrón y el ranking no cambian.</>,
+          'Para importarla, vas a tener que subir la planilla otra vez.',
+        ]}
+        accion="Borrar la importación"
+        accionEnCurso="Borrando…"
+        enCurso={borrar.isPending}
+        error={borrar.isError ? 'No pudimos borrarla. Probá de nuevo.' : undefined}
+        alCancelar={() => setABorrar(null)}
+        alConfirmar={() => aBorrar && borrar.mutate(aBorrar.id, { onSuccess: () => setABorrar(null) })}
+      />
+      <Confirmacion
+        abierta={limpiando}
+        titulo="¿Limpiar el historial de importaciones?"
+        consecuencias={[
+          'Se borran todas las importaciones en revisión, descartadas, con error y deshechas, también las que no entran en esta lista.',
+          quedan > 0
+            ? <ConCifras>{quedan === 1 ? 'De esta lista queda 1 confirmada o aplicada, para poder deshacerla.' : `De esta lista quedan ${quedan} confirmadas o aplicadas, para poder deshacerlas.`}</ConCifras>
+            : 'Las confirmadas y aplicadas quedan, para poder deshacerlas.',
+          'El padrón y el ranking no cambian.',
+        ]}
+        accion="Limpiar el historial"
+        accionEnCurso="Limpiando…"
+        enCurso={limpiar.isPending}
+        error={limpiar.isError ? 'No pudimos limpiar el historial. Probá de nuevo.' : undefined}
+        alCancelar={() => setLimpiando(false)}
+        alConfirmar={() => limpiar.mutate(undefined, { onSuccess: () => setLimpiando(false) })}
+      />
     </section>
   );
 }

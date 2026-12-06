@@ -2,10 +2,12 @@ import type { DatosAplicarImportacion, DatosConfirmarImportacion } from '@setpoi
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   aplicarImportacion,
+  borrarImportacion,
   confirmarImportacion,
   descartarImportacion,
   deshacerImportacion,
   leerHojaSalteada,
+  limpiarImportaciones,
   listarImportaciones,
   obtenerImportacion,
   simularDeshacer,
@@ -107,5 +109,22 @@ export function useDescartarImportacion(slug: string, id: number) {
   return useMutation({
     mutationFn: () => descartarImportacion(slug, id),
     onSuccess: (importacion) => queryClient.setQueryData(clave(slug, id), importacion),
+  });
+}
+
+// Borrar del historial no cambia el padrón ni el ranking: solo se vuelve a pedir la lista (decisión 203).
+export function useBorrarImportacion(slug: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => borrarImportacion(slug, id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['importaciones', slug] }),
+  });
+}
+
+export function useLimpiarImportaciones(slug: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => limpiarImportaciones(slug),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['importaciones', slug] }),
   });
 }
