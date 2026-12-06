@@ -1,7 +1,7 @@
 import type { TorneoDelJugador } from '@setpoint/shared';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colores, fuentes, medidas, radios, tabular } from '../../lib/tokens';
+import { colores, fuentes, radios, tabular } from '../../lib/tokens';
 import { detalleDelTorneo, marcaDelMomento, rotuloDelMomento } from './textos';
 import { useMisTorneos } from './useMisTorneos';
 
@@ -23,7 +23,7 @@ export function FranjaDeTorneos() {
           <Text style={estilos.verTodos}>Ver todos</Text>
         </Pressable>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={estilos.carril} contentContainerStyle={estilos.tarjetas}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.tarjetas}>
         {torneos.map((torneo) => (
           <TarjetaDeTorneo key={torneo.id} torneo={torneo} />
         ))}
@@ -85,13 +85,10 @@ const estilos = StyleSheet.create({
     color: colores.blanco,
     textDecorationLine: 'underline',
   },
-  // El carril llega hasta el borde derecho: la tarjeta cortada dice que hay más.
-  carril: {
-    marginRight: -(medidas.margen + 4),
-  },
+  // El carril se corta en el margen de la franja, como el selector de Mi zona: la tarjeta cortada dice
+  // que hay más, sin pasar por encima de la esquina redondeada.
   tarjetas: {
     gap: 10,
-    paddingRight: medidas.margen + 4,
   },
   tarjeta: {
     width: 232,
