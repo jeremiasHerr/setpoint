@@ -57,3 +57,12 @@ export function leerHojaSalteada(slug: string, id: number, hojaId: number) {
 export function descartarImportacion(slug: string, id: number) {
   return pedir<Importacion>('POST', `${base(slug)}/${id}/descartar`);
 }
+
+// Solo las que no dejaron nada en el circuito: las confirmadas y aplicadas se deshacen (decisión 203).
+export function borrarImportacion(slug: string, id: number) {
+  return pedir<null>('DELETE', `${base(slug)}/${id}`);
+}
+
+export function limpiarImportaciones(slug: string) {
+  return pedir<{ borradas: number }>('DELETE', base(slug));
+}

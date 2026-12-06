@@ -1264,6 +1264,24 @@ export async function listarImportaciones(slug: string, usuarioId: number): Prom
   }));
 }
 
+// Se borran del historial solo las que no dejaron nada en el circuito: las aplicadas sin deshacer son las
+// únicas que se pueden deshacer, y sin la fila no habría con qué (decisión 203). Lo que una deshecha no
+// pudo borrar queda sin su referencia a ella (SetNull).
+const sinEfectoEnElCircuito = { OR: [{ aplicadaEn: null }, { deshechaEn: { not: null } }] };
+
+export async function borrarImportacion(slug: string, usuarioId: number, id: number) {
+  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  await importacionDe(organizacionId, id);
+  const borradas = await prisma.importacionPadron.deleteMany({ where: { id, organizacionId, ...sinEfectoEnElCircuito } });
+  if (borradas.count === 0) throw new ErrorHttp(409, 'IMPORTACION_CON_EFECTO');
+}
+
+export async function limpiarImportaciones(slug: string, usuarioId: number) {
+  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const borradas = await prisma.importacionPadron.deleteMany({ where: { organizacionId, ...sinEfectoEnElCircuito } });
+  return { borradas: borradas.count };
+}
+
 export async function descartarImportacion(slug: string, usuarioId: number, id: number) {
   const organizacionId = await organizacionAdministrada(slug, usuarioId);
   const importacion = await importacionDe(organizacionId, id);

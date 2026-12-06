@@ -11,11 +11,13 @@ import { archivoRepetido } from './archivos-repetidos';
 import {
   type ArchivoSubido,
   aplicarImportacion,
+  borrarImportacion,
   confirmarImportacion,
   crearImportacion,
   descartarImportacion,
   deshacerImportacion,
   leerHojaSalteada,
+  limpiarImportaciones,
   listarImportaciones,
   obtenerImportacion,
   simularDeshacer,
@@ -109,6 +111,18 @@ importacionesRouter.post(
 importacionesRouter.get('/', async (req, res) => {
   const { slug } = req.params as { slug: string };
   res.json(await listarImportaciones(slug, res.locals.usuarioId));
+});
+
+// Borra del historial las que no dejaron nada en el circuito (decisión 203).
+importacionesRouter.delete('/', async (req, res) => {
+  const { slug } = req.params as { slug: string };
+  res.json(await limpiarImportaciones(slug, res.locals.usuarioId));
+});
+
+importacionesRouter.delete('/:id', async (req, res) => {
+  const { slug, id } = req.params as { slug: string; id: string };
+  await borrarImportacion(slug, res.locals.usuarioId, Number(id));
+  res.status(204).end();
 });
 
 importacionesRouter.get('/:id', async (req, res) => {
