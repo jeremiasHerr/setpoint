@@ -4,7 +4,7 @@
 import type { MiZona } from '@setpoint/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
+import { tirarParaActualizar } from '../../components/Actualizar';
 import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { Esqueleto } from '../../components/Esqueleto';
 import { FranjaDelCircuito } from '../../features/auth/FranjaDelCircuito';
@@ -71,7 +71,6 @@ export default function Zona() {
             </Text>
           ))}
       </ScrollView>
-      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }

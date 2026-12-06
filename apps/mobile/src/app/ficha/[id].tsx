@@ -3,7 +3,7 @@
 // la franja noche con el nombre, los puntos, el puesto y los casilleros, como en la web (decisión 191).
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
+import { tirarParaActualizar } from '../../components/Actualizar';
 import { Boton } from '../../components/Boton';
 import { Esqueleto } from '../../components/Esqueleto';
 import { FranjaDeVuelta } from '../../components/FranjaDeVuelta';
@@ -88,7 +88,6 @@ export default function Ficha() {
           </>
         )}
       </ScrollView>
-      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }

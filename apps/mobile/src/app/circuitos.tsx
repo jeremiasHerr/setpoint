@@ -4,7 +4,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PelotaActualizando, tirarParaActualizar } from '../components/Actualizar';
+import { tirarParaActualizar } from '../components/Actualizar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '../components/Boton';
 import { Logo } from '../components/Logo';
@@ -81,7 +81,6 @@ export default function Circuitos() {
           <Text style={estilos.cuenta}>Entraste como {sesion.usuario.email}</Text>
         </View>
       </ScrollView>
-      <PelotaActualizando visible={cuenta.isRefetching} sobre="claro" />
     </SafeAreaView>
   );
 }

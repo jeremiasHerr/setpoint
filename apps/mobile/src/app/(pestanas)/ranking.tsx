@@ -3,7 +3,7 @@
 import type { RankingPublico } from '@setpoint/shared';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
+import { tirarParaActualizar } from '../../components/Actualizar';
 import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { Chip } from '../../components/Chip';
 import { Esqueleto } from '../../components/Esqueleto';
@@ -48,7 +48,6 @@ export default function Ranking() {
             <Text style={estilos.aviso}>Este circuito no lleva ranking.</Text>
           ))}
       </ScrollView>
-      <PelotaActualizando visible={ranking.isRefetching} />
     </View>
   );
 }
