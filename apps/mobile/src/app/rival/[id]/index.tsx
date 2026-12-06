@@ -5,7 +5,7 @@ import { cortaDe, cruceEnPalabras, type Superficie } from '@setpoint/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PelotaActualizando, tirarParaActualizar } from '../../../components/Actualizar';
+import { tirarParaActualizar } from '../../../components/Actualizar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '../../../components/Chip';
 import { Esqueleto } from '../../../components/Esqueleto';
@@ -116,7 +116,6 @@ export default function ComoTeFueConEl() {
           </>
         )}
       </ScrollView>
-      <PelotaActualizando visible={consulta.isRefetching} sobre="claro" />
     </SafeAreaView>
   );
 }

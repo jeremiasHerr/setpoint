@@ -1,6 +1,6 @@
 # 199 — La pelota que pica en las esperas largas
 
-**Estado:** aceptada — 6 de diciembre de 2026. Reemplazada en parte por la [201](201-el-pago-vuelve-al-aro.md): *Confirmando el pago* vuelve al aro. Reemplaza a la [197](197-la-carga-es-una-pelota-que-pica.md): el esqueleto de la [093](093-esqueleto-de-carga.md) vuelve a las barras.
+**Estado:** aceptada — 6 de diciembre de 2026. Reemplazada en parte por la [202](202-la-app-vuelve-al-circulo-de-android.md): la app vuelve al círculo de Android al tirar para actualizar. Reemplaza a la [197](197-la-carga-es-una-pelota-que-pica.md): el esqueleto de la [093](093-esqueleto-de-carga.md) vuelve a las barras.
 
 ## Contexto
 

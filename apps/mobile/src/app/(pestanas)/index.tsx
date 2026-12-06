@@ -3,7 +3,7 @@
 import type { MisPartidos } from '@setpoint/shared';
 import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
+import { tirarParaActualizar } from '../../components/Actualizar';
 import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { AvisoInscripcion } from '../../components/AvisoInscripcion';
 import { Esqueleto } from '../../components/Esqueleto';
@@ -70,7 +70,6 @@ export default function CuandoJuego() {
             </Text>
           ))}
       </ScrollView>
-      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }

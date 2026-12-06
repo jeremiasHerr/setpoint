@@ -1,6 +1,6 @@
 # 201 — Confirmando el pago vuelve al aro que gira
 
-**Estado:** aceptada — 6 de diciembre de 2026. Reemplaza en parte a la [199](199-la-pelota-en-las-esperas-largas.md): la pelota que pica sigue en *Importar planilla* y al tirar para actualizar en la app, pero sale de *Confirmando el pago*.
+**Estado:** reemplazada por la [202](202-la-app-vuelve-al-circulo-de-android.md) — 6 de diciembre de 2026. Reemplazaba en parte a la [199](199-la-pelota-en-las-esperas-largas.md): la pelota que pica sigue en *Importar planilla* y al tirar para actualizar en la app, pero sale de *Confirmando el pago*.
 
 ## Contexto
 

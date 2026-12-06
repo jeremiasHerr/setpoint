@@ -4,7 +4,7 @@ import type { ClaveCuadro, CuadroEliminatorio, JugadorDelCuadro, PartidoDelCuadr
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
+import { tirarParaActualizar } from '../../components/Actualizar';
 import { FranjaDeVuelta } from '../../components/FranjaDeVuelta';
 import { Esqueleto } from '../../components/Esqueleto';
 import { useSesion } from '../../features/auth/SesionProvider';
@@ -76,7 +76,6 @@ export default function Cuadros() {
         {cuadro && <CuadroPorRonda key={cuadro.cuadro} cuadro={cuadro} jugadorId={perfil?.jugador.id} />}
         {datos && datos.cuadros.length === 0 && <Text style={estilos.aviso}>Este torneo todavía no tiene cuadros.</Text>}
       </ScrollView>
-      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }

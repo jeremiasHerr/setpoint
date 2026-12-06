@@ -6,7 +6,7 @@ import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
+import { tirarParaActualizar } from '../../components/Actualizar';
 import { Boton } from '../../components/Boton';
 import { Esqueleto } from '../../components/Esqueleto';
 import { FranjaDeVuelta } from '../../components/FranjaDeVuelta';
@@ -48,7 +48,6 @@ export default function Torneo() {
           </>
         )}
       </ScrollView>
-      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }

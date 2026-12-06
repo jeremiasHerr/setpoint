@@ -4,7 +4,7 @@ import type { MomentoDelTorneo, TorneoDelJugador } from '@setpoint/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PelotaActualizando, tirarParaActualizar } from '../components/Actualizar';
+import { tirarParaActualizar } from '../components/Actualizar';
 import { Esqueleto } from '../components/Esqueleto';
 import { FranjaDeVuelta } from '../components/FranjaDeVuelta';
 import { ErrorDeCarga } from '../features/auth/ErrorDeCarga';
@@ -95,7 +95,6 @@ export default function Torneos() {
           </Text>
         )}
       </ScrollView>
-      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }
