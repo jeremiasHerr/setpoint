@@ -1,13 +1,17 @@
 // Un torneo de Tus torneos (decisión 182): cómo se juega, las fechas y, con la inscripción abierta,
-// el cupo y el botón para anotarse. La inscripción sigue en la web (decisiones 130 y 132).
+// el cupo y la inscripción, que se hace desde acá y vuelve acá después de pagar (decisión 198).
 import type { TorneoDelJugador } from '@setpoint/shared';
+import { useQueryClient } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { AccessibilityInfo, Animated, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../../components/Boton';
 import { Esqueleto } from '../../components/Esqueleto';
 import { FranjaDeVuelta } from '../../components/FranjaDeVuelta';
 import { ErrorDeCarga } from '../../features/auth/ErrorDeCarga';
+import { Inscribirme } from '../../features/inscripcion/Inscribirme';
+import { useInscripcionEnElTorneo, type InscripcionEnElTorneo } from '../../features/inscripcion/useInscripcionEnElTorneo';
 import { detalleDelTorneo, marcaDelMomento, precio, rotuloDelMomento } from '../../features/torneos/textos';
 import { useMisTorneos } from '../../features/torneos/useMisTorneos';
 import { diaCorto } from '../../lib/fechas';
@@ -16,13 +20,21 @@ import { colores, fuentes, medidas, radios, tabular } from '../../lib/tokens';
 export default function Torneo() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const consulta = useMisTorneos();
+  const queryClient = useQueryClient();
   const torneo = consulta.data?.torneos.find((t) => String(t.id) === id);
+
+  // Además del torneo, cómo está su inscripción: si salió el pago, si le tocó un lugar.
+  const actualizar = () => {
+    void consulta.refetch();
+    void queryClient.invalidateQueries({ queryKey: ['situacion-en-el-torneo'] });
+    void queryClient.invalidateQueries({ queryKey: ['inscripcion-para-pagar'] });
+  };
 
   return (
     <View style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={estilos.contenido}
-        refreshControl={<RefreshControl refreshing={consulta.isRefetching} onRefresh={() => void consulta.refetch()} />}
+        refreshControl={<RefreshControl refreshing={consulta.isRefetching} onRefresh={actualizar} />}
       >
         {torneo ? (
           <Contenido torneo={torneo} />
@@ -40,6 +52,7 @@ export default function Torneo() {
 }
 
 function Contenido({ torneo }: { torneo: TorneoDelJugador }) {
+  const inscripcion = useInscripcionEnElTorneo(torneo);
   const abierta = torneo.momento === 'inscripcion';
   const libres = Math.max(0, torneo.cupo - torneo.ocupados);
   const jugadoresPorZona = torneo.cantidadGrupos > 0 ? Math.round(torneo.cupo / torneo.cantidadGrupos) : 0;
@@ -58,16 +71,7 @@ function Contenido({ torneo }: { torneo: TorneoDelJugador }) {
       >
         {abierta && (
           <View style={estilos.cupo}>
-            {/* Una marca por lugar, como la barra de marcas de la web: las ocupadas en lima. */}
-            <View
-              style={estilos.marcas}
-              accessible
-              accessibilityLabel={`${torneo.ocupados} de ${torneo.cupo} lugares ocupados`}
-            >
-              {Array.from({ length: torneo.cupo }, (_, i) => (
-                <View key={i} style={[estilos.marca, i < torneo.ocupados && estilos.marcaOcupada]} />
-              ))}
-            </View>
+            <MarcasDelCupo torneo={torneo} inscripcion={inscripcion} />
             <Text style={estilos.textoCupo}>
               <Text style={estilos.numeroCupo}>{torneo.ocupados}</Text> de <Text style={estilos.numeroCupo}>{torneo.cupo}</Text>{' '}
               lugares · {libres === 0 ? 'cupo lleno' : <>quedan <Text style={estilos.numeroCupo}>{libres}</Text></>}
@@ -76,7 +80,8 @@ function Contenido({ torneo }: { torneo: TorneoDelJugador }) {
         )}
       </FranjaDeVuelta>
 
-      {torneo.miInscripcion && (
+      {/* Lo que está en curso lo dice la inscripción, abajo, con lo que se puede hacer. */}
+      {torneo.miInscripcion && (inscripcion.vista.tipo === 'nada' || inscripcion.vista.tipo === 'solicitada') && (
         <View style={estilos.tuInscripcion}>
           <Text style={estilos.rotulo}>Tu inscripción</Text>
           <Text style={estilos.valorInscripcion}>{detalleDelTorneo(torneo)}</Text>
@@ -98,8 +103,56 @@ function Contenido({ torneo }: { torneo: TorneoDelJugador }) {
         <Text style={estilos.ayuda}>Es un torneo suelto: no suma al ranking del circuito.</Text>
       )}
 
-      <Acciones torneo={torneo} />
+      <Acciones torneo={torneo} inscripcion={inscripcion} />
     </>
+  );
+}
+
+// Una marca por lugar, como la barra de marcas de la web: las ocupadas en lima. La suya va levantada,
+// como la marca en juego del logo (decisión 105): con el borde lima mientras la tiene guardada, y
+// llena cuando pagó. Llenarse al confirmarse el pago es la única animación de la pantalla.
+function MarcasDelCupo({ torneo, inscripcion }: { torneo: TorneoDelJugador; inscripcion: InscripcionEnElTorneo }) {
+  const { tuLugar, recienPagado } = inscripcion;
+  const llenado = useRef(new Animated.Value(tuLugar === 'pagado' ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (tuLugar !== 'pagado' || !recienPagado) {
+      llenado.setValue(tuLugar === 'pagado' ? 1 : 0);
+      return;
+    }
+    let animacion: Animated.CompositeAnimation | undefined;
+    let vigente = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reducir) => {
+      if (!vigente) return;
+      if (reducir) {
+        llenado.setValue(1);
+        return;
+      }
+      animacion = Animated.spring(llenado, { toValue: 1, friction: 5, tension: 60, useNativeDriver: true });
+      animacion.start();
+    });
+    return () => {
+      vigente = false;
+      animacion?.stop();
+    };
+  }, [tuLugar, recienPagado, llenado]);
+
+  // La suya es la última ocupada: la que acaba de entrar.
+  const propia = tuLugar ? Math.min(Math.max(torneo.ocupados, 1), torneo.cupo) - 1 : -1;
+  const suya = tuLugar === 'guardado' ? ', uno guardado para vos' : tuLugar === 'pagado' ? ', uno es el tuyo' : '';
+
+  return (
+    <View style={estilos.marcas} accessible accessibilityLabel={`${torneo.ocupados} de ${torneo.cupo} lugares ocupados${suya}`}>
+      {Array.from({ length: torneo.cupo }, (_, i) =>
+        i === propia ? (
+          <View key={i} style={[estilos.marca, estilos.marcaPropia]}>
+            <Animated.View style={[estilos.rellenoPropio, { opacity: llenado, transform: [{ scaleY: llenado }] }]} />
+          </View>
+        ) : (
+          <View key={i} style={[estilos.marca, i < torneo.ocupados && estilos.marcaOcupada]} />
+        ),
+      )}
+    </View>
   );
 }
 
@@ -113,25 +166,11 @@ function Dato({ rotulo, valor, mono = false, ultimo = false }: { rotulo: string;
 }
 
 // Lo que se puede hacer desde acá, según en qué momento está el torneo y su inscripción.
-function Acciones({ torneo }: { torneo: TorneoDelJugador }) {
+function Acciones({ torneo, inscripcion }: { torneo: TorneoDelJugador; inscripcion: InscripcionEnElTorneo }) {
   const abrirLaWeb = () => void Linking.openURL(torneo.link);
 
-  if (torneo.momento === 'inscripcion' && torneo.miInscripcion === null) {
-    const texto = torneo.precio === 0 ? 'Inscribirme' : `Inscribirme por ${precio(torneo.precio)}`;
-    return (
-      <View style={estilos.acciones}>
-        <Boton texto={texto} variante="principal" onPress={abrirLaWeb} />
-        <Text style={estilos.ayuda}>Se abre la página del torneo, donde te anotás y pagás.</Text>
-      </View>
-    );
-  }
-  if (torneo.miInscripcion === 'reservando' || torneo.miInscripcion === 'aprobada') {
-    return (
-      <View style={estilos.acciones}>
-        <Boton texto="Pagar en la página del torneo" variante="principal" onPress={abrirLaWeb} />
-      </View>
-    );
-  }
+  // Inscribirse, pagar o esperar en la lista, desde la app (decisión 198).
+  if (inscripcion.vista.tipo !== 'nada') return <Inscribirme torneo={torneo} inscripcion={inscripcion} />;
   if (torneo.momento === 'en_juego' && torneo.fase === 'zonas') {
     return (
       <View style={estilos.acciones}>
@@ -196,15 +235,30 @@ const estilos = StyleSheet.create({
   },
   marcas: {
     flexDirection: 'row',
+    alignItems: 'flex-end',
     gap: 3,
-    height: 20,
+    height: 26,
   },
   marca: {
     flex: 1,
+    height: 20,
     borderRadius: 2,
     backgroundColor: colores.bordeNoche,
   },
   marcaOcupada: {
+    backgroundColor: colores.lona,
+  },
+  // Levantada como la marca en juego del logo.
+  marcaPropia: {
+    height: 26,
+    overflow: 'hidden',
+    borderWidth: 1.5,
+    borderColor: colores.lona,
+    backgroundColor: colores.noche,
+  },
+  rellenoPropio: {
+    ...StyleSheet.absoluteFill,
+    transformOrigin: 'bottom',
     backgroundColor: colores.lona,
   },
   textoCupo: {

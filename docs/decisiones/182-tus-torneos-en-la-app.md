@@ -1,6 +1,6 @@
 # 182 — Tus torneos en la app, con los sueltos
 
-**Estado:** aceptada — 2 de diciembre de 2026
+**Estado:** aceptada — 2 de diciembre de 2026. **Reemplazada en parte por la [198](198-la-inscripcion-desde-la-app.md):** "Inscribirme" inscribe desde la app y abre MercadoPago, en lugar de abrir la web.
 
 ## Contexto
 

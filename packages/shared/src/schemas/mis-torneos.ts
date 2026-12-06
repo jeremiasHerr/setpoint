@@ -25,12 +25,15 @@ export type TorneoDelJugador = {
   cupo: number;
   // Pagadas y reservas vigentes: lo mismo que cuenta la página del torneo.
   ocupados: number;
+  // Si con el cupo lleno se puede anotar en la lista de espera, y las horas que tendría para pagar
+  // cuando le toque un lugar (decisiones 076 y 198). null si el torneo no tiene lista.
+  listaDeEspera: { horas: number } | null;
   // En pesos. 0 si es gratis.
   precio: number;
   cantidadGrupos: number;
   clasificanPorGrupo: number;
   tieneComplementaria: boolean;
-  // La página del torneo en la web, donde está la inscripción (decisión 130).
+  // La página del torneo en la web, la que se comparte por el grupo (decisión 140).
   link: string;
   // Con la inscripción abierta, sin anotarse, y publicado hace menos de una semana.
   nuevo: boolean;

@@ -38,9 +38,9 @@ Quien llega por el link del torneo se inscribe desde el navegador del celular; q
 1. El jugador verifica su email, encuentra su perfil (04 §5.5 y §5.6) y toca "Pagar"
 2. **Se crea la `Inscripcion` en `pendiente_pago` ANTES de ir a MercadoPago**, con reserva de cupo por 15 minutos. El perfil elegido queda reservado y la vinculación con la persona, pendiente hasta el pago ([decisión 051](decisiones/051-vinculacion-con-el-padron.md))
 3. El backend crea la preferencia con el token de la organización y `external_reference = inscripcion.id`
-4. La web redirige al `init_point`; la app lo abre con el sistema (`Linking.openURL`), para que Android pueda abrir la app de MercadoPago si está instalada ([decisión 054](decisiones/054-perfil-pendiente.md))
+4. La web redirige al `init_point`; la app lo abre en una pestaña del navegador encima de la app, con `expo-web-browser`, y pide el pago con `desde: 'app'` ([decisión 198](decisiones/198-la-inscripcion-desde-la-app.md), que reemplaza el `Linking.openURL` de la [054](decisiones/054-perfil-pendiente.md))
 5. El jugador paga
-6. MercadoPago redirige a la página de la inscripción en la web. Desde la app no hace falta volver por un link: al volver al frente, la app pide de nuevo la cuenta y ve si se confirmó
+6. MercadoPago redirige a la página de la inscripción en la web. Si el pago se pidió desde la app, a `GET /api/mercadopago/vuelta-a-la-app`, una página que abre la app con `setpoint://vuelta-del-pago`, o con un botón si el navegador frena el salto; eso cierra la pestaña. La página no lee lo que MercadoPago agrega a la URL ([decisión 198](decisiones/198-la-inscripcion-desde-la-app.md))
 7. La pantalla muestra "Confirmando el pago" y consulta el estado cada unos segundos, con la sesión que dejó el código
 8. **El webhook** llega a `POST /webhooks/mercadopago`, el backend consulta el pago contra la API de MP con la cuenta de la organización y, si está `approved`, pasa la inscripción a `pagada`, guarda la vinculación del perfil con la persona y manda el comprobante por email (§4)
 9. La consulta devuelve `pagada` y la pantalla cambia a "Listo, estás inscripto", con el número de inscripción y el email al que se mandó el comprobante

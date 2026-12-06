@@ -1,5 +1,5 @@
 import { EstadoInscripcion, EstadoPago, EstadoTorneo, MedioPago, MotivoRevision, Prisma, Vinculacion } from '@prisma/client';
-import { rutaDelTorneo, type DatosPagoSimulado, type EstadoDeLaInscripcion, type InicioDePago, type InscripcionParaPagar } from '@setpoint/shared';
+import { rutaDelTorneo, type DatosIniciarPago, type DatosPagoSimulado, type EstadoDeLaInscripcion, type InicioDePago, type InscripcionParaPagar } from '@setpoint/shared';
 import { enviarCorreo } from '../../lib/correo';
 import { consultarPago, crearPreferencia, pagoSimulado } from '../../lib/mercadopago';
 import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
@@ -127,7 +127,13 @@ export async function reservarAprobada(slug: string, inscripcionId: number, usua
 }
 
 // Abre el checkout de una reserva vigente. Con PAGO_SIMULADO, el pago es simulado (decisión 138).
-export async function iniciarPago(slug: string, inscripcionId: number, usuarioId: number): Promise<InicioDePago> {
+// Desde la app, MercadoPago vuelve a una página de la API que abre la app (decisión 198).
+export async function iniciarPago(
+  slug: string,
+  inscripcionId: number,
+  usuarioId: number,
+  desde: DatosIniciarPago['desde'] = 'web',
+): Promise<InicioDePago> {
   const inscripcion = await inscripcionDe(slug, inscripcionId, usuarioId);
   if (estadoDe(inscripcion) !== 'reservando') throw new ErrorHttp(409, 'RESERVA_NO_VIGENTE');
 
@@ -146,7 +152,11 @@ export async function iniciarPago(slug: string, inscripcionId: number, usuarioId
   const token = await tokenDeLaOrganizacion(torneo.organizacionId);
   if (!token) throw new ErrorHttp(409, 'SIN_MERCADOPAGO');
 
-  const vuelta = `${WEB_URL}/c/${slug}/inscripciones/${inscripcion.id}`;
+  const apiPublica = process.env.API_URL_PUBLICA;
+  const vuelta =
+    desde === 'app' && apiPublica
+      ? `${apiPublica}/api/mercadopago/vuelta-a-la-app`
+      : `${WEB_URL}/c/${slug}/inscripciones/${inscripcion.id}`;
   const preferencia = await crearPreferencia(token, {
     inscripcionId: inscripcion.id,
     titulo: `${torneo.edicion ?? torneo.nombre} · ${torneo.categoria.nombre}`,

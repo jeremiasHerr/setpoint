@@ -62,6 +62,7 @@ export async function misTorneos(slug: string, usuarioId: number): Promise<MisTo
       fechaInicio: torneo.fechaInicio?.toISOString() ?? null,
       cupo: torneo.cupo,
       ocupados: ocupadosPorTorneo.get(torneo.id) ?? 0,
+      listaDeEspera: torneo.tieneListaEspera ? { horas: torneo.horasReservaListaEspera } : null,
       precio: torneo.precio.toNumber(),
       cantidadGrupos: torneo.cantidadGrupos,
       clasificanPorGrupo: torneo.clasificanPorGrupo,

@@ -1,11 +1,12 @@
 import type { DatosPagoSimulado, InicioDePago, InscripcionEnCurso, InscripcionParaPagar } from '@setpoint/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../../components/Boton';
 import { ErrorApi, pedir } from '../../lib/api';
 import { colores, fuentes, radios } from '../../lib/tokens';
 import { useSesion } from '../auth/SesionProvider';
+import { abrirElCheckout } from '../inscripcion/checkout';
 
 function mensajeDeError(error: Error | null): string | null {
   if (!error) return null;
@@ -27,9 +28,9 @@ function mensajeDeError(error: Error | null): string | null {
 }
 
 // "Pagar" desde la app, con la sesión de la app (decisión 054). La aprobada reserva el lugar recién
-// ahora. El checkout se abre con el sistema y no con un navegador dentro de la app: así Android
-// puede abrir la app de MercadoPago si está instalada. La confirmación llega por el webhook, y la
-// app la ve al volver al frente, cuando vuelve a pedir la cuenta.
+// ahora. El checkout se abre en una pestaña encima de la app, y MercadoPago vuelve a la app al
+// terminar (decisión 198). La confirmación llega por el webhook, y la app la ve cuando vuelve a
+// pedir la cuenta, al cerrarse la pestaña.
 export function Pagar({ inscripcion }: { inscripcion: InscripcionEnCurso }) {
   const { sesion } = useSesion();
   const queryClient = useQueryClient();
@@ -45,8 +46,8 @@ export function Pagar({ inscripcion }: { inscripcion: InscripcionEnCurso }) {
           ? await pedir<InscripcionParaPagar>('POST', `${base}/reservar`, undefined, token)
           : await pedir<InscripcionParaPagar>('GET', base, undefined, token);
       if (datos.pagoSimulado) return 'simulado' as const;
-      const { url } = await pedir<InicioDePago>('POST', `${base}/pago`, undefined, token);
-      if (url) await Linking.openURL(url);
+      const { url } = await pedir<InicioDePago>('POST', `${base}/pago`, { desde: 'app' }, token);
+      if (url) await abrirElCheckout(url);
       return 'abierto' as const;
     },
     onSuccess: (resultado) => setSimulado(resultado === 'simulado'),

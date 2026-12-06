@@ -36,6 +36,17 @@ export type InscripcionParaPagar = {
 // El link del checkout de MercadoPago. null si el pago es simulado o si el torneo es gratis.
 export type InicioDePago = { url: string | null };
 
+// Desde dónde se abre el checkout. La app quiere volver a ella misma y no a la página de la web
+// (decisión 198). Sin cuerpo, como lo manda la web, es la web.
+export const iniciarPagoSchema = z
+  .object({ desde: z.enum(['web', 'app'], { error: 'Desde la web o la app' }).default('web') })
+  .default({ desde: 'web' });
+export type DatosIniciarPago = z.infer<typeof iniciarPagoSchema>;
+
+// El link con el que la página de la vuelta del checkout abre la app (decisión 198). La app lo
+// espera para cerrar la pestaña de MercadoPago, y el router no navega con él.
+export const VUELTA_DEL_PAGO_EN_LA_APP = 'setpoint://vuelta-del-pago';
+
 // La cuenta de MercadoPago con la que cobra la organización (decisión 137). Va en Tu circuito.
 export type CuentaMercadoPago = {
   // Si esta instalación tiene las credenciales de la aplicación de Setpoint en MercadoPago.
