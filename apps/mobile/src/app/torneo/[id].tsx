@@ -5,7 +5,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Animated, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
 import { Boton } from '../../components/Boton';
 import { Esqueleto } from '../../components/Esqueleto';
 import { FranjaDeVuelta } from '../../components/FranjaDeVuelta';
@@ -34,7 +35,7 @@ export default function Torneo() {
     <View style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={estilos.contenido}
-        refreshControl={<RefreshControl refreshing={consulta.isRefetching} onRefresh={actualizar} />}
+        refreshControl={tirarParaActualizar(consulta.isRefetching, actualizar)}
       >
         {torneo ? (
           <Contenido torneo={torneo} />
@@ -47,6 +48,7 @@ export default function Torneo() {
           </>
         )}
       </ScrollView>
+      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }

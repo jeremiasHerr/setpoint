@@ -4,7 +4,8 @@
 import { cortaDe, cruceEnPalabras, type Superficie } from '@setpoint/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PelotaActualizando, tirarParaActualizar } from '../../../components/Actualizar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '../../../components/Chip';
 import { Esqueleto } from '../../../components/Esqueleto';
@@ -31,7 +32,7 @@ export default function ComoTeFueConEl() {
     <SafeAreaView style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={estilos.contenido}
-        refreshControl={<RefreshControl refreshing={consulta.isRefetching} onRefresh={() => void consulta.refetch()} />}
+        refreshControl={tirarParaActualizar(consulta.isRefetching, () => void consulta.refetch())}
       >
         <View style={estilos.encabezado}>
           <Pressable
@@ -115,6 +116,7 @@ export default function ComoTeFueConEl() {
           </>
         )}
       </ScrollView>
+      <PelotaActualizando visible={consulta.isRefetching} sobre="claro" />
     </SafeAreaView>
   );
 }

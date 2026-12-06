@@ -2,7 +2,8 @@
 // torneo (04-flujo-jugador §7): el próximo partido, lo que falta coordinar y el resto.
 import type { MisPartidos } from '@setpoint/shared';
 import { useEffect } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
 import { useEspacioBarra } from '../../components/BarraDePestanas';
 import { AvisoInscripcion } from '../../components/AvisoInscripcion';
 import { Esqueleto } from '../../components/Esqueleto';
@@ -39,16 +40,11 @@ export default function CuandoJuego() {
     <View style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={[estilos.contenido, { paddingBottom: espacioBarra }]}
-        refreshControl={
-          <RefreshControl
-            refreshing={consulta.isRefetching}
-            onRefresh={() => {
-              consulta.refetch();
-              cuenta.refetch();
-              torneos.refetch();
-            }}
-          />
-        }
+        refreshControl={tirarParaActualizar(consulta.isRefetching, () => {
+          void consulta.refetch();
+          void cuenta.refetch();
+          void torneos.refetch();
+        })}
       >
         {/* Todos sus torneos, también el que se acaba de publicar y los sueltos (decisión 182). */}
         <FranjaDelCircuito>
@@ -74,6 +70,7 @@ export default function CuandoJuego() {
             </Text>
           ))}
       </ScrollView>
+      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }

@@ -3,7 +3,8 @@
 import type { ClaveCuadro, CuadroEliminatorio, JugadorDelCuadro, PartidoDelCuadro } from '@setpoint/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PelotaActualizando, tirarParaActualizar } from '../../components/Actualizar';
 import { FranjaDeVuelta } from '../../components/FranjaDeVuelta';
 import { Esqueleto } from '../../components/Esqueleto';
 import { useSesion } from '../../features/auth/SesionProvider';
@@ -40,7 +41,7 @@ export default function Cuadros() {
     <View style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={estilos.contenido}
-        refreshControl={<RefreshControl refreshing={consulta.isRefetching} onRefresh={() => void consulta.refetch()} />}
+        refreshControl={tirarParaActualizar(consulta.isRefetching, () => void consulta.refetch())}
       >
         <FranjaDeVuelta titulo="Cuadros" bajada={datos?.nombre}>
           {/* Cada cuadro con su color de design.md: ámbar el principal, petróleo el consuelo. */}
@@ -75,6 +76,7 @@ export default function Cuadros() {
         {cuadro && <CuadroPorRonda key={cuadro.cuadro} cuadro={cuadro} jugadorId={perfil?.jugador.id} />}
         {datos && datos.cuadros.length === 0 && <Text style={estilos.aviso}>Este torneo todavía no tiene cuadros.</Text>}
       </ScrollView>
+      <PelotaActualizando visible={consulta.isRefetching} />
     </View>
   );
 }

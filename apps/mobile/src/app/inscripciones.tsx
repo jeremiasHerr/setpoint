@@ -4,7 +4,8 @@
 // pasa sola al inicio.
 import { telefonoDeLaCuentaSchema, type AvisoDeInscripcion, type InscripcionEnCurso } from '@setpoint/shared';
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PelotaActualizando, tirarParaActualizar } from '../components/Actualizar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '../components/Boton';
 import { Campo } from '../components/Campo';
@@ -29,7 +30,7 @@ export default function Inscripciones() {
     <SafeAreaView style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={estilos.contenido}
-        refreshControl={<RefreshControl refreshing={cuenta.isRefetching} onRefresh={() => void cuenta.refetch()} />}
+        refreshControl={tirarParaActualizar(cuenta.isRefetching, () => void cuenta.refetch())}
       >
         <View style={estilos.marca}>
           <Logo />
@@ -82,6 +83,7 @@ export default function Inscripciones() {
           </View>
         )}
       </ScrollView>
+      <PelotaActualizando visible={cuenta.isRefetching} sobre="claro" />
     </SafeAreaView>
   );
 }

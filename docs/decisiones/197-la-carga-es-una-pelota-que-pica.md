@@ -1,6 +1,6 @@
 # 197 — La carga de la web es una pelota que pica
 
-**Estado:** aceptada — 6 de diciembre de 2026. Reemplaza en parte a la [093](093-esqueleto-de-carga.md): en la web, las barras grises pasan a ser una pelota.
+**Estado:** aceptada — 6 de diciembre de 2026, reemplazada por la [199](199-la-pelota-en-las-esperas-largas.md): el esqueleto vuelve a las barras y la pelota queda en las esperas largas. Reemplaza en parte a la [093](093-esqueleto-de-carga.md): en la web, las barras grises pasan a ser una pelota.
 
 ## Contexto
 

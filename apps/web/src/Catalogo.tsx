@@ -113,14 +113,11 @@ export function Catalogo() {
           </div>
         </Seccion>
 
-        <Seccion titulo="esqueleto · pagina, lista, bloque y sobre noche">
-          <div className="grid items-center gap-8 lg:grid-cols-4">
+        <Seccion titulo="esqueleto · pagina, lista y bloque">
+          <div className="grid items-start gap-8 lg:grid-cols-3">
             <Esqueleto forma="pagina" />
             <Esqueleto forma="lista" />
             <Esqueleto forma="bloque" />
-            <div className="rounded-superficie bg-noche">
-              <Esqueleto forma="lista" sobre="noche" />
-            </div>
           </div>
         </Seccion>
       </main>

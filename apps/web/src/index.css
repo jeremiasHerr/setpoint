@@ -161,7 +161,7 @@ body {
     overflow: hidden;
   }
 }
-/* La pelota que pica mientras una pantalla espera a la API (decisión 197). Cae acelerando, se
+/* La pelota que pica en las esperas largas, como la lectura con IA o el pago (decisión 199). Cae acelerando, se
    aplasta contra el piso, gira media vuelta cada 1,33 s y deja una onda al tocarlo. Los orígenes de
    cada transformación están en las coordenadas del dibujo, de 120 × 120: el piso en 102 y la pelota
    en reposo con el centro en 84. Con «reducir movimiento», la pelota queda quieta sobre el piso. */

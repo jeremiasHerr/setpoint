@@ -3,7 +3,8 @@
 // con los componentes de design.md.
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PelotaActualizando, tirarParaActualizar } from '../components/Actualizar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '../components/Boton';
 import { Logo } from '../components/Logo';
@@ -30,16 +31,11 @@ export default function Circuitos() {
     <SafeAreaView style={estilos.pantalla}>
       <ScrollView
         contentContainerStyle={estilos.contenido}
-        refreshControl={
-          <RefreshControl
-            refreshing={cuenta.isRefetching}
-            onRefresh={() => {
-              // Los circuitos salen de la cuenta; el interruptor del teléfono, de Mis partidos.
-              void cuenta.refetch();
-              void queryClient.invalidateQueries({ queryKey: ['mis-partidos'] });
-            }}
-          />
-        }
+        refreshControl={tirarParaActualizar(cuenta.isRefetching, () => {
+          // Los circuitos salen de la cuenta; el interruptor del teléfono, de Mis partidos.
+          void cuenta.refetch();
+          void queryClient.invalidateQueries({ queryKey: ['mis-partidos'] });
+        })}
       >
         <View style={estilos.marca}>
           <Logo />
@@ -85,6 +81,7 @@ export default function Circuitos() {
           <Text style={estilos.cuenta}>Entraste como {sesion.usuario.email}</Text>
         </View>
       </ScrollView>
+      <PelotaActualizando visible={cuenta.isRefetching} sobre="claro" />
     </SafeAreaView>
   );
 }
