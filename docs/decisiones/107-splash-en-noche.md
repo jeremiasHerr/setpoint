@@ -1,6 +1,6 @@
 # 107 — El splash de la app va en noche
 
-**Estado:** aceptada — 18 de noviembre de 2026.
+**Estado:** aceptada — 18 de noviembre de 2026. Reemplazada en parte por la [200](200-el-splash-con-el-logo-animado.md): las marcas se mueven.
 
 ## Contexto
 
