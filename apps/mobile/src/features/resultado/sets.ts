@@ -9,6 +9,15 @@ export const filaVacia = (): FilaDeSet => ({ mios: '', suyos: '' });
 
 const numero = (texto: string) => (/^\d{1,2}$/.test(texto) ? Number(texto) : null);
 
+// Los games de un set: los casilleros arrancan mostrando 0, así que uno vacío vale 0 apenas el otro
+// tiene algo (un 6 arriba es 6-0). Con los dos vacíos el set todavía no se cargó: null.
+export function gamesDelSet(fila: FilaDeSet | undefined): [number | null, number | null] | null {
+  const mios = fila?.mios ?? '';
+  const suyos = fila?.suyos ?? '';
+  if (mios === '' && suyos === '') return null;
+  return [numero(mios === '' ? '0' : mios), numero(suyos === '' ? '0' : suyos)];
+}
+
 // El set decisivo es un super tie-break si el torneo lo juega así: el tercero, o el quinto.
 export const esSuperTieBreak = (sistema: SistemaDeJuego, indice: number) =>
   sistema.terceroSet === 'super_tiebreak' && indice === sistema.setsPorPartido - 1;
@@ -21,8 +30,7 @@ export function filasVisibles(sistema: SistemaDeJuego, filas: FilaDeSet[]) {
   let suyos = 0;
   let visibles = paraGanar;
   for (let i = 0; i < sistema.setsPorPartido; i++) {
-    const a = numero(filas[i]?.mios ?? '');
-    const b = numero(filas[i]?.suyos ?? '');
+    const [a, b] = gamesDelSet(filas[i]) ?? [null, null];
     if (a === null || b === null || a === b) break;
     if (a > b) mios++;
     else suyos++;
@@ -36,8 +44,7 @@ export function filasVisibles(sistema: SistemaDeJuego, filas: FilaDeSet[]) {
 export function setsParaMandar(sistema: SistemaDeJuego, filas: FilaDeSet[], esA: boolean) {
   const sets = [];
   for (let i = 0; i < filasVisibles(sistema, filas); i++) {
-    const mios = numero(filas[i]?.mios ?? '');
-    const suyos = numero(filas[i]?.suyos ?? '');
+    const [mios, suyos] = gamesDelSet(filas[i]) ?? [null, null];
     if (mios === null || suyos === null) return null;
     sets.push({
       gamesA: esA ? mios : suyos,
