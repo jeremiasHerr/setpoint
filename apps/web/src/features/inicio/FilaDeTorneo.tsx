@@ -104,8 +104,12 @@ export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombr
           <EtiquetaDeEtapa etapa={fila.etapa} />
           <span className="text-[14.5px] text-pizarra-450">{fila.calendario}</span>
         </div>
+        {/* El nombre lleva al mismo lugar que el chevrón: es lo primero que se toca para entrar. */}
         <h3 className="text-lg font-semibold tracking-[-0.02em]">
-          <Link to={destinoDe(fila)} className="rounded-control underline-offset-4 hover:underline">
+          <Link
+            to={destinoDe(fila)}
+            className="rounded-sm underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
+          >
             {fila.nombre}
           </Link>
         </h3>
@@ -159,8 +163,8 @@ export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombr
 
       <div className={`flex items-center justify-end gap-2.5 lg:px-5 lg:pl-2 ${accion ? '' : 'max-lg:-mt-3.5 lg:absolute lg:inset-y-0 lg:right-0'}`}>
         {accion}
-        {/* El chevron repite el link del nombre: fuera del tab y del lector, para no anunciarlo dos veces.
-            En el celular va arriba a la derecha de la tarjeta. */}
+        {/* El mismo link que el nombre, para el mouse y el dedo: en el celular va arriba a la derecha de
+            la tarjeta. Fuera del tabulador y de los lectores de pantalla, que ya tienen el del nombre. */}
         <Link
           to={destinoDe(fila)}
           tabIndex={-1}
