@@ -1,8 +1,9 @@
 // Los circuitos en los que juega y "Cerrar sesión" (decisión 040). Sirve para elegir al entrar,
 // si juega en varios, y como menú desde el encabezado. No tiene pantalla de referencia: está armada
 // con los componentes de design.md.
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '../components/Boton';
 import { Logo } from '../components/Logo';
@@ -11,7 +12,8 @@ import { useGuardarTelefono, useMisPartidos } from '../features/partidos/useMisP
 import { colores, fuentes, medidas, radios } from '../lib/tokens';
 
 export default function Circuitos() {
-  const { sesion, perfiles, perfil, elegirCircuito, cerrarSesion } = useSesion();
+  const { sesion, perfiles, perfil, cuenta, elegirCircuito, cerrarSesion } = useSesion();
+  const queryClient = useQueryClient();
   if (!sesion) return null;
 
   const eligiendo = perfil === null;
@@ -26,7 +28,19 @@ export default function Circuitos() {
 
   return (
     <SafeAreaView style={estilos.pantalla}>
-      <ScrollView contentContainerStyle={estilos.contenido}>
+      <ScrollView
+        contentContainerStyle={estilos.contenido}
+        refreshControl={
+          <RefreshControl
+            refreshing={cuenta.isRefetching}
+            onRefresh={() => {
+              // Los circuitos salen de la cuenta; el interruptor del teléfono, de Mis partidos.
+              void cuenta.refetch();
+              void queryClient.invalidateQueries({ queryKey: ['mis-partidos'] });
+            }}
+          />
+        }
+      >
         <View style={estilos.marca}>
           <Logo />
           <Text style={estilos.nombreMarca}>Setpoint</Text>
