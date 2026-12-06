@@ -34,6 +34,5 @@ Opción 1, en la web. El componente sigue siendo `Esqueleto`, con las mismas for
 ## Qué se resigna
 
 - **Sobre blanco, la pelota lleva un borde que la del logo no tiene.** Sin él, el lima sobre blanco da 1,2:1 y la pelota casi no se ve.
-
 - **La carga ya no tiene la forma de lo que viene**, así que al llegar los datos la pantalla se reacomoda más que con las barras.
 - **La web y la app cargan distinto** hasta que la pelota llegue a la app en otro APK.
