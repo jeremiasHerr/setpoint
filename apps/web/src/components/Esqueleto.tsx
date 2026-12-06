@@ -1,21 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
-// Lo que se ve mientras una pantalla espera a la API (decisión 093). Aparece recién a los 200 ms:
-// si la respuesta llega antes, no se ve nada, y al recargar ya no parpadea un «Cargando…».
+// Lo que se ve mientras una pantalla espera a la API: una pelota que pica (decisión 197, que
+// reemplaza las barras de la 093). Aparece recién a los 200 ms: si la respuesta llega antes, no se
+// ve nada, y al recargar ya no parpadea un «Cargando…».
 const ESPERA_MS = 200;
 
 type Props = {
   // pagina: una pantalla entera del organizador. lista: las páginas públicas y del jugador.
-  // bloque: algo que carga adentro de una pantalla que ya se ve.
+  // bloque: algo que carga adentro de una pantalla que ya se ve, más chica y con menos aire.
   forma?: 'pagina' | 'lista' | 'bloque';
+  // claro: pelota noche sobre papel, niebla o blanco. noche: pelota lima sobre una superficie noche.
+  sobre?: 'claro' | 'noche';
 };
 
-function Barra({ className }: { className: string }) {
-  return <div className={`rounded-md bg-linea ${className}`} />;
-}
+const TAMANO = {
+  pagina: 'size-20 my-16',
+  lista: 'size-20 my-12',
+  bloque: 'size-12 my-3',
+} as const;
 
-export function Esqueleto({ forma = 'pagina' }: Props) {
+const COLORES = {
+  claro: { piso: 'stroke-noche/30', onda: 'stroke-noche', sombra: 'fill-noche/35', pelota: 'fill-noche', costura: 'stroke-pelota' },
+  noche: { piso: 'stroke-borde-noche', onda: 'stroke-pelota', sombra: 'fill-noche-900', pelota: 'fill-pelota', costura: 'stroke-noche-900' },
+} as const;
+
+export function Esqueleto({ forma = 'pagina', sobre = 'claro' }: Props) {
   const [visible, setVisible] = useState(false);
+  const recorte = useId();
+  const c = COLORES[sobre];
 
   useEffect(() => {
     const espera = setTimeout(() => setVisible(true), ESPERA_MS);
@@ -24,44 +36,29 @@ export function Esqueleto({ forma = 'pagina' }: Props) {
 
   // Mientras espera ya ocupa su lugar, invisible: al aparecer no empuja nada.
   return (
-    <div role="status" className={`w-full self-stretch motion-safe:animate-pulse ${visible ? '' : 'invisible'}`}>
+    <div role="status" className={`flex w-full self-stretch justify-center ${visible ? '' : 'invisible'}`}>
       <span className="sr-only">Cargando…</span>
-      {forma === 'pagina' && (
-        <div aria-hidden className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2.5">
-            <Barra className="h-8 w-72 max-w-full" />
-            <Barra className="h-4 w-[420px] max-w-full" />
-          </div>
-          <div className="flex flex-col gap-[18px] rounded-superficie border border-linea-suave p-5">
-            {['w-2/5', 'w-1/3', 'w-1/2', 'w-1/4'].map((ancho) => (
-              <div key={ancho} className="flex items-center justify-between gap-4">
-                <Barra className={`h-4 ${ancho}`} />
-                <Barra className="h-4 w-16" />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-      {forma === 'lista' && (
-        <div aria-hidden className="flex flex-col gap-3.5">
-          <Barra className="h-7 w-52 max-w-full" />
-          <div className="flex flex-col rounded-tarjeta border border-linea-suave">
-            {[0, 1, 2, 3, 4].map((fila) => (
-              <div key={fila} className="flex items-center gap-3 border-b border-linea-suave px-4 py-3.5 last:border-b-0">
-                <Barra className="size-5 rounded-full" />
-                <Barra className="h-4 flex-1" />
-                <Barra className="h-4 w-10" />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-      {forma === 'bloque' && (
-        <div aria-hidden className="flex flex-col gap-2.5">
-          <Barra className="h-4 w-3/5" />
-          <Barra className="h-4 w-2/5" />
-        </div>
-      )}
+      <svg aria-hidden viewBox="0 0 120 120" fill="none" className={`overflow-visible ${TAMANO[forma]}`}>
+        <defs>
+          <clipPath id={recorte}>
+            <circle cx="60" cy="84" r="18" />
+          </clipPath>
+        </defs>
+        <line x1="26" y1="102" x2="94" y2="102" strokeWidth="2.2" strokeLinecap="round" className={c.piso} />
+        <ellipse cx="60" cy="102" rx="14" ry="2.8" strokeWidth="1.6" className={`carga-onda ${c.onda}`} />
+        <ellipse cx="60" cy="102" rx="17" ry="3.2" className={`carga-sombra ${c.sombra}`} />
+        <g className="carga-pelota">
+          <g className="carga-aplasta">
+            <circle cx="60" cy="84" r="18" className={c.pelota} />
+            <g clipPath={`url(#${recorte})`}>
+              <g className="carga-gira">
+                <path d="M 43 68 C 52 75 52 93 43 100" strokeWidth="2.3" strokeLinecap="round" className={c.costura} />
+                <path d="M 77 68 C 68 75 68 93 77 100" strokeWidth="2.3" strokeLinecap="round" className={c.costura} />
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
     </div>
   );
 }
