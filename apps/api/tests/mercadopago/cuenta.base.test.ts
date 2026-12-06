@@ -167,6 +167,19 @@ describe.skipIf(!process.env.DATABASE_URL)('cuenta de MercadoPago de la organiza
     expect(cuerpo.payment_methods.excluded_payment_types).toEqual([{ id: 'ticket' }, { id: 'atm' }]);
   });
 
+  it('MercadoPago vuelve a la página de la inscripción, y desde la app, a la página que abre la app', async () => {
+    const vueltas = () => JSON.parse(String(llamadasA('/checkout/preferences').at(-1)!.body)).back_urls;
+    await pagos.iniciarPago(slug, inscripcionId, jugadorUsuarioId);
+    expect(vueltas().success).toBe(`https://web.prueba/c/${slug}/inscripciones/${inscripcionId}`);
+    // Decisión 198: la pestaña del checkout se cierra al abrir la app, y la app confirma con la API.
+    await pagos.iniciarPago(slug, inscripcionId, jugadorUsuarioId, 'app');
+    expect(vueltas()).toEqual({
+      success: 'https://api.prueba/api/mercadopago/vuelta-a-la-app',
+      failure: 'https://api.prueba/api/mercadopago/vuelta-a-la-app',
+      pending: 'https://api.prueba/api/mercadopago/vuelta-a-la-app',
+    });
+  });
+
   it('con un pago en curso no se puede desconectar la cuenta', async () => {
     await expect(cuenta.desconectar(slug, adminId)).rejects.toMatchObject({ codigo: 'PAGOS_EN_CURSO' });
   });

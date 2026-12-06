@@ -29,6 +29,7 @@ import { programarRenovacionDeTokens } from './modules/mercadopago/cuenta.servic
 import { cuentaMercadoPagoRouter, vueltaMercadoPagoRouter } from './modules/mercadopago/mercadopago.routes';
 import { organizacionesRouter } from './modules/organizaciones/organizaciones.routes';
 import { pagoRouter } from './modules/pagos/pago.routes';
+import { vueltaALaAppRouter } from './modules/pagos/vuelta-a-la-app.routes';
 import { programarVencimientoDeReservas } from './modules/pagos/vencimiento';
 import { webhookRouter } from './modules/pagos/webhook.routes';
 import { importacionesRouter } from './modules/padron/importacion/importaciones.routes';
@@ -88,6 +89,8 @@ app.use('/api/inscripcion/:slug/reclamos', reclamoRouter);
 app.use('/api/webhooks/mercadopago', webhookRouter);
 // Y devuelve acá a la organización que conectó su cuenta (decisión 137).
 app.use('/api/mercadopago/vuelta', vueltaMercadoPagoRouter);
+// Y al jugador que pagó desde la app, para que vuelva a ella (decisión 198).
+app.use('/api/mercadopago/vuelta-a-la-app', vueltaALaAppRouter);
 // Con login de jugador: lo suyo, en la app.
 app.use('/api/jugador/:slug', jugadorRouter);
 

@@ -1,6 +1,6 @@
 # 132 — La app muestra la lista de espera, sin anotar
 
-**Estado:** aceptada — 21 de noviembre de 2026.
+**Estado:** aceptada — 21 de noviembre de 2026. **Reemplazada en parte por la [198](198-la-inscripcion-desde-la-app.md):** con el cupo lleno, el jugador se anota en la lista desde la pantalla del torneo en la app.
 
 > Se numeró primero como la 123, que ya era la del inicio en noche: dos PR tomaron el mismo número a la vez.
 

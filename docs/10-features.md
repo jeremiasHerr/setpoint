@@ -265,6 +265,7 @@ El jugador dispondrá de una aplicación instalable en su teléfono donde ver su
 - La inscripción se confirma sola: nadie tiene que verificar comprobantes a mano. Al confirmarse el pago le llega un **comprobante por email**, con su número de inscripción.
 - Con la sesión iniciada no se pide el código. En un circuito nuevo, antes de vincularse se le dice qué datos va a ver esa organización: su nombre y su email.
 - Si el cupo está completo, puede anotarse en la lista de espera.
+- Desde la app, quien ya juega en el circuito se inscribe con un toque, sin código, y vuelve a la app después de pagar ([decisión 198](decisiones/198-la-inscripcion-desde-la-app.md)).
 
 **Entrega: 75%.** Diseño en [04-flujo-jugador.md](04-flujo-jugador.md) §5 y [decisiones 049 a 051](decisiones/049-identidad-e-ingreso-con-codigo.md).
 
@@ -294,7 +295,7 @@ La organización podrá seguir el estado de las inscripciones de cada torneo en 
 - Al cerrar, las reservas sin pagar no se tocan y no entran al sorteo ([decisión 024](decisiones/024-reservas-sin-pagar-al-cerrar.md)), y no se puede cerrar si los que pagaron no alcanzan para las zonas ([decisión 025](decisiones/025-no-se-cierra-sin-inscriptos-para-las-zonas.md)).
 - Con el cupo lleno, el link del torneo y el link personal llevan a "Anotarme en la lista de espera", por el mismo camino que inscribirse y sin pagar. Se anota quien tiene perfil en el padrón ([decisión 081](decisiones/081-anotarse-en-la-lista-de-espera.md)). La pantalla de pago muestra su puesto en la lista, el lugar que le tocó con hasta cuándo es suyo, y que la lista terminó si se sorteó sin que le tocara ([decisión 082](decisiones/082-la-lista-termina-con-el-sorteo.md)). En el seed, la Copa Confluencia tiene a Sanhueza primero en la lista.
 - Las inscripciones cuya vinculación quedó para revisar llevan la marca "para revisar", la misma del padrón, que lleva a *Revisar vinculación*.
-- En la app, quien espera en la lista ve su puesto en *Tus inscripciones* y arriba de *Cuándo juego*; anotarse sigue siendo desde la web ([decisión 132](decisiones/132-la-lista-de-espera-en-la-app.md)).
+- En la app, quien espera en la lista ve su puesto en *Tus inscripciones* y arriba de *Cuándo juego* ([decisión 132](decisiones/132-la-lista-de-espera-en-la-app.md)). Con circuito, se anota desde la pantalla del torneo ([decisión 198](decisiones/198-la-inscripcion-desde-la-app.md)).
 
 **Entrega: 75%**
 

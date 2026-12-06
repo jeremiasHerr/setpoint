@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { pagoSimuladoSchema } from '@setpoint/shared';
+import { iniciarPagoSchema, pagoSimuladoSchema } from '@setpoint/shared';
 import { autenticar } from '../../middleware/autenticar';
 import { validar } from '../../middleware/validar';
 import { iniciarPago, inscripcionParaPagar, reservarAprobada, simularPago } from './pagos.service';
@@ -21,9 +21,10 @@ pagoRouter.post('/reservar', async (req, res) => {
   res.json(await reservarAprobada(slug, Number(id), res.locals.usuarioId));
 });
 
-pagoRouter.post('/pago', async (req, res) => {
+// La app manda desde: 'app', para que MercadoPago la devuelva a ella (decisión 198).
+pagoRouter.post('/pago', validar(iniciarPagoSchema), async (req, res) => {
   const { slug, id } = req.params as { slug: string; id: string };
-  res.json(await iniciarPago(slug, Number(id), res.locals.usuarioId));
+  res.json(await iniciarPago(slug, Number(id), res.locals.usuarioId, req.body.desde));
 });
 
 // Solo sin credenciales de MercadoPago (decisión 053).
