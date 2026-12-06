@@ -19,7 +19,6 @@ import { useIniciarPago, useInscripcionParaPagar, useReservarAprobada, useSimula
 import { importe } from '../features/torneo-publico/convocatoria';
 import { ErrorApi } from '../lib/api';
 import { Esqueleto } from '../components/Esqueleto';
-import { PelotaQuePica } from '../components/PelotaQuePica';
 
 // El pago de la inscripción, de la reserva al final (F12, docs/pantallas/jugador/inscripcion-y-pago.html).
 // MercadoPago vuelve acá; la confirmación llega por el webhook, así que la pantalla espera. También
@@ -493,7 +492,10 @@ function Confirmando({
   return (
     <>
       <div className="flex grow flex-col items-center justify-center gap-6 text-center">
-        <PelotaQuePica className="size-20" />
+        <svg className="animate-spin" width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden>
+          <circle cx="26" cy="26" r="22" stroke="var(--color-linea)" strokeWidth="5" />
+          <path d="M26 4a22 22 0 0 1 22 22" className="stroke-noche-900" strokeWidth="5" strokeLinecap="round" />
+        </svg>
         <div className="flex flex-col gap-2.5">
           <h1 className="text-2xl font-display font-semibold tracking-[-0.02em]">Confirmando el pago</h1>
           <p className="max-w-[290px] text-base leading-[1.45] text-pizarra-500">Mercado Pago nos tiene que avisar que salió bien. Suele tardar unos segundos.</p>
