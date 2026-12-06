@@ -296,7 +296,7 @@ Para lo que no se deshace: cerrar la inscripción, confirmar el sorteo, cerrar l
 
 Mientras una pantalla espera a la API no se escribe "Cargando…". **Aparece recién a los 200 ms**, así que una respuesta rápida no hace parpadear nada, y para el lector de pantalla dice "Cargando" ([decisión 093](decisiones/093-esqueleto-de-carga.md)).
 
-**En la web, una pelota que pica**, centrada en el lugar de lo que carga ([decisión 197](decisiones/197-la-carga-es-una-pelota-que-pica.md)). Cae acelerando, se aplasta contra una línea de piso, deja una onda al tocarlo y gira media vuelta; la sombra crece cuando baja. Repite cada 0,95 s. Sobre fondos claros, la pelota es `noche` con las costuras `pelota`; sobre una superficie noche, al revés: pelota `pelota`, costuras `noche-900` y piso `borde-noche`. Mide 80 px en `pagina` y `lista`, y 48 en `bloque`. Con "reducir movimiento", queda quieta sobre el piso.
+**En la web, una pelota que pica**, centrada en el lugar de lo que carga ([decisión 197](decisiones/197-la-carga-es-una-pelota-que-pica.md)). Cae acelerando, se aplasta contra una línea de piso, deja una onda al tocarlo y gira media vuelta; la sombra crece cuando baja. Repite cada 0,95 s. La pelota es siempre `pelota`, con las costuras `noche-900`. Sobre fondos claros lleva un borde `noche` de 1,6, porque el lima sobre blanco casi no se ve, y el piso, la sombra y la onda van en `noche`; sobre una superficie noche, sin borde, con el piso `borde-noche` y la onda `pelota`. Mide 80 px en `pagina` y `lista`, y 48 en `bloque`. Con "reducir movimiento", queda quieta sobre el piso.
 
 **En la app sigue el esqueleto** de barras `linea` con radio 6, que late entre opacidad 1 y 0,5, en las formas `tarjeta` y `lista`, hasta que llegue la pelota en otro APK.
 

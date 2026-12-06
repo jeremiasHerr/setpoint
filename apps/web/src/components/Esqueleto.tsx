@@ -9,7 +9,9 @@ type Props = {
   // pagina: una pantalla entera del organizador. lista: las páginas públicas y del jugador.
   // bloque: algo que carga adentro de una pantalla que ya se ve, más chica y con menos aire.
   forma?: 'pagina' | 'lista' | 'bloque';
-  // claro: pelota noche sobre papel, niebla o blanco. noche: pelota lima sobre una superficie noche.
+  // Dónde va: sobre papel, niebla o blanco (claro) o sobre una superficie noche. La pelota es lima en
+  // los dos; lo que cambia es el piso, la sombra y la onda, y sobre claro la pelota lleva un borde
+  // noche, porque el lima sobre blanco casi no se ve (1,2:1).
   sobre?: 'claro' | 'noche';
 };
 
@@ -20,7 +22,7 @@ const TAMANO = {
 } as const;
 
 const COLORES = {
-  claro: { piso: 'stroke-noche/30', onda: 'stroke-noche', sombra: 'fill-noche/35', pelota: 'fill-noche', costura: 'stroke-pelota' },
+  claro: { piso: 'stroke-noche/30', onda: 'stroke-noche', sombra: 'fill-noche/35', pelota: 'fill-pelota stroke-noche', costura: 'stroke-noche-900' },
   noche: { piso: 'stroke-borde-noche', onda: 'stroke-pelota', sombra: 'fill-noche-900', pelota: 'fill-pelota', costura: 'stroke-noche-900' },
 } as const;
 
@@ -49,7 +51,7 @@ export function Esqueleto({ forma = 'pagina', sobre = 'claro' }: Props) {
         <ellipse cx="60" cy="102" rx="17" ry="3.2" className={`carga-sombra ${c.sombra}`} />
         <g className="carga-pelota">
           <g className="carga-aplasta">
-            <circle cx="60" cy="84" r="18" className={c.pelota} />
+            <circle cx="60" cy="84" r="18" strokeWidth={sobre === 'claro' ? 1.6 : 0} className={c.pelota} />
             <g clipPath={`url(#${recorte})`}>
               <g className="carga-gira">
                 <path d="M 43 68 C 52 75 52 93 43 100" strokeWidth="2.3" strokeLinecap="round" className={c.costura} />
