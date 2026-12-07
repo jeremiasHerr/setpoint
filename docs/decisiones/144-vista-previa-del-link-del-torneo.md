@@ -1,6 +1,6 @@
 # 144 — La vista previa del link del torneo
 
-**Estado:** aceptada — 23 de noviembre de 2026.
+**Estado:** aceptada — 23 de noviembre de 2026. **Reemplazada en parte por la [205](205-la-vista-previa-del-torneo-es-el-logo.md):** la imagen del link del torneo pasa a ser el logo; la pintura queda en la vista previa genérica.
 
 ## Contexto
 
