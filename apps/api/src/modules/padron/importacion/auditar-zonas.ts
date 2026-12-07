@@ -4,6 +4,7 @@
 // zonas reales. Lógica pura: no llama a la IA ni toca la base.
 import type {
   CeldaDeZona,
+  CriterioDesempate,
   CeldaLeida,
   JugadorDeZona,
   ProblemaDeZona,
@@ -13,7 +14,7 @@ import type {
   TotalesDeFila,
   ZonaDetectada,
 } from '@setpoint/shared';
-import { tablaDeZona, type PartidoDeLaTabla } from '../../competencia/clasificacion';
+import { tablaDeZona, type FilaDeTabla, type PartidoDeLaTabla } from '../../competencia/clasificacion';
 import { normalizar } from './entre-hojas';
 import { celdasNumeradas, type Grilla, type ZonaDeGrilla } from './leer-grilla-zonas';
 
@@ -312,7 +313,7 @@ function auditarZona(
   // El criterio 7 (ranking al inicio del torneo) todavía no tiene siembra: se usa el orden de los
   // renglones de la planilla, que es el único orden que hay.
   const integrantes = filas.map((_, i) => ({ jugadorId: i, posicionSiembra: i + 1 }));
-  const calcular = (): TotalesDeFila[] => {
+  const calcular = (): FilaDeTabla[] => {
     const partidos: PartidoDeLaTabla[] = cruces
       .filter((c) => c.ganador !== null)
       .map((c) => ({
@@ -325,11 +326,14 @@ function auditarZona(
         sets: (c.tipo === 'jugado' ? c.sets : c.completado ?? []).map(([gamesA, gamesB], k) => ({ gamesA, gamesB, esSuperTieBreak: k === 2 })),
       }));
     const tabla = tablaDeZona(integrantes, partidos);
-    return filas.map((_, i) => {
-      const f = tabla.find((t) => t.jugadorId === i)!;
-      return { partidosGanados: f.partidosGanados, difSets: f.setsGanados - f.setsPerdidos, difGames: f.gamesGanados - f.gamesPerdidos, puesto: f.posicion };
-    });
+    return filas.map((_, i) => tabla.find((t) => t.jugadorId === i)!);
   };
+  const totales = (f: FilaDeTabla): TotalesDeFila => ({
+    partidosGanados: f.partidosGanados,
+    difSets: f.setsGanados - f.setsPerdidos,
+    difGames: f.gamesGanados - f.gamesPerdidos,
+    puesto: f.posicion,
+  });
 
   // Un abandono se guarda como lo cuenta la planilla (completado) si esa forma explica la Dif SET y la
   // Dif game, juntas, de alguno de los dos jugadores. Si no, se guarda sin sets, como Cargar resultado (059).
@@ -337,11 +341,12 @@ function auditarZona(
     if (c.tipo !== 'abandono' || c.ganador === null) continue;
     c.completado = completarAbandono(c.sets, c.ganador === c.i);
     if (!c.completado) continue;
-    const con = calcular();
+    const con = calcular().map(totales);
     const explica = [c.i, c.j].some((f) => planilla[f].difSets !== null && planilla[f].difGames !== null && planilla[f].difSets === con[f].difSets && planilla[f].difGames === con[f].difGames);
     if (!explica) c.completado = null;
   }
-  const sistema = calcular();
+  const delSistema = calcular();
+  const sistema = delSistema.map(totales);
 
   filas.forEach((_, i) => {
     const p = planilla[i];
@@ -387,6 +392,14 @@ function auditarZona(
     apellido: nombres[i].apellido,
     planilla: planilla[i],
     sistema: sistema[i],
+    tabla: {
+      partidosJugados: delSistema[i].partidosJugados,
+      setsGanados: delSistema[i].setsGanados,
+      setsPerdidos: delSistema[i].setsPerdidos,
+      gamesGanados: delSistema[i].gamesGanados,
+      gamesPerdidos: delSistema[i].gamesPerdidos,
+      desempateConElSiguiente: (delSistema[i].desempateConElSiguiente?.toLowerCase() ?? null) as CriterioDesempate | null,
+    },
   }));
 
   return {

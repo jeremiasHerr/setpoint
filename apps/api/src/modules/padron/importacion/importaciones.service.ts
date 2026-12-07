@@ -49,6 +49,8 @@ type ResumenHoja = {
   // crea el torneo. No tiene propuesta ni filas por revisar. Sin tipo, es un ranking.
   tipo?: 'zonas';
   torneo?: TorneoLeido;
+  // El torneo que creó la hoja al confirmar: el final pone sus zonas al lado del PDF (decisión 209).
+  torneoId?: number;
   // La categoría elegida al subir o detectada en la planilla, si ya existe en el circuito.
   categoriaId: number | null;
   // La detectada que el circuito todavía no tiene: se crea al confirmar (decisión 011).
@@ -404,7 +406,7 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
     conteos: sumar(leidas.map((h) => h.resumen.conteos ?? SIN_CONTEOS)),
     crea: await loQueSeCrea(importacion.organizacionId, leidas),
     torneos: await torneosDetectados(importacion.organizacionId, todas),
-    torneosCreados: await torneosCreados(importacion.id),
+    torneosCreados: await torneosCreados(importacion.id, todas),
     movimientos: await prisma.movimientoRanking.count({ where: { importacionId: importacion.id } }),
   };
 }
@@ -412,12 +414,25 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
 const PARTIDO_RESUELTO: EstadoPartido[] = [EstadoPartido.JUGADA, EstadoPartido.WALKOVER, EstadoPartido.ABANDONO, EstadoPartido.DOBLE_WALKOVER];
 
 // Los torneos que creó la importación, con lo que quedó adentro: para el final y para abrir el tablero.
-async function torneosCreados(importacionId: number): Promise<Importacion['torneosCreados']> {
+// Cada uno con la hoja de la que salió; las importaciones de antes de la decisión 209 no la guardan, y
+// solo se sabe si el lote tiene una sola hoja de zonas y un solo torneo.
+async function torneosCreados(importacionId: number, hojas: HojaLeida[]): Promise<Importacion['torneosCreados']> {
   const torneos = await prisma.torneo.findMany({
     where: { importacionId },
     orderBy: { id: 'asc' },
-    select: { id: true, edicion: true, nombre: true, categoria: { select: { nombre: true } } },
+    select: {
+      id: true,
+      edicion: true,
+      nombre: true,
+      clasificanPorGrupo: true,
+      completarCampeonato: true,
+      categoria: { select: { nombre: true } },
+    },
   });
+  const deZonas = hojas.filter(esDeZonas);
+  const hojaDe = (torneoId: number) =>
+    deZonas.find((h) => h.resumen.torneoId === torneoId)?.id ??
+    (deZonas.length === 1 && torneos.length === 1 && deZonas[0].resumen.torneoId === undefined ? deZonas[0].id : null);
   return Promise.all(
     torneos.map(async (t) => {
       const delTorneo = { torneoId: t.id };
@@ -433,8 +448,11 @@ async function torneosCreados(importacionId: number): Promise<Importacion['torne
       ]);
       return {
         id: t.id,
+        hojaId: hojaDe(t.id),
         nombre: t.edicion ?? t.nombre,
         categoria: t.categoria.nombre,
+        clasificanPorGrupo: t.clasificanPorGrupo,
+        completarCampeonato: t.completarCampeonato,
         inscriptos,
         conResultado,
         paraJugar: abiertos._count,
@@ -993,7 +1011,9 @@ async function aplicarEnUnaTransaccion(
         { hojaId: hoja.id, archivoNombre: hoja.archivoNombre, torneo: hoja.resumen.torneo! },
         torneos?.[String(hoja.id)],
       );
-      if (creado) creadas.add(hoja.id);
+      if (!creado) continue;
+      creadas.add(hoja.id);
+      await guardarResumen(tx, id, hoja, { ...hoja.resumen, torneoId: creado.torneoId });
     }
     resultado.torneosCreados = creadas.size;
 

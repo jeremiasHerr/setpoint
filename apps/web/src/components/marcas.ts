@@ -1,4 +1,13 @@
-export type EstadoDeMarca = 'hecho' | 'en-curso' | 'pendiente' | 'vencido' | 'esperando' | 'nuevo' | 'ya-estaba';
+export type EstadoDeMarca =
+  | 'hecho'
+  | 'en-curso'
+  | 'pendiente'
+  | 'vencido'
+  | 'esperando'
+  | 'nuevo'
+  | 'ya-estaba'
+  | 'con-resultado'
+  | 'sin-resultado';
 
 // Los cuatro estados de una marca (design.md §6), los mismos en el tablero, las inscripciones y la
 // landing: hecho en noche, en curso en azul (un partido con fecha, un lugar que se está pagando),
@@ -14,4 +23,8 @@ export const MARCA: Record<EstadoDeMarca, string> = {
   // pizarra lo que ya estaba (decisión 208).
   nuevo: 'bg-lona',
   'ya-estaba': 'bg-pizarra-400',
+  // En el final de un torneo importado, también sobre noche, donde lo hecho en noche no se ve: papel el
+  // partido que entró con su resultado y punteado claro el que falta (decisión 209).
+  'con-resultado': 'bg-papel',
+  'sin-resultado': 'outline-[1.5px] outline-offset-[-1.5px] outline-dotted outline-pizarra-400',
 };

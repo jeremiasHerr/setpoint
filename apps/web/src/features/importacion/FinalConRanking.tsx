@@ -7,8 +7,8 @@ import { Tarjeta } from '../../components/Tarjeta';
 import { BotonCopiarLink } from '../inicio/BotonCopiarLink';
 import { useRankingPublico } from '../ranking/useRankingPublico';
 import { CompararConLaPlanilla } from './CompararConLaPlanilla';
-import { DeshacerImportacion } from './DeshacerImportacion';
 import { categoriasImportadas, categoriasSinPuntos, enElOrdenDelCalendario, resumenDelFinal } from './final';
+import { PieDeshacer } from './PieDeshacer';
 import { ResumenDeLaImportacion } from './ResumenDeLaImportacion';
 
 type Props = {
@@ -66,7 +66,7 @@ export function FinalConRanking({ slug, importacion, animar, alDeshacer, alSubir
         animar={animar}
       />
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
         {ranking.data && categorias.length > 0 ? (
           <CompararConLaPlanilla categorias={categorias} torneosDelCalendario={calendario} />
         ) : ranking.isPending ? (
@@ -133,27 +133,21 @@ export function FinalConRanking({ slug, importacion, animar, alDeshacer, alSubir
 
       {torneos}
 
-      <div className="flex flex-col items-start gap-3 rounded-tarjeta border border-linea bg-niebla p-4 md:flex-row md:items-center md:justify-between md:gap-6 md:px-5">
-        <div className="flex flex-col gap-0.5">
-          <b className="font-semibold">¿Algo no quedó bien?</b>
-          <p className="text-sm leading-normal text-pizarra-500">
-            Deshacer borra {loQueBorra(importacion.movimientos, resumen.nuevos, importacion.torneosCreados.length)}.
-            {yaEstaban > 0 && (
+      <PieDeshacer slug={slug} id={importacion.id} alDeshacer={alDeshacer}>
+        Deshacer borra {loQueBorra(importacion.movimientos, resumen.nuevos, importacion.torneosCreados.length)}.
+        {yaEstaban > 0 && (
+          <>
+            {' '}
+            {yaEstaban === 1 ? (
+              'El que ya estaba queda como antes.'
+            ) : (
               <>
-                {' '}
-                {yaEstaban === 1 ? (
-                  'El que ya estaba queda como antes.'
-                ) : (
-                  <>
-                    Los <Numero>{yaEstaban}</Numero> que ya estaban quedan como antes.
-                  </>
-                )}
+                Los <Numero>{yaEstaban}</Numero> que ya estaban quedan como antes.
               </>
             )}
-          </p>
-        </div>
-        <DeshacerImportacion slug={slug} id={importacion.id} alDeshacer={alDeshacer} />
-      </div>
+          </>
+        )}
+      </PieDeshacer>
     </main>
   );
 }

@@ -102,8 +102,14 @@ export type HojaImportada = {
 
 export type TorneoCreado = {
   id: number;
+  // La hoja de zonas de la que salió, para poner sus zonas al lado del PDF (decisión 209). null en una
+  // importación de antes que no lo guardó.
+  hojaId: number | null;
   nombre: string;
   categoria: string;
+  // Del formato, para decir quiénes pasan al Campeonato.
+  clasificanPorGrupo: number;
+  completarCampeonato: boolean;
   inscriptos: number;
   conResultado: number;
   // Los partidos que quedan por jugar, y hasta cuándo: la fecha límite más lejana, o null si no queda ninguno.

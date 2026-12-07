@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { EstadoImportacion } from './importacion';
+import type { FilaDePosiciones } from './posiciones';
 
 // La planilla de zonas de un torneo en curso, como la exporta POLENTA a PDF: una grilla por zona, con
 // los resultados de cada cruce y, al lado, los totales. Se lee con IA, se audita contra la grilla, se
@@ -192,7 +193,18 @@ export type JugadorDeZona = {
   planilla: TotalesDeFila;
   // Lo que calcula el sistema con los resultados, con la cascada de desempates de las zonas.
   sistema: TotalesDeFila;
+  // La fila del sistema completa, con lo que la planilla no trae: los sets y games ganados y qué la
+  // separó del de abajo. El final de la importación la muestra al lado del PDF y explica cada puesto
+  // distinto (decisión 209). Las importaciones de antes no la tienen.
+  tabla?: FilaDeLaZona;
 };
+
+// Lo de una fila de la tabla de posiciones que explica su puesto. En la auditoría, el último desempate
+// (el ranking) es el orden de los renglones de la planilla: todavía no hay siembra.
+export type FilaDeLaZona = Pick<
+  FilaDePosiciones,
+  'partidosJugados' | 'setsGanados' | 'setsPerdidos' | 'gamesGanados' | 'gamesPerdidos' | 'desempateConElSiguiente'
+>;
 
 export type ZonaDetectada = {
   letra: string | null;
