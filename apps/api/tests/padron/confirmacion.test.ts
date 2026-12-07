@@ -66,12 +66,16 @@ describe('planificarConfirmacion', () => {
     expect(plan.excluidos).toBe(1);
     expect(plan.crear).toEqual([
       {
+        fila: 6,
         nombre: 'Nombre',
         apellido: 'Apellido 6',
         movimientos: [{ etapa: 'Primavera', puntos: 10, fecha: new Date('2025-01-01'), detalle: 'Planilla: Primavera 2025' }],
       },
     ]);
-    expect(plan.vincular.map((v) => v.jugadorId)).toEqual([1, 9]);
+    expect(plan.vincular.map((v) => [v.fila, v.jugadorId])).toEqual([
+      [4, 1],
+      [5, 9],
+    ]);
   });
 
   it('exige una decisión por cada fila', () => {

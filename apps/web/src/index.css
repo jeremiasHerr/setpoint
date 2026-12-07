@@ -94,6 +94,16 @@
       transform: scale(1.2);
     }
   }
+  /* Las marcas del final de una importación, al llegar desde Confirmar: se llenan de abajo hacia arriba, de
+     izquierda a derecha, con el retardo de cada una en su estilo (decisión 208). `both` las deja vacías
+     mientras esperan su turno. */
+  --animate-marca-llena: marca-llena 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes marca-llena {
+    from {
+      transform: scaleY(0);
+      opacity: 0;
+    }
+  }
   --animate-marca-sube: marca-sube 420ms;
   @keyframes marca-sube {
     0%,

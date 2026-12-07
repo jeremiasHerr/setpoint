@@ -46,6 +46,8 @@ import {
 } from '../features/importacion/decisiones';
 import { BotonCopiarLink } from '../features/inicio/BotonCopiarLink';
 import { DeshacerImportacion } from '../features/importacion/DeshacerImportacion';
+import { FinalConRanking } from '../features/importacion/FinalConRanking';
+import { terminoConPuntos, tituloDelFinal } from '../features/importacion/final';
 import { fechaLimite } from '../features/importacion/historial';
 import { EstadoProcesando } from '../features/importacion/EstadoProcesando';
 import { COLUMNAS, FilaImportacion, SOLO_COMPU } from '../features/importacion/FilaImportacion';
@@ -64,6 +66,7 @@ import {
 } from '../features/importacion/useImportacion';
 import { iniciales, navegacionOrganizador } from '../features/organizador/encabezado';
 import { usePadron } from '../features/padron/usePadron';
+import { laVisita } from '../features/padron/vinculacion';
 import { ErrorApi } from '../lib/api';
 
 function errorDeSubida(error: Error | null) {
@@ -138,6 +141,8 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   // Lo que respondieron la confirmación y deshacer, para el mensaje final. Si se recarga, se pierde.
   const [confirmada, setConfirmada] = useState<ResultadoConfirmacion>();
   const [deshecha, setDeshecha] = useState<ResultadoDeshacer>();
+  // Si se llegó al final importando o confirmando en esta visita: las marcas del resumen se llenan.
+  const [recienAplicada, setRecienAplicada] = useState(false);
   // Lo que se eligió de cada torneo de las planillas de zonas, por hoja. Vive acá porque se pregunta en
   // una etapa y se confirma en otra.
   const [elecciones, setElecciones] = useState<EleccionesDeTorneos>({});
@@ -166,6 +171,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
     subir.reset();
     setConfirmada(undefined);
     setDeshecha(undefined);
+    setRecienAplicada(false);
     setElecciones({});
     setParametros({});
   }
@@ -173,7 +179,8 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   const enRevision = importacion.data?.estado === 'PROCESADO';
   // Los estados de una sola tarjeta (subir, leer, cómo terminó) van en una columna centrada, con las migas y
   // el título alineados a la tarjeta. La revisión usa todo el ancho.
-  const angosto = subir.isPending || id === null || (!!importacion.data && !!padron.data && !enRevision);
+  const conPuntos = !!importacion.data && terminoConPuntos(importacion.data);
+  const angosto = subir.isPending || id === null || (!!importacion.data && !!padron.data && !enRevision && !conPuntos);
 
   let contenido;
   if (subir.isPending) {
@@ -213,7 +220,14 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
         alDeshacer={setDeshecha}
       />
     ) : (
-      <AntesDeImportar key={importacion.data.id} slug={slug} importacion={importacion.data} torneos={torneos} alDescartar={empezarDeNuevo} />
+      <AntesDeImportar
+        key={importacion.data.id}
+        slug={slug}
+        importacion={importacion.data}
+        torneos={torneos}
+        alDescartar={empezarDeNuevo}
+        alAplicar={() => setRecienAplicada(true)}
+      />
     );
   } else {
     contenido = (
@@ -221,6 +235,8 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
         slug={slug}
         importacion={importacion.data}
         confirmada={confirmada}
+        // Se llega importando: al leer, si todo coincide y no hay nada que preguntar, se importa solo.
+        animar={subir.isSuccess || !!confirmada || recienAplicada}
         deshecha={deshecha}
         alDeshacer={setDeshecha}
         alSubirOtro={empezarDeNuevo}
@@ -247,9 +263,21 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
         <Migas anteriores={esTorneo ? [{ etiqueta: 'Inicio', ruta: '/inicio' }] : [{ etiqueta: 'Jugadores', ruta: '/padron' }]}>
           {esTorneo ? 'Importar un torneo que ya empezó' : 'Importar planilla'}
         </Migas>
-        <h1 className="max-w-[24ch] text-[28px] font-display font-semibold tracking-[-0.02em] text-balance">
-          {enRevision && importacion.data ? tituloDeRevision(importacion.data) : esTorneo ? 'Importar un torneo que ya empezó' : 'Importar planilla'}
+        <h1 className={`${conPuntos ? 'max-w-[44ch]' : 'max-w-[24ch]'} text-[28px] font-display font-semibold tracking-[-0.02em] text-balance`}>
+          {enRevision && importacion.data
+            ? tituloDeRevision(importacion.data)
+            : conPuntos && importacion.data
+              ? tituloDelFinal(importacion.data)
+              : esTorneo
+                ? 'Importar un torneo que ya empezó'
+                : 'Importar planilla'}
         </h1>
+        {conPuntos && importacion.data && (
+          <p className="text-[15px] text-pizarra-500">
+            {importacion.data.archivoNombre} ·{' '}
+            <ConCifras>{laVisita(importacion.data.confirmadaEn ?? importacion.data.aplicadaEn ?? importacion.data.creadoEn)}</ConCifras>
+          </p>
+        )}
         {enRevision && importacion.data && (
           <div className="flex items-center gap-2.5">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-pizarra-500" aria-hidden="true">
@@ -424,11 +452,18 @@ function SoloTorneos({ slug, importacion, torneos, alDescartar, alConfirmar }: P
   );
 }
 
-type PropsAntes = { slug: string; importacion: Importacion; alDescartar: () => void; torneos: PropsTorneos };
+type PropsAntes = {
+  slug: string;
+  importacion: Importacion;
+  alDescartar: () => void;
+  torneos: PropsTorneos;
+  // Para que el final sepa que se llegó importando (decisión 208).
+  alAplicar?: () => void;
+};
 
 // La única pregunta antes de importar (decisión 118): lo que se crea en el circuito y la categoría de
 // las hojas que no la dicen. Al confirmarla se importa lo seguro, y lo dudoso queda para después.
-function AntesDeImportar({ slug, importacion, torneos, alDescartar }: PropsAntes) {
+function AntesDeImportar({ slug, importacion, torneos, alDescartar, alAplicar }: PropsAntes) {
   const aplicar = useAplicarImportacion(slug, importacion.id);
   const descartar = useDescartarImportacion(slug, importacion.id);
 
@@ -516,10 +551,13 @@ function AntesDeImportar({ slug, importacion, torneos, alDescartar }: PropsAntes
           </Boton>
         }
         alConfirmar={() =>
-          aplicar.mutate({
-            ...(sinCategoria.length > 0 ? { categorias: Object.fromEntries(sinCategoria.map((h) => [String(h.id), categorias[h.id].trim()])) } : {}),
-            ...(importacion.torneos.length > 0 ? { torneos: aConfigDeTorneos(importacion, torneos.elecciones) } : {}),
-          })
+          aplicar.mutate(
+            {
+              ...(sinCategoria.length > 0 ? { categorias: Object.fromEntries(sinCategoria.map((h) => [String(h.id), categorias[h.id].trim()])) } : {}),
+              ...(importacion.torneos.length > 0 ? { torneos: aConfigDeTorneos(importacion, torneos.elecciones) } : {}),
+            },
+            { onSuccess: alAplicar },
+          )
         }
       />
     </>
@@ -674,6 +712,8 @@ type PropsFinal = {
   slug: string;
   importacion: Importacion;
   confirmada?: ResultadoConfirmacion;
+  // Si se llegó desde Importar o Confirmar en esta visita.
+  animar: boolean;
   deshecha?: ResultadoDeshacer;
   alDeshacer: (resultado: ResultadoDeshacer) => void;
   alSubirOtro: () => void;
@@ -739,9 +779,70 @@ function cifrasDelTorneo(t: Importacion['torneosCreados'][number]) {
   return partes.filter((parte) => parte !== false).join(' · ');
 }
 
-// Cómo terminó: confirmada, deshecha, descartada o con error. Si terminó en error, el motivo.
-function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtro }: PropsFinal) {
+// Los torneos que creó la importación, con lo que quedó adentro y la entrada a su tablero.
+function TorneosCreados({ creados }: { creados: Importacion['torneosCreados'] }) {
+  return (
+    <ul className="flex flex-col gap-3">
+      {creados.map((t) => (
+        <li key={t.id} className="flex flex-col gap-3 rounded-tarjeta border border-linea p-4">
+          <div className="flex flex-col gap-1">
+            <h3 className="text-[15px] font-semibold">
+              <ConCifras>{`${t.nombre} · ${t.categoria}`}</ConCifras>
+            </h3>
+            <p className="text-sm leading-normal text-pizarra-500">
+              <ConCifras>{cifrasDelTorneo(t)}</ConCifras>
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <BotonLink to={`/torneos/${t.id}/tablero`} variante="principal">
+              Abrir el tablero
+            </BotonLink>
+            <BotonCopiarLink ruta={`/torneos/${t.id}/en-vivo`} texto="Copiar el link del torneo en vivo" className="" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Las hojas que no se leyeron por parecer la misma planilla que otra (decisión 167).
+function HojasSinLeer({ importacion }: { importacion: Importacion }) {
+  return importacion.hojas
+    .filter((h) => h.estado === 'PENDIENTE' && h.igualA)
+    .map((h) => (
+      <p key={h.id} className="text-[15px] leading-normal text-pizarra-500">
+        No leímos {dondeEsta(h)} porque parece la misma planilla que {dondeEsta(h.igualA!)}. Si es otra, importala por
+        separado.
+      </p>
+    ));
+}
+
+// Cómo terminó: confirmada, deshecha, descartada o con error. Si terminó en error, el motivo. Con puntos, el
+// final del ranking (decisión 208).
+function Final({ slug, importacion, confirmada, animar, deshecha, alDeshacer, alSubirOtro }: PropsFinal) {
   const descartar = useDescartarImportacion(slug, importacion.id);
+
+  if (terminoConPuntos(importacion)) {
+    const creados = importacion.torneosCreados;
+    return (
+      <FinalConRanking
+        slug={slug}
+        importacion={importacion}
+        animar={animar}
+        alDeshacer={alDeshacer}
+        alSubirOtro={alSubirOtro}
+        avisos={<HojasSinLeer importacion={importacion} />}
+        torneos={
+          creados.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-[17px] font-semibold">{creados.length === 1 ? 'El torneo que creó' : 'Los torneos que creó'}</h2>
+              <TorneosCreados creados={creados} />
+            </section>
+          )
+        }
+      />
+    );
+  }
 
   if (importacion.estado === 'CONFIRMADO') {
     const solas = hojasLeidas(importacion)
@@ -760,8 +861,7 @@ function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtr
               <p className="text-[15px] leading-normal text-pizarra-500">
                 Importamos <Numero>{solas}</Numero> {solas === 1 ? 'jugador' : 'jugadores'} sin preguntarte, porque
                 coincidían con la planilla
-                {confirmada && <>. De los que revisaste, {loQueDecidiste(confirmada)}</>}. Los puntos ya cuentan para el
-                ranking.
+                {confirmada && <>. De los que revisaste, {loQueDecidiste(confirmada)}</>}.
               </p>
             )}
             {creados.length > 0 && (
@@ -769,38 +869,12 @@ function Final({ slug, importacion, confirmada, deshecha, alDeshacer, alSubirOtr
                 Quedó en juego, con sus inscriptos, sus zonas y los resultados de la planilla. Lo que falta se carga desde el tablero.
               </p>
             )}
-            {importacion.hojas.filter((h) => h.estado === 'PENDIENTE' && h.igualA).map((h) => (
-              <p key={h.id} className="text-[15px] leading-normal text-pizarra-500">
-                No leímos {dondeEsta(h)} porque parece la misma planilla que {dondeEsta(h.igualA!)}. Si es otra, importala por
-                separado.
-              </p>
-            ))}
+            <HojasSinLeer importacion={importacion} />
             {!conRanking && creados.length === 0 && (
               <p className="text-[15px] leading-normal text-pizarra-500">Esa planilla ya tenía su torneo, o elegiste no crearlo.</p>
             )}
           </div>
-          {creados.length > 0 && (
-            <ul className="flex flex-col gap-3">
-              {creados.map((t) => (
-                <li key={t.id} className="flex flex-col gap-3 rounded-tarjeta border border-linea p-4">
-                  <div className="flex flex-col gap-1">
-                    <h3 className="text-[15px] font-semibold">
-                      <ConCifras>{`${t.nombre} · ${t.categoria}`}</ConCifras>
-                    </h3>
-                    <p className="text-sm leading-normal text-pizarra-500">
-                      <ConCifras>{cifrasDelTorneo(t)}</ConCifras>
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2.5">
-                    <BotonLink to={`/torneos/${t.id}/tablero`} variante="principal">
-                      Abrir el tablero
-                    </BotonLink>
-                    <BotonCopiarLink ruta={`/torneos/${t.id}/en-vivo`} texto="Copiar el link del torneo en vivo" className="" />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+          {creados.length > 0 && <TorneosCreados creados={creados} />}
           <div className="flex flex-wrap gap-2.5">
             <Link
               to="/padron"

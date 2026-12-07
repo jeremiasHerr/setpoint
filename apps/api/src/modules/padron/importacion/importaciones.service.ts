@@ -69,6 +69,9 @@ type ResumenHoja = {
   // y las filas ya aplicadas (importadas, vinculadas o excluidas).
   revisar: Record<number, string>;
   aplicadas: number[];
+  // Por número de fila, el jugador que quedó en cada fila aplicada y si lo dio de alta esta importación
+  // (decisión 208): el final la muestra al lado de su puesto en el ranking. Las excluidas no están.
+  jugadores?: Record<number, { id: number; nuevo: boolean }>;
   // Una hoja que parece la misma planilla que otra del lote no se lee con IA (decisión 167): queda
   // PENDIENTE, con la otra y con sus filas ya leídas, para leerla igual si la organización lo pide.
   igualA?: { archivoNombre: string; hoja: string };
@@ -304,6 +307,47 @@ const torneoSinZonas: TorneoLeido = {
   mejoresTerceros: false, mejoresCuartos: false, zonasSeguras: 0, zonasARevisar: 0, problemas: [], zonas: [],
 };
 
+type JugadorDeLaFila = { id: number; nuevo: boolean };
+
+// El jugador que quedó en cada fila aplicada, por hoja (decisión 208). Las importaciones aplicadas antes
+// de guardarlo no lo tienen: se reconstruye con los jugadores que dio de alta, por nombre y apellido, y,
+// en las filas que se importaron solas, con su coincidencia en el padrón. Una fila revisada que se vinculó
+// a mano no se puede reconstruir, porque la decisión no se guardaba. Un jugador que ya no existe (se unió
+// con otro) deja su fila sin jugador.
+async function jugadoresPorFila(importacionId: number, hojas: HojaLeida[]): Promise<Map<number, Record<number, JugadorDeLaFila>>> {
+  const sinGuardar = (h: HojaLeida) => (h.resumen.aplicadas ?? []).some((fila) => h.resumen.jugadores?.[fila] === undefined);
+  const viejas = hojas.filter(sinGuardar);
+  const creados = viejas.length > 0
+    ? await prisma.jugador.findMany({ where: { importacionId }, orderBy: { id: 'asc' }, select: { id: true, nombre: true, apellido: true } })
+    : [];
+  const ids = hojas.flatMap((h) => [
+    ...Object.values(h.resumen.jugadores ?? {}).map((j) => j.id),
+    ...(sinGuardar(h) ? (h.resumen.propuesta ?? []).flatMap((f) => (f.coincideCon !== null ? [f.coincideCon] : [])) : []),
+  ]);
+  const existen = new Set([
+    ...(ids.length > 0 ? await prisma.jugador.findMany({ where: { id: { in: ids } }, select: { id: true } }) : []).map((j) => j.id),
+    ...creados.map((j) => j.id),
+  ]);
+
+  const libres = [...creados];
+  const porHoja = new Map<number, Record<number, JugadorDeLaFila>>();
+  for (const h of hojas) {
+    const jugadores: Record<number, JugadorDeLaFila> = { ...h.resumen.jugadores };
+    if (sinGuardar(h)) {
+      const aplicadas = new Set(h.resumen.aplicadas ?? []);
+      for (const f of h.resumen.propuesta ?? []) {
+        if (!aplicadas.has(f.fila) || jugadores[f.fila]) continue;
+        const i = libres.findIndex((j) => j.nombre === f.nombre && j.apellido === f.apellido);
+        if (i >= 0) jugadores[f.fila] = { id: libres.splice(i, 1)[0].id, nuevo: true };
+        else if (f.coincideCon !== null && h.resumen.revisar?.[f.fila] === undefined) jugadores[f.fila] = { id: f.coincideCon, nuevo: false };
+      }
+    }
+    for (const [fila, j] of Object.entries(jugadores)) if (!existen.has(j.id)) delete jugadores[Number(fila)];
+    porHoja.set(h.id, jugadores);
+  }
+  return porHoja;
+}
+
 async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
   const todas = hojasDe(importacion);
   // Las hojas de zonas van aparte, en torneos: no tienen filas que revisar ni se aplican.
@@ -312,9 +356,11 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
   const categorias = await prisma.categoria.findMany({ where: { id: { in: idsCategorias } }, select: { id: true, nombre: true } });
   const nombreDe = new Map(categorias.map((c) => [c.id, c.nombre]));
   const leidas = hojas.filter(leida);
+  const jugadoresDe = await jugadoresPorFila(importacion.id, hojas);
 
   const vistas: HojaImportada[] = hojas.map(({ id, archivoNombre, hoja, estado, resumen }) => {
     const aplicadas = new Set(resumen.aplicadas ?? []);
+    const jugadores = jugadoresDe.get(id) ?? {};
     const posiciones = new Map([...(resumen.propuesta ?? [])].sort((a, b) => a.fila - b.fila).map((f, i) => [f.fila, i + 1]));
     return {
       id,
@@ -331,6 +377,7 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
         revisar: resumen.revisar?.[f.fila] ?? null,
         aplicada: aplicadas.has(f.fila),
         posicion: posiciones.get(f.fila)!,
+        jugador: jugadores[f.fila] ?? null,
       })),
       problemas: [...(resumen.auditoria?.globales ?? []), ...(resumen.auditoria?.porFila ?? [])],
       conteos: resumen.conteos ?? SIN_CONTEOS,
@@ -358,6 +405,7 @@ async function vista(importacion: ImportacionConHojas): Promise<Importacion> {
     crea: await loQueSeCrea(importacion.organizacionId, leidas),
     torneos: await torneosDetectados(importacion.organizacionId, todas),
     torneosCreados: await torneosCreados(importacion.id),
+    movimientos: await prisma.movimientoRanking.count({ where: { importacionId: importacion.id } }),
   };
 }
 
@@ -906,8 +954,12 @@ async function aplicarEnUnaTransaccion(
           data: { organizacionId, categoriaId, nombre: j.nombre, apellido: j.apellido, importacionId: id },
           select: { id: true },
         });
-        nuevos.push({ jugadorId, movimientos: j.movimientos });
+        nuevos.push({ fila: j.fila, jugadorId, movimientos: j.movimientos });
       }
+      // Qué jugador quedó en cada fila: se suma a lo de las tandas anteriores de la misma hoja.
+      const jugadores = { ...hoja.resumen.jugadores };
+      for (const v of plan.vincular) jugadores[v.fila] = { id: v.jugadorId, nuevo: false };
+      for (const n of nuevos) jugadores[n.fila] = { id: n.jugadorId, nuevo: true };
 
       const existentes = await tx.movimientoRanking.findMany({
         where: { organizacionId, categoriaId, jugadorId: { in: plan.vincular.map((v) => v.jugadorId) } },
@@ -928,7 +980,7 @@ async function aplicarEnUnaTransaccion(
       resultado.movimientosCreados += (await tx.movimientoRanking.createMany({ data: aCrear })).count;
 
       // La categoría queda resuelta: la que se creó o se eligió al revisar ya existe en el circuito.
-      await guardarResumen(tx, id, hoja, { ...hoja.resumen, categoriaId, categoriaNueva: null, revisar, aplicadas });
+      await guardarResumen(tx, id, hoja, { ...hoja.resumen, categoriaId, categoriaNueva: null, revisar, aplicadas, jugadores });
     }
 
     // Los torneos, al final: ya están los jugadores, los puntos y las categorías de todo el lote.

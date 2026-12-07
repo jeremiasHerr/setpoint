@@ -27,9 +27,10 @@ export function fechaDelCasillero(anio: number) {
 // Por nombre de etapa: las que la planilla trae nuevas recién tienen id al confirmar (decisión 011).
 export type MovimientoAImportar = { etapa: string; puntos: number; fecha: Date; detalle: string };
 
+// La fila de cada uno, para guardar qué jugador quedó en ella (decisión 208).
 export type PlanConfirmacion = {
-  crear: { nombre: string; apellido: string; movimientos: MovimientoAImportar[] }[];
-  vincular: { jugadorId: number; movimientos: MovimientoAImportar[] }[];
+  crear: { fila: number; nombre: string; apellido: string; movimientos: MovimientoAImportar[] }[];
+  vincular: { fila: number; jugadorId: number; movimientos: MovimientoAImportar[] }[];
   excluidos: number;
 };
 
@@ -76,9 +77,9 @@ export function planificarConfirmacion(
     const d = porFila.get(fila.fila)!;
     if (d.accion === 'excluir') plan.excluidos++;
     else if (d.accion === 'crear') {
-      plan.crear.push({ nombre: fila.nombre, apellido: fila.apellido, movimientos: movimientosDe(fila) });
+      plan.crear.push({ fila: fila.fila, nombre: fila.nombre, apellido: fila.apellido, movimientos: movimientosDe(fila) });
     } else {
-      plan.vincular.push({ jugadorId: d.jugadorId!, movimientos: movimientosDe(fila) });
+      plan.vincular.push({ fila: fila.fila, jugadorId: d.jugadorId!, movimientos: movimientosDe(fila) });
     }
   }
   return plan;
