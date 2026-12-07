@@ -64,7 +64,8 @@ export async function onRequestGet(contexto: Contexto) {
     ['og:url', `${url.origin}${url.pathname}`],
     ['og:site_name', 'Setpoint'],
     ['og:locale', 'es_AR'],
-    ['og:image', `${url.origin}/vista-previa.jpg`],
+    // La del link del torneo es el logo, no la pintura de la landing (decisión 205).
+    ['og:image', `${url.origin}/vista-previa-logo.jpg`],
     ['og:image:type', 'image/jpeg'],
     ['og:image:width', '1200'],
     ['og:image:height', '630'],
