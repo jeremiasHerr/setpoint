@@ -45,9 +45,15 @@ function consecuenciasDe(simulacion: ResultadoDeshacer) {
       ? [`${cuantos(simulacion.jugadoresQueQuedan, 'jugador', 'jugadores')} en el padrón, porque ya ${simulacion.jugadoresQueQuedan === 1 ? 'tiene' : 'tienen'} actividad`]
       : []),
   ];
+  // Los que la importación pasó de categoría (decisión 213).
+  const vuelven =
+    simulacion.jugadoresQueVuelven > 0
+      ? [`${simulacion.jugadoresQueVuelven === 1 ? 'Un jugador vuelve' : `${simulacion.jugadoresQueVuelven} jugadores vuelven`} a la categoría que tenía${simulacion.jugadoresQueVuelven === 1 ? '' : 'n'}, con sus puntos.`]
+      : [];
   return [
     seBorra.length > 0 ? `Se borran: ${lista}.` : 'No se borra nada.',
     ...queda.map((linea) => `Queda: ${linea}.`),
+    ...vuelven,
     'Las categorías y los torneos del calendario que creó quedan en tu circuito.',
   ];
 }

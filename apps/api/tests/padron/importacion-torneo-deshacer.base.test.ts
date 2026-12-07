@@ -93,6 +93,7 @@ describe.skipIf(!process.env.DATABASE_URL)('deshacer la importación de un torne
       torneosQueQuedan: [],
       jugadoresBorrados: 27,
       jugadoresQueQuedan: 0,
+      jugadoresQueVuelven: 0,
     });
     expect(await prisma.torneo.count({ where: { organizacionId } })).toBe(0);
     expect(await prisma.partido.count({ where: { torneoId: torneo.id } })).toBe(0);

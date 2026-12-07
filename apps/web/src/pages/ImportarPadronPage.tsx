@@ -28,6 +28,7 @@ import {
   casillerosLeidos,
   claveDe,
   creaConTorneos,
+  acomodarLasOtrasHojas,
   decisionesIniciales,
   decisionSegura,
   eleccionDe,
@@ -588,7 +589,7 @@ function RevisarDudosas({ slug, importacion, padron, torneos, alConfirmar, alDes
 
   const leidas = useMemo(() => hojasLeidas(importacion), [importacion]);
   const problemas = useMemo(() => new Map(leidas.map((h) => [h.id, problemasPorFila(h)])), [leidas]);
-  const [decisiones, setDecisiones] = useState<Decisiones>(() => decisionesIniciales(importacion));
+  const [decisiones, setDecisiones] = useState<Decisiones>(() => decisionesIniciales(importacion, padron));
   const paraRevisar = useMemo(
     () => leidas.flatMap((h) => h.propuesta.filter(necesitaRevision).map((fila) => ({ hoja: h, fila }))),
     [leidas],
@@ -601,7 +602,8 @@ function RevisarDudosas({ slug, importacion, padron, torneos, alConfirmar, alDes
 
   function cambiar(decision: DecisionImportacion) {
     confirmar.reset();
-    setDecisiones((d) => ({ ...d, [claveDe(decision.hoja, decision.fila)]: decision }));
+    // Elegir la categoría en una planilla acomoda la fila de la otra (decisión 213).
+    setDecisiones((d) => acomodarLasOtrasHojas(importacion, padron, { ...d, [claveDe(decision.hoja, decision.fila)]: decision }, decision));
   }
 
   const alternar = <T,>(valor: T) => (actuales: Set<T>) => {
@@ -933,6 +935,10 @@ function Final({ slug, importacion, confirmada, animar, deshecha, alDeshacer, al
               {deshecha ? (
                 <>
                   {loQueSeBorro(deshecha)}
+                  {deshecha.jugadoresQueVuelven > 0 &&
+                    (deshecha.jugadoresQueVuelven === 1
+                      ? ' Un jugador volvió a la categoría que tenía, con sus puntos.'
+                      : ` ${deshecha.jugadoresQueVuelven} jugadores volvieron a la categoría que tenían, con sus puntos.`)}
                   {deshecha.jugadoresQueQuedan > 0 && (
                     <>
                       {' '}

@@ -2,11 +2,13 @@ import {
   calcularFormato,
   jugadoresPorGrupoDeLasZonas,
   edicionDelTorneo,
+  sinTildes,
   type ConfigDeTorneos,
   type DecisionImportacion,
   type FilaPropuesta,
   type HojaImportada,
   type Importacion,
+  type JugadorPadron,
   type TorneoDetectado,
   type ValoresDelTorneo,
 } from '@setpoint/shared';
@@ -57,14 +59,17 @@ export function decisionSegura(hoja: number, f: FilaPropuesta): DecisionImportac
 
 // Lo que propone la pantalla para las filas a revisar, antes de que la organización toque nada. Una
 // fila con problemas arranca excluida: no se carga un número que no está en la planilla sin que
-// alguien lo mire.
-export function decisionesIniciales(importacion: Importacion): Decisiones {
+// alguien lo mire. Tampoco se vincula de entrada a quien está en otra categoría: vincularlo lo pasa a la de
+// la planilla y le borra los puntos de la suya (decisión 213), así que arranca quedándose en la suya.
+export function decisionesIniciales(importacion: Importacion, padron: JugadorPadron[]): Decisiones {
   const decisiones: Decisiones = {};
   for (const hoja of hojasLeidas(importacion)) {
     const conProblemas = problemasPorFila(hoja);
     for (const f of hoja.propuesta.filter(necesitaRevision)) {
       const base = { hoja: hoja.id, fila: f.fila };
-      decisiones[claveDe(hoja.id, f.fila)] = conProblemas.has(f.fila)
+      const sugerido = padron.find((j) => j.id === f.coincideCon);
+      const enOtra = sugerido !== undefined && enOtraCategoria(sugerido, hoja.categoria);
+      decisiones[claveDe(hoja.id, f.fila)] = conProblemas.has(f.fila) || enOtra
         ? { ...base, accion: 'excluir' }
         : f.coincideCon !== null
           ? { ...base, accion: 'vincular', jugadorId: f.coincideCon }
@@ -72,6 +77,44 @@ export function decisionesIniciales(importacion: Importacion): Decisiones {
     }
   }
   return decisiones;
+}
+
+// Está en otra categoría que la de la planilla. Sin categoría no cuenta: vincularlo solo le asigna una.
+export function enOtraCategoria(j: JugadorPadron, categoria: string | null): j is JugadorPadron & { categoria: string } {
+  return categoria !== null && j.categoria !== null && sinTildes(j.categoria) !== sinTildes(categoria);
+}
+
+// Un jugador juega en una sola categoría (decisión 213). Si aparece en planillas de dos categorías, elegir
+// en una fila acomoda las de las otras, que todavía esperan revisión: vincularlo o darlo de alta acá
+// deja las otras sin importar, y quedarse en la categoría que ya tiene vincula la fila de esa planilla.
+export function acomodarLasOtrasHojas(
+  importacion: Importacion,
+  padron: JugadorPadron[],
+  decisiones: Decisiones,
+  decision: DecisionImportacion,
+): Decisiones {
+  const hojas = hojasLeidas(importacion);
+  const hoja = hojas.find((h) => h.id === decision.hoja);
+  const fila = hoja?.propuesta.find((f) => f.fila === decision.fila);
+  if (!hoja || !fila) return decisiones;
+
+  const nombre = (f: FilaPropuesta) => sinTildes(`${f.nombre} ${f.apellido}`).replace(/\s+/g, ' ');
+  const quien = new Set([fila.coincideCon, decision.accion === 'vincular' ? decision.jugadorId : null].filter((id) => id != null));
+  const esElMismo = (f: FilaPropuesta) => (f.coincideCon !== null && quien.has(f.coincideCon)) || nombre(f) === nombre(fila);
+  const sugerido = padron.find((j) => j.id === fila.coincideCon);
+
+  const nuevas = { ...decisiones };
+  for (const otra of hojas) {
+    if (otra.id === hoja.id || !otra.categoria || !hoja.categoria || sinTildes(otra.categoria) === sinTildes(hoja.categoria)) continue;
+    for (const f of otra.propuesta.filter((f) => necesitaRevision(f) && esElMismo(f))) {
+      const base = { hoja: otra.id, fila: f.fila };
+      if (decision.accion !== 'excluir') nuevas[claveDe(otra.id, f.fila)] = { ...base, accion: 'excluir' };
+      else if (sugerido?.categoria && sinTildes(sugerido.categoria) === sinTildes(otra.categoria)) {
+        nuevas[claveDe(otra.id, f.fila)] = { ...base, accion: 'vincular', jugadorId: sugerido.id };
+      }
+    }
+  }
+  return nuevas;
 }
 
 // "10 · 15 · 50 · 15 · 75 = 165", como en la planilla.

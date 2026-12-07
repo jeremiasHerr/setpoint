@@ -50,6 +50,7 @@ Las categorías y los torneos del calendario no hace falta cargarlos a mano: **l
 - **Categorías:** se detectan por el título de la hoja o el nombre del archivo.
 - Se crean **al confirmar la importación, en la misma transacción**. Si se descarta, no queda nada.
 - Si la importación trae puntos, al confirmarla se enciende `usa_ranking`. Una organización que importa su ranking tiene un ranking; dejarlo apagado escondería lo que acaba de cargar ([decisión 098](decisiones/098-importar-puntos-enciende-el-ranking.md)).
+- Un jugador del padrón que está en otra categoría que la de la planilla no se vincula solo: la revisión pregunta en cuál queda, y vincularlo lo pasa a la de la planilla y le borra los puntos de la otra ([decisión 213](decisiones/213-el-jugador-queda-en-una-sola-categoria.md)).
 
 Es lo que cierra la promesa de la puerta de entrada: el circuito nuevo empieza con un torneo suelto sin configurar nada, y **el circuito que ya existe sube su archivo y queda configurado**.
 

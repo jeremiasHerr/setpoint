@@ -182,7 +182,7 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación por excepción, cont
     await prisma.jugador.updateMany({ where: { organizacionId, apellido: 'Luna' }, data: { usuarioId } });
 
     await expect(descartarImportacion(slug, admin, id)).rejects.toMatchObject({ codigo: 'IMPORTACION_APLICADA' });
-    expect(await deshacerImportacion(slug, admin, id)).toEqual({ movimientosBorrados: 3, torneosBorrados: [], torneosQueQuedan: [], jugadoresBorrados: 1, jugadoresQueQuedan: 1 });
+    expect(await deshacerImportacion(slug, admin, id)).toEqual({ movimientosBorrados: 3, torneosBorrados: [], torneosQueQuedan: [], jugadoresBorrados: 1, jugadoresQueQuedan: 1, jugadoresQueVuelven: 0 });
 
     const apellidos = (await prisma.jugador.findMany({ where: { organizacionId }, orderBy: { apellido: 'asc' } })).map((j) => j.apellido);
     expect(apellidos).toEqual(['Luna', 'Pérez', 'Ruiz']);
@@ -191,5 +191,30 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación por excepción, cont
     expect(vista.estado).toBe('DESCARTADO');
     expect(vista.deshechaEn).not.toBeNull();
     await expect(deshacerImportacion(slug, admin, id)).rejects.toMatchObject({ codigo: 'IMPORTACION_NO_APLICADA' });
+  });
+  it('vincular a alguien de otra categoría lo pasa a la de la planilla, le borra los puntos de la otra, y deshacer los devuelve', async () => {
+    const { slug, organizacionId, categoriaId } = await circuito('categoria');
+    const { id: segunda } = await prisma.categoria.create({ data: { organizacionId, nombre: 'Segunda', orden: 1 } });
+    const etapa = await prisma.etapa.findFirstOrThrow({ where: { organizacionId } });
+    const gomez = await prisma.jugador.create({ data: { organizacionId, categoriaId: segunda, nombre: 'Luis', apellido: 'Gómez' } });
+    const deSegunda = await prisma.movimientoRanking.create({
+      data: { organizacionId, jugadorId: gomez.id, categoriaId: segunda, etapaId: etapa.id, puntos: 75, motivo: 'IMPORTACION_INICIAL', fecha: new Date('2025-01-01') },
+    });
+    const { id, hoja } = await importacion(organizacionId, categoriaId, [fila(4, 'Luis', 'Gómez', 100, gomez.id, 'alta')]);
+
+    // Aunque coincide con confianza alta, no se aplica solo: vincularlo lo cambia de categoría.
+    const aplicada = await aplicarImportacion(slug, admin, id, {});
+    expect(aplicada.hojas[0].propuesta[0].revisar).toBe('Está en Segunda en el padrón, y esta planilla es de Tercera');
+    expect((await prisma.jugador.findUniqueOrThrow({ where: { id: gomez.id } })).categoriaId).toBe(segunda);
+
+    await confirmarImportacion(slug, admin, id, { decisiones: [{ hoja, fila: 4, accion: 'vincular', jugadorId: gomez.id }] });
+    expect((await prisma.jugador.findUniqueOrThrow({ where: { id: gomez.id } })).categoriaId).toBe(categoriaId);
+    const despues = await prisma.movimientoRanking.findMany({ where: { jugadorId: gomez.id } });
+    expect(despues.map((m) => [m.categoriaId, m.puntos])).toEqual([[categoriaId, 100]]);
+
+    expect(await deshacerImportacion(slug, admin, id)).toMatchObject({ movimientosBorrados: 1, jugadoresQueVuelven: 1 });
+    expect((await prisma.jugador.findUniqueOrThrow({ where: { id: gomez.id } })).categoriaId).toBe(segunda);
+    const devueltos = await prisma.movimientoRanking.findMany({ where: { jugadorId: gomez.id } });
+    expect(devueltos).toEqual([deSegunda]);
   });
 });

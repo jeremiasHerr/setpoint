@@ -20,8 +20,8 @@ describe('controlarEntreHojas', () => {
       { id: 1, categoria: 'Segunda', archivoNombre: 'ranking-segunda.pdf', hoja: 'Segunda', propuesta: [fila(4, 'Martín', 'Sanhueza')] },
       { id: 2, categoria: 'Tercera', archivoNombre: 'ranking-tercera.pdf', hoja: 'Tercera', propuesta: [fila(7, 'MARTIN', 'SANHUEZA')] },
     ]);
-    expect(problemas.get(1)).toEqual([{ fila: 4, detalle: 'Martín Sanhueza es 1.º en esta planilla de Segunda y 1.º en la de Tercera (ranking-tercera.pdf). Juega en una sola categoría: elegí en cuál queda, y en la otra no lo importes' }]);
-    expect(problemas.get(2)).toEqual([{ fila: 7, detalle: 'MARTIN SANHUEZA es 1.º en esta planilla de Tercera y 1.º en la de Segunda (ranking-segunda.pdf). Juega en una sola categoría: elegí en cuál queda, y en la otra no lo importes' }]);
+    expect(problemas.get(1)).toEqual([{ fila: 4, detalle: 'Martín Sanhueza es 1.º en esta planilla de Segunda y 1.º en la de Tercera (ranking-tercera.pdf). Juega en una sola categoría: elegí en cuál queda' }]);
+    expect(problemas.get(2)).toEqual([{ fila: 7, detalle: 'MARTIN SANHUEZA es 1.º en esta planilla de Tercera y 1.º en la de Segunda (ranking-segunda.pdf). Juega en una sola categoría: elegí en cuál queda' }]);
   });
 
   it('nombra a cada jugador por su posición en su hoja, no por su número de fila, y con el nombre de la planilla si lo hay', () => {
@@ -29,8 +29,8 @@ describe('controlarEntreHojas', () => {
       { id: 1, categoria: 'Segunda', archivoNombre: 'ranking-segunda.pdf', hoja: 'Segunda', propuesta: [fila(3, 'Ana', 'Ruiz'), fila(4, 'Martín', 'Sanhueza')], textos: { 4: 'SANHUEZA, Martín' } },
       { id: 2, categoria: 'Tercera', archivoNombre: 'ranking-tercera.pdf', hoja: 'Tercera', propuesta: [fila(5, 'Bruno', 'Sosa'), fila(6, 'Luis', 'Paz'), fila(32, 'Martin', 'Sanhueza')] },
     ]);
-    expect(problemas.get(1)).toEqual([{ fila: 4, detalle: 'SANHUEZA, Martín es 2.º en esta planilla de Segunda y 3.º en la de Tercera (ranking-tercera.pdf). Juega en una sola categoría: elegí en cuál queda, y en la otra no lo importes' }]);
-    expect(problemas.get(2)).toEqual([{ fila: 32, detalle: 'Martin Sanhueza es 3.º en esta planilla de Tercera y 2.º en la de Segunda (ranking-segunda.pdf). Juega en una sola categoría: elegí en cuál queda, y en la otra no lo importes' }]);
+    expect(problemas.get(1)).toEqual([{ fila: 4, detalle: 'SANHUEZA, Martín es 2.º en esta planilla de Segunda y 3.º en la de Tercera (ranking-tercera.pdf). Juega en una sola categoría: elegí en cuál queda' }]);
+    expect(problemas.get(2)).toEqual([{ fila: 32, detalle: 'Martin Sanhueza es 3.º en esta planilla de Tercera y 2.º en la de Segunda (ranking-segunda.pdf). Juega en una sola categoría: elegí en cuál queda' }]);
   });
 
   it('en la misma categoría no aplica la regla de una sola categoría: dice que está duplicado y en qué archivo', () => {

@@ -1,7 +1,7 @@
 import { seParecenLosNombres, type AccionImportacion, type DecisionImportacion, type FilaPropuesta, type JugadorPadron } from '@setpoint/shared';
 import { Numero } from '../../components/Numero';
 import { Selector } from '../../components/Selector';
-import { casillerosComoTexto } from './decisiones';
+import { casillerosComoTexto, enOtraCategoria } from './decisiones';
 import { OpcionDeJugador } from './OpcionDeJugador';
 
 // Mismas columnas que el encabezado de la tabla en ImportarPadronPage. En el celular, dos: la fila
@@ -115,23 +115,44 @@ export function FilaImportacion({
   const puntos = fila.casilleros.reduce((suma, c) => suma + c.puntos, 0);
   const enLaCategoria = categoriaDeLaHoja ? ` en ${categoriaDeLaHoja}` : '';
   const conPuntos = puntos > 0 ? <>, con <Numero>{puntos}</Numero> puntos</> : ', sin puntos';
+  const deOtraCategoria = (j: JugadorPadron) => enOtraCategoria(j, categoriaDeLaHoja);
+  // Un jugador juega en una sola categoría (decisión 213): si el sugerido está en otra, la pregunta es en
+  // cuál queda. Quedarse en la suya es no importar esta fila.
+  const elegirCategoria = sugerido !== undefined && deOtraCategoria(sugerido);
 
-  // Cada opción dice lo que hace: a quién le quedan los puntos, o que no se carga nada.
-  const vincularCon = (j: JugadorPadron) => (
-    <>
-      <span className="block">{descripcion(j)}</span>
-      <span className="block">
-        {puntos > 0 ? (
-          <>
-            Le suma <Numero>{puntos}</Numero> puntos{enLaCategoria}
-          </>
-        ) : (
-          'Queda vinculado, sin puntos'
+  // Lo que le pasa a un jugador del padrón si se vincula con esta fila: los puntos que suma y, si está en
+  // otra categoría, que pasa a esta y pierde los de la suya.
+  const alVincular = (j: JugadorPadron) => {
+    const pasa = deOtraCategoria(j);
+    return (
+      <>
+        <span className="block">
+          {pasa ? `Pasa de ${j.categoria} a ${categoriaDeLaHoja}` : puntos > 0 ? 'Le suma' : 'Queda vinculado, sin puntos'}
+          {puntos > 0 && (
+            <>
+              {pasa ? ' y le suma ' : ' '}
+              <Numero>{puntos}</Numero> puntos{pasa ? '' : enLaCategoria}
+            </>
+          )}
+        </span>
+        {pasa && j.puntos > 0 && (
+          <span className="block font-medium text-noche">
+            Se borran sus <Numero>{j.puntos}</Numero> puntos de {j.categoria}
+          </span>
         )}
-      </span>
-      <OtraCategoria jugador={j} categoria={categoriaDeLaHoja} puntos={puntos} />
-    </>
-  );
+      </>
+    );
+  };
+  const vincular = (j: JugadorPadron) => () => alCambiar({ hoja, fila: fila.fila, accion: 'vincular', jugadorId: j.id });
+  const excluir = () => alCambiar({ hoja, fila: fila.fila, accion: 'excluir' });
+  const noSeCarga =
+    puntos > 0 ? (
+      <>
+        Sus <Numero>{puntos}</Numero> puntos{enLaCategoria} no se cargan
+      </>
+    ) : (
+      'No se carga nada'
+    );
 
   return (
     <li
@@ -152,7 +173,13 @@ export function FilaImportacion({
           ))}
         </ul>
       )}
-      {!problemas && sugerido && fila.confianza !== 'alta' && (
+      {!problemas && elegirCategoria && (
+        <p className="text-[13px] font-medium text-noche">
+          {nombreDe(sugerido)} está en {sugerido.categoria} y esta planilla es de {categoriaDeLaHoja}. Juega en una sola
+          categoría: elegí en cuál queda.
+        </p>
+      )}
+      {!problemas && !elegirCategoria && sugerido && fila.confianza !== 'alta' && (
         <p className="text-[13px] font-medium text-noche">
           En la planilla dice “{fila.enLaPlanilla}”. Puede ser {nombreDe(sugerido)}, pero el nombre no es exacto.
         </p>
@@ -164,23 +191,41 @@ export function FilaImportacion({
       )}
 
       <div className="flex flex-wrap gap-3">
-        {sugerido && (
-          <OpcionDeJugador
-            elegida={decision.accion === 'vincular' && decision.jugadorId === sugerido.id}
-            onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'vincular', jugadorId: sugerido.id })}
-            titulo={`Es ${nombreDe(sugerido)}, del padrón`}
-            detalle={vincularCon(sugerido)}
-          />
+        {elegirCategoria ? (
+          <>
+            <OpcionDeJugador
+              elegida={decision.accion === 'vincular' && decision.jugadorId === sugerido.id}
+              onClick={vincular(sugerido)}
+              titulo={`Queda en ${categoriaDeLaHoja}`}
+              detalle={alVincular(sugerido)}
+            />
+            <OpcionDeJugador
+              elegida={decision.accion === 'excluir'}
+              onClick={excluir}
+              titulo={`Queda en ${sugerido.categoria}`}
+              detalle={<>No se importa esta fila. {noSeCarga}</>}
+            />
+          </>
+        ) : (
+          [sugerido, ...parecidos].flatMap((j) =>
+            j
+              ? [
+                  <OpcionDeJugador
+                    key={j.id}
+                    elegida={decision.accion === 'vincular' && decision.jugadorId === j.id}
+                    onClick={vincular(j)}
+                    titulo={`Es ${nombreDe(j)}, del padrón`}
+                    detalle={
+                      <>
+                        <span className="block">{descripcion(j)}</span>
+                        {alVincular(j)}
+                      </>
+                    }
+                  />,
+                ]
+              : [],
+          )
         )}
-        {parecidos.map((j) => (
-          <OpcionDeJugador
-            key={j.id}
-            elegida={decision.accion === 'vincular' && decision.jugadorId === j.id}
-            onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'vincular', jugadorId: j.id })}
-            titulo={`Es ${nombreDe(j)}, del padrón`}
-            detalle={vincularCon(j)}
-          />
-        ))}
         <OpcionDeJugador
           elegida={decision.accion === 'crear'}
           onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'crear' })}
@@ -192,27 +237,21 @@ export function FilaImportacion({
             </>
           }
         />
-        <OpcionDeJugador
-          elegida={decision.accion === 'excluir'}
-          onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'excluir' })}
-          titulo="No importar esta fila"
-          detalle={
-            puntos > 0 ? (
-              <>
-                No se crea nadie y sus <Numero>{puntos}</Numero> puntos no se cargan
-              </>
-            ) : (
-              'No se crea nadie'
-            )
-          }
-        />
+        {!elegirCategoria && (
+          <OpcionDeJugador
+            elegida={decision.accion === 'excluir'}
+            onClick={excluir}
+            titulo="No importar esta fila"
+            detalle={<>No se crea nadie. {noSeCarga}</>}
+          />
+        )}
       </div>
 
       {otros.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <Selector
             id={`importacion-otro-${hoja}-${fila.fila}`}
-            rotulo="O es otro jugador del padrón"
+            rotulo="O reemplazalo por otro jugador del padrón"
             className="max-w-[360px]"
             value={otroElegido ?? ''}
             onChange={(e) => {
@@ -228,16 +267,7 @@ export function FilaImportacion({
               </option>
             ))}
           </Selector>
-          {otroJugador && (
-            <p className="text-[13px] text-pizarra-500">
-              {puntos > 0 ? (
-                <>
-                  Le suma <Numero>{puntos}</Numero> puntos{enLaCategoria}.{' '}
-                </>
-              ) : null}
-              <OtraCategoria jugador={otroJugador} categoria={categoriaDeLaHoja} puntos={puntos} />
-            </p>
-          )}
+          {otroJugador && <p className="text-[13px] text-pizarra-500">{alVincular(otroJugador)}</p>}
         </div>
       )}
     </li>
@@ -267,19 +297,6 @@ function JugadorDestino({
   return (
     <span className={`truncate text-[15px] ${marcada ? 'font-semibold text-noche' : 'font-medium'}`}>
       {vinculado ? nombreDe(vinculado) : 'Jugador del padrón'}
-    </span>
-  );
-}
-
-// Si el jugador está en otra categoría, o en ninguna, los puntos de esta planilla quedan guardados pero no
-// aparecen en ningún ranking: cada ranking lista a los jugadores de su categoría. Se avisa, sin moverlo.
-function OtraCategoria({ jugador, categoria, puntos }: { jugador: JugadorPadron; categoria: string | null; puntos: number }) {
-  if (!categoria || puntos === 0) return null;
-  if (jugador.categoria?.toLowerCase() === categoria.toLowerCase()) return null;
-  return (
-    <span className="block font-medium text-noche">
-      {jugador.categoria ? `Está en ${jugador.categoria}` : 'No tiene categoría'}: estos puntos de {categoria} no se van a ver en
-      ningún ranking
     </span>
   );
 }

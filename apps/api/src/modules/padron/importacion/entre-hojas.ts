@@ -52,7 +52,7 @@ export function controlarEntreHojas(hojas: HojaParaControlar[]): Map<number, Pro
       const sumar = (detalle: string) => delaHoja.push({ fila: fila.fila, detalle });
       if (otraCategoria.length > 0) {
         const en = otraCategoria.map((a) => `${quien(a.hoja, a.fila).posicion}.º en la de ${a.hoja.categoria} (${dondeEsta(hoja, a.hoja)})`);
-        sumar(`${nombre || `El ${posicion}.º de la planilla`} es ${posicion}.º en esta planilla de ${hoja.categoria} y ${enLista(en)}. Juega en una sola categoría: elegí en cuál queda, y en la otra no lo importes`);
+        sumar(`${nombre || `El ${posicion}.º de la planilla`} es ${posicion}.º en esta planilla de ${hoja.categoria} y ${enLista(en)}. Juega en una sola categoría: elegí en cuál queda`);
       }
       if (mismaCategoria.length > 0) {
         const en = [`${posicion}.º en ${mismaCategoria.every((a) => a.hoja.archivoNombre === hoja.archivoNombre) ? 'esta hoja' : 'este archivo'}`, ...mismaCategoria.map((a) => `${quien(a.hoja, a.fila).posicion}.º en ${dondeEsta(hoja, a.hoja)}`)];
