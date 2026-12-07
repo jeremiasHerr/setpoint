@@ -1,4 +1,9 @@
-import { coincideConLaBusqueda, estaBuscando, type InscripcionesDelTorneo } from '@setpoint/shared';
+import {
+  coincideConLaBusqueda,
+  estaBuscando,
+  MINIMO_POR_ZONA,
+  type InscripcionesDelTorneo,
+} from '@setpoint/shared';
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Boton } from '../components/Boton';
@@ -21,9 +26,6 @@ import { diaConSemana, hoy } from '../features/torneos/texto';
 import { EncabezadoDelTorneo } from '../features/torneos/EncabezadoDelTorneo';
 import { ErrorApi } from '../lib/api';
 import { Esqueleto } from '../components/Esqueleto';
-
-// El mismo mínimo que usa el sorteo: con menos de 3 por zona no se sortea (decisión 015).
-const MINIMO_POR_ZONA = 3;
 
 // Inscripciones de una categoría (F13): quiénes ocupan el cupo, la lista de espera, las bajas y la
 // conciliación; cerrar la inscripción, dar de baja, inscribir a mano y recordar el pago.

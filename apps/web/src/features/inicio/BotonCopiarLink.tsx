@@ -1,6 +1,6 @@
 import { rutaDelTorneo } from '@setpoint/shared';
 import { useEffect, useState } from 'react';
-import { Boton } from '../../components/Boton';
+import { Boton, type Variante } from '../../components/Boton';
 import { leerSesion } from '../auth/sesion';
 
 // Copia un link público de la organización para compartir en el grupo: el del torneo (F12), el
@@ -8,7 +8,7 @@ import { leerSesion } from '../auth/sesion';
 // los demás pasan la ruta que va después de /c/:slug. Sin className, tiene el tamaño chico de las
 // tarjetas del inicio.
 type Props = {
-  variante?: 'principal' | 'organizador';
+  variante?: Variante;
   texto?: string;
   className?: string;
 } & ({ ruta: string; torneo?: never } | { torneo: { id: number; slugPublico: string | null }; ruta?: never });

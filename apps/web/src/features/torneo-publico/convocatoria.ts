@@ -18,7 +18,7 @@ export function formato(torneo: TorneoPublico) {
   return `${zonas} de ${torneo.jugadoresPorGrupo} · ${torneo.tieneCuadroConsuelo ? 'dos cuadros' : 'un cuadro'}`;
 }
 
-export function lugaresLibres(torneo: TorneoPublico) {
+export function lugaresLibres(torneo: Pick<TorneoPublico, 'cupo' | 'ocupados'>) {
   return Math.max(torneo.cupo - torneo.ocupados, 0);
 }
 

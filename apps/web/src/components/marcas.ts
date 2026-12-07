@@ -7,7 +7,8 @@ export type EstadoDeMarca =
   | 'nuevo'
   | 'ya-estaba'
   | 'con-resultado'
-  | 'sin-resultado';
+  | 'sin-resultado'
+  | 'libre-en-noche';
 
 // Los cuatro estados de una marca (design.md §6), los mismos en el tablero, las inscripciones y la
 // landing: hecho en noche, en curso en azul (un partido con fecha, un lugar que se está pagando),
@@ -27,4 +28,6 @@ export const MARCA: Record<EstadoDeMarca, string> = {
   // partido que entró con su resultado y punteado claro el que falta (decisión 209).
   'con-resultado': 'bg-papel',
   'sin-resultado': 'outline-[1.5px] outline-offset-[-1.5px] outline-dotted outline-pizarra-400',
+  // Un lugar libre del cupo en la tarjeta noche del torneo recién publicado (decisión 210).
+  'libre-en-noche': 'outline-[1.5px] outline-offset-[-1.5px] outline-dotted outline-pizarra-400',
 };

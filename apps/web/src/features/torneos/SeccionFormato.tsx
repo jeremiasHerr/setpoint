@@ -4,6 +4,7 @@ import {
   hacenFaltaMejoresDelPuestoSiguiente,
   JUGADORES_POR_GRUPO_MAXIMO,
   JUGADORES_POR_GRUPO_MINIMO,
+  MINIMO_POR_ZONA,
   puestoSiguiente,
 } from '@setpoint/shared';
 import { Campo } from '../../components/Campo';
@@ -17,8 +18,6 @@ import type { ErroresConvocatoria } from './useConvocatoria';
 
 // Los mismos topes que convocatoriaSchema.
 const MAXIMO_GRUPOS = 32;
-// Lo mismo que MINIMO_POR_ZONA de la API: con menos de 3 por zona no se sortea (decisión 015).
-const MINIMO_POR_ZONA = 3;
 
 type Props = {
   cantidadGrupos: number;

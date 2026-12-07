@@ -317,7 +317,7 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
     return (
       <div className="min-h-screen bg-papel text-noche">
         <Encabezado sesion={sesion} organizacion={circuito.nombre} titulo={['Torneo publicado']} />
-        <TorneoPublicado slug={slug} convocatoria={publicada} />
+        <TorneoPublicado slug={slug} organizacion={circuito.nombre} convocatoria={publicada} />
       </div>
     );
   }

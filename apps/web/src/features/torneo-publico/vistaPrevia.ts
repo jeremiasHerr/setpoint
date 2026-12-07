@@ -9,7 +9,14 @@ export type VistaPrevia = { titulo: string; descripcion: string };
 // "General" es la categoría con la que arranca un torneo suelto (decisión 089): no suma nada al título.
 const SIN_CATEGORIA = 'General';
 
-export function vistaPreviaDelTorneo(torneo: TorneoPublico): VistaPrevia {
+// Pide solo lo que usa: la pantalla del torneo recién publicado la arma sin pedirle el torneo a la API
+// (decisión 210).
+export type DatosDeLaVistaPrevia = Pick<
+  TorneoPublico,
+  'nombre' | 'categoria' | 'inscripcion' | 'cierreInscripcion' | 'precio' | 'cupo' | 'ocupados' | 'listaDeEspera'
+> & { organizacion: { nombre: string } };
+
+export function vistaPreviaDelTorneo(torneo: DatosDeLaVistaPrevia): VistaPrevia {
   const titulo = torneo.categoria === SIN_CATEGORIA ? torneo.nombre : `${torneo.nombre} · ${torneo.categoria}`;
 
   const partes: string[] = [];

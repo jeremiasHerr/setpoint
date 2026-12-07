@@ -12,6 +12,10 @@ export const JUGADORES_POR_GRUPO_MINIMO = 3;
 export const JUGADORES_POR_GRUPO_MAXIMO = 6;
 export const JUGADORES_POR_GRUPO = 4;
 
+// Con menos de 3 por zona no se sortea: la zona no alcanza para definir quién clasifica (decisión 015).
+// Con zonas de 3, el cupo tiene que llenarse (decisión 180).
+export const MINIMO_POR_ZONA = 3;
+
 const entero = (min: number, max: number) =>
   z
     .number({ error: 'Tiene que ser un número' })
