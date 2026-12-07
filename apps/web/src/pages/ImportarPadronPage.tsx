@@ -9,7 +9,7 @@ import type {
   TorneoDetectado as DatosDelTorneo,
 } from '@setpoint/shared';
 import { nombreCuadroConsuelo } from '@setpoint/shared';
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Aviso, MensajeError } from '../components/Aviso';
 import { Boton, BotonLink } from '../components/Boton';
@@ -46,8 +46,11 @@ import {
 } from '../features/importacion/decisiones';
 import { BotonCopiarLink } from '../features/inicio/BotonCopiarLink';
 import { DeshacerImportacion } from '../features/importacion/DeshacerImportacion';
+import { CompararConElPdf } from '../features/importacion/CompararConElPdf';
 import { FinalConRanking } from '../features/importacion/FinalConRanking';
+import { FinalDelTorneo } from '../features/importacion/FinalDelTorneo';
 import { terminoConPuntos, tituloDelFinal } from '../features/importacion/final';
+import { terminoConTorneos, tituloDelFinalDelTorneo, torneosDelFinal } from '../features/importacion/final-del-torneo';
 import { fechaLimite } from '../features/importacion/historial';
 import { EstadoProcesando } from '../features/importacion/EstadoProcesando';
 import { COLUMNAS, FilaImportacion, SOLO_COMPU } from '../features/importacion/FilaImportacion';
@@ -180,7 +183,10 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
   // Los estados de una sola tarjeta (subir, leer, cómo terminó) van en una columna centrada, con las migas y
   // el título alineados a la tarjeta. La revisión usa todo el ancho.
   const conPuntos = !!importacion.data && terminoConPuntos(importacion.data);
-  const angosto = subir.isPending || id === null || (!!importacion.data && !!padron.data && !enRevision && !conPuntos);
+  const conTorneos = !!importacion.data && terminoConTorneos(importacion.data);
+  // Los dos finales que se comprueban contra el archivo (decisiones 208 y 209).
+  const final = conPuntos || conTorneos;
+  const angosto = subir.isPending || id === null || (!!importacion.data && !!padron.data && !enRevision && !final);
 
   let contenido;
   if (subir.isPending) {
@@ -263,16 +269,18 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
         <Migas anteriores={esTorneo ? [{ etiqueta: 'Inicio', ruta: '/inicio' }] : [{ etiqueta: 'Jugadores', ruta: '/padron' }]}>
           {esTorneo ? 'Importar un torneo que ya empezó' : 'Importar planilla'}
         </Migas>
-        <h1 className={`${conPuntos ? 'max-w-[44ch]' : 'max-w-[24ch]'} text-[28px] font-display font-semibold tracking-[-0.02em] text-balance`}>
+        <h1 className={`${final ? 'max-w-[44ch]' : 'max-w-[24ch]'} text-[28px] font-display font-semibold tracking-[-0.02em] text-balance`}>
           {enRevision && importacion.data
             ? tituloDeRevision(importacion.data)
             : conPuntos && importacion.data
               ? tituloDelFinal(importacion.data)
-              : esTorneo
+              : conTorneos && importacion.data
+                ? tituloDelFinalDelTorneo(importacion.data)
+                : esTorneo
                 ? 'Importar un torneo que ya empezó'
                 : 'Importar planilla'}
         </h1>
-        {conPuntos && importacion.data && (
+        {final && importacion.data && (
           <p className="text-[15px] text-pizarra-500">
             {importacion.data.archivoNombre} ·{' '}
             <ConCifras>{laVisita(importacion.data.confirmadaEn ?? importacion.data.aplicadaEn ?? importacion.data.creadoEn)}</ConCifras>
@@ -821,6 +829,10 @@ function HojasSinLeer({ importacion }: { importacion: Importacion }) {
 // final del ranking (decisión 208).
 function Final({ slug, importacion, confirmada, animar, deshecha, alDeshacer, alSubirOtro }: PropsFinal) {
   const descartar = useDescartarImportacion(slug, importacion.id);
+  // Se llega desde el pie de una revisión larga: el final empieza arriba, donde está lo que se importó.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   if (terminoConPuntos(importacion)) {
     const creados = importacion.torneosCreados;
@@ -836,10 +848,30 @@ function Final({ slug, importacion, confirmada, animar, deshecha, alDeshacer, al
           creados.length > 0 && (
             <section className="flex flex-col gap-3">
               <h2 className="text-[17px] font-semibold">{creados.length === 1 ? 'El torneo que creó' : 'Los torneos que creó'}</h2>
-              <TorneosCreados creados={creados} />
+              {/* Cada torneo con sus zonas al lado del PDF (decisión 209), debajo del final del ranking. */}
+              {torneosDelFinal(importacion).map((t) => (
+                <div key={t.creado.id} className="flex flex-col gap-3">
+                  <TorneosCreados creados={[t.creado]} />
+                  {t.zonas && <CompararConElPdf zonas={t.zonas} conTabla={t.conTabla} />}
+                </div>
+              ))}
             </section>
           )
         }
+      />
+    );
+  }
+
+  // Solo torneos en curso: el final del torneo (decisión 209).
+  if (terminoConTorneos(importacion)) {
+    return (
+      <FinalDelTorneo
+        slug={slug}
+        importacion={importacion}
+        animar={animar}
+        alDeshacer={alDeshacer}
+        alSubirOtro={alSubirOtro}
+        avisos={<HojasSinLeer importacion={importacion} />}
       />
     );
   }

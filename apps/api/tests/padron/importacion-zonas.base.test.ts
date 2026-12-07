@@ -123,6 +123,20 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación de planillas de zona
     expect(await prisma.torneo.count({ where: { organizacionId } })).toBe(1);
   });
 
+  it('cada torneo creado dice de qué hoja de zonas salió, y una importación de antes con una sola hoja de zonas también', async () => {
+    const { slug, id } = await lote('hoja', true);
+    await confirmarImportacion(slug, admin, id, { decisiones: [] });
+    const zonas = await prisma.hojaImportacion.findFirstOrThrow({ where: { importacionId: id, orden: 0 } });
+
+    expect((await obtenerImportacion(slug, admin, id)).torneosCreados.map((t) => t.hojaId)).toEqual([zonas.id]);
+
+    // Antes de la decisión 209 la hoja no guardaba el torneo.
+    const { torneoId, ...sinTorneo } = zonas.resumen as Record<string, unknown>;
+    expect(torneoId).toBeTypeOf('number');
+    await prisma.hojaImportacion.update({ where: { id: zonas.id }, data: { resumen: sinTorneo as object } });
+    expect((await obtenerImportacion(slug, admin, id)).torneosCreados.map((t) => t.hojaId)).toEqual([zonas.id]);
+  });
+
   it('un lote con solo planillas de zonas no tiene filas que aplicar: aplicar lo deja como está y confirmar crea el torneo', async () => {
     const { slug, organizacionId, id } = await lote('solo-zonas', false);
 
@@ -138,6 +152,9 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación de planillas de zona
     expect(despues.estado).toBe('CONFIRMADO');
     expect(despues.confirmadaEn).not.toBeNull();
     expect(despues.torneosCreados).toHaveLength(1);
+    // 7 zonas de 4: los 14 clasificados no llenan el cuadro, y por defecto lo completan los mejores terceros.
+    const hoja = await prisma.hojaImportacion.findFirstOrThrow({ where: { importacionId: id } });
+    expect(despues.torneosCreados[0]).toMatchObject({ hojaId: hoja.id, clasificanPorGrupo: 2, completarCampeonato: true });
     // Sin ranking, la planilla crea la etapa pero el torneo no cuelga de ella.
     expect(await prisma.etapa.count({ where: { organizacionId } })).toBe(1);
     expect((await prisma.torneo.findFirstOrThrow({ where: { organizacionId } })).etapaId).toBeNull();

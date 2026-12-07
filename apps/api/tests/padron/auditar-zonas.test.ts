@@ -119,6 +119,15 @@ describe('auditarZonas con los PDF de POLENTA', () => {
     ]);
   });
 
+  it('Segunda F: guarda la fila del sistema, con los games ganados que separan a los dos que la planilla da vuelta', async () => {
+    const f = auditar(await leerFixture('10-zonas-segunda.pdf')).zonas[5];
+    const [tercero, cuarto] = [f.jugadores[2].tabla!, f.jugadores[3].tabla!];
+    expect(tercero.desempateConElSiguiente).toBe('games_ganados');
+    expect(tercero.gamesGanados).toBeGreaterThan(cuarto.gamesGanados);
+    expect([tercero.partidosJugados, cuarto.partidosJugados]).toEqual([3, 3]);
+    expect(f.jugadores.find((j) => j.sistema.puesto === 4)!.tabla!.desempateConElSiguiente).toBeNull();
+  });
+
   it('Segunda H: la Dif game de la fila 3 dice 11 y da 12, y la zona suma -1', async () => {
     const g = await leerFixture('10-zonas-segunda.pdf');
     expect(auditar(g).zonas[7].problemas).toEqual([
