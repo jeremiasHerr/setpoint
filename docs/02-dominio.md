@@ -242,6 +242,8 @@ Ventajas de guardar movimientos en vez de un campo `puntos` mutable:
 - **Reversible:** si se corrige un resultado, se revierte el movimiento
 - **Sin desincronización:** no hay un valor que pueda quedar inconsistente
 
+**Corregir un casillero.** Un casillero que vino de la planilla, o uno vacío, se corrige a mano con un movimiento nuevo de ese casillero y con la fecha del que corrige: lo reemplaza, sigue siendo la misma edición, y el próximo torneo de ese calendario lo reemplaza a él. El de un torneo jugado en Setpoint se corrige desde su resultado ([decisión 212](decisiones/212-corregir-los-puntos-importados.md)).
+
 ### 7.4 Tabla de puntos
 
 | Instancia | Fase | Puntos |

@@ -95,3 +95,42 @@ export type SimulacionUnion = {
   pasaLaCuenta: boolean;
   impedimentos: string[];
 };
+
+// Un casillero del ranking de un jugador, en su categoría, para corregirlo desde el padrón
+// (decisión 212). Uno por torneo del calendario, en el orden del calendario.
+export type CasilleroDelJugador = {
+  etapaId: number;
+  // El torneo del calendario: "Primavera".
+  etapa: string;
+  // El año de la edición que ocupa el casillero, o la que ocuparía la corrección si está vacío.
+  anio: number;
+  // null: vacío.
+  puntos: number | null;
+  // planilla: vino de la importación. a_mano: corregido desde el padrón. torneo: de un torneo jugado
+  // en Setpoint, que se corrige desde su resultado (decisión 055).
+  origen: 'planilla' | 'a_mano' | 'torneo' | 'vacio';
+  // Corregido a mano: lo que tenía antes. null si estaba vacío.
+  antes: number | null;
+  // De qué torneo salieron los puntos; vacío y sin corregir, el torneo jugado en Setpoint que no jugó.
+  torneo: string | null;
+  corregible: boolean;
+};
+
+export type PuntosDelJugador = {
+  categoria: string;
+  total: number;
+  casilleros: CasilleroDelJugador[];
+};
+
+export const corregirCasilleroSchema = z.object(
+  {
+    puntos: z
+      .number({ error: 'Escribí los puntos' })
+      .int('Los puntos son un número entero')
+      .min(0, 'Los puntos no pueden ser negativos')
+      .max(9999, 'Como máximo 9999'),
+  },
+  { error: 'Faltan los puntos' },
+);
+
+export type DatosCorregirCasillero = z.infer<typeof corregirCasilleroSchema>;

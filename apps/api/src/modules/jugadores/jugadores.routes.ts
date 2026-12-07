@@ -1,7 +1,8 @@
 import { Router } from 'express';
-import { crearJugadorSchema, editarJugadorSchema, unirJugadoresSchema } from '@setpoint/shared';
+import { corregirCasilleroSchema, crearJugadorSchema, editarJugadorSchema, unirJugadoresSchema } from '@setpoint/shared';
 import { autenticar } from '../../middleware/autenticar';
 import { validar } from '../../middleware/validar';
+import { corregirCasillero, puntosDelJugador } from './casilleros.service';
 import { crearJugador, desvincularCuenta, editarJugador, generarLink, listarPadron, reenviarInvitacion, registrarVisita, simularUnion, unirJugadores } from './jugadores.service';
 
 // Se monta en /api/organizaciones/:slug/jugadores: mergeParams trae el slug del padre.
@@ -58,4 +59,15 @@ jugadoresRouter.get('/:id/unir/:otroId', async (req, res) => {
 jugadoresRouter.post('/:id/unir', validar(unirJugadoresSchema), async (req, res) => {
   const { slug, id } = req.params as { slug: string; id: string };
   res.json(await unirJugadores(slug, res.locals.usuarioId, Number(id), req.body));
+});
+
+// Sus casilleros del ranking, y cuáles se pueden corregir a mano (decisión 212).
+jugadoresRouter.get('/:id/casilleros', async (req, res) => {
+  const { slug, id } = req.params as { slug: string; id: string };
+  res.json(await puntosDelJugador(slug, res.locals.usuarioId, Number(id)));
+});
+
+jugadoresRouter.put('/:id/casilleros/:etapaId', validar(corregirCasilleroSchema), async (req, res) => {
+  const { slug, id, etapaId } = req.params as { slug: string; id: string; etapaId: string };
+  res.json(await corregirCasillero(slug, res.locals.usuarioId, Number(id), Number(etapaId), req.body));
 });
