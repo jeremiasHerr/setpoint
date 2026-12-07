@@ -70,7 +70,9 @@ export function Campo({ id, rotulo, numerico = false, sufijo, sobreNoche = false
           {ayuda}
         </p>
       )}
-      {sufijo || pista ? (
+      {/* Una fecha va siempre en el envoltorio, aunque ya no tenga pista: si el árbol cambiara al dejar de
+          estar vacía, React montaría otro input y se perdería el foco a mitad de escribir el año. */}
+      {sufijo || esFecha ? (
         <div className="relative flex flex-col">
           {input}
           {/* Solo en pantallas táctiles: en la compu, la fecha vacía ya muestra "dd/mm/aaaa". Una
