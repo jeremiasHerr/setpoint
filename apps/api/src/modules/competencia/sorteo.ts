@@ -1,7 +1,7 @@
 // Sorteo y armado de zonas (02-dominio.md §4).
 // Lógica pura: recibe jugadores, devuelve zonas y partidos. No toca la base.
 
-import { letrasDeZonas, tamanosDeZona } from '@setpoint/shared';
+import { letrasDeZonas, MINIMO_POR_ZONA, tamanosDeZona } from '@setpoint/shared';
 
 // Mismos valores que el enum ModoDistribucion de Prisma.
 export type ModoDistribucion = 'SERPENTINA' | 'DIRECTA' | 'BOMBOS';
@@ -49,10 +49,9 @@ export function siembraGuardada(inscriptos: { jugadorId: number; posicionSiembra
   return completa ? ordenados.map((i) => i.jugadorId) : null;
 }
 
-// Las zonas son del tamaño del formato y, si no se llenó el cupo, algunas de uno menos. Con
-// menos de 3, la zona no alcanza para definir quién clasifica (decisión 015). Con zonas de 3,
-// el cupo tiene que llenarse: no hay de dónde sacar uno menos (decisión 180).
-export const MINIMO_POR_ZONA = 3;
+// Las zonas son del tamaño del formato y, si no se llenó el cupo, algunas de uno menos, nunca de
+// menos de MINIMO_POR_ZONA (decisiones 015 y 180).
+export { MINIMO_POR_ZONA };
 
 export function alcanzanParaLasZonas(inscriptos: number, cantidadGrupos: number) {
   return inscriptos >= cantidadGrupos * MINIMO_POR_ZONA;
