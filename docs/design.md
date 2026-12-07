@@ -230,13 +230,17 @@ Alto 56 en móvil y 48 en escritorio, radio 8, fondo `papel`, borde 1px `borde-c
 
 El área de subida de *Importar planilla* es un recuadro `niebla` con borde 1px `linea` y radio 12, y adentro, dibujadas en `pizarra-400`, las planillas que se aceptan: no hay un párrafo que las explique ([decisión 185](decisiones/185-la-subida-muestra-las-planillas.md)). **El borde es sólido**: el punteado es *pendiente* en este sistema. Al arrastrar archivos encima, el borde pasa a 2px `noche` y el fondo a `papel`, como un campo con foco. Con archivos elegidos, el dibujo se reemplaza por una lista de filas de 48 con su tamaño en mono y «Quitar» de 44 de área de toque.
 
+### Final de la importación
+
+El ranking como quedó se muestra con la fila de la planilla a la izquierda, en una columna `linea-suave` con borde derecho `linea` y el número en mono `pizarra-500`: la forma del margen numerado del Excel. En un PDF o un texto pegado se llama «Renglón». Cada jugador lleva un punto de 10 del color de su marca: lima con borde 1px `noche` si es nuevo, porque el lima solo sobre papel no se ve, y `pizarra-450` si ya estaba. No lleva chip «nuevo» en cada fila: con casi todos nuevos, sería confeti ([decisión 208](decisiones/208-el-final-de-la-importacion-se-puede-comprobar.md)).
+
 ### Interruptor
 
 40×24, bolita de 18. **Prendido:** fondo `lona` (lima) y bolita `noche`. **Apagado:** fondo `pizarra-400` y bolita `papel`. Los dos estados se distinguen de un vistazo sobre papel y sobre niebla, por la bolita, su color y su posición ([decisión 173](decisiones/173-la-lona-pasa-a-lima.md)).
 
 ### Tarjeta noche
 
-Fondo `noche`, radio 20, padding 20–22, texto blanco y rótulos en `pizarra-400`. Es el recurso de jerarquía más fuerte del sistema y se usa para **una sola cosa por pantalla**: el próximo partido, el ranking propio, la conciliación, el resumen del torneo. En la tarjeta del próximo partido, el rival va en Display 34, la fecha en mono 26 blanco y el botón principal.
+Fondo `noche`, radio 20, padding 20–22, texto blanco y rótulos en `pizarra-400`. Es el recurso de jerarquía más fuerte del sistema y se usa para **una sola cosa por pantalla**: el próximo partido, el ranking propio, la conciliación, el resumen del torneo, el resumen de una importación. En la tarjeta del próximo partido, el rival va en Display 34, la fecha en mono 26 blanco y el botón principal.
 
 ### Pantallas de acceso
 
@@ -256,6 +260,8 @@ El objeto gráfico central del sistema. Una fila de rectángulos de 2–3px de r
 Un partido de cuadro que espera a los ganadores de la ronda anterior va lleno en `linea`: todavía no tiene estado. Las cuatro clases salen de un solo lugar en el código (`components/marcas.ts`).
 
 Aparece en el tablero (48 partidos en 8 bloques de 6, con la letra de zona debajo y la cuenta `4/6` en mono, y los jugados sobre el total, `32 / 48`, en el encabezado de su tarjeta: [decisión 106](decisiones/106-tablero-sin-panel-del-plazo.md)), en el inicio, en inscripciones (32 lugares) y en la landing. **Es siempre el mismo objeto**, y el logo es una zona de esa barra.
+
+**En el final de una importación** va sobre la tarjeta noche, con una marca por jugador importado y dos estados propios: `lona` (lima) los que entraron nuevos al padrón y `pizarra-400` los que ya estaban, cada grupo con su cuenta debajo. Al llegar desde Importar o Confirmar, las marcas se llenan de izquierda a derecha en poco más de medio segundo; con «reducir movimiento», aparecen quietas ([decisión 208](decisiones/208-el-final-de-la-importacion-se-puede-comprobar.md)).
 
 ### Matriz de zona
 

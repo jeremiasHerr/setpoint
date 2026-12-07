@@ -128,6 +128,35 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación por excepción, cont
     expect(final.estado).toBe('CONFIRMADO');
     expect(final.hojas[0].propuesta.every((f) => f.aplicada)).toBe(true);
     expect(await prisma.movimientoRanking.count({ where: { importacionId: id } })).toBe(4);
+
+    // Cada fila dice qué jugador quedó en ella y si lo dio de alta la importación (decisión 208). La
+    // excluida no tiene jugador.
+    const pedro = await prisma.jugador.findFirstOrThrow({ where: { organizacionId, apellido: 'PÉREZ' } });
+    expect(final.hojas[0].propuesta.map((f) => [f.fila, f.jugador])).toEqual([
+      [4, { id: ruiz, nuevo: false }],
+      [5, { id: sosa.id, nuevo: true }],
+      [6, { id: perez, nuevo: false }],
+      [7, null],
+      [8, { id: pedro.id, nuevo: true }],
+    ]);
+    expect(final.movimientos).toBe(4);
+  });
+
+  it('reconstruye el jugador de cada fila en una importación aplicada antes de guardarlo', async () => {
+    const { slug, organizacionId, categoriaId, ruiz } = await circuito('vieja');
+    const { id, hoja } = await importacion(organizacionId, categoriaId, [fila(4, 'Ana', 'Ruiz', 50, ruiz, 'alta'), fila(5, 'Bruno', 'Sosa', 15)]);
+    await aplicarImportacion(slug, admin, id, {});
+    // Como quedaba una hoja aplicada antes de la decisión 208: sin el jugador de cada fila.
+    const { resumen } = await prisma.hojaImportacion.findUniqueOrThrow({ where: { id: hoja } });
+    const sinJugadores = Object.fromEntries(Object.entries(resumen as object).filter(([clave]) => clave !== 'jugadores'));
+    await prisma.hojaImportacion.update({ where: { id: hoja }, data: { resumen: sinJugadores } });
+
+    const sosa = await prisma.jugador.findFirstOrThrow({ where: { organizacionId, apellido: 'Sosa' } });
+    const vista = await obtenerImportacion(slug, admin, id);
+    expect(vista.hojas[0].propuesta.map((f) => f.jugador)).toEqual([
+      { id: ruiz, nuevo: false },
+      { id: sosa.id, nuevo: true },
+    ]);
   });
 
   it('no vincula desde una fila a revisar al jugador que ya vinculó una fila segura', async () => {

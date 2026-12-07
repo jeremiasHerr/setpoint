@@ -64,7 +64,15 @@ export type FilaExtraida = {
 // organización puede contar en su planilla.
 // Con la importación por excepción (decisión 118), además: por qué va a revisión (null si se importa
 // sola) y si ya se aplicó.
-export type FilaPropuesta = FilaExtraida & { enLaPlanilla: string; revisar: string | null; aplicada: boolean; posicion: number };
+// `jugador`: el que quedó en la fila al aplicarla, y si lo dio de alta esta importación (decisión 208).
+// null si no se aplicó, si quedó afuera o si el jugador ya no existe.
+export type FilaPropuesta = FilaExtraida & {
+  enLaPlanilla: string;
+  revisar: string | null;
+  aplicada: boolean;
+  posicion: number;
+  jugador: { id: number; nuevo: boolean } | null;
+};
 
 export type ProblemaImportacion = { fila: number | null; detalle: string };
 
@@ -133,6 +141,8 @@ export type Importacion = {
   // Lo que se crea en el circuito al confirmar (decisiones 011 y 098): las categorías y los torneos
   // del calendario que las planillas traen y el circuito no tiene, y si se enciende el ranking.
   crea: { categorias: string[]; etapas: string[]; ranking: boolean };
+  // Los casilleros que cargó y que siguen en el ranking (decisión 208).
+  movimientos: number;
 };
 
 export type ResultadoConfirmacion = {

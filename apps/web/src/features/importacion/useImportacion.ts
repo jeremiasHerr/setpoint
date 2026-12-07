@@ -62,6 +62,8 @@ export function useConfirmarImportacion(slug: string, id: number) {
       void queryClient.invalidateQueries({ queryKey: clave(slug, id) });
       void queryClient.invalidateQueries({ queryKey: ['padron', slug] });
       void queryClient.invalidateQueries({ queryKey: ['circuito', slug] });
+      // El final muestra el ranking como quedó (decisión 208).
+      void queryClient.invalidateQueries({ queryKey: ['ranking-publico', slug] });
     },
   });
 }
@@ -75,6 +77,8 @@ export function useAplicarImportacion(slug: string, id: number) {
       queryClient.setQueryData(clave(slug, id), importacion);
       void queryClient.invalidateQueries({ queryKey: ['padron', slug] });
       void queryClient.invalidateQueries({ queryKey: ['circuito', slug] });
+      // El final muestra el ranking como quedó (decisión 208).
+      void queryClient.invalidateQueries({ queryKey: ['ranking-publico', slug] });
     },
   });
 }
@@ -88,6 +92,8 @@ export function useLeerHojaSalteada(slug: string, id: number) {
       queryClient.setQueryData(clave(slug, id), importacion);
       void queryClient.invalidateQueries({ queryKey: ['padron', slug] });
       void queryClient.invalidateQueries({ queryKey: ['circuito', slug] });
+      // El final muestra el ranking como quedó (decisión 208).
+      void queryClient.invalidateQueries({ queryKey: ['ranking-publico', slug] });
     },
   });
 }
@@ -100,6 +106,8 @@ export function useDeshacerImportacion(slug: string, id: number) {
       void queryClient.invalidateQueries({ queryKey: clave(slug, id) });
       void queryClient.invalidateQueries({ queryKey: ['padron', slug] });
       void queryClient.invalidateQueries({ queryKey: ['circuito', slug] });
+      // Sin los puntos que cargó, el ranking que muestra el final ya no es ese (decisión 208).
+      void queryClient.invalidateQueries({ queryKey: ['ranking-publico', slug] });
     },
   });
 }

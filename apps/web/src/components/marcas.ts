@@ -1,4 +1,4 @@
-export type EstadoDeMarca = 'hecho' | 'en-curso' | 'pendiente' | 'vencido' | 'esperando';
+export type EstadoDeMarca = 'hecho' | 'en-curso' | 'pendiente' | 'vencido' | 'esperando' | 'nuevo' | 'ya-estaba';
 
 // Los cuatro estados de una marca (design.md §6), los mismos en el tablero, las inscripciones y la
 // landing: hecho en noche, en curso en azul (un partido con fecha, un lugar que se está pagando),
@@ -10,4 +10,8 @@ export const MARCA: Record<EstadoDeMarca, string> = {
   vencido: 'bg-rojo',
   // Un partido que espera al anterior: gris claro, sin llamar la atención (decisión 193).
   esperando: 'bg-linea',
+  // En el final de una importación, que va sobre la tarjeta noche: lima lo que entró recién al padrón y
+  // pizarra lo que ya estaba (decisión 208).
+  nuevo: 'bg-lona',
+  'ya-estaba': 'bg-pizarra-400',
 };
