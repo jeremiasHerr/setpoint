@@ -1,6 +1,6 @@
 # 143 — En la app, la ficha compara con quienes jugó y filtra sus partidos
 
-**Estado:** aceptada — 23 de noviembre de 2026. Reemplazada en parte por la [decisión 146](146-buscar-por-nombre-y-apellido.md): los dos buscadores son por nombre o apellido.
+**Estado:** aceptada — 23 de noviembre de 2026. Reemplazada en parte por la [decisión 146](146-buscar-por-nombre-y-apellido.md): los dos buscadores son por nombre o apellido. Reemplazada en parte por la [decisión 206](206-la-ficha-de-la-app-sin-buscador-de-rival.md): la ficha deja el buscador de rival.
 
 ## Contexto
 
