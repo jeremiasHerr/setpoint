@@ -1,5 +1,6 @@
 import type { DatosConvocatoria } from '@setpoint/shared';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Boton } from '../../components/Boton';
 import { Campo } from '../../components/Campo';
 import { Chip } from '../../components/Chip';
@@ -37,7 +38,7 @@ function IconoQuitar({ className = '' }: { className?: string }) {
 }
 
 const tipos = [
-  { suelto: false, titulo: 'Del circuito', detalle: 'Con las categorías de tu circuito. Puede sumar al ranking.' },
+  { suelto: false, titulo: 'Del circuito', detalle: 'Con las categorías de tu circuito.' },
   { suelto: true, titulo: 'Suelto', detalle: 'Por diversión: no suma al ranking y se anota cualquiera del padrón.' },
 ];
 
@@ -103,7 +104,11 @@ export function SeccionBasico({
                     />
                     {tipo.titulo}
                   </span>
-                  <span className="text-[13px] leading-[1.4] text-pizarra-500">{tipo.detalle}</span>
+                  <span className="text-[13px] leading-[1.4] text-pizarra-500">
+                    {/* Con ranking, el del circuito siempre suma (decisión 207). */}
+                    {tipo.detalle}
+                    {!tipo.suelto && usaRanking && ' Suma al ranking.'}
+                  </span>
                 </button>
               );
             })}
@@ -127,21 +132,40 @@ export function SeccionBasico({
         />
       ) : (
         <>
-          {/* Sin ranking no hay casilleros: no suma a ninguno. */}
+          {/* Sin ranking no hay casilleros: no suma a ninguno. Con ranking, el del circuito siempre
+              suma a uno; el que no suma es suelto (decisión 207). Se exige al publicar. */}
           {usaRanking && (
-            <Selector
-              id="torneo-etapa"
-              rotulo="Torneo del calendario"
-              value={etapa ?? ''}
-              onChange={(e) => alCambiarEtapa(e.target.value || null)}
-            >
-              <option value="">No suma al ranking</option>
-              {etapasDelCircuito.map((nombreEtapa) => (
-                <option key={nombreEtapa} value={nombreEtapa}>
-                  {nombreEtapa}
+            <div className="flex flex-col gap-2">
+              <Selector
+                id="torneo-etapa"
+                rotulo="Torneo del calendario"
+                value={etapa ?? ''}
+                vacio={etapa === null}
+                onChange={(e) => alCambiarEtapa(e.target.value || null)}
+                aria-invalid={errores.etapa ? true : undefined}
+                aria-describedby={errores.etapa ? 'torneo-etapa-error' : undefined}
+              >
+                {/* La indicación no se puede volver a elegir: no figura en la lista. */}
+                <option value="" disabled hidden>
+                  {etapasDelCircuito.length > 0 ? 'Elegí el torneo del calendario' : 'Todavía no cargaste ninguno'}
                 </option>
-              ))}
-            </Selector>
+                {etapasDelCircuito.map((nombreEtapa) => (
+                  <option key={nombreEtapa} value={nombreEtapa} className="text-noche">
+                    {nombreEtapa}
+                  </option>
+                ))}
+              </Selector>
+              {etapasDelCircuito.length === 0 && (
+                <p className="text-xs text-pizarra-500">
+                  Cargalos en{' '}
+                  <Link to="/circuito" className="font-semibold text-noche underline underline-offset-2">
+                    Tu circuito
+                  </Link>
+                  , o hacé este torneo suelto.
+                </p>
+              )}
+              <MensajeError id="torneo-etapa-error">{errores.etapa}</MensajeError>
+            </div>
           )}
           <CategoriasDelCircuito
             categorias={categorias}

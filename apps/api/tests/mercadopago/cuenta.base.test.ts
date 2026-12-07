@@ -78,7 +78,7 @@ describe.skipIf(!process.env.DATABASE_URL)('cuenta de MercadoPago de la organiza
 
   beforeAll(async () => {
     if (!conectada) return;
-    const organizacion = await prisma.organizacion.create({ data: { nombre: 'Circuito de prueba', slug } });
+    const organizacion = await prisma.organizacion.create({ data: { nombre: 'Circuito de prueba', slug, usaRanking: false } });
     organizacionId = organizacion.id;
     categoriaId = (await prisma.categoria.create({ data: { organizacionId, nombre: 'Tercera', orden: 1 } })).id;
     const torneo = await prisma.torneo.create({

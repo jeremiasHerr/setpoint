@@ -53,6 +53,7 @@ const textoEstado: Record<EstadoGuardado, string> = {
 // Los campos que muestran su error debajo. 'categorias.N.cupo' es el cupo de cualquier categoría.
 const CON_MENSAJE = new Set([
   'nombre',
+  'etapa',
   'categorias',
   'categorias.N.cupo',
   'cantidadGrupos',
@@ -70,7 +71,6 @@ const CON_MENSAJE = new Set([
 
 // Dónde está, en la pantalla, un dato que no tiene lugar para mostrar su error.
 const SECCION_DEL_CAMPO: Record<string, string> = {
-  etapa: 'Torneo del calendario',
   'categorias.N.categoria': 'Categorías',
   modoInscripcion: 'Quién se puede inscribir',
   setsPorPartido: 'Sistema de juego',
