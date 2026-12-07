@@ -1,5 +1,5 @@
 import type { DatosCrearJugador, JugadorPadron } from '@setpoint/shared';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Aviso, MensajeError } from '../../components/Aviso';
 import { Boton } from '../../components/Boton';
 import { Campo } from '../../components/Campo';
@@ -27,6 +27,8 @@ type Props = {
   // Volver a mandar el mail con sus torneos al email guardado (decisión 174).
   alReenviarInvitacion?: () => void;
   reenvio?: { enCurso: boolean; hecho: boolean; error?: string };
+  // Sus casilleros del ranking, para corregirlos (decisión 212). Los arma la página, que tiene el circuito.
+  puntos?: ReactNode;
 };
 
 // El select vacío es "sin categoría": la API lo recibe como null.
@@ -44,6 +46,7 @@ export function PanelJugador({
   alCancelar,
   alReenviarInvitacion,
   reenvio,
+  puntos,
 }: Props) {
   const campos = errores.campos ?? {};
   const editando = jugador !== undefined;
@@ -217,6 +220,8 @@ export function PanelJugador({
                   ? 'Deja de aparecer en el ranking. Sus puntos y sus partidos quedan guardados por si vuelve.'
                   : 'Vuelve al ranking con los puntos que tenía.'}
               </p>
+
+              {puntos}
 
               {jugador.cuenta && (
                 <div className="flex flex-col gap-3 border-t border-linea pt-4">

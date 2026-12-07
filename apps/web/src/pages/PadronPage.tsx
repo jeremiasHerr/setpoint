@@ -14,6 +14,7 @@ import { inicialesDeLaCuenta, navegacionOrganizador } from '../features/organiza
 import { cuandoSeImporto, ESTADO_DEL_HISTORIAL, loQueCreo } from '../features/importacion/historial';
 import { useBorrarImportacion, useHistorialDeImportaciones, useLimpiarImportaciones } from '../features/importacion/useImportacion';
 import { PanelJugador, type ErroresJugador } from '../features/padron/PanelJugador';
+import { PuntosDelJugador } from '../features/padron/PuntosDelJugador';
 import { TablaPadron } from '../features/padron/TablaPadron';
 import { useCrearJugador, useDesvincularCuenta, useEditarJugador, usePadron, useReenviarInvitacion, useVisitaPadron } from '../features/padron/usePadron';
 import { ErrorApi } from '../lib/api';
@@ -215,6 +216,12 @@ function Padron({ sesion }: { sesion: Sesion }) {
                 hecho: reenviar.isSuccess,
                 error: reenviar.error ? 'No pudimos mandarla. Probá de nuevo en unos minutos.' : undefined,
               }}
+              puntos={
+                // Sin ranking, de baja o sin categoría no tiene casilleros (decisión 212).
+                editando && circuito.data.usaRanking && editando.activo && editando.categoria ? (
+                  <PuntosDelJugador slug={slug} jugador={editando} />
+                ) : undefined
+              }
             />
 
             <div className="flex flex-col gap-[9px] rounded-tarjeta border border-linea bg-papel p-[18px]">

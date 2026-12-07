@@ -1,4 +1,13 @@
-import type { DatosCrearJugador, DatosEditarJugador, DatosUnirJugadores, JugadorPadron, SimulacionUnion, VisitaPadron } from '@setpoint/shared';
+import type {
+  DatosCorregirCasillero,
+  DatosCrearJugador,
+  DatosEditarJugador,
+  DatosUnirJugadores,
+  JugadorPadron,
+  PuntosDelJugador,
+  SimulacionUnion,
+  VisitaPadron,
+} from '@setpoint/shared';
 import { pedir } from '../../lib/api';
 
 export function listarPadron(slug: string) {
@@ -39,4 +48,13 @@ export function unirJugadores(slug: string, id: number, datos: DatosUnirJugadore
 // Guarda que se abrió el padrón y devuelve la visita anterior (decisión 083).
 export function registrarVisita(slug: string) {
   return pedir<VisitaPadron>('POST', `/api/organizaciones/${slug}/jugadores/visita`);
+}
+
+// Sus casilleros del ranking, y cuáles se pueden corregir a mano (decisión 212).
+export function puntosDelJugador(slug: string, id: number) {
+  return pedir<PuntosDelJugador>('GET', `/api/organizaciones/${slug}/jugadores/${id}/casilleros`);
+}
+
+export function corregirCasillero(slug: string, id: number, etapaId: number, datos: DatosCorregirCasillero) {
+  return pedir<PuntosDelJugador>('PUT', `/api/organizaciones/${slug}/jugadores/${id}/casilleros/${etapaId}`, datos);
 }

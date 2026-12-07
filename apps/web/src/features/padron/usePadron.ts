@@ -1,11 +1,13 @@
 import type { DatosCrearJugador, DatosEditarJugador, DatosUnirJugadores } from '@setpoint/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  corregirCasillero,
   crearJugador,
   desvincularCuenta,
   editarJugador,
   generarLink,
   listarPadron,
+  puntosDelJugador,
   reenviarInvitacion,
   registrarVisita,
   simularUnion,
@@ -98,5 +100,27 @@ export function useVisitaPadron(slug: string) {
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     retry: false,
+  });
+}
+
+// Los casilleros del jugador que se edita (decisión 212).
+export function usePuntosDelJugador(slug: string, id: number) {
+  return useQuery({
+    queryKey: ['casilleros', slug, id],
+    queryFn: () => puntosDelJugador(slug, id),
+    retry: false,
+  });
+}
+
+// La respuesta trae los casilleros como quedaron; el padrón se vuelve a pedir por el total y el puesto.
+export function useCorregirCasillero(slug: string, id: number) {
+  const queryClient = useQueryClient();
+  const refrescar = useRefrescar(slug);
+  return useMutation({
+    mutationFn: ({ etapaId, puntos }: { etapaId: number; puntos: number }) => corregirCasillero(slug, id, etapaId, { puntos }),
+    onSuccess: (datos) => {
+      queryClient.setQueryData(['casilleros', slug, id], datos);
+      refrescar();
+    },
   });
 }

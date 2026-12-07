@@ -11,14 +11,15 @@ export type MovimientoDeRanking = {
   fecha: Date;
 };
 
-// Con la misma fecha manda el id más alto: es el que se cargó después.
-function esMasReciente(a: MovimientoDeRanking, b: MovimientoDeRanking) {
+// Con la misma fecha manda el id más alto: es el que se cargó después. Por eso una corrección a mano
+// lleva la fecha del movimiento que corrige y le gana el casillero (decisión 212).
+export function esMasReciente(a: MovimientoDeRanking, b: MovimientoDeRanking) {
   const diferencia = a.fecha.getTime() - b.fecha.getTime();
   return diferencia !== 0 ? diferencia > 0 : a.id > b.id;
 }
 
 // El movimiento vigente de cada casillero: por cada jugador y etapa, el más reciente.
-// Los movimientos sin etapa (ajustes manuales) no ocupan casillero y no se devuelven. Devuelve los
+// Los movimientos sin etapa no ocupan casillero y no se devuelven. Devuelve los
 // mismos objetos que recibe, con todos sus campos: la ficha (F17) lee la instancia de cada uno.
 export function casillerosVigentes<M extends MovimientoDeRanking>(movimientos: M[]): M[] {
   const casilleros = new Map<string, M>();
@@ -32,7 +33,7 @@ export function casillerosVigentes<M extends MovimientoDeRanking>(movimientos: M
 }
 
 // Puntos vigentes de cada jugador: por cada casillero de etapa vale solo el movimiento
-// más reciente, y se suman los casilleros. Los ajustes manuales se suman todos.
+// más reciente, y se suman los casilleros. Los movimientos sin etapa se suman todos.
 // Los movimientos tienen que ser de una sola categoría: cada una tiene su ranking.
 export function puntosVigentes(movimientos: MovimientoDeRanking[]): Map<number, number> {
   const puntos = new Map<number, number>();

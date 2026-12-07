@@ -852,7 +852,9 @@ model MovimientoRanking {
   organizacionId Int
   jugadorId      Int
   categoriaId    Int
-  etapaId        Int? // el "casillero". Null sólo en ajustes manuales
+  // El "casillero". Una corrección a mano (AJUSTE_MANUAL) lleva la etapa del casillero que corrige y
+  // la fecha de su movimiento, y le gana por id (decisión 212). Null: suma al total sin casillero.
+  etapaId        Int?
   torneoId       Int?
   puntos         Int
   instancia      Instancia?
