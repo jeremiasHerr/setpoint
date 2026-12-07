@@ -15,6 +15,8 @@ type Props = {
   hoja: number;
   // En "Para revisar" se mezclan las filas de todas las hojas: la etiqueta dice de qué categoría es.
   categoria?: string;
+  // La categoría de la hoja, para decir dónde quedan los puntos. null si todavía no se eligió.
+  categoriaDeLaHoja: string | null;
   fila: FilaPropuesta;
   // La hoja viene de un Excel o un CSV: la fila real está a la vista y se suma al rótulo.
   conFilaVisible: boolean;
@@ -41,6 +43,7 @@ function nombreDe(j: { nombre: string; apellido: string }) {
 export function FilaImportacion({
   hoja,
   categoria,
+  categoriaDeLaHoja,
   fila,
   conFilaVisible,
   decision,
@@ -106,6 +109,29 @@ export function FilaImportacion({
   const parecidos = !sugerido && fila.revisar ? padron.filter((j) => j.activo && seParecenLosNombres(j, nombreDe(fila))) : [];
   const otros = padron.filter((j) => j.activo && j.id !== fila.coincideCon);
   const otroElegido = decision.accion === 'vincular' && decision.jugadorId !== fila.coincideCon ? decision.jugadorId : undefined;
+  // El elegido en la lista de abajo; los parecidos ya tienen su tarjeta, que dice lo mismo.
+  const otroJugador = parecidos.some((j) => j.id === otroElegido) ? undefined : padron.find((j) => j.id === otroElegido);
+
+  const puntos = fila.casilleros.reduce((suma, c) => suma + c.puntos, 0);
+  const enLaCategoria = categoriaDeLaHoja ? ` en ${categoriaDeLaHoja}` : '';
+  const conPuntos = puntos > 0 ? <>, con <Numero>{puntos}</Numero> puntos</> : ', sin puntos';
+
+  // Cada opción dice lo que hace: a quién le quedan los puntos, o que no se carga nada.
+  const vincularCon = (j: JugadorPadron) => (
+    <>
+      <span className="block">{descripcion(j)}</span>
+      <span className="block">
+        {puntos > 0 ? (
+          <>
+            Le suma <Numero>{puntos}</Numero> puntos{enLaCategoria}
+          </>
+        ) : (
+          'Queda vinculado, sin puntos'
+        )}
+      </span>
+      <OtraCategoria jugador={j} categoria={categoriaDeLaHoja} puntos={puntos} />
+    </>
+  );
 
   return (
     <li
@@ -142,8 +168,8 @@ export function FilaImportacion({
           <OpcionDeJugador
             elegida={decision.accion === 'vincular' && decision.jugadorId === sugerido.id}
             onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'vincular', jugadorId: sugerido.id })}
-            titulo={nombreDe(sugerido)}
-            detalle={descripcion(sugerido)}
+            titulo={`Es ${nombreDe(sugerido)}, del padrón`}
+            detalle={vincularCon(sugerido)}
           />
         )}
         {parecidos.map((j) => (
@@ -151,43 +177,68 @@ export function FilaImportacion({
             key={j.id}
             elegida={decision.accion === 'vincular' && decision.jugadorId === j.id}
             onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'vincular', jugadorId: j.id })}
-            titulo={nombreDe(j)}
-            detalle={descripcion(j)}
+            titulo={`Es ${nombreDe(j)}, del padrón`}
+            detalle={vincularCon(j)}
           />
         ))}
         <OpcionDeJugador
           elegida={decision.accion === 'crear'}
           onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'crear' })}
-          titulo={sugerido || parecidos.length > 0 ? 'Es otro, darlo de alta' : 'Darlo de alta'}
-          detalle={`como ${nombreDe(fila)}`}
+          titulo={sugerido || parecidos.length > 0 ? 'Es otra persona: darlo de alta' : 'Darlo de alta'}
+          detalle={
+            <>
+              Jugador nuevo{enLaCategoria}, como {nombreDe(fila)}
+              {conPuntos}
+            </>
+          }
         />
         <OpcionDeJugador
           elegida={decision.accion === 'excluir'}
           onClick={() => alCambiar({ hoja, fila: fila.fila, accion: 'excluir' })}
-          titulo="No importarlo"
-          detalle="la fila queda afuera"
+          titulo="No importar esta fila"
+          detalle={
+            puntos > 0 ? (
+              <>
+                No se crea nadie y sus <Numero>{puntos}</Numero> puntos no se cargan
+              </>
+            ) : (
+              'No se crea nadie'
+            )
+          }
         />
       </div>
 
       {otros.length > 0 && (
-        <Selector
-          id={`importacion-otro-${hoja}-${fila.fila}`}
-          rotulo="O vinculalo con otro jugador del padrón"
-          className="max-w-[360px]"
-          value={otroElegido ?? ''}
-          onChange={(e) => {
-            const jugadorId = Number(e.target.value);
-            if (jugadorId) alCambiar({ hoja, fila: fila.fila, accion: 'vincular', jugadorId });
-          }}
-        >
-          <option value="">Elegí un jugador</option>
-          {otros.map((j) => (
-            <option key={j.id} value={j.id}>
-              {j.apellido}, {j.nombre}
-              {j.categoria ? ` · ${j.categoria}` : ''}
-            </option>
-          ))}
-        </Selector>
+        <div className="flex flex-col gap-1.5">
+          <Selector
+            id={`importacion-otro-${hoja}-${fila.fila}`}
+            rotulo="O es otro jugador del padrón"
+            className="max-w-[360px]"
+            value={otroElegido ?? ''}
+            onChange={(e) => {
+              const jugadorId = Number(e.target.value);
+              if (jugadorId) alCambiar({ hoja, fila: fila.fila, accion: 'vincular', jugadorId });
+            }}
+          >
+            <option value="">Elegí un jugador</option>
+            {otros.map((j) => (
+              <option key={j.id} value={j.id}>
+                {j.apellido}, {j.nombre}
+                {j.categoria ? ` · ${j.categoria}` : ''}
+              </option>
+            ))}
+          </Selector>
+          {otroJugador && (
+            <p className="text-[13px] text-pizarra-500">
+              {puntos > 0 ? (
+                <>
+                  Le suma <Numero>{puntos}</Numero> puntos{enLaCategoria}.{' '}
+                </>
+              ) : null}
+              <OtraCategoria jugador={otroJugador} categoria={categoriaDeLaHoja} puntos={puntos} />
+            </p>
+          )}
+        </div>
       )}
     </li>
   );
@@ -216,6 +267,19 @@ function JugadorDestino({
   return (
     <span className={`truncate text-[15px] ${marcada ? 'font-semibold text-noche' : 'font-medium'}`}>
       {vinculado ? nombreDe(vinculado) : 'Jugador del padrón'}
+    </span>
+  );
+}
+
+// Si el jugador está en otra categoría, o en ninguna, los puntos de esta planilla quedan guardados pero no
+// aparecen en ningún ranking: cada ranking lista a los jugadores de su categoría. Se avisa, sin moverlo.
+function OtraCategoria({ jugador, categoria, puntos }: { jugador: JugadorPadron; categoria: string | null; puntos: number }) {
+  if (!categoria || puntos === 0) return null;
+  if (jugador.categoria?.toLowerCase() === categoria.toLowerCase()) return null;
+  return (
+    <span className="block font-medium text-noche">
+      {jugador.categoria ? `Está en ${jugador.categoria}` : 'No tiene categoría'}: estos puntos de {categoria} no se van a ver en
+      ningún ranking
     </span>
   );
 }

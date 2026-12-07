@@ -617,6 +617,7 @@ function RevisarDudosas({ slug, importacion, padron, torneos, alConfirmar, alDes
         key={clave}
         hoja={hoja.id}
         categoria={etiqueta ? nombreDeHoja(hoja) : undefined}
+        categoriaDeLaHoja={hoja.categoria}
         fila={f}
         conFilaVisible={hoja.conFilaVisible}
         decision={f.aplicada ? decisionSegura(hoja.id, f) : decisiones[clave]}
