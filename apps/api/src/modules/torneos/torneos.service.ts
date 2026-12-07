@@ -347,8 +347,17 @@ export async function publicarConvocatoria(slug: string, usuarioId: number, torn
   if (torneos.some((t) => t.estado !== EstadoTorneo.BORRADOR)) throw new ErrorHttp(409, 'TORNEO_NO_EDITABLE');
 
   // El borrador puede guardarse sin fechas; publicarlo no. Los datos son iguales en todas las filas.
-  const { cierreInscripcion, fechaInicio } = aConvocatoria(torneos);
+  const { cierreInscripcion, fechaInicio, suelto, etapa } = aConvocatoria(torneos);
   const campos: Record<string, string> = {};
+  // Con ranking, un torneo del circuito suma a un torneo del calendario; el que no suma es suelto
+  // (decisión 207). El borrador se guarda sin elegirlo, como sin fechas.
+  if (!suelto && etapa === null) {
+    const { usaRanking } = await prisma.organizacion.findUniqueOrThrow({
+      where: { id: organizacionId },
+      select: { usaRanking: true },
+    });
+    if (usaRanking) campos.etapa = 'Elegí a qué torneo del calendario suma';
+  }
   if (cierreInscripcion === null) campos.cierreInscripcion = 'Elegí cuándo cierra la inscripción';
   else if (cierreInscripcion < hoy()) campos.cierreInscripcion = 'La inscripción no puede cerrar en una fecha pasada';
   if (fechaInicio === null) campos.fechaInicio = 'Elegí cuándo empieza el torneo';

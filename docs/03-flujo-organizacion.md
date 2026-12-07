@@ -223,7 +223,7 @@ Mismas reglas de acceso que el padrón. El diseño de la extracción está en [0
 El formulario replica la convocatoria que hoy publican en WhatsApp ([02](02-dominio.md) §12):
 
 - Nombre y descripción
-- **Torneo del calendario** (`etapaId`) — define qué casillero del ranking se actualiza. Si no se elige, es un torneo suelto
+- **Torneo del calendario** (`etapaId`) — define qué casillero del ranking se actualiza. Con el ranking prendido, hay que elegirlo para publicar: el torneo que no suma es el suelto ([decisión 207](decisiones/207-el-torneo-del-circuito-suma-al-ranking.md))
 - Categorías a disputar y cupo de cada una. Cada categoría es un `Torneo` aparte que comparte todo lo demás con las otras ([decisión 003](decisiones/003-torneo-con-varias-categorias.md))
 - Importe de inscripción
 - **Formato**: cantidad de grupos, clasificados por grupo, si hay cuadro consuelo, modo de distribución y modo de sorteo
