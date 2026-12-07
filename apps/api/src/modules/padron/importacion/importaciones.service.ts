@@ -27,7 +27,7 @@ import { grillaDeTrozos, type Grilla } from './leer-grilla-zonas';
 import { PdfSinTexto, filasDeTrozos, trozosDelPdf } from './leer-pdf';
 import { leerHojas, type FilaPlanilla } from './leer-planilla';
 import { leerTexto } from './leer-texto';
-import { decisionSegura, filasARevisar } from './por-excepcion';
+import { decisionSegura, enOtraCategoria, filasARevisar } from './por-excepcion';
 import { procesarHoja, type ContextoImportacion } from './procesar-planilla';
 import { procesarZonas, type TorneoLeido } from './procesar-zonas';
 import { crearTorneoEnCurso } from './crear-torneo-en-curso';
@@ -74,11 +74,17 @@ type ResumenHoja = {
   // Por número de fila, el jugador que quedó en cada fila aplicada y si lo dio de alta esta importación
   // (decisión 208): el final la muestra al lado de su puesto en el ranking. Las excluidas no están.
   jugadores?: Record<number, { id: number; nuevo: boolean }>;
+  // Los jugadores del padrón que esta hoja pasó de categoría al vincularlos (decisión 213), con la categoría
+  // que tenían y los movimientos que se les borraron de ella: deshacer los devuelve.
+  movidos?: JugadorMovido[];
   // Una hoja que parece la misma planilla que otra del lote no se lee con IA (decisión 167): queda
   // PENDIENTE, con la otra y con sus filas ya leídas, para leerla igual si la organización lo pide.
   igualA?: { archivoNombre: string; hoja: string };
   filasLeidas?: FilaPlanilla[];
 };
+
+type MovimientoBorrado = Omit<Prisma.MovimientoRankingCreateManyInput, 'fecha'> & { fecha: string };
+type JugadorMovido = { jugadorId: number; categoriaId: number | null; movimientos: MovimientoBorrado[] };
 
 type HojaLeida = { id: number; archivoNombre: string; hoja: string; estado: EstadoProcesoIA; resumen: Partial<ResumenHoja> };
 
@@ -883,7 +889,11 @@ async function aplicarEnUnaTransaccion(
     }
 
     const categoriaDe = await categoriasDeLasHojas(tx, organizacionId, hojas, elegidas);
-    const padron = await tx.jugador.findMany({ where: { organizacionId, ...DEL_PADRON }, select: { id: true, nombre: true, apellido: true, activo: true } });
+    const padron = await tx.jugador.findMany({
+      where: { organizacionId, ...DEL_PADRON },
+      select: { id: true, nombre: true, apellido: true, activo: true, categoria: { select: { nombre: true } } },
+    });
+    const categoriasDelPadron = padron.map((j) => ({ id: j.id, categoria: j.categoria?.nombre ?? null }));
     const idsJugadores = new Set(padron.map((j) => j.id));
     const delPadron = padron.filter((j) => j.activo);
 
@@ -891,7 +901,10 @@ async function aplicarEnUnaTransaccion(
       const propuesta = hoja.resumen.propuesta ?? [];
       const auditoria = hoja.resumen.auditoria ?? { globales: [], porFila: [] };
       const primera = primeraVez(hoja);
-      const revisar = primera ? filasARevisar(propuesta, auditoria, delPadron) : hoja.resumen.revisar ?? {};
+      // Quien está en otra categoría va a revisión: vincularlo lo cambia de categoría (decisión 213).
+      const revisar = primera
+        ? { ...enOtraCategoria(propuesta, categoriaDe.get(hoja.id)!, categoriasDelPadron), ...filasARevisar(propuesta, auditoria, delPadron) }
+        : hoja.resumen.revisar ?? {};
       const aplicadas = new Set(hoja.resumen.aplicadas ?? []);
       const pendientes = propuesta.filter((f) => !aplicadas.has(f.fila));
       const seguras = primera ? pendientes.filter((f) => revisar[f.fila] === undefined) : [];
@@ -974,6 +987,21 @@ async function aplicarEnUnaTransaccion(
         });
         nuevos.push({ fila: j.fila, jugadorId, movimientos: j.movimientos });
       }
+      // Un jugador juega en una sola categoría (decisión 213): el que se vincula desde otra pasa a la de la
+      // planilla, y se le borran los puntos de la otra. Se guardan en el resumen para que deshacer los devuelva.
+      const movidos: JugadorMovido[] = [];
+      const deOtraCategoria = await tx.jugador.findMany({
+        where: { id: { in: plan.vincular.map((v) => v.jugadorId) }, OR: [{ categoriaId: null }, { categoriaId: { not: categoriaId } }] },
+        select: { id: true, categoriaId: true },
+      });
+      for (const j of deOtraCategoria) {
+        const borrados =
+          j.categoriaId === null ? [] : await tx.movimientoRanking.findMany({ where: { organizacionId, jugadorId: j.id, categoriaId: j.categoriaId } });
+        if (borrados.length > 0) await tx.movimientoRanking.deleteMany({ where: { id: { in: borrados.map((m) => m.id) } } });
+        await tx.jugador.update({ where: { id: j.id }, data: { categoriaId } });
+        movidos.push({ jugadorId: j.id, categoriaId: j.categoriaId, movimientos: borrados.map((m) => ({ ...m, fecha: m.fecha.toISOString() })) });
+      }
+
       // Qué jugador quedó en cada fila: se suma a lo de las tandas anteriores de la misma hoja.
       const jugadores = { ...hoja.resumen.jugadores };
       for (const v of plan.vincular) jugadores[v.fila] = { id: v.jugadorId, nuevo: false };
@@ -998,7 +1026,15 @@ async function aplicarEnUnaTransaccion(
       resultado.movimientosCreados += (await tx.movimientoRanking.createMany({ data: aCrear })).count;
 
       // La categoría queda resuelta: la que se creó o se eligió al revisar ya existe en el circuito.
-      await guardarResumen(tx, id, hoja, { ...hoja.resumen, categoriaId, categoriaNueva: null, revisar, aplicadas, jugadores });
+      await guardarResumen(tx, id, hoja, {
+        ...hoja.resumen,
+        categoriaId,
+        categoriaNueva: null,
+        revisar,
+        aplicadas,
+        jugadores,
+        movidos: [...(hoja.resumen.movidos ?? []), ...movidos],
+      });
     }
 
     // Los torneos, al final: ya están los jugadores, los puntos y las categorías de todo el lote.
@@ -1197,6 +1233,8 @@ type PlanDeDeshacer = {
   movimientosBorrados: number;
   jugadoresABorrar: number[];
   jugadoresQueQuedan: number;
+  // Los que pasaron de categoría al vincularlos (decisión 213), en el orden en que se movieron.
+  movidos: JugadorMovido[];
 };
 
 async function planDeDeshacer(
@@ -1239,7 +1277,10 @@ async function planDeDeshacer(
     },
   });
   const sinActividad = creados.filter((j) => j.usuarioId === null && Object.values(j._count).every((n) => n === 0));
+  const hojas = await tx.hojaImportacion.findMany({ where: { importacionId }, orderBy: { id: 'asc' }, select: { resumen: true } });
+  const movidos = hojas.flatMap((h) => (h.resumen as Partial<ResumenHoja> | null)?.movidos ?? []);
   return {
+    movidos,
     torneosBorrados,
     torneosQueQuedan,
     movimientosBorrados,
@@ -1254,6 +1295,7 @@ const comoResultado = (plan: PlanDeDeshacer): ResultadoDeshacer => ({
   torneosQueQuedan: plan.torneosQueQuedan,
   jugadoresBorrados: plan.jugadoresABorrar.length,
   jugadoresQueQuedan: plan.jugadoresQueQuedan,
+  jugadoresQueVuelven: plan.movidos.length,
 });
 
 // Como lo seguro se aplica sin que nadie lo mire, la importación entera se puede deshacer (decisión
@@ -1278,6 +1320,14 @@ export async function deshacerImportacion(slug: string, usuarioId: number, id: n
     // Inscripciones, partidos, sets y pagos se borran en cascada con el torneo.
     await tx.torneo.deleteMany({ where: { id: { in: plan.torneosBorrados.map((t) => t.id) } } });
     await tx.jugador.deleteMany({ where: { id: { in: plan.jugadoresABorrar } } });
+    // Los que pasaron de categoría vuelven a la suya, con los puntos que se les borraron (decisión 213). Del
+    // último al primero: si uno se movió dos veces, queda en la categoría que tenía antes de la importación.
+    for (const { jugadorId, categoriaId, movimientos } of [...plan.movidos].reverse()) {
+      // Si lo unieron con otro (decisión 187), ya no está: no hay a quién devolverle nada.
+      const sigue = await tx.jugador.updateMany({ where: { id: jugadorId, organizacionId }, data: { categoriaId } });
+      if (sigue.count === 0) continue;
+      await tx.movimientoRanking.createMany({ data: movimientos.map((m) => ({ ...m, fecha: new Date(m.fecha) })), skipDuplicates: true });
+    }
     return comoResultado(plan);
   });
 }

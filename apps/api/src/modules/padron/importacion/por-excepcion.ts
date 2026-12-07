@@ -45,3 +45,20 @@ export function decisionSegura(hoja: number, fila: FilaExtraida): DecisionImport
     ? { hoja, fila: fila.fila, accion: 'vincular', jugadorId: fila.coincideCon }
     : { hoja, fila: fila.fila, accion: 'crear' };
 }
+
+// Un jugador juega en una sola categoría (decisión 213): vincular una fila con alguien del padrón que está
+// en otra lo pasa a la de la planilla y le borra los puntos de la otra. Eso nunca se hace solo: la fila va
+// a revisión aunque la coincidencia sea segura. Quien no tiene categoría no va: vincularlo solo le asigna una.
+export function enOtraCategoria(
+  propuesta: FilaExtraida[],
+  categoria: string,
+  padron: { id: number; categoria: string | null }[],
+): Record<number, string> {
+  const revisar: Record<number, string> = {};
+  for (const fila of propuesta) {
+    const suyo = fila.coincideCon !== null ? padron.find((p) => p.id === fila.coincideCon) : undefined;
+    if (!suyo?.categoria || normalizar(suyo.categoria) === normalizar(categoria)) continue;
+    revisar[fila.fila] = `Está en ${suyo.categoria} en el padrón, y esta planilla es de ${categoria}`;
+  }
+  return revisar;
+}

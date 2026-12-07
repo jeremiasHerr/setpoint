@@ -171,6 +171,8 @@ export type ResultadoDeshacer = {
   torneosQueQuedan: (TorneoDeshecho & { motivo: string })[];
   jugadoresBorrados: number;
   jugadoresQueQuedan: number;
+  // Los jugadores del padrón que la importación pasó de categoría (decisión 213): vuelven a la suya, con sus puntos.
+  jugadoresQueVuelven: number;
 };
 
 // Una fila del historial de importaciones de Jugadores (decisión 171): qué creó, lo que todavía existe, y

@@ -1,9 +1,6 @@
 import type { FilaExtraida } from '@setpoint/shared';
 import { describe, expect, it } from 'vitest';
-import {
-  filasARevisar,
-  motivoDeRevision,
-} from '../../src/modules/padron/importacion/por-excepcion';
+import { enOtraCategoria, filasARevisar, motivoDeRevision } from '../../src/modules/padron/importacion/por-excepcion';
 
 function fila(numero: number, apellido: string, coincideCon: number | null, confianza: FilaExtraida['confianza']): FilaExtraida {
   return {
@@ -65,5 +62,19 @@ describe('filasARevisar', () => {
   it('devuelve solo las que van a revisión, por número de fila', () => {
     const propuesta = [fila(4, 'Pérez', 1, 'alta'), fila(5, 'Pérez', null, null), fila(6, 'Sosa', null, null)];
     expect(filasARevisar(propuesta, LIMPIA, PADRON)).toEqual({ 5: 'Ya hay un Pérez en el padrón' });
+  });
+});
+
+describe('enOtraCategoria', () => {
+  const padron = [
+    { id: 1, categoria: 'Segunda' },
+    { id: 2, categoria: 'tercera' },
+    { id: 3, categoria: null },
+  ];
+  const conCoincidencia = (numero: number, coincideCon: number | null) => fila(numero, 'Pérez', coincideCon, 'alta');
+
+  it('manda a revisión al que está en otra categoría, y no al de la misma ni al que no tiene', () => {
+    const propuesta = [conCoincidencia(4, 1), conCoincidencia(5, 2), conCoincidencia(6, 3), conCoincidencia(7, null)];
+    expect(enOtraCategoria(propuesta, 'Tercera', padron)).toEqual({ 4: 'Está en Segunda en el padrón, y esta planilla es de Tercera' });
   });
 });

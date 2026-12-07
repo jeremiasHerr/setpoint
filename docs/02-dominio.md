@@ -275,6 +275,8 @@ Cada categoría tiene su **ranking independiente**. Un jugador acumula puntos so
 
 > **Pendiente:** qué ocurre con los puntos previos cuando un jugador cambia de categoría. El reglamento no lo aclara. Ver decisión abierta 7 del [README](README.md).
 
+**Al importar la planilla,** un jugador queda en una sola categoría: si una fila de otra categoría se vincula con él, pasa a la de la planilla y se le borran los puntos de la suya. La revisión lo pregunta y deshacer la importación lo devuelve ([decisión 213](decisiones/213-el-jugador-queda-en-una-sola-categoria.md)). Cambiar la categoría desde *Jugadores* sigue sin tocar los puntos.
+
 ---
 
 ## 8. Plazos y coordinación
