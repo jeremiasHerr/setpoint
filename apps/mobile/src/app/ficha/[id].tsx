@@ -69,7 +69,7 @@ export default function Ficha() {
             <RecordDeLaFicha record={ficha.record} />
             {/* En cualquier ficha, también la propia: con quién jugó, para comparar (decisión 143). */}
             <Boton
-              texto="Comparar con otro jugador"
+              texto="Comparar mi ficha con otro jugador"
               variante="principal"
               onPress={() => router.push({ pathname: '/comparar/[id]', params: { id: String(ficha.jugadorId) } })}
             />

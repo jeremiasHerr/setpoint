@@ -1,9 +1,8 @@
-import { coincideConLaBusqueda, estaBuscando, type PartidoDeLaFicha } from '@setpoint/shared';
+import type { PartidoDeLaFicha } from '@setpoint/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../../components/Boton';
-import { Campo } from '../../components/Campo';
 import { Chip } from '../../components/Chip';
 import { colores, fuentes, tabular } from '../../lib/tokens';
 import { rotuloDeRonda } from './textos';
@@ -26,20 +25,14 @@ function donde(partido: PartidoDeLaFicha, consuelo: string) {
 }
 
 // Sus partidos con resultado, del más reciente al más viejo. El punto verde es un partido ganado; el
-// W.O. figura aunque no cuente en jugados (decisión 073). Se filtran por ganados o perdidos y por el
-// nombre del rival (decisiones 146 y 168), y cada uno abre el cara a cara con ese rival (decisión 143).
+// W.O. figura aunque no cuente en jugados (decisión 073). Se filtran por ganados o perdidos, y cada uno
+// abre el cara a cara con ese rival (decisión 143).
 export function PartidosDeLaFicha({ jugadorId, partidos, consuelo }: { jugadorId: number; partidos: PartidoDeLaFicha[]; consuelo: string }) {
   const [todos, setTodos] = useState(false);
   const [resultado, setResultado] = useState<Resultado>('todos');
-  const [busqueda, setBusqueda] = useState('');
 
-  const buscado = busqueda.trim();
-  const filtrando = resultado !== 'todos' || estaBuscando(buscado);
-  const filtrados = partidos.filter(
-    (p) =>
-      (resultado === 'todos' || p.gano === (resultado === 'ganados')) &&
-      coincideConLaBusqueda(p.rival, buscado),
-  );
+  const filtrando = resultado !== 'todos';
+  const filtrados = partidos.filter((p) => resultado === 'todos' || p.gano === (resultado === 'ganados'));
   // Con un filtro se ve todo lo que coincide: si no, un partido viejo quedaría escondido.
   const hayMas = !filtrando && filtrados.length > VISIBLES;
   const visibles = todos || filtrando ? filtrados : filtrados.slice(0, VISIBLES);
@@ -56,23 +49,9 @@ export function PartidosDeLaFicha({ jugadorId, partidos, consuelo }: { jugadorId
               <Chip key={f.clave} texto={f.texto} activo={resultado === f.clave} onPress={() => setResultado(f.clave)} />
             ))}
           </View>
-          <View style={estilos.buscador}>
-            <Campo
-              rotulo="Buscar rival por nombre o apellido"
-              value={busqueda}
-              onChangeText={setBusqueda}
-              autoCapitalize="words"
-              autoCorrect={false}
-              returnKeyType="search"
-            />
-          </View>
           {visibles.length === 0 ? (
             <Text style={estilos.vacio}>
-              {estaBuscando(buscado)
-                ? 'Ningún partido contra un rival que se llame así.'
-                : resultado === 'ganados'
-                  ? 'Todavía no ganó ninguno.'
-                  : 'Todavía no perdió ninguno.'}
+              {resultado === 'ganados' ? 'Todavía no ganó ninguno.' : 'Todavía no perdió ninguno.'}
             </Text>
           ) : (
             visibles.map((partido) => (
@@ -110,7 +89,6 @@ const estilos = StyleSheet.create({
   titulo: { fontFamily: fuentes.sans[600], fontSize: 17, letterSpacing: -0.3, color: colores.noche, paddingBottom: 6 },
   vacio: { fontFamily: fuentes.sans[400], fontSize: 15, lineHeight: 22, color: colores.pizarra500, paddingTop: 8 },
   filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 8 },
-  buscador: { paddingBottom: 8 },
   fila: {
     height: 52,
     flexDirection: 'row',
