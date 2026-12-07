@@ -2,7 +2,7 @@ import { setBienTerminado, type SistemaDeJuego } from '@setpoint/shared';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colores, fuentes, radios, tabular } from '../../lib/tokens';
-import { esSuperTieBreak, filasVisibles, type FilaDeSet } from './sets';
+import { esSuperTieBreak, filasVisibles, gamesDelSet, type FilaDeSet } from './sets';
 
 type Props = {
   sistema: SistemaDeJuego;
@@ -30,8 +30,7 @@ export function GrillaDeSets({ sistema, filas, rival, onCambiar }: Props) {
       {Array.from({ length: visibles }, (_, i) => {
         const nombre = esSuperTieBreak(sistema, i) ? 'Super tie-break' : `Set ${i + 1}`;
         const fila = filas[i] ?? { mios: '', suyos: '' };
-        const mios = numero(fila.mios);
-        const suyos = numero(fila.suyos);
+        const [mios, suyos] = gamesDelSet(fila) ?? [null, null];
         // Con los dos números, el set está bien terminado o no (decisión 188): en lima el ganador,
         // o la tarjeta entera en rojo hasta que el resultado sea uno que se puede cargar.
         const cargado = mios !== null && suyos !== null;
@@ -80,8 +79,9 @@ type PropsLado = {
 
 function Lado({ quien, rotulo, valor, maximo, gano, onCambiar }: PropsLado) {
   const [enfocado, setEnfocado] = useState(false);
-  const actual = numero(valor);
-  // Desde vacío, + pone 1 y − pone 0.
+  // Vacío se ve y se cuenta como 0 (sets.ts).
+  const actual = valor === '' ? 0 : numero(valor);
+  // Desde vacío, + pone 1; − no hace nada, porque ya está en 0.
   const sumar = () => onCambiar(String(Math.min(maximo, (actual ?? 0) + 1)));
   const restar = () => onCambiar(String(Math.max(0, (actual ?? 1) - 1)));
 
@@ -99,8 +99,8 @@ function Lado({ quien, rotulo, valor, maximo, gano, onCambiar }: PropsLado) {
         keyboardType="number-pad"
         maxLength={2}
         selectTextOnFocus
-        placeholder="–"
-        placeholderTextColor={colores.pizarra400}
+        placeholder="0"
+        placeholderTextColor={colores.noche}
         onFocus={() => setEnfocado(true)}
         onBlur={() => setEnfocado(false)}
         style={[estilos.valor, enfocado && estilos.valorEnfocado]}
