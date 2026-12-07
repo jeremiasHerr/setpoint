@@ -65,7 +65,7 @@ La respuesta incluye un token de sesión (JWT), así la organización queda ingr
 
 **Por qué arranca sin ranking.** Es la puerta de entrada al producto: se puede publicar un torneo suelto sin configurar nada, y el ranking se activa después ([07-configurabilidad.md](07-configurabilidad.md) §1).
 
-**El registro no configura el circuito.** Pide solo lo necesario para entrar: nombre del circuito, nombre de quien lo administra, email y contraseña. Las categorías, el calendario y la tabla de puntos se configuran después, por uno de dos caminos:
+**El registro no configura el circuito.** Pide solo lo necesario para entrar: nombre del circuito, nombre y apellido de quien lo administra, cada uno en su campo ([decisión 211](decisiones/211-el-registro-pide-el-apellido-aparte.md)), email y contraseña. Las categorías, el calendario y la tabla de puntos se configuran después, por uno de dos caminos:
 
 | Camino | Para quién | Cómo |
 |---|---|---|

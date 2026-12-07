@@ -10,7 +10,7 @@ import { leerSesion, type Sesion } from '../features/auth/sesion';
 import { useCerrarSesion } from '../features/auth/useCerrarSesion';
 import { useSesionInvalida } from '../features/auth/useSesionInvalida';
 import { useCircuito } from '../features/circuito/useCircuito';
-import { iniciales, navegacionOrganizador } from '../features/organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionOrganizador } from '../features/organizador/encabezado';
 import { cuandoSeImporto, ESTADO_DEL_HISTORIAL, loQueCreo } from '../features/importacion/historial';
 import { useBorrarImportacion, useHistorialDeImportaciones, useLimpiarImportaciones } from '../features/importacion/useImportacion';
 import { PanelJugador, type ErroresJugador } from '../features/padron/PanelJugador';
@@ -132,7 +132,7 @@ function Padron({ sesion }: { sesion: Sesion }) {
         titulo={['Jugadores']}
         navegacion={navegacionOrganizador}
         activo="Jugadores"
-        iniciales={iniciales(sesion.usuario.nombre)}
+        iniciales={inicialesDeLaCuenta(sesion.usuario)}
         alSalir={cerrarSesion}
       />
 

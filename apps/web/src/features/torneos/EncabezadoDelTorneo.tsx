@@ -7,7 +7,7 @@ import { EstadoDelTorneo } from '../../components/EstadoDelTorneo';
 import { Migas } from '../../components/Migas';
 import type { Sesion } from '../auth/sesion';
 import { useCerrarSesion } from '../auth/useCerrarSesion';
-import { iniciales, navegacionOrganizador } from '../organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionOrganizador } from '../organizador/encabezado';
 import { ColumnaDelTorneo } from './ColumnaDelTorneo';
 import { useNavegacionDelTorneo } from './useNavegacionDelTorneo';
 
@@ -64,7 +64,7 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui, sinPantall
         organizacion={sesion.organizacion.nombre}
         navegacion={navegacionOrganizador}
         activo="Inicio"
-        iniciales={iniciales(sesion.usuario.nombre)}
+        iniciales={inicialesDeLaCuenta(sesion.usuario)}
         alSalir={cerrarSesion}
         // La página deja md:pl-16 para la columna; el encabezado sigue de borde a borde.
         className={sinPantallas ? '' : 'md:-ml-16'}

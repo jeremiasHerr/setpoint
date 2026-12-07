@@ -90,7 +90,7 @@ describe('verificarCodigoSchema', () => {
 });
 
 describe('confirmarRegistroSchema', () => {
-  const datos = { organizacion: 'POLENTA', nombre: 'Ana', email: 'ana@polenta.ar', contrasena: 'bien-larga' };
+  const datos = { organizacion: 'POLENTA', nombre: 'Ana', apellido: 'Gómez', email: 'ana@polenta.ar', contrasena: 'bien-larga' };
 
   it('sin el código no se crea la organización', () => {
     expect(confirmarRegistroSchema.safeParse(datos).success).toBe(false);
@@ -98,5 +98,11 @@ describe('confirmarRegistroSchema', () => {
 
   it('acepta el código con el espacio del email', () => {
     expect(confirmarRegistroSchema.parse({ ...datos, codigo: '482 913' }).codigo).toBe('482913');
+  });
+
+  it('pide el apellido aparte del nombre', () => {
+    const resultado = confirmarRegistroSchema.safeParse({ ...datos, apellido: '  ', codigo: '482913' });
+    expect(resultado.success).toBe(false);
+    expect(resultado.error?.issues[0].path).toEqual(['apellido']);
   });
 });

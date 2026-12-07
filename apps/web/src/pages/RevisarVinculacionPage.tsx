@@ -8,7 +8,7 @@ import { leerSesion, type Sesion } from '../features/auth/sesion';
 import { useCerrarSesion } from '../features/auth/useCerrarSesion';
 import { useSesionInvalida } from '../features/auth/useSesionInvalida';
 import { useCircuito } from '../features/circuito/useCircuito';
-import { iniciales, navegacionOrganizador } from '../features/organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionOrganizador } from '../features/organizador/encabezado';
 import { useGenerarLink } from '../features/padron/usePadron';
 import { CasoHomonimo } from '../features/revisiones/CasoHomonimo';
 import { CasoReclamo } from '../features/revisiones/CasoReclamo';
@@ -100,7 +100,7 @@ function Revisar({ sesion, jugadorId }: { sesion: Sesion; jugadorId: string }) {
         titulo={['Revisar vinculación', 'Jugadores']}
         navegacion={navegacionOrganizador}
         activo="Jugadores"
-        iniciales={iniciales(sesion.usuario.nombre)}
+        iniciales={inicialesDeLaCuenta(sesion.usuario)}
         alSalir={cerrarSesion}
       />
 

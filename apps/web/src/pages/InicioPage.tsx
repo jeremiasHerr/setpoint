@@ -12,7 +12,7 @@ import { InicioSinTorneos } from '../features/inicio/InicioSinTorneos';
 import type { EstadoDePrimerosPasos } from '../features/inicio/PrimerosPasos';
 import { aTorneosDeInicio } from '../features/inicio/torneosDeInicio';
 import { useTorneos } from '../features/inicio/useTorneos';
-import { iniciales, navegacionOrganizador } from '../features/organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionOrganizador } from '../features/organizador/encabezado';
 
 // Lo que tilda cada uno de los primeros pasos (decisión 134). Compartir el link se tilda con la
 // primera inscripción pagada: es lo que prueba que el link llegó.
@@ -51,7 +51,7 @@ function Inicio({ sesion }: { sesion: Sesion }) {
         titulo={['Inicio']}
         navegacion={navegacionOrganizador}
         activo="Inicio"
-        iniciales={iniciales(sesion.usuario.nombre)}
+        iniciales={inicialesDeLaCuenta(sesion.usuario)}
         alSalir={cerrarSesion}
       />
 
