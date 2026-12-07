@@ -114,7 +114,7 @@ export function FormularioRegistro({
   const campos = errores.campos ?? {};
 
   // Vive acá y no en cada paso: al volver con "Cambiar el email" los datos siguen escritos.
-  const [datos, setDatos] = useState<DatosRegistro>({ organizacion: '', nombre: '', email: '', contrasena: '' });
+  const [datos, setDatos] = useState<DatosRegistro>({ organizacion: '', nombre: '', apellido: '', email: '', contrasena: '' });
   // La repetición no viaja a la API: solo evita crear la cuenta con una contraseña mal tipeada.
   const [repetida, setRepetida] = useState('');
   const [noCoinciden, setNoCoinciden] = useState(false);
@@ -187,7 +187,7 @@ export function FormularioRegistro({
                 id="registro-nombre"
                 sobreNoche
                 rotulo="Tu nombre"
-                autoComplete="name"
+                autoComplete="given-name"
                 required
                 value={datos.nombre}
                 onChange={(e) => cambiar('nombre', e.target.value)}
@@ -198,19 +198,34 @@ export function FormularioRegistro({
             </div>
             <div className="flex flex-col gap-2">
               <Campo
-                id="registro-email"
+                id="registro-apellido"
                 sobreNoche
-                rotulo="Tu email"
-                type="email"
-                autoComplete="email"
+                rotulo="Tu apellido"
+                autoComplete="family-name"
                 required
-                value={datos.email}
-                onChange={(e) => cambiar('email', e.target.value)}
-                aria-invalid={campos.email ? true : undefined}
-                aria-describedby={campos.email ? 'registro-email-error' : undefined}
+                value={datos.apellido}
+                onChange={(e) => cambiar('apellido', e.target.value)}
+                aria-invalid={campos.apellido ? true : undefined}
+                aria-describedby={campos.apellido ? 'registro-apellido-error' : undefined}
               />
-              <MensajeError sobreNoche id="registro-email-error">{campos.email}</MensajeError>
+              <MensajeError sobreNoche id="registro-apellido-error">{campos.apellido}</MensajeError>
             </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Campo
+              id="registro-email"
+              sobreNoche
+              rotulo="Tu email"
+              type="email"
+              autoComplete="email"
+              required
+              value={datos.email}
+              onChange={(e) => cambiar('email', e.target.value)}
+              aria-invalid={campos.email ? true : undefined}
+              aria-describedby={campos.email ? 'registro-email-error' : undefined}
+            />
+            <MensajeError sobreNoche id="registro-email-error">{campos.email}</MensajeError>
           </div>
 
           <div className="flex flex-col gap-2">

@@ -18,7 +18,7 @@ import { leerSesion, type Sesion } from '../features/auth/sesion';
 import { useCerrarSesion } from '../features/auth/useCerrarSesion';
 import { useSesionInvalida } from '../features/auth/useSesionInvalida';
 import { useCircuito } from '../features/circuito/useCircuito';
-import { iniciales, navegacionOrganizador } from '../features/organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionOrganizador } from '../features/organizador/encabezado';
 import { publicarConvocatoria } from '../features/torneos/api';
 import { PanelComoQueda } from '../features/torneos/PanelComoQueda';
 import { SeccionBasico } from '../features/torneos/SeccionBasico';
@@ -108,7 +108,7 @@ function Encabezado({ sesion, organizacion, titulo }: { sesion: Sesion; organiza
       organizacion={organizacion}
       titulo={titulo}
       navegacion={navegacionOrganizador}
-      iniciales={iniciales(sesion.usuario.nombre)}
+      iniciales={inicialesDeLaCuenta(sesion.usuario)}
       alSalir={cerrarSesion}
     />
   );

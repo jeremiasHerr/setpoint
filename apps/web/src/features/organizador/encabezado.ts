@@ -14,3 +14,11 @@ export function iniciales(nombre: string) {
     .map((palabra) => palabra[0]?.toUpperCase() ?? '')
     .join('');
 }
+
+// La del primer nombre y la del apellido: "Juan Pablo" "Pérez" es JP. Sin apellido, del nombre solo:
+// las cuentas de antes de la decisión 211 lo tienen vacío, con el nombre completo en un campo, y las
+// sesiones guardadas desde antes ni lo traen.
+export function inicialesDeLaCuenta({ nombre, apellido }: { nombre: string; apellido?: string }) {
+  if (!apellido?.trim()) return iniciales(nombre);
+  return iniciales(nombre).slice(0, 1) + iniciales(apellido).slice(0, 1);
+}

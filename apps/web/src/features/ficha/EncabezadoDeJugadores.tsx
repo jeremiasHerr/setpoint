@@ -2,7 +2,7 @@ import { EncabezadoOrganizador } from '../../components/EncabezadoOrganizador';
 import { Migas, type Miga } from '../../components/Migas';
 import type { Sesion } from '../auth/sesion';
 import { useCerrarSesion } from '../auth/useCerrarSesion';
-import { iniciales, navegacionOrganizador } from '../organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionOrganizador } from '../organizador/encabezado';
 
 type Props = {
   sesion: Sesion;
@@ -22,7 +22,7 @@ export function EncabezadoDeJugadores({ sesion, intermedias = [], aqui }: Props)
         organizacion={sesion.organizacion.nombre}
         navegacion={navegacionOrganizador}
         activo="Jugadores"
-        iniciales={iniciales(sesion.usuario.nombre)}
+        iniciales={inicialesDeLaCuenta(sesion.usuario)}
         alSalir={cerrarSesion}
       />
       <div className="border-b border-linea px-4 py-[18px] md:px-7">

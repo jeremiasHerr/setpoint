@@ -64,8 +64,7 @@ export async function registrarOrganizacion(datos: DatosConfirmarRegistro): Prom
                 email: datos.email,
                 passwordHash,
                 nombre: datos.nombre,
-                // El formulario pide un solo campo "Tu nombre" y apellido es obligatorio en el schema.
-                apellido: '',
+                apellido: datos.apellido,
               },
             },
           },
@@ -79,7 +78,7 @@ export async function registrarOrganizacion(datos: DatosConfirmarRegistro): Prom
 
   return {
     token: firmarToken(usuario.id),
-    usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre },
+    usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre, apellido: usuario.apellido },
     organizacion: { id: organizacion.id, nombre: organizacion.nombre, slug: organizacion.slug },
   };
 }
@@ -112,7 +111,7 @@ export async function ingresar(datos: DatosIngreso): Promise<RespuestaRegistro> 
 
   return {
     token: firmarToken(usuario.id),
-    usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre },
+    usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre, apellido: usuario.apellido },
     organizacion: { id: organizacion.id, nombre: organizacion.nombre, slug: organizacion.slug },
   };
 }

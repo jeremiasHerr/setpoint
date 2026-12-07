@@ -11,6 +11,8 @@ export const registroOrganizacionSchema = z.object(
       .min(2, 'Escribí el nombre del circuito')
       .max(80),
     nombre: z.string({ error: 'Escribí tu nombre' }).trim().min(1, 'Escribí tu nombre').max(80),
+    // Aparte del nombre, como en el padrón (decisión 211).
+    apellido: z.string({ error: 'Escribí tu apellido' }).trim().min(1, 'Escribí tu apellido').max(80),
     email: z
       .string({ error: 'Escribí tu email' })
       .trim()
@@ -39,7 +41,7 @@ export type DatosConfirmarRegistro = z.infer<typeof confirmarRegistroSchema>;
 
 export const respuestaRegistroSchema = z.object({
   token: z.string(),
-  usuario: z.object({ id: z.number(), email: z.string(), nombre: z.string() }),
+  usuario: z.object({ id: z.number(), email: z.string(), nombre: z.string(), apellido: z.string() }),
   organizacion: z.object({ id: z.number(), nombre: z.string(), slug: z.string() }),
 });
 

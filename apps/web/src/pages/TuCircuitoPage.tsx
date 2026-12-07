@@ -15,7 +15,7 @@ import { SeccionQuienesSon } from '../features/circuito/SeccionQuienesSon';
 import { SeccionRanking } from '../features/circuito/SeccionRanking';
 import { SeccionResultados } from '../features/circuito/SeccionResultados';
 import { TablaPuntos } from '../features/circuito/TablaPuntos';
-import { iniciales, navegacionOrganizador } from '../features/organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionOrganizador } from '../features/organizador/encabezado';
 import { Esqueleto } from '../components/Esqueleto';
 
 const textoEstado: Record<EstadoGuardado, string> = {
@@ -41,7 +41,7 @@ function Encabezado({ sesion, organizacion, titulo }: { sesion: Sesion; organiza
       titulo={titulo}
       navegacion={navegacionOrganizador}
       activo="Circuito"
-      iniciales={iniciales(sesion.usuario.nombre)}
+      iniciales={inicialesDeLaCuenta(sesion.usuario)}
       alSalir={cerrarSesion}
     />
   );
