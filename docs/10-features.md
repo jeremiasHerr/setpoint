@@ -407,7 +407,7 @@ Cualquier persona podrá comparar a dos jugadores del circuito y ver el historia
 - La API: `GET /api/publico/:slug/jugadores/:id/rivales` y `.../cara-a-cara/:rivalId`. El W.O. no cuenta como jugado y el abandono sí ([decisión 073](decisiones/073-el-wo-no-cuenta-en-la-ficha.md)). Sin teléfono ni email.
 - El filtro por superficie usa la del club de cada partido, si todas sus canchas son de la misma; los partidos sin ese dato solo cuentan en "Todas". Abajo, una frase dice cómo están en cada superficie ([decisión 126](decisiones/126-superficie-del-partido-por-el-club.md)).
 - En la app, *Cómo te fue con…* (`/rival/[id]`) muestra el historial entre quien tiene la sesión y un rival, con el mismo filtro y la misma frase, que viven en `packages/shared`. Se abre desde el próximo partido en *Cuándo juego* y desde la ficha de otro jugador.
-- En la app, "Comparar mi ficha con otro jugador", en cualquier ficha, abre la lista de con quiénes jugó, con un buscador por nombre o apellido, y de ahí el cara a cara de los dos (`/rival/[id]?de=`). Solo con quienes ya se enfrentaron, como en la web ([decisión 143](decisiones/143-comparar-y-filtrar-en-la-ficha-de-la-app.md)).
+- En la app, "Comparar esta ficha con otro jugador", en cualquier ficha, abre la lista de con quiénes jugó, con un buscador por nombre o apellido, y de ahí el cara a cara de los dos (`/rival/[id]?de=`). Solo con quienes ya se enfrentaron, como en la web ([decisión 143](decisiones/143-comparar-y-filtrar-en-la-ficha-de-la-app.md)).
 
 ---
 

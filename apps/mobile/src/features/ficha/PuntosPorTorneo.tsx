@@ -6,6 +6,7 @@ const ALTO_MAXIMO = 100;
 const ALTO_MINIMO = 2;
 
 // Una barra por torneo del calendario, con los puntos vigentes de cada casillero; la mejor va en lona.
+// Debajo de la abreviatura, los dos últimos números del año del casillero, si tiene puntos.
 // sobreNoche: adentro de la franja noche de la ficha (decisión 191), con las barras en borde noche y
 // los textos claros.
 export function PuntosPorTorneo({ ranking, sobreNoche = false }: { ranking: RankingDeLaFicha; sobreNoche?: boolean }) {
@@ -15,6 +16,7 @@ export function PuntosPorTorneo({ ranking, sobreNoche = false }: { ranking: Rank
   const barras = torneosDelCalendario.map((torneo) => ({
     torneo,
     puntos: casilleros.find((c) => c.etapaId === torneo.id)?.puntos ?? 0,
+    anio: casilleros.find((c) => c.etapaId === torneo.id)?.anio,
   }));
   const maximo = Math.max(0, ...barras.map((b) => b.puntos));
   // Con un empate en el mejor, el primero del calendario.
@@ -26,13 +28,16 @@ export function PuntosPorTorneo({ ranking, sobreNoche = false }: { ranking: Rank
     <View style={estilos.seccion}>
       <Text style={[estilos.titulo, n.titulo]}>Puntos por torneo del calendario</Text>
       <View style={estilos.barras}>
-        {barras.map(({ torneo, puntos }) => {
+        {barras.map(({ torneo, puntos, anio }) => {
           const esLaMejor = mejor?.torneo.id === torneo.id;
           return (
-            <View key={torneo.id} accessible accessibilityLabel={`${torneo.nombre}: ${puntos} puntos`} style={estilos.columna}>
+            <View key={torneo.id} accessible accessibilityLabel={`${torneo.nombre}${anio ? ` ${anio}` : ''}: ${puntos} puntos`} style={estilos.columna}>
               <Text style={[estilos.puntos, n.puntos, esLaMejor && [estilos.puntosMejor, n.puntosMejor], puntos === 0 && n.puntosCero]}>{puntos}</Text>
               <View style={[estilos.barra, n.barra, { height: alto(puntos) }, esLaMejor && estilos.barraMejor]} />
-              <Text style={[estilos.rotulo, n.rotulo, esLaMejor && n.rotuloMejor]}>{torneo.nombre.slice(0, 3).toLowerCase()}</Text>
+              {/* Sin año, la segunda línea queda vacía para que todas las barras arranquen a la misma altura. */}
+              <Text style={[estilos.rotulo, n.rotulo, esLaMejor && n.rotuloMejor]}>
+                {`${torneo.nombre.slice(0, 3).toLowerCase()}\n${anio ? String(anio).slice(-2) : ' '}`}
+              </Text>
             </View>
           );
         })}
@@ -44,13 +49,13 @@ export function PuntosPorTorneo({ ranking, sobreNoche = false }: { ranking: Rank
 const estilos = StyleSheet.create({
   seccion: { gap: 12 },
   titulo: { fontFamily: fuentes.sans[600], fontSize: 17, letterSpacing: -0.3 },
-  barras: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 148 },
+  barras: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, height: 164 },
   columna: { flex: 1, alignItems: 'center', gap: 7 },
   puntos: { fontFamily: fuentes.mono[500], fontSize: 13, ...tabular },
   puntosMejor: { fontFamily: fuentes.mono[600] },
   barra: { width: '100%', borderTopLeftRadius: 5, borderTopRightRadius: 5 },
   barraMejor: { backgroundColor: colores.lona },
-  rotulo: { fontFamily: fuentes.mono[400], fontSize: 11, ...tabular },
+  rotulo: { fontFamily: fuentes.mono[400], fontSize: 11, lineHeight: 14, textAlign: 'center', ...tabular },
 });
 
 const claro = StyleSheet.create({

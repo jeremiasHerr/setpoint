@@ -388,7 +388,7 @@ El mismo color marca la estación en la cabecera de la línea, que hace de leyen
 | Puntos | número solo, la palabra al lado | `95 puntos` |
 | Dinero | punto como separador de miles | `$45.000` |
 | Plazo | en días, no en fechas | `quedan 6 días` |
-| Torneo del calendario abreviado | tres letras minúscula | `pri` `ver` `pre` `oto` `inv` |
+| Torneo del calendario abreviado | tres letras minúscula; en las barras de la ficha de la app, con los dos últimos números del año del casillero debajo, si tiene puntos | `pri` `ver` `pre` `oto` `inv`; `inv` sobre `26` |
 | Código de verificación | mono, seis dígitos en dos grupos de tres | `482 913` |
 | Número de inscripción | mono, sin puntos ni numeral | `100482` |
 
