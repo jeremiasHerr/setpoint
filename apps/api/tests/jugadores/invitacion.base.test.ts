@@ -107,6 +107,19 @@ describe.skipIf(!process.env.DATABASE_URL)('invitación a la app, contra la base
     expect((await prisma.jugador.findUniqueOrThrow({ where: { id: enOtra.id } })).usuarioId).toBe(usuarioId);
   });
 
+  it('si borran su perfil y lo vuelven a cargar con su email, queda vinculado al abrir la app', async () => {
+    const { cuentaDe } = await import('../../src/modules/auth/cuenta.service');
+    // La organización borra todo y vuelve a cargarlo: el perfil nuevo no tiene cuenta.
+    await prisma.jugador.deleteMany({ where: { organizacionId: otraId } });
+    const nuevo = await prisma.jugador.create({ data: { organizacionId: otraId, nombre: 'Tomas', apellido: 'Mengon', email } });
+
+    // Sin volver a verificar el código: lo que pide la app al volver al frente.
+    const cuenta = await cuentaDe(usuarioId);
+
+    expect((await prisma.jugador.findUniqueOrThrow({ where: { id: nuevo.id } })).usuarioId).toBe(usuarioId);
+    expect(cuenta.perfiles.map((p) => p.jugador.id)).toContain(nuevo.id);
+  });
+
   it('una vez vinculado, su email de cuenta tampoco se puede cargar en otro jugador', async () => {
     await prisma.jugador.updateMany({ where: { organizacionId, usuarioId: null }, data: { email: null } });
     await prisma.jugador.update({ where: { id: invitadoId }, data: { email: null } });

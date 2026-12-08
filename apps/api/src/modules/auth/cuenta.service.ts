@@ -4,6 +4,7 @@ import { prisma } from '../../lib/prisma';
 import { pasarTelefonoDeLaCuenta } from '../../lib/vinculacion';
 import { avisosPendientes, estadoDe, estadoEnCurso } from '../inscripcion/estados';
 import { puestoEnLaLista } from '../inscripciones/lista-de-espera';
+import { vincularInvitaciones } from '../jugadores/invitacion';
 import { perfilesDe } from './auth.service';
 
 // Lo que la app pide al abrirse y al volver al frente (decisión 054). La cuenta existe desde que se
@@ -51,8 +52,13 @@ export async function cuentaDe(usuarioId: number): Promise<Cuenta> {
   const ahora = new Date();
   const desde = new Date(ahora.getTime() - DIAS_DE_AVISO * 24 * 60 * 60 * 1000);
 
-  const [usuario, perfiles, inscripciones] = await Promise.all([
-    prisma.usuario.findUniqueOrThrow({ where: { id: usuarioId } }),
+  const usuario = await prisma.usuario.findUniqueOrThrow({ where: { id: usuarioId } });
+  // Un perfil que la organización cargó con su email después de que ingresó (por ejemplo, al volver
+  // a importar el padrón) queda vinculado al abrir la app, sin tener que volver a ingresar
+  // (decisión 174). Antes solo pasaba al verificar el código.
+  await vincularInvitaciones(usuarioId, usuario.email);
+
+  const [perfiles, inscripciones] = await Promise.all([
     perfilesDe(usuarioId),
     // Las suyas, por quien reservó: una vez pagada y vinculada, la inscripción ya es de su circuito.
     prisma.inscripcion.findMany({
