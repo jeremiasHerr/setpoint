@@ -33,6 +33,7 @@ Se vincula solo, y el mail cuenta su torneo. Lo eligió el grupo.
 - **Con cuenta, el campo no aparece.** El email es el de la persona y se ve en Vinculación; la organización no lo toca (04 §5.3). La API ignora el email de un perfil vinculado.
 - **Un email no puede estar en dos jugadores del mismo padrón**, ni ser el de la cuenta de otro perfil: una persona tiene un solo perfil por organización. En otra organización, sí.
 - **Al verificar un código**, en la app o al inscribirse por la web, cada perfil sin cuenta con ese email queda vinculado, con `vinculadoPor: INVITACION`, salvo en una organización donde esa persona ya tiene perfil. La cuenta nueva toma el nombre del perfil, y la vinculación aparece en las nuevas del padrón como cualquier otra.
+- **También cada vez que la app pide la cuenta**, al abrirse y al volver al frente, con el email de la sesión, que ya se verificó. Así, si la organización borra el perfil y lo vuelve a cargar con el mismo email (por ejemplo, al deshacer y repetir una importación), el jugador lo ve sin cerrar sesión. Se agregó el 8 de diciembre: hasta ahí había que salir y volver a ingresar.
 
 ## Por qué
 

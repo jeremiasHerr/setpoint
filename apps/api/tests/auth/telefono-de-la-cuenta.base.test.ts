@@ -41,9 +41,10 @@ describe.skipIf(!process.env.DATABASE_URL)('teléfono de la cuenta, contra la ba
   beforeAll(async () => {
     if (!conectada) return;
     organizacionId = (await prisma.organizacion.create({ data: { nombre: 'Prueba teléfono', slug: `telefono-${marca}` } })).id;
-    // La organización cargó otro número: el del jugador tiene que ganar.
+    // La organización cargó otro número: el del jugador tiene que ganar. El email lo carga después:
+    // con el email ya cargado, pedir la cuenta lo vincularía.
     jugadorId = (
-      await prisma.jugador.create({ data: { organizacionId, nombre: 'Tomas', apellido: 'Mengon', email, telefono: '299 000 0000' } })
+      await prisma.jugador.create({ data: { organizacionId, nombre: 'Tomas', apellido: 'Mengon', telefono: '299 000 0000' } })
     ).id;
     usuarioId = (await prisma.usuario.create({ data: { email, nombre: '', apellido: '' } })).id;
   });
@@ -62,6 +63,7 @@ describe.skipIf(!process.env.DATABASE_URL)('teléfono de la cuenta, contra la ba
   });
 
   it('al vincularse, pasa al perfil y pisa el de la organización', async () => {
+    await prisma.jugador.update({ where: { id: jugadorId }, data: { email } });
     await vincularInvitaciones(usuarioId, email);
     expect(await prisma.jugador.findUniqueOrThrow({ where: { id: jugadorId } })).toMatchObject({ usuarioId, telefono: '299 412 3456' });
   });
