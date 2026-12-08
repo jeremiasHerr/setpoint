@@ -23,7 +23,9 @@ export function TablaPuntos({ puntos, alCambiar }: Props) {
               type="number"
               inputMode="numeric"
               min={0}
-              value={puntos[clave]}
+              // El 0 es el placeholder: así el campo se puede vaciar, y vacío vale 0.
+              placeholder="0"
+              value={puntos[clave] || ''}
               onChange={(e) => alCambiar(clave, Math.max(0, Number(e.target.value) || 0))}
               className="h-12 rounded-control border border-borde-campo px-3.5 text-right font-mono text-[15px] font-medium tabular-nums outline-none focus:border-2 focus:border-noche focus:px-[13px]"
             />

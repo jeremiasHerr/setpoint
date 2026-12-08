@@ -36,6 +36,9 @@ export function Campo({ id, rotulo, numerico = false, sufijo, sobreNoche = false
       } ${numerico ? 'font-mono tabular-nums' : ''} ${
         esFecha ? 'w-full min-w-0 pointer-coarse:appearance-none [&::-webkit-date-and-time-value]:text-left' : ''
       } ${pista ? 'peer pointer-coarse:not-focus:text-transparent' : ''}`}
+      // Sin tope, el navegador deja escribir un año de 5 o 6 cifras, y una fecha así rompía las
+      // cuentas de la página. Con el tope, el año se queda en 4.
+      max={esFecha ? '9999-12-31' : undefined}
       {...props}
     />
   );
