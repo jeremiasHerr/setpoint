@@ -13,7 +13,7 @@ export type NavegacionDelTorneo = {
   // "Primavera 26 · Tercera".
   nombre: string;
   estado: EstadoTorneo;
-  // Mientras la convocatoria entera tiene la inscripción abierta: después, el sorteo ya usó el formato.
+  // Entero mientras la convocatoria tiene la inscripción abierta; después, algunos datos (decisión 215).
   sePuedeEditar: boolean;
   // Las que no se pueden abrir todavía se ven apagadas.
   disponibles: Record<PestanaDelTorneo, boolean>;

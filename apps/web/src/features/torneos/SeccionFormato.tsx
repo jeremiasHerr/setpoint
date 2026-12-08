@@ -27,6 +27,10 @@ type Props = {
   completarCampeonato: boolean;
   // Cómo llama el circuito a su cuadro consuelo.
   nombreConsuelo: string;
+  // Con la inscripción cerrada, las zonas ya se usaron: se muestran en una línea. Con los cuadros
+  // armados, tampoco cambian los interruptores (decisión 215).
+  zonasFijas?: boolean;
+  cuadrosFijos?: boolean;
   errores: ErroresConvocatoria;
   alCambiarGrupos: (cantidadGrupos: number) => void;
   alCambiarJugadoresPorGrupo: (jugadoresPorGrupo: number) => void;
@@ -42,6 +46,8 @@ export function SeccionFormato({
   tieneComplementaria,
   completarCampeonato,
   nombreConsuelo,
+  zonasFijas = false,
+  cuadrosFijos = false,
   errores,
   alCambiarGrupos,
   alCambiarJugadoresPorGrupo,
@@ -67,6 +73,16 @@ export function SeccionFormato({
         <span className="text-[13px] text-pizarra-500">de acá sale la cuenta de partidos</span>
       </div>
 
+      {zonasFijas ? (
+        <p className="text-sm text-pizarra-500">
+          <Numero>{cantidadGrupos}</Numero> {cantidadGrupos === 1 ? 'zona' : 'zonas'} de <Numero>{jugadoresPorGrupo}</Numero>, y
+          pasan <Numero>{clasificanPorGrupo}</Numero> por zona a Campeonato.{' '}
+          {cuadrosFijos
+            ? 'Los cuadros ya están armados: no cambia nada más.'
+            : 'Hasta que cierres las zonas podés cambiar cómo se arman los cuadros.'}
+        </p>
+      ) : (
+      <>
       <div className="grid gap-3.5 sm:grid-cols-3">
         <div className="flex flex-col gap-2">
           <Campo
@@ -134,6 +150,8 @@ export function SeccionFormato({
         <Numero>{cantidadGrupos || 0}</Numero> {cantidadGrupos === 1 ? 'zona' : 'zonas'}, hacen falta{' '}
         <Numero>{(cantidadGrupos || 0) * MINIMO_POR_ZONA}</Numero>.
       </p>
+      </>
+      )}
 
       {hayQueCompletar && (
         <div className="flex flex-col gap-2 pt-1">
@@ -175,7 +193,12 @@ export function SeccionFormato({
                 </p>
               )}
             </div>
-            <Interruptor encendido={completarCampeonato} alCambiar={alCambiarCompletar} aria-labelledby="completar-titulo" />
+            <Interruptor
+              encendido={completarCampeonato}
+              alCambiar={alCambiarCompletar}
+              disabled={cuadrosFijos}
+              aria-labelledby="completar-titulo"
+            />
           </div>
           {conAyuda && (
             <p id="completar-ayuda" className="text-[13px] leading-[1.45] text-pizarra-500">
@@ -193,7 +216,12 @@ export function SeccionFormato({
           </h3>
           <p className="text-sm text-pizarra-500">Los que no clasifican siguen jugando en un segundo cuadro. Nadie queda afuera.</p>
         </div>
-        <Interruptor encendido={tieneComplementaria} alCambiar={alCambiarComplementaria} aria-labelledby="complementaria-titulo" />
+        <Interruptor
+          encendido={tieneComplementaria}
+          alCambiar={alCambiarComplementaria}
+          disabled={cuadrosFijos}
+          aria-labelledby="complementaria-titulo"
+        />
       </div>
     </Tarjeta>
   );

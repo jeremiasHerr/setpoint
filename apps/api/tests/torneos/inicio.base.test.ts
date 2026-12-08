@@ -119,8 +119,8 @@ describe.skipIf(!process.env.DATABASE_URL)('el inicio con torneos en juego y ter
   it('cada convocatoria dice su torneo del calendario, para la etiqueta de su tarjeta', async () => {
     const convocatorias = await listarConvocatorias(slug, admin);
     const de = (torneoId: number) => convocatorias.find((c) => c.torneos.some((t) => t.id === torneoId))!;
-    // Ya sorteado, no tiene el engranaje para editarlo (decisión 101).
-    expect(de(enJuegoId)).toMatchObject({ etapa: 'Primavera', suelto: false, sePuedeEditar: false });
+    // Ya sorteado, se siguen editando el nombre y los cuadros (decisión 215).
+    expect(de(enJuegoId)).toMatchObject({ etapa: 'Primavera', suelto: false, sePuedeEditar: true });
     expect(de(aCerrarId)).toMatchObject({ etapa: null, suelto: false });
   });
 

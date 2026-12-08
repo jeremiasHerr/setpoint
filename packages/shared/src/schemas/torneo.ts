@@ -150,10 +150,19 @@ export function convocatoriaInicial(categorias: string[]): DatosConvocatoria {
   return { ...datos, nombre: '', categorias: categorias.map((categoria) => ({ categoria, cupo })) };
 }
 
+// Qué se puede cambiar de una convocatoria (decisión 215):
+//   completa: en borrador o con la inscripción abierta en todas las categorías, todo.
+//   sin_cuadros: con la inscripción cerrada y sin cuadros, el nombre, la descripción, las sedes,
+//     el cuadro consuelo y «Completar el Campeonato», que recién se usan al cerrar las zonas.
+//   datos: con los cuadros armados en alguna categoría, el nombre, la descripción y las sedes.
+export type QueSeEdita = 'completa' | 'sin_cuadros' | 'datos';
+
 // Lo que devuelve la API. `id` es el del primer torneo de la convocatoria y es el que va en la URL.
 export type Convocatoria = DatosConvocatoria & {
   id: number;
   estado: EstadoTorneo;
+  // null: no se puede cambiar nada (un torneo cancelado).
+  queSeEdita: QueSeEdita | null;
   // slugPublico: lo que va en el link público, desde que se publica (decisión 140).
   torneos: { id: number; categoria: string; slugPublico: string | null }[];
 };

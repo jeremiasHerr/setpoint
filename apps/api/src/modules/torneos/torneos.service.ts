@@ -13,6 +13,7 @@ import type {
   Convocatoria,
   DatosConvocatoria,
   EstadoTorneo as ClaveEstado,
+  QueSeEdita,
   ResumenConvocatoria,
 } from '@setpoint/shared';
 import { diaEnArgentina, hoy } from '../../lib/fechas';
@@ -25,7 +26,7 @@ import { avanceDelTorneo } from '../competencia/tablero';
 import { avisarLugaresLiberados, promoverListaDeEspera } from '../inscripciones/lista-de-espera.service';
 import { exigirCobroDisponible } from '../mercadopago/cuenta.service';
 import { asignarSlugs } from './link-del-torneo';
-import { convocatoriaEditable } from './navegacion';
+import { queSeEdita } from './navegacion';
 
 // Las claves del contrato son los valores de los enums de Prisma en minúscula.
 const aEnum = <T extends string>(valor: string) => valor.toUpperCase() as T;
@@ -67,6 +68,7 @@ function aConvocatoria(torneos: TorneoConRelaciones[]): Convocatoria {
   return {
     id: t.id,
     estado: aClave<ClaveEstado>(t.estado),
+    queSeEdita: queSeEdita(torneos.map((x) => x.estado)),
     torneos: torneos.map((x) => ({ id: x.id, categoria: x.categoria.nombre, slugPublico: x.slugPublico })),
 
     nombre: t.nombre,
@@ -263,11 +265,17 @@ export async function editarConvocatoria(slug: string, usuarioId: number, torneo
   const torneos = await torneosDeLaConvocatoria(organizacionId, torneoId);
 
   // La misma regla que decide si la navegación del torneo ofrece «Editar el torneo».
-  if (!convocatoriaEditable(torneos.map((t) => t.estado))) throw new ErrorHttp(409, 'TORNEO_NO_EDITABLE');
+  const seEdita = queSeEdita(torneos.map((t) => t.estado));
+  if (seEdita === null) throw new ErrorHttp(409, 'TORNEO_NO_EDITABLE');
   const publicado = torneos.every((t) => t.estado === EstadoTorneo.PUBLICADO);
 
   const [principal, ...resto] = torneos;
   await verificarNombreLibre(organizacionId, datos.nombre, principal.edicion ?? principal.nombre);
+
+  if (seEdita !== 'completa') {
+    await editarDespuesDelCierre(torneos, datos, seEdita);
+    return obtenerConvocatoria(slug, usuarioId, principal.id);
+  }
 
   if (publicado) {
     // Con la inscripción abierta, pasar a cobrar pide MercadoPago conectado, como publicar.
@@ -297,6 +305,28 @@ export async function editarConvocatoria(slug: string, usuarioId: number, torneo
   });
 
   return obtenerConvocatoria(slug, usuarioId, principal.id);
+}
+
+// Con la inscripción cerrada, lo demás ya se usó: las categorías y el cupo en las inscripciones,
+// las zonas en el sorteo, el sistema de juego en los resultados, los plazos en la fecha límite de
+// cada partido y el torneo del calendario en el ranking. Se guardan solo los campos que todavía se
+// pueden cambiar, y el resto de lo que llega se ignora (decisión 215).
+async function editarDespuesDelCierre(torneos: TorneoConRelaciones[], datos: DatosConvocatoria, seEdita: QueSeEdita) {
+  // Sin resolver las categorías ni el torneo del calendario, que no cambian: solo el club.
+  let clubSedeId: number | null = null;
+  if (datos.clubSede !== null) {
+    const clubes = await prisma.club.findMany({ where: { organizacionId: torneos[0].organizacionId }, select: { id: true, nombre: true } });
+    clubSedeId = buscar(clubes, datos.clubSede) ?? null;
+    if (clubSedeId === null) throw new ErrorHttp(400, 'CLUB_NO_ENCONTRADO');
+  }
+  const { nombre, edicion, descripcion, sedeGrupos, sedeEliminatorias, tieneComplementaria, completarCampeonato } =
+    columnasCompartidas(datos, null, clubSedeId);
+  const cuadros = seEdita === 'sin_cuadros' ? { tieneComplementaria, completarCampeonato } : {};
+
+  await prisma.torneo.updateMany({
+    where: { id: { in: torneos.map((t) => t.id) } },
+    data: { nombre, edicion, descripcion, sedeGrupos, sedeEliminatorias, clubSedeId, ...cuadros },
+  });
 }
 
 // Inscripciones que ocupan un lugar del cupo. La lista de espera no ocupa: espera uno.
@@ -505,7 +535,7 @@ export async function listarConvocatorias(slug: string, usuarioId: number): Prom
         estado: c.estado,
         etapa: c.etapa,
         suelto: c.suelto,
-        sePuedeEditar: convocatoriaEditable(grupo.map((t) => t.estado)),
+        sePuedeEditar: c.queSeEdita !== null,
         torneos: grupo.map((t) => ({
           id: t.id,
           categoria: t.categoria.nombre,

@@ -1,7 +1,7 @@
 import { EstadoTorneo } from '@prisma/client';
 import type { PestanaDelTorneo } from '@setpoint/shared';
 import { describe, expect, it } from 'vitest';
-import { convocatoriaEditable, pestanasDisponibles } from '../../src/modules/torneos/navegacion';
+import { convocatoriaEditable, pestanasDisponibles, queSeEdita } from '../../src/modules/torneos/navegacion';
 
 // Las pestañas que se pueden abrir, en el orden de la franja.
 function abiertas(estado: EstadoTorneo, campeonesDefinidos = false): PestanaDelTorneo[] {
@@ -54,5 +54,26 @@ describe('convocatoriaEditable', () => {
 
   it('desde el sorteo, no', () => {
     expect(convocatoriaEditable([EstadoTorneo.ZONAS_GENERADAS])).toBe(false);
+  });
+});
+
+describe('queSeEdita', () => {
+  it('con la inscripción abierta, todo', () => {
+    expect(queSeEdita([EstadoTorneo.BORRADOR])).toBe('completa');
+    expect(queSeEdita([EstadoTorneo.PUBLICADO, EstadoTorneo.PUBLICADO])).toBe('completa');
+  });
+
+  it('desde el cierre de la inscripción hasta los cuadros, los datos y los cuadros', () => {
+    expect(queSeEdita([EstadoTorneo.PUBLICADO, EstadoTorneo.INSCRIPCIONES_CERRADAS])).toBe('sin_cuadros');
+    expect(queSeEdita([EstadoTorneo.GRUPOS_EN_CURSO])).toBe('sin_cuadros');
+  });
+
+  it('con los cuadros armados en alguna categoría, solo los datos', () => {
+    expect(queSeEdita([EstadoTorneo.GRUPOS_EN_CURSO, EstadoTorneo.ELIMINATORIAS])).toBe('datos');
+    expect(queSeEdita([EstadoTorneo.FINALIZADO])).toBe('datos');
+  });
+
+  it('un torneo cancelado no se edita', () => {
+    expect(queSeEdita([EstadoTorneo.CANCELADO])).toBeNull();
   });
 });
