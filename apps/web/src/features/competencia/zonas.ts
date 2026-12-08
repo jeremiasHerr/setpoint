@@ -1,4 +1,4 @@
-import type { JugadorDelSorteo, ZonaSorteada } from '@setpoint/shared';
+import type { JugadorDelSorteo, Lugares, ZonaSorteada } from '@setpoint/shared';
 
 // La suma de las posiciones de siembra: si todas las zonas dan lo mismo, quedaron parejas.
 export function sumaDeSiembra(zona: ZonaSorteada) {
@@ -10,18 +10,25 @@ export function partidosDeZona(zonas: { integrantes: unknown[] }[]) {
   return zonas.reduce((total, { integrantes }) => total + (integrantes.length * (integrantes.length - 1)) / 2, 0);
 }
 
-// En el modo manual, la zona de cada jugador mientras se carga el sorteo presencial.
-// Quien no figura todavía no tiene zona.
-export type Asignacion = Record<number, string>;
+// En el modo manual, cada zona como va quedando: un lugar por puesto, vacío o con su jugador
+// (decisión 214). `integrantes` son los mismos, sin los lugares vacíos.
+export type ZonaACargar = { grupo: string; puestos: (JugadorDelSorteo | null)[]; integrantes: JugadorDelSorteo[] };
 
-export type ZonaACargar = { grupo: string; integrantes: JugadorDelSorteo[] };
-
-// Las zonas como van quedando. Los jugadores llegan en orden de siembra y así quedan en cada zona.
-export function zonasDeLaAsignacion(jugadores: JugadorDelSorteo[], letras: string[], asignacion: Asignacion): ZonaACargar[] {
-  return letras.map((grupo) => ({ grupo, integrantes: jugadores.filter((j) => asignacion[j.jugadorId] === grupo) }));
+// Cada uno queda en el puesto en que lo pusieron, con o sin ranking.
+export function zonasDeLosLugares(jugadores: JugadorDelSorteo[], letras: string[], lugares: Lugares, capacidad: number): ZonaACargar[] {
+  return letras.map((grupo) => {
+    const puestos: (JugadorDelSorteo | null)[] = Array.from({ length: capacidad }, () => null);
+    for (const j of jugadores) {
+      const lugar = lugares[j.jugadorId];
+      if (lugar?.grupo === grupo) puestos[lugar.puesto] = j;
+    }
+    return { grupo, puestos, integrantes: puestos.filter((j) => j !== null) };
+  });
 }
 
-// La asignación de un borrador ya guardado, para seguir desde ahí.
-export function asignacionDeLasZonas(zonas: ZonaSorteada[] | null): Asignacion {
-  return Object.fromEntries((zonas ?? []).flatMap((z) => z.integrantes.map((i) => [i.jugadorId, z.grupo])));
+// Los lugares de un borrador ya guardado, para seguir desde ahí: quedan todos fijos.
+export function lugaresDeLasZonas(zonas: ZonaSorteada[] | null): Lugares {
+  return Object.fromEntries(
+    (zonas ?? []).flatMap((z) => z.integrantes.map((i, puesto) => [i.jugadorId, { grupo: z.grupo, puesto, sorteado: false }])),
+  );
 }

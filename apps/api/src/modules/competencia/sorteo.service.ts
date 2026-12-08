@@ -187,8 +187,8 @@ export async function sortear(slug: string, usuarioId: number, torneoId: number,
   return obtenerSorteo(slug, usuarioId, torneoId);
 }
 
-// Guarda como borrador las zonas de un sorteo hecho en persona (modo manual). La siembra se
-// calcula igual que al sortear: así cada zona muestra sus posiciones y sus sumas.
+// Guarda como borrador las zonas de un sorteo hecho en persona (modo manual). La siembra sale de
+// los puestos elegidos, también con ranking (decisión 214).
 export async function cargarZonas(slug: string, usuarioId: number, torneoId: number, datos: DatosCargarZonas) {
   const torneo = await torneoParaSortear(slug, usuarioId, torneoId);
   const siembra = await siembraDelTorneo(torneo, false);

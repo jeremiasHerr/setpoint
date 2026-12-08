@@ -1,6 +1,6 @@
 # 020 — El sorteo presencial se carga arrastrando a cada jugador a su zona
 
-**Estado:** aceptada — 15 de octubre de 2026
+**Estado:** aceptada — 15 de octubre de 2026. Reemplazada en parte por la [decisión 214](214-fijar-jugadores-y-sortear-el-resto.md): se arrastra a un puesto, el resto se puede sortear, y la posición de siembra sale del puesto y no del ranking.
 
 ## Contexto
 

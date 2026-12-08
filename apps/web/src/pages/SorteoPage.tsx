@@ -1,6 +1,9 @@
 import {
   letrasDeZonas,
+  siembraPorPuestos,
+  sortearElResto,
   tamanosDeZona,
+  type Lugares,
   type ModoDistribucion,
   type ModoSorteo,
   type Sorteo,
@@ -23,11 +26,10 @@ import { HojaDeZonas, HojaDeZonasVacia } from '../features/competencia/HojaDeZon
 import { TarjetaZona, TarjetaZonaVacia } from '../features/competencia/TarjetaZona';
 import { useCargarZonas, useConfirmarSorteo, useOrdenarSiembra, useSorteo, useSortear } from '../features/competencia/useSorteo';
 import {
-  asignacionDeLasZonas,
+  lugaresDeLasZonas,
   partidosDeZona,
   sumaDeSiembra,
-  zonasDeLaAsignacion,
-  type Asignacion,
+  zonasDeLosLugares,
 } from '../features/competencia/zonas';
 import { EncabezadoDelTorneo } from '../features/torneos/EncabezadoDelTorneo';
 import { ErrorApi } from '../lib/api';
@@ -71,7 +73,7 @@ function comoSeSorteo(sorteo: Sorteo): string {
 const ayudaEjecutor: Record<ModoSorteo, string> = {
   automatico: 'El sistema sortea y vos revisás el resultado.',
   asistido: 'El sistema sortea en pantalla, para proyectarlo durante la reunión.',
-  manual: 'Si el sorteo lo hacen presencial con bombos y lo graban, cargá el resultado a mano.',
+  manual: 'Ubicá a cada uno donde quieras y sorteá el resto, o cargá el resultado de un sorteo presencial.',
 };
 
 export function SorteoPage() {
@@ -239,7 +241,7 @@ function SorteoDeZonas({ sesion, sorteo }: { sesion: Sesion; sorteo: Sorteo }) {
   // Si ya hay borrador, se sigue con el modo con que se armó.
   const borradorManual = sorteo.modoSorteo === 'manual' && sorteo.zonas !== null;
   const [ejecutor, setEjecutor] = useState<ModoSorteo>(sorteo.zonas !== null ? sorteo.modoSorteo : 'automatico');
-  const [asignacion, setAsignacion] = useState<Asignacion>(() => (borradorManual ? asignacionDeLasZonas(sorteo.zonas) : {}));
+  const [lugares, setLugares] = useState<Lugares>(() => (borradorManual ? lugaresDeLasZonas(sorteo.zonas) : {}));
 
   const sorteable = sorteo.estado === 'inscripciones_cerradas' && !sorteo.confirmado;
   const ocupado = sortear.isPending || cargar.isPending || confirmar.isPending || ordenar.isPending;
@@ -250,10 +252,15 @@ function SorteoDeZonas({ sesion, sorteo }: { sesion: Sesion; sorteo: Sorteo }) {
 
   // Modo manual: las zonas como las va armando la organización, antes de guardarlas.
   const cargandoAMano = ejecutor === 'manual' && !sorteo.confirmado;
-  const zonasManuales = zonasDeLaAsignacion(sorteo.jugadores, letrasDeZonas(sorteo.cantidadGrupos), asignacion);
+  // El puesto en la zona lo elige la organización, y es la siembra (decisión 214). El ranking solo
+  // cambia cómo se sortea el resto.
+  const conRanking = !sorteo.siembraAMano;
   const { menor, mayor } = tamanosDeZona(sorteo.inscriptos, sorteo.cantidadGrupos);
   const minimoPorZona = Math.max(menor, 3);
-  const sinUbicar = sorteo.jugadores.length - Object.keys(asignacion).length;
+  const zonasManuales = zonasDeLosLugares(sorteo.jugadores, letrasDeZonas(sorteo.cantidadGrupos), lugares, mayor);
+  const sinUbicar = sorteo.jugadores.length - Object.keys(lugares).length;
+  // El número de cada jugador mientras se carga sale de los puestos.
+  const siembraDeLosPuestos = siembraPorPuestos(zonasManuales.map((z) => ({ jugadorIds: z.integrantes.map((j) => j.jugadorId) })));
   const zonaCorta = zonasManuales.find((z) => z.integrantes.length < minimoPorZona);
   const cargaCompleta = sinUbicar === 0 && zonaCorta === undefined;
 
@@ -292,14 +299,43 @@ function SorteoDeZonas({ sesion, sorteo }: { sesion: Sesion; sorteo: Sorteo }) {
     pedirSorteo({ modoDistribucion: distribucionElegida, nuevaSiembra: true, modoSorteo: 'asistido' });
   }
 
-  function mover(jugadorId: number, grupo: string | null) {
+  // Lo que se mueve a mano queda fijo. Si el puesto tenía a alguien, ese pasa al lugar de donde
+  // vino el que se movió, o a los que no tienen zona.
+  function mover(jugadorId: number, destino: { grupo: string; puesto: number } | null) {
     cargar.reset();
-    setAsignacion((anterior) => {
-      const nueva = { ...anterior };
-      if (grupo === null) delete nueva[jugadorId];
-      else nueva[jugadorId] = grupo;
-      return nueva;
+    setLugares((anterior) => {
+      const nuevos = { ...anterior };
+      const desde = anterior[jugadorId];
+      if (destino === null) {
+        delete nuevos[jugadorId];
+        return nuevos;
+      }
+      const zona = zonasManuales.find((z) => z.grupo === destino.grupo);
+      const ocupante = zona?.puestos[destino.puesto] ?? null;
+      if (ocupante?.jugadorId === jugadorId) return anterior;
+      if (ocupante) {
+        nuevos[jugadorId] = { ...anterior[ocupante.jugadorId], sorteado: false };
+        if (desde) nuevos[ocupante.jugadorId] = desde;
+        else delete nuevos[ocupante.jugadorId];
+        return nuevos;
+      }
+      nuevos[jugadorId] = { ...destino, sorteado: false };
+      return nuevos;
     });
+  }
+
+  function sortearLosDemas() {
+    cargar.reset();
+    setLugares((anterior) =>
+      sortearElResto({
+        jugadorIds: sorteo.jugadores.map((j) => j.jugadorId),
+        grupos: letrasDeZonas(sorteo.cantidadGrupos),
+        capacidad: mayor,
+        minimo: minimoPorZona,
+        lugares: anterior,
+        conRanking,
+      }),
+    );
   }
 
   function confirmarYPublicar() {
@@ -421,7 +457,14 @@ function SorteoDeZonas({ sesion, sorteo }: { sesion: Sesion; sorteo: Sorteo }) {
           </div>
 
           {cargandoAMano && sorteable ? (
-            <CargaManual jugadores={sorteo.jugadores} zonas={zonasManuales} capacidad={mayor} alMover={mover} />
+            <CargaManual
+              jugadores={sorteo.jugadores}
+              zonas={zonasManuales}
+              lugares={lugares}
+              siembra={siembraDeLosPuestos}
+              alMover={mover}
+              alSortearElResto={sortearLosDemas}
+            />
           ) : sorteable && zonasVisibles === null ? (
             <>
               <p className="text-[15px] text-pizarra-500">
@@ -467,9 +510,12 @@ function SorteoDeZonas({ sesion, sorteo }: { sesion: Sesion; sorteo: Sorteo }) {
 
           {error && <MensajeError>{textoDeError(error, sorteo)}</MensajeError>}
 
-          {(zonasVisibles || (cargandoAMano && sorteo.jugadores.some((j) => j.posicionSiembra !== null))) && (
+          {(zonasVisibles ||
+            (cargandoAMano && Object.keys(lugares).length > 0)) && (
             <p className="text-sm text-pizarra-500">
-              {sorteo.siembraManual
+              {cargandoAMano
+                ? 'El número es la posición de siembra: sale del puesto en la zona, y define el último desempate.'
+                : sorteo.siembraManual
                 ? 'El número es la posición de siembra, en el orden que armaste.'
                 : 'El número es la posición de siembra, según el ranking al momento del sorteo.'}
             </p>
