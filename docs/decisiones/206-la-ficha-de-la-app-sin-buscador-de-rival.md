@@ -13,7 +13,7 @@ La ficha de la app filtraba sus partidos con los chips Todos, Ganados y Perdidos
 
 ## Decisión
 
-La opción 2. La ficha filtra sus partidos solo con Todos, Ganados y Perdidos. El botón principal pasa a decir "Comparar mi ficha con otro jugador". Lo pidió el grupo.
+La opción 2. La ficha filtra sus partidos solo con Todos, Ganados y Perdidos. El botón principal pasa a decir "Comparar mi ficha con otro jugador". Lo pidió el grupo. Desde el 8 de diciembre dice "Comparar esta ficha con otro jugador": el botón está en cualquier ficha y compara al jugador de la ficha, no a quien la abre.
 
 ## Por qué
 
