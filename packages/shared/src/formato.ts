@@ -132,7 +132,9 @@ export function calcularFormato(datos: DatosFormato): Formato {
       .map((nombre) => ({ nombre, dias: datos.plazoPorRondaDias })),
   ];
 
-  let desde = datos.fechaInicio;
+  // Una fecha que no se puede leer (un año de 5 cifras a medio escribir) es como no tenerla: sin
+  // esto, sumarDias rompía la página.
+  let desde = datos.fechaInicio && !Number.isNaN(Date.parse(`${datos.fechaInicio}T00:00:00.000Z`)) ? datos.fechaInicio : null;
   const cronograma = plazos.map(({ nombre, dias }): InstanciaCronograma => {
     if (desde === null) return { nombre, dias, desde: null, hasta: null };
     const instancia = { nombre, dias, desde, hasta: sumarDias(desde, dias - 1) };
