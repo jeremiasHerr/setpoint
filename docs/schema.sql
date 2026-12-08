@@ -237,6 +237,9 @@ CREATE TABLE torneos (
     organizacion_id        INTEGER      NOT NULL REFERENCES organizaciones(id) ON DELETE CASCADE,
     categoria_id           INTEGER      NOT NULL REFERENCES categorias(id)     ON DELETE RESTRICT,
     etapa_id               INTEGER      REFERENCES etapas(id) ON DELETE SET NULL,
+    -- Del circuito con ranking que no suma, como un Master: se siembra con el ranking y no da
+    -- puntos. FALSE solo si se eligió (decisión 216)
+    suma_al_ranking        BOOLEAN      NOT NULL DEFAULT TRUE,
     club_sede_id           INTEGER      REFERENCES clubes(id) ON DELETE SET NULL,
     nombre                 VARCHAR(150) NOT NULL,
     edicion                VARCHAR(80),

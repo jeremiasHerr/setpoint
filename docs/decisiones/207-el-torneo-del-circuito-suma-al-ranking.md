@@ -1,6 +1,6 @@
 # 207 — Con ranking, el torneo del circuito siempre suma a un torneo del calendario
 
-**Estado:** aceptada — 6 de diciembre de 2026.
+**Estado:** aceptada — 6 de diciembre de 2026. **Reemplazada en parte por la [216](216-un-torneo-del-circuito-puede-no-sumar.md):** un torneo del circuito puede no sumar si se elige "Ninguno: no suma puntos", como el Master. Sigue sin venir elegido y sin publicarse sin elegir.
 
 ## Contexto
 

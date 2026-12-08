@@ -246,12 +246,18 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
     });
   }
 
+  // Un torneo del calendario, o ninguno porque no suma (decisión 216).
+  function cambiarEtapa(etapa: string | null, sumaAlRanking: boolean) {
+    cambiar('etapa', etapa);
+    cambiar('sumaAlRanking', sumaAlRanking);
+  }
+
   // Cambiar de tipo cambia de qué lista salen las categorías: se arranca de nuevo con las de ese tipo.
   function cambiarSuelto(suelto: boolean) {
     setDatos((anterior) => {
       const cupo = anterior.cantidadGrupos * anterior.jugadoresPorGrupo;
       const nombres = suelto ? [CATEGORIA_SUELTA] : circuito.categorias;
-      return { ...anterior, suelto, etapa: null, categorias: nombres.map((categoria) => ({ categoria, cupo })) };
+      return { ...anterior, suelto, etapa: null, sumaAlRanking: true, categorias: nombres.map((categoria) => ({ categoria, cupo })) };
     });
     setErroresPublicar({});
     setErrorGeneral(null);
@@ -360,6 +366,7 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             nombre={datos.nombre}
             suelto={datos.suelto}
             etapa={datos.etapa}
+            sumaAlRanking={datos.sumaAlRanking}
             categorias={datos.categorias}
             usaRanking={circuito.usaRanking}
             etapasDelCircuito={circuito.etapas}
@@ -369,7 +376,7 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             errores={errores}
             alCambiarNombre={(nombre) => cambiar('nombre', nombre)}
             alCambiarSuelto={cambiarSuelto}
-            alCambiarEtapa={(etapa) => cambiar('etapa', etapa)}
+            alCambiarEtapa={cambiarEtapa}
             alCambiarCategorias={(categorias) => cambiar('categorias', categorias)}
           />
           <SeccionFormato
