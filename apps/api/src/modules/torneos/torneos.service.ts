@@ -75,6 +75,7 @@ function aConvocatoria(torneos: TorneoConRelaciones[]): Convocatoria {
     descripcion: t.descripcion ?? '',
     suelto: t.categoria.suelta,
     etapa: t.etapa?.nombre ?? null,
+    sumaAlRanking: t.sumaAlRanking,
     categorias: torneos.map((x) => ({ categoria: x.categoria.nombre, cupo: x.cupo })),
 
     precio: t.precio.toNumber(),
@@ -178,6 +179,7 @@ function columnasCompartidas(datos: DatosConvocatoria, etapaId: number | null, c
     edicion: datos.nombre,
     descripcion: datos.descripcion || null,
     etapaId,
+    sumaAlRanking: datos.sumaAlRanking,
     clubSedeId,
 
     precio: datos.precio,
@@ -377,11 +379,11 @@ export async function publicarConvocatoria(slug: string, usuarioId: number, torn
   if (torneos.some((t) => t.estado !== EstadoTorneo.BORRADOR)) throw new ErrorHttp(409, 'TORNEO_NO_EDITABLE');
 
   // El borrador puede guardarse sin fechas; publicarlo no. Los datos son iguales en todas las filas.
-  const { cierreInscripcion, fechaInicio, suelto, etapa } = aConvocatoria(torneos);
+  const { cierreInscripcion, fechaInicio, suelto, etapa, sumaAlRanking } = aConvocatoria(torneos);
   const campos: Record<string, string> = {};
-  // Con ranking, un torneo del circuito suma a un torneo del calendario; el que no suma es suelto
-  // (decisión 207). El borrador se guarda sin elegirlo, como sin fechas.
-  if (!suelto && etapa === null) {
+  // Con ranking, un torneo del circuito suma a un torneo del calendario, salvo que la organización
+  // haya elegido que no sume (decisiones 207 y 216). El borrador se guarda sin elegirlo, como sin fechas.
+  if (!suelto && sumaAlRanking && etapa === null) {
     const { usaRanking } = await prisma.organizacion.findUniqueOrThrow({
       where: { id: organizacionId },
       select: { usaRanking: true },

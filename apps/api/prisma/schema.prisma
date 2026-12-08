@@ -506,7 +506,10 @@ model Torneo {
   id             Int     @id @default(autoincrement())
   organizacionId Int
   categoriaId    Int
-  etapaId        Int? // null si es un torneo suelto sin ranking
+  etapaId        Int? // null si es suelto, si el circuito no tiene ranking o si no suma
+  // Uno del circuito con ranking que no suma, como un Master: se siembra con el ranking y no da
+  // puntos. false solo si la organización lo eligió; un borrador sin elegir sigue en true (decisión 216).
+  sumaAlRanking  Boolean @default(true)
   clubSedeId     Int? // sede designada para las eliminatorias
   nombre         String
   edicion        String? // "Primavera 2026" — agrupa las categorías del evento

@@ -56,6 +56,9 @@ export const convocatoriaSchema = z
     suelto: z.boolean().default(false),
     // null = no actualiza ningún casillero del ranking. Un torneo suelto nunca tiene.
     etapa: z.string().trim().min(1).max(40).nullable().default(null),
+    // false: uno del circuito que la organización eligió que no sume, como un Master. Se siembra con
+    // el ranking y no da puntos (decisión 216). true mientras no lo eligió.
+    sumaAlRanking: z.boolean().default(true),
     categorias: z
       .array(categoriaConCupo)
       .min(1, 'Elegí al menos una categoría')
@@ -107,6 +110,9 @@ export const convocatoriaSchema = z
   .superRefine((datos, ctx) => {
     if (datos.suelto && datos.etapa !== null) {
       ctx.addIssue({ code: 'custom', path: ['etapa'], message: 'Un torneo suelto no suma al ranking del circuito' });
+    }
+    if (!datos.sumaAlRanking && datos.etapa !== null) {
+      ctx.addIssue({ code: 'custom', path: ['etapa'], message: 'Un torneo que no suma no tiene torneo del calendario' });
     }
 
     if (datos.clasificanPorGrupo > datos.jugadoresPorGrupo - 1) {

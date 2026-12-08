@@ -13,6 +13,7 @@ type Props = {
   nombre: string;
   suelto: boolean;
   etapa: string | null;
+  sumaAlRanking: boolean;
   categorias: DatosConvocatoria['categorias'];
   // Lo que ofrece el circuito para elegir.
   usaRanking: boolean;
@@ -27,7 +28,8 @@ type Props = {
   errores: ErroresConvocatoria;
   alCambiarNombre: (nombre: string) => void;
   alCambiarSuelto: (suelto: boolean) => void;
-  alCambiarEtapa: (etapa: string | null) => void;
+  // Un torneo del calendario, o ninguno porque no suma (sumaAlRanking false).
+  alCambiarEtapa: (etapa: string | null, sumaAlRanking: boolean) => void;
   alCambiarCategorias: (categorias: DatosConvocatoria['categorias']) => void;
 };
 
@@ -39,6 +41,10 @@ function IconoQuitar({ className = '' }: { className?: string }) {
   );
 }
 
+// El valor de «Ninguno» en el selector del torneo del calendario. Ningún nombre de torneo del
+// calendario empieza con un espacio: se guardan sin espacios a los costados.
+const NO_SUMA = ' no-suma';
+
 const tipos = [
   { suelto: false, titulo: 'Del circuito', detalle: 'Con las categorías de tu circuito.' },
   { suelto: true, titulo: 'Suelto', detalle: 'Por diversión: no suma al ranking y se anota cualquiera del padrón.' },
@@ -48,6 +54,7 @@ export function SeccionBasico({
   nombre,
   suelto,
   etapa,
+  sumaAlRanking,
   categorias,
   usaRanking,
   etapasDelCircuito,
@@ -116,9 +123,9 @@ export function SeccionBasico({
                     {tipo.titulo}
                   </span>
                   <span className="text-[13px] leading-[1.4] text-pizarra-500">
-                    {/* Con ranking, el del circuito siempre suma (decisión 207). */}
+                    {/* Con ranking, el del circuito se siembra con él, sume o no (decisiones 207 y 216). */}
                     {tipo.detalle}
-                    {!tipo.suelto && usaRanking && ' Suma al ranking.'}
+                    {!tipo.suelto && usaRanking && ' Se siembra con el ranking.'}
                   </span>
                 </button>
               );
@@ -143,18 +150,21 @@ export function SeccionBasico({
         />
       ) : (
         <>
-          {/* Sin ranking no hay casilleros: no suma a ninguno. Con ranking, el del circuito siempre
-              suma a uno; el que no suma es suelto (decisión 207). Se exige al publicar. */}
+          {/* Sin ranking no hay casilleros: no suma a ninguno. Con ranking, el del circuito suma a
+              uno, o a ninguno si se elige a propósito, como un Master (decisiones 207 y 216). Nada
+              viene elegido, y se exige al publicar. */}
           {usaRanking && (
             <div className="flex flex-col gap-2">
               <Selector
                 id="torneo-etapa"
                 rotulo="Torneo del calendario"
-                value={etapa ?? ''}
-                vacio={etapa === null}
-                onChange={(e) => alCambiarEtapa(e.target.value || null)}
+                value={sumaAlRanking ? (etapa ?? '') : NO_SUMA}
+                vacio={sumaAlRanking && etapa === null}
+                onChange={(e) =>
+                  e.target.value === NO_SUMA ? alCambiarEtapa(null, false) : alCambiarEtapa(e.target.value || null, true)
+                }
                 aria-invalid={errores.etapa ? true : undefined}
-                aria-describedby={errores.etapa ? 'torneo-etapa-error' : undefined}
+                aria-describedby={[!sumaAlRanking && 'torneo-etapa-no-suma', errores.etapa && 'torneo-etapa-error'].filter(Boolean).join(' ') || undefined}
               >
                 {/* La indicación no se puede volver a elegir: no figura en la lista. */}
                 <option value="" disabled hidden>
@@ -165,8 +175,16 @@ export function SeccionBasico({
                     {nombreEtapa}
                   </option>
                 ))}
+                <option value={NO_SUMA} className="text-noche">
+                  Ninguno: no suma puntos
+                </option>
               </Selector>
-              {etapasDelCircuito.length === 0 && (
+              {!sumaAlRanking && (
+                <p id="torneo-etapa-no-suma" className="text-xs text-pizarra-500">
+                  Se siembra con el ranking de su categoría, pero no le da puntos a nadie. Como un Master.
+                </p>
+              )}
+              {sumaAlRanking && etapasDelCircuito.length === 0 && (
                 <p className="text-xs text-pizarra-500">
                   Cargalos en{' '}
                   <Link to="/circuito" className="font-semibold text-noche underline underline-offset-2">

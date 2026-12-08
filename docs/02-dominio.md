@@ -43,6 +43,10 @@ Circuito (POLENTA)
 
 Se juegan **4 torneos estacionales por año más un Master**. Un jugador acumula puntos únicamente en la categoría en la que compite ese torneo.
 
+**El Master no suma puntos**, pero se siembra con el ranking de su categoría: es un torneo de Segunda, para los de Segunda, con los cabezas de serie que da ese ranking. Lo confirmó el organizador en diciembre de 2026. Por eso Pretemporada, que tiene su casillero en el ranking (§7.2), no es el Master.
+
+**En la plataforma:** un torneo del circuito suma al casillero de un torneo del calendario, o a ninguno si la organización lo elige; en los dos casos se siembra con el ranking de su categoría ([decisión 216](decisiones/216-un-torneo-del-circuito-puede-no-sumar.md)). El torneo suelto, en cambio, no tiene ranking ([decisión 089](decisiones/089-torneo-suelto-ajeno-al-circuito.md)).
+
 ---
 
 ## 2. Acceso al circuito

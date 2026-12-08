@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it as base } from 'vitest';
 
 // Contra Postgres: con ranking, un torneo del circuito se publica solo si suma a un torneo del
-// calendario; el suelto y el de un circuito sin ranking, sin él (decisión 207). Usa la base del
-// docker compose (`docker compose up -d db`) y se saltea si no hay DATABASE_URL o la base no
-// responde. Crea organizaciones propias y las borra al terminar.
+// calendario o si se eligió que no sume; el suelto y el de un circuito sin ranking, sin él
+// (decisiones 207 y 216). Usa la base del docker compose (`docker compose up -d db`) y se saltea
+// si no hay DATABASE_URL o la base no responde. Crea organizaciones propias y las borra al terminar.
 
 try {
   process.loadEnvFile('.env');
@@ -29,13 +29,14 @@ describe.skipIf(!process.env.DATABASE_URL)('publicar con el torneo del calendari
   let creados = 0;
   const fechas = () => ({ cierreInscripcion: new Date(Date.now() + 7 * 86_400_000), fechaInicio: new Date(Date.now() + 14 * 86_400_000) });
 
-  async function borrador(slug: string, { suelto = false, conEtapa = false } = {}) {
+  async function borrador(slug: string, { suelto = false, conEtapa = false, noSuma = false } = {}) {
     const o = ids[slug];
     const torneo = await prisma.torneo.create({
       data: {
         organizacionId: o.organizacionId,
         categoriaId: suelto ? o.sueltaId : o.categoriaId,
         etapaId: conEtapa ? o.etapaId : null,
+        sumaAlRanking: !noSuma,
         nombre: 'Torneo de prueba',
         edicion: `Torneo de prueba ${++creados}`,
         cupo: 8,
@@ -83,6 +84,13 @@ describe.skipIf(!process.env.DATABASE_URL)('publicar con el torneo del calendari
     const id = await borrador(conRanking, { conEtapa: true });
     await publicarConvocatoria(conRanking, adminId, id);
     expect((await prisma.torneo.findUniqueOrThrow({ where: { id } })).estado).toBe('PUBLICADO');
+  });
+
+  it('con ranking, el del circuito que se eligió que no sume se publica sin torneo del calendario', async () => {
+    const id = await borrador(conRanking, { noSuma: true });
+    await publicarConvocatoria(conRanking, adminId, id);
+    const torneo = await prisma.torneo.findUniqueOrThrow({ where: { id } });
+    expect(torneo).toMatchObject({ estado: 'PUBLICADO', etapaId: null, sumaAlRanking: false });
   });
 
   it('el suelto se publica sin torneo del calendario', async () => {
