@@ -210,6 +210,9 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
   // La API también deja editar con la inscripción abierta; publicar, solo el borrador.
   const estadoTorneo = inicial?.estado ?? 'borrador';
   const enBorrador = estadoTorneo === 'borrador';
+  // Con la inscripción cerrada se cambian solo algunos datos (decisión 215).
+  const queSeEdita = inicial?.queSeEdita ?? 'completa';
+  const despuesDelCierre = queSeEdita !== 'completa';
 
   const formato = calcularFormato(datos);
 
@@ -335,9 +338,17 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
           <h1 className="text-[28px] font-display font-semibold tracking-[-0.02em]">
             {enBorrador || !datos.nombre.trim() ? 'Nuevo torneo' : datos.nombre}
           </h1>
-          <p className="text-[15px] text-pizarra-500">
-            Los valores vienen de la configuración de tu circuito. Cambiá solo lo que sea distinto esta vez.
-          </p>
+          {!despuesDelCierre && (
+            <p className="text-[15px] text-pizarra-500">
+              Los valores vienen de la configuración de tu circuito. Cambiá solo lo que sea distinto esta vez.
+            </p>
+          )}
+          {despuesDelCierre && (
+            <p className="max-w-[72ch] text-[15px] text-pizarra-500">
+              La inscripción ya cerró: las categorías, el cupo, el precio, el sistema de juego y los plazos ya se usaron, y no
+              cambian. Para alargar el plazo de un partido, usá «Extender el plazo» en el Tablero.
+            </p>
+          )}
           {enBorrador && (
             <p className="text-[15px] text-pizarra-500">
               ¿Ya empezó?{' '}
@@ -349,7 +360,7 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
         </div>
         <span aria-live="polite" className="shrink-0 text-[13px] text-pizarra-500">
           {guardado.estado === 'sin-cambios'
-            ? `${enBorrador ? 'borrador' : 'publicado'} · ${textoEstado['sin-cambios']}`
+            ? `${enBorrador ? 'borrador · ' : despuesDelCierre ? '' : 'publicado · '}${textoEstado['sin-cambios']}`
             : textoEstado[guardado.estado]}
         </span>
       </div>
@@ -366,6 +377,7 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             categoriasDelCircuito={circuito.categorias}
             cupoPorDefecto={datos.cantidadGrupos * datos.jugadoresPorGrupo}
             categoriasFijas={!enBorrador}
+            soloNombre={despuesDelCierre}
             errores={errores}
             alCambiarNombre={(nombre) => cambiar('nombre', nombre)}
             alCambiarSuelto={cambiarSuelto}
@@ -379,6 +391,8 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             tieneComplementaria={datos.tieneComplementaria}
             completarCampeonato={datos.completarCampeonato}
             nombreConsuelo={nombreCuadroConsuelo(circuito.nombreCuadroConsuelo)}
+            zonasFijas={despuesDelCierre}
+            cuadrosFijos={queSeEdita === 'datos'}
             errores={errores}
             alCambiarGrupos={cambiarGrupos}
             alCambiarJugadoresPorGrupo={cambiarJugadoresPorGrupo}
@@ -386,6 +400,8 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             alCambiarComplementaria={(tieneComplementaria) => cambiar('tieneComplementaria', tieneComplementaria)}
             alCambiarCompletar={(completarCampeonato) => cambiar('completarCampeonato', completarCampeonato)}
           />
+          {!despuesDelCierre && (
+          <>
           <SeccionSistemaJuego
             setsPorPartido={datos.setsPorPartido}
             puntoDeOro={datos.puntoDeOro}
@@ -416,6 +432,8 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
             errores={errores}
             alCambiar={(campo, valor) => cambiar(campo, valor)}
           />
+          </>
+          )}
           <SeccionSedes
             sedeGrupos={datos.sedeGrupos}
             sedeEliminatorias={datos.sedeEliminatorias}

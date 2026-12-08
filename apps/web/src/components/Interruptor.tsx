@@ -14,7 +14,7 @@ export function Interruptor({ encendido, alCambiar, className = '', ...props }: 
       role="switch"
       aria-checked={encendido}
       onClick={() => alCambiar(!encendido)}
-      className={`flex h-6 w-10 shrink-0 items-center rounded-full p-[3px] transition-colors ${
+      className={`flex h-6 w-10 shrink-0 items-center rounded-full p-[3px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
         encendido ? 'justify-end bg-lona' : 'justify-start bg-pizarra-400'
       } ${className}`}
       {...props}

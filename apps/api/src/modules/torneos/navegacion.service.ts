@@ -4,7 +4,7 @@ import { organizacionAdministrada } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
 import { cuadrosTerminados } from '../competencia/cierre';
-import { convocatoriaEditable, pestanasDisponibles } from './navegacion';
+import { pestanasDisponibles, queSeEdita } from './navegacion';
 
 // La franja de pestañas de las pantallas del torneo (decisión 095). La piden las cinco pantallas,
 // así que lee solo lo que necesita: el estado del torneo y de su convocatoria, y los partidos de los
@@ -41,7 +41,7 @@ export async function obtenerNavegacion(slug: string, usuarioId: number, torneoI
     convocatoriaId: convocatoria[0].id,
     nombre: `${torneo.edicion ?? torneo.nombre} · ${torneo.categoria.nombre}`,
     estado: torneo.estado.toLowerCase() as ClaveEstado,
-    sePuedeEditar: convocatoriaEditable(convocatoria.map((t) => t.estado)),
+    sePuedeEditar: queSeEdita(convocatoria.map((t) => t.estado)) !== null,
     disponibles: pestanasDisponibles(torneo.estado, campeonesDefinidos),
   };
 }

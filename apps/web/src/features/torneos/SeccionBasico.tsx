@@ -22,6 +22,8 @@ type Props = {
   cupoPorDefecto: number;
   // Publicado, ya hay inscripciones: no se cambia de tipo ni de categorías.
   categoriasFijas: boolean;
+  // Con la inscripción cerrada, solo el nombre: lo demás se muestra en una línea (decisión 215).
+  soloNombre?: boolean;
   errores: ErroresConvocatoria;
   alCambiarNombre: (nombre: string) => void;
   alCambiarSuelto: (suelto: boolean) => void;
@@ -52,6 +54,7 @@ export function SeccionBasico({
   categoriasDelCircuito,
   cupoPorDefecto,
   categoriasFijas,
+  soloNombre = false,
   errores,
   alCambiarNombre,
   alCambiarSuelto,
@@ -79,8 +82,16 @@ export function SeccionBasico({
         <MensajeError id="torneo-nombre-error">{errores.nombre}</MensajeError>
       </div>
 
+      {soloNombre && (
+        <p className="text-sm text-pizarra-500">
+          {suelto ? 'Torneo suelto' : 'Del circuito'}
+          {etapa && `, suma a ${etapa}`}. {categorias.length === 1 ? 'Categoría' : 'Categorías'}:{' '}
+          {categorias.map((c) => c.categoria).join(', ')}.
+        </p>
+      )}
+
       {/* Sin categorías en el circuito no hay a qué sumarlo: es suelto sí o sí (decisión 089). */}
-      {hayCircuito ? (
+      {soloNombre ? null : hayCircuito ? (
         <div className="flex flex-col gap-2">
           <h3 className="text-[13px] font-semibold text-pizarra-500">¿De qué es este torneo?</h3>
           <div role="radiogroup" aria-label="Tipo de torneo" className="grid gap-2.5 sm:grid-cols-2">
@@ -121,7 +132,7 @@ export function SeccionBasico({
         </p>
       )}
 
-      {suelto ? (
+      {soloNombre ? null : suelto ? (
         <CategoriasSueltas
           categorias={categorias}
           categoriasDelCircuito={categoriasDelCircuito}
