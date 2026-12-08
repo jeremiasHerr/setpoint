@@ -1,7 +1,7 @@
 // Sorteo y armado de zonas (02-dominio.md §4).
 // Lógica pura: recibe jugadores, devuelve zonas y partidos. No toca la base.
 
-import { letrasDeZonas, MINIMO_POR_ZONA, tamanosDeZona } from '@setpoint/shared';
+import { letrasDeZonas, MINIMO_POR_ZONA, siembraPorPuestos, tamanosDeZona } from '@setpoint/shared';
 
 // Mismos valores que el enum ModoDistribucion de Prisma.
 export type ModoDistribucion = 'SERPENTINA' | 'DIRECTA' | 'BOMBOS';
@@ -88,7 +88,8 @@ export type ZonaCargada = { grupo: string; jugadorIds: number[] };
 
 // Zonas de un sorteo hecho en persona y cargado a mano (modo manual). Tienen que estar todos
 // los de la siembra, una sola vez, en las zonas del formato y con los mismos tamaños que daría
-// el sorteo (decisión 015). La posición de siembra sale de la siembra, no de quien carga.
+// el sorteo (decisión 015). Vale el puesto en que la organización puso a cada uno, con o sin
+// ranking: la siembra sale de los puestos (decisión 214).
 //   JUGADORES_DISTINTOS: falta alguien, sobra alguien o alguien está dos veces.
 //   ZONAS_INVALIDAS: no son las zonas del formato o alguna quedó de un tamaño que no corresponde.
 export function armarZonasManuales(
@@ -113,13 +114,11 @@ export function armarZonasManuales(
     return { error: 'ZONAS_INVALIDAS' };
   }
 
-  const posicion = new Map(siembra.map((jugadorId, i) => [jugadorId, i + 1]));
+  const posicion = siembraPorPuestos(cargadas);
   return {
     zonas: cargadas.map(({ grupo, jugadorIds }) => ({
       grupo,
-      integrantes: jugadorIds
-        .map((jugadorId) => ({ jugadorId, posicionSiembra: posicion.get(jugadorId)! }))
-        .sort((a, b) => a.posicionSiembra - b.posicionSiembra),
+      integrantes: jugadorIds.map((jugadorId) => ({ jugadorId, posicionSiembra: posicion.get(jugadorId)! })),
     })),
   };
 }

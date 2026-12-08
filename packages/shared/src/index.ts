@@ -34,3 +34,4 @@ export * from './formato';
 export * from './desempate';
 export * from './superficie';
 export * from './busqueda';
+export * from './sorteo-manual';

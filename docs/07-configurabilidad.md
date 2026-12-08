@@ -92,7 +92,7 @@ Se eligen al crear cada torneo. Pueden variar entre torneos de una misma organiz
 
 - `automatico` — el sistema sortea y publica el resultado
 - `asistido` — sortea en pantalla con animación, para proyectar durante la reunión presencial
-- `manual` — la organización carga a mano en qué grupo quedó cada jugador, después de hacer el sorteo físico
+- `manual` — la organización carga a mano en qué grupo quedó cada jugador, después de hacer el sorteo físico, o ubica a los que quiere y el sistema sortea al resto ([decisión 214](decisiones/214-fijar-jugadores-y-sortear-el-resto.md))
 
 > El modo `manual` es el más simple de programar de los tres y es el que respeta las tradiciones existentes sin obligar a nadie a cambiarlas. Debería ser el primero en implementarse.
 

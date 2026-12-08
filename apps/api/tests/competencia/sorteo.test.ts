@@ -1,3 +1,4 @@
+import { siembraPorPuestos, sortearElResto, type Lugares } from '@setpoint/shared';
 import { describe, expect, it } from 'vitest';
 import {
   alcanzanParaLasZonas,
@@ -241,25 +242,7 @@ describe('armarZonasManuales', () => {
   // 8 jugadores en 2 zonas: los ids son su posición de siembra.
   const siembra8 = [1, 2, 3, 4, 5, 6, 7, 8];
 
-  it('ordena cada zona por siembra y le pone a cada jugador su posición', () => {
-    const resultado = armarZonasManuales(
-      [
-        { grupo: 'A', jugadorIds: [8, 1, 5, 4] },
-        { grupo: 'B', jugadorIds: [2, 7, 3, 6] },
-      ],
-      siembra8,
-      2,
-    );
-
-    expect(resultado).toEqual({
-      zonas: [
-        { grupo: 'A', integrantes: [1, 4, 5, 8].map((id) => ({ jugadorId: id, posicionSiembra: id })) },
-        { grupo: 'B', integrantes: [2, 3, 6, 7].map((id) => ({ jugadorId: id, posicionSiembra: id })) },
-      ],
-    });
-  });
-
-  it('la posición de siembra sale de la siembra, no del id', () => {
+  it('la posición de siembra sale del puesto, no de la siembra anterior ni del id', () => {
     const resultado = armarZonasManuales(
       [
         { grupo: 'A', jugadorIds: [40, 10, 30] },
@@ -270,9 +253,9 @@ describe('armarZonasManuales', () => {
     );
 
     expect('zonas' in resultado && resultado.zonas[0].integrantes).toEqual([
-      { jugadorId: 40, posicionSiembra: 3 },
-      { jugadorId: 30, posicionSiembra: 4 },
-      { jugadorId: 10, posicionSiembra: 6 },
+      { jugadorId: 40, posicionSiembra: 1 },
+      { jugadorId: 10, posicionSiembra: 3 },
+      { jugadorId: 30, posicionSiembra: 5 },
     ]);
   });
 
@@ -351,6 +334,131 @@ describe('armarZonasManuales', () => {
     );
 
     expect('zonas' in resultado).toBe(true);
+  });
+
+  it('respeta el puesto elegido aunque el ranking diga otra cosa', () => {
+    // El 1 quedó último en la A: su siembra pasa a ser la de ese puesto.
+    const resultado = armarZonasManuales(
+      [
+        { grupo: 'A', jugadorIds: [8, 5, 4, 1] },
+        { grupo: 'B', jugadorIds: [2, 7, 3, 6] },
+      ],
+      siembra8,
+      2,
+    );
+
+    expect(resultado).toEqual({
+      zonas: [
+        {
+          grupo: 'A',
+          integrantes: [
+            { jugadorId: 8, posicionSiembra: 1 },
+            { jugadorId: 5, posicionSiembra: 3 },
+            { jugadorId: 4, posicionSiembra: 5 },
+            { jugadorId: 1, posicionSiembra: 7 },
+          ],
+        },
+        {
+          grupo: 'B',
+          integrantes: [
+            { jugadorId: 2, posicionSiembra: 2 },
+            { jugadorId: 7, posicionSiembra: 4 },
+            { jugadorId: 3, posicionSiembra: 6 },
+            { jugadorId: 6, posicionSiembra: 8 },
+          ],
+        },
+      ],
+    });
+  });
+});
+
+describe('sortearElResto', () => {
+  // Azar fijo: mezclar deja todo como está.
+  const sinMezclar = () => 0.999;
+  const ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  it('deja a los fijos donde están y ubica a todos los demás', () => {
+    const lugares: Lugares = {
+      1: { grupo: 'A', puesto: 0, sorteado: false },
+      2: { grupo: 'B', puesto: 3, sorteado: false },
+    };
+    const resultado = sortearElResto({
+      jugadorIds: ids,
+      grupos: ['A', 'B', 'C'],
+      capacidad: 4,
+      minimo: 3,
+      lugares,
+      conRanking: false,
+      azar: Math.random,
+    });
+
+    expect(resultado[1]).toEqual(lugares[1]);
+    expect(resultado[2]).toEqual(lugares[2]);
+    expect(Object.keys(resultado)).toHaveLength(10);
+    const enUnLugar = new Set(Object.values(resultado).map((l) => `${l.grupo}:${l.puesto}`));
+    expect(enUnLugar.size).toBe(10);
+    for (const grupo of ['A', 'B', 'C']) {
+      const cantidad = Object.values(resultado).filter((l) => l.grupo === grupo).length;
+      expect(cantidad).toBeGreaterThanOrEqual(3);
+      expect(cantidad).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('vuelve a sortear a los que puso él, no a los fijos', () => {
+    const lugares: Lugares = {
+      1: { grupo: 'C', puesto: 2, sorteado: false },
+      5: { grupo: 'A', puesto: 0, sorteado: true },
+    };
+    const resultado = sortearElResto({
+      jugadorIds: ids.slice(0, 9),
+      grupos: ['A', 'B', 'C'],
+      capacidad: 3,
+      minimo: 3,
+      lugares,
+      conRanking: true,
+      azar: sinMezclar,
+    });
+
+    expect(resultado[1]).toEqual(lugares[1]);
+    // Con ranking va en orden de siembra: el 2 toma el primer lugar libre.
+    expect(resultado[2]).toEqual({ grupo: 'A', puesto: 0, sorteado: true });
+    expect(resultado[5].sorteado).toBe(true);
+  });
+
+  it('ninguna zona queda corta aunque los fijos estén en los últimos puestos', () => {
+    // 10 jugadores en 3 zonas: una de 4 y dos de 3. Los tres fijos están en el 4.º puesto.
+    const lugares: Lugares = {
+      1: { grupo: 'A', puesto: 3, sorteado: false },
+      2: { grupo: 'B', puesto: 3, sorteado: false },
+      3: { grupo: 'C', puesto: 3, sorteado: false },
+    };
+    const resultado = sortearElResto({
+      jugadorIds: ids,
+      grupos: ['A', 'B', 'C'],
+      capacidad: 4,
+      minimo: 3,
+      lugares,
+      conRanking: false,
+      azar: sinMezclar,
+    });
+
+    expect(Object.keys(resultado)).toHaveLength(10);
+    for (const grupo of ['A', 'B', 'C']) {
+      expect(Object.values(resultado).filter((l) => l.grupo === grupo).length).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+describe('siembraPorPuestos', () => {
+  it('va por vueltas de puestos: los 1.º de todas las zonas, después los 2.º', () => {
+    const posicion = siembraPorPuestos([{ jugadorIds: [10, 11, 12] }, { jugadorIds: [20, 21] }]);
+    expect([...posicion]).toEqual([
+      [10, 1],
+      [20, 2],
+      [11, 3],
+      [21, 4],
+      [12, 5],
+    ]);
   });
 });
 

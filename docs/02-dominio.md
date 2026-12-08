@@ -145,7 +145,7 @@ Si no se llena el cupo y quedan zonas de 3, las de 4 siguen sumando lo mismo. A 
 
 - `automatico` — el sistema sortea y publica
 - `asistido` — sortea en pantalla con animación, para proyectar durante la reunión
-- `manual` — la organización carga a mano el resultado del sorteo físico
+- `manual` — la organización carga a mano el resultado del sorteo físico, o ubica a los que quiere en una zona y un puesto y el sistema sortea al resto. El puesto elegido es la posición de siembra, también con ranking ([decisión 214](decisiones/214-fijar-jugadores-y-sortear-el-resto.md))
 
 > El modo `manual` respeta la tradición existente sin obligar a nadie a cambiarla, y es el más simple de programar. Debería implementarse primero.
 
@@ -186,7 +186,7 @@ Cascada lineal. **Vale el primer criterio que rompa la igualdad.**
 
 > **Nota de implementación:** el enfrentamiento directo va **anteúltimo**, no segundo. Al estar tan abajo en la cascada, los empates circulares (A gana a B, B a C, C a A) ya quedaron resueltos por los criterios de sets y games. Esto simplifica bastante el algoritmo respecto de otros formatos.
 
-**Lo que el criterio 6 no resuelve.** El enfrentamiento directo solo desempata entre dos jugadores. Si llegan empatados tres o más, o si los dos todavía no jugaron entre ellos, se pasa al criterio 7 también dentro del grupo: va primero el mejor rankeado al inicio del torneo, que es su posición de siembra. El reglamento no lo define: es una decisión nuestra ([decisión 017](decisiones/017-empates-que-el-enfrentamiento-directo-no-resuelve.md)).
+**Lo que el criterio 6 no resuelve.** El enfrentamiento directo solo desempata entre dos jugadores. Si llegan empatados tres o más, o si los dos todavía no jugaron entre ellos, se pasa al criterio 7 también dentro del grupo: va primero el mejor rankeado al inicio del torneo, que es su posición de siembra. El reglamento no lo define: es una decisión nuestra ([decisión 017](decisiones/017-empates-que-el-enfrentamiento-directo-no-resuelve.md)). Si las zonas se cargaron a mano, la posición de siembra es el puesto que eligió la organización, no el ranking ([decisión 214](decisiones/214-fijar-jugadores-y-sortear-el-resto.md)).
 
 El mismo procedimiento se usa para comparar entre grupos cuando hay que definir, por ejemplo, un "mejor tercero" para ubicar posiciones en los cuadros. Entre grupos no hay partido entre ambos: se salta el criterio 6.
 
