@@ -3,6 +3,7 @@
 // con los componentes de design.md.
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { tirarParaActualizar } from '../components/Actualizar';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +16,12 @@ import { colores, fuentes, medidas, radios } from '../lib/tokens';
 export default function Circuitos() {
   const { sesion, perfiles, perfil, cuenta, elegirCircuito, cerrarSesion } = useSesion();
   const queryClient = useQueryClient();
+  // Al abrir la lista, los circuitos de ahora: si la organización borró y volvió a cargar un perfil,
+  // elegir el de antes llevaba a "Volvé a ingresar".
+  const refetch = cuenta.refetch;
+  useEffect(() => {
+    void refetch();
+  }, [refetch]);
   if (!sesion) return null;
 
   const eligiendo = perfil === null;
