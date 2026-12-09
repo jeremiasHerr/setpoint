@@ -23,6 +23,9 @@ type ValorSesion = {
   descartarAviso: (inscripcionId: number) => void;
   ingresar: (sesion: Sesion) => Promise<void>;
   elegirCircuito: (jugadorId: number) => Promise<void>;
+  // Vuelve a pedir los circuitos y todo lo de la pantalla: para cuando la API dice que el perfil
+  // guardado ya no está, porque la organización lo borró y lo volvió a cargar.
+  actualizarCircuitos: () => Promise<void>;
   cerrarSesion: () => Promise<void>;
 };
 
@@ -57,10 +60,18 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const perfilesDeLaCuenta = cuenta.data?.perfiles;
   useEffect(() => {
     if (!sesion || !perfilesDeLaCuenta || mismosPerfiles(sesion.perfiles, perfilesDeLaCuenta)) return;
+    // Si la organización borró su perfil y lo volvió a cargar, el circuito es el mismo con otro
+    // jugador: sigue en ese circuito, sin tener que elegirlo de nuevo.
+    const anterior = sesion.perfiles.find((p) => p.jugador.id === jugadorIdElegido);
+    const mismoCircuito = anterior && perfilesDeLaCuenta.find((p) => p.organizacion.id === anterior.organizacion.id);
+    if (mismoCircuito && mismoCircuito.jugador.id !== jugadorIdElegido) {
+      setJugadorIdElegido(mismoCircuito.jugador.id);
+      void guardarCircuito(mismoCircuito.jugador.id);
+    }
     const actualizada = { ...sesion, perfiles: perfilesDeLaCuenta };
     setSesion(actualizada);
     void guardarSesion(actualizada);
-  }, [sesion, perfilesDeLaCuenta]);
+  }, [sesion, perfilesDeLaCuenta, jugadorIdElegido]);
 
   const valor = useMemo<ValorSesion>(() => {
     const perfiles = sesion?.perfiles ?? [];
@@ -83,6 +94,10 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       elegirCircuito: async (jugadorId) => {
         await guardarCircuito(jugadorId);
         setJugadorIdElegido(jugadorId);
+      },
+      actualizarCircuitos: async () => {
+        await cuenta.refetch();
+        await queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'cuenta' });
       },
       // También olvida el circuito elegido: en un celular compartido, quien entre después elige el suyo.
       cerrarSesion: async () => {

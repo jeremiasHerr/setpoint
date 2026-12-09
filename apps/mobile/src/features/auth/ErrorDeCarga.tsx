@@ -1,22 +1,40 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Boton } from '../../components/Boton';
 import { ErrorApi } from '../../lib/api';
 import { colores, fuentes } from '../../lib/tokens';
 import { useSesion } from './SesionProvider';
 
-// El error de una pantalla que pide login. Si el token venció o el jugador ya no está en el
-// circuito, la sesión guardada no sirve: se ofrece volver a ingresar.
+// El error de una pantalla que pide login. Si el token venció, la sesión guardada no sirve: se
+// ofrece volver a ingresar. Si el perfil guardado ya no está en el circuito, alcanza con volver a
+// pedir los circuitos: la organización pudo haberlo borrado y vuelto a cargar con su email, y la
+// cuenta lo vincula al pedirlos (decisión 174). Si el circuito ya no está, la app pasa a elegir otro.
 export function ErrorDeCarga({ error, que, onReintentar }: { error: Error; que: string; onReintentar?: () => void }) {
-  const { cerrarSesion } = useSesion();
+  const { cerrarSesion, actualizarCircuitos } = useSesion();
+  const [actualizando, setActualizando] = useState(false);
   const codigo = error instanceof ErrorApi ? error.codigo : null;
 
-  if (codigo === 'NO_AUTENTICADO' || codigo === 'SIN_PERFIL_DE_JUGADOR') {
+  if (codigo === 'NO_AUTENTICADO') {
     return (
       <View style={estilos.bloque}>
-        <Text style={estilos.texto}>
-          {codigo === 'NO_AUTENTICADO' ? 'Tu sesión venció.' : 'Ya no figurás en el padrón de este circuito.'} Volvé a ingresar.
-        </Text>
+        <Text style={estilos.texto}>Tu sesión venció. Volvé a ingresar.</Text>
         <Boton texto="Volver a ingresar" variante="organizador" onPress={() => cerrarSesion()} />
+      </View>
+    );
+  }
+
+  if (codigo === 'SIN_PERFIL_DE_JUGADOR') {
+    return (
+      <View style={estilos.bloque}>
+        <Text style={estilos.texto}>No te encontramos en el padrón de este circuito. Puede que la organización lo haya cambiado.</Text>
+        <Boton
+          texto={actualizando ? 'Actualizando…' : 'Actualizar mis circuitos'}
+          disabled={actualizando}
+          onPress={async () => {
+            setActualizando(true);
+            await actualizarCircuitos().finally(() => setActualizando(false));
+          }}
+        />
       </View>
     );
   }
