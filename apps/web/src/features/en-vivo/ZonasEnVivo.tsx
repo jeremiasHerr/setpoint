@@ -6,14 +6,15 @@ import {
   type TorneoEnVivo,
   type ZonaEnVivo,
   zonaConResultados,
+  zonaTerminada,
 } from '@setpoint/shared';
 import { Link } from 'react-router-dom';
 import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { estadoParaLaFicha, type VueltaDeLaFicha } from '../ficha/vuelta';
-import { NOMBRE_DEL_PRINCIPAL, PLAZO_CUMPLIDO } from '../cuadros/cuadro';
+import { alPrincipal, PLAZO_CUMPLIDO } from '../cuadros/cuadro';
 import { DesempateDeLaZona } from '../tablero/DesempateDeLaZona';
-import { comoVieneLaZona, marcadorDesde, ZONA_SIN_RESULTADOS, type MejoresQueEntran } from '../tablero/tablero';
+import { comoVieneLaZona, marcadorDesde, ZONA_SIN_RESULTADOS, type ContextoDeLaZona } from '../tablero/tablero';
 import { laHora, elDia, tieneResultado } from './enVivo';
 
 const rotulo = 'text-[12.5px] font-medium text-noche';
@@ -21,7 +22,19 @@ const rotulo = 'text-[12.5px] font-medium text-noche';
 // La tabla de una zona: quién clasifica a cada cuadro se ve con el punto verde y la negrita,
 // como en el tablero y en Mi zona. Cada nombre lleva a la ficha del jugador (decisión 074), que
 // vuelve a las zonas (decisión 102). Debajo, los partidos de la zona con su resultado o su fecha.
-function TablaDeZona({ zona, slug, vuelta, consuelo, usaRanking, mejores }: { zona: ZonaEnVivo; slug: string; vuelta: VueltaDeLaFicha; consuelo: string; usaRanking: boolean; mejores: MejoresQueEntran }) {
+function TablaDeZona({
+  zona,
+  slug,
+  vuelta,
+  usaRanking,
+  contexto,
+}: {
+  zona: ZonaEnVivo;
+  slug: string;
+  vuelta: VueltaDeLaFicha;
+  usaRanking: boolean;
+  contexto: Omit<ContextoDeLaZona, 'zonaTerminada'>;
+}) {
   // En el celular las columnas de números se angostan para dejarle el lugar al nombre.
   const grilla = 'grid grid-cols-[minmax(0,1fr)_28px_40px_56px] items-center sm:grid-cols-[minmax(0,1fr)_36px_52px_64px]';
   // Sin ningún resultado, la tabla no dice quién clasifica (decisión 179).
@@ -71,7 +84,9 @@ function TablaDeZona({ zona, slug, vuelta, consuelo, usaRanking, mejores }: { zo
       <div className="flex items-start gap-2.5 bg-niebla px-4 py-3">
         <span className={`mt-[7px] size-1.5 shrink-0 rounded-full ${conResultados ? 'bg-lona-texto' : 'bg-linea'}`} />
         <div className="flex flex-col gap-1">
-          <p className="text-[13px] text-pizarra-500">{conResultados ? comoVieneLaZona(zona.filas, consuelo, mejores) : ZONA_SIN_RESULTADOS}</p>
+          <p className="text-[13px] text-pizarra-500">
+            {conResultados ? comoVieneLaZona(zona.filas, { ...contexto, zonaTerminada: zonaTerminada(zona.partidos) }) : ZONA_SIN_RESULTADOS}
+          </p>
           <DesempateDeLaZona filas={zona.filas} usaRanking={usaRanking} />
         </div>
       </div>
@@ -90,7 +105,7 @@ function TablaDeZona({ zona, slug, vuelta, consuelo, usaRanking, mejores }: { zo
 // clasificados. Es la tabla que ya publica POLENTA como "Mejores terceros". Viene ordenada de la API.
 // Es una celda más de la grilla de las zonas, con su mismo ancho: ocupa el lugar que queda al lado de la
 // última zona. Si la fila es más alta, la nota de abajo queda al pie, alineada con las zonas de al lado.
-function TablaDeMejores({ mejores, slug, vuelta }: { mejores: MejoresDelPuestoSiguiente; slug: string; vuelta: VueltaDeLaFicha }) {
+function TablaDeMejores({ mejores, slug, vuelta, aDonde }: { mejores: MejoresDelPuestoSiguiente; slug: string; vuelta: VueltaDeLaFicha; aDonde: string }) {
   const grilla = 'grid grid-cols-[minmax(0,1fr)_28px_40px_56px] items-center sm:grid-cols-[minmax(0,1fr)_36px_52px_64px]';
   const puesto = puestoSiguiente(mejores.puesto - 1);
   return (
@@ -98,7 +113,7 @@ function TablaDeMejores({ mejores, slug, vuelta }: { mejores: MejoresDelPuestoSi
       <div className="flex flex-col gap-0.5 border-b border-linea px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <h3 className="text-[17px] font-semibold tracking-[-0.02em]">Mejores {puesto.plural}</h3>
         <span className="text-xs text-pizarra-500">
-          {mejores.entran === 1 ? 'el primero va' : <>los <Numero>{mejores.entran}</Numero> primeros van</>} a {NOMBRE_DEL_PRINCIPAL}
+          {mejores.entran === 1 ? 'el primero va' : <>los <Numero>{mejores.entran}</Numero> primeros van</>} {aDonde}
         </span>
       </div>
 
@@ -243,25 +258,27 @@ export function ZonasEnVivo({ torneo, slug }: { torneo: TorneoEnVivo; slug: stri
   const vuelta = { ruta: `/c/${slug}/torneos/${torneo.torneoId}/en-vivo?ver=zonas`, etiqueta: `${torneo.nombre} en vivo`, torneoId: torneo.torneoId };
   const primeros = torneo.clasificanPorGrupo === 1 ? 'El primero de cada zona' : `Los ${torneo.clasificanPorGrupo} primeros de cada zona`;
   const verbo = torneo.clasificanPorGrupo === 1 && entran === 0 ? 'va' : 'van';
+  // Sin cuadro consuelo, la ronda del cuadro: "van a semis" (decisión 217).
+  const aDonde = alPrincipal(torneo.zonas, torneo.clasificanPorGrupo, torneo.tieneComplementaria);
+  const contexto = {
+    alPrincipal: aDonde,
+    nombreConsuelo: torneo.nombreCuadroConsuelo,
+    mejores: { entran, clasificanPorGrupo: torneo.clasificanPorGrupo },
+    todasTerminadas: torneo.zonas.every((zona) => zonaTerminada(zona.partidos)),
+  };
   return (
     <section className="flex flex-col gap-4">
       <p className="text-[15px] text-pizarra-500">
-        {primeros}{mejores} {verbo} a {NOMBRE_DEL_PRINCIPAL}
+        {primeros}{mejores} {verbo} {aDonde}
         {consuelo}.{torneo.hayCuadros && ' Las zonas ya terminaron: así quedaron.'}
       </p>
       <div className={`grid gap-4 ${columnasParaZonas(torneo.zonas.length + (torneo.mejoresDelPuestoSiguiente ? 1 : 0))}`}>
         {torneo.zonas.map((zona) => (
-          <TablaDeZona
-            key={zona.grupo}
-            zona={zona}
-            slug={slug}
-            vuelta={vuelta}
-            consuelo={torneo.nombreCuadroConsuelo}
-            usaRanking={torneo.usaRanking}
-            mejores={{ entran, clasificanPorGrupo: torneo.clasificanPorGrupo }}
-          />
+          <TablaDeZona key={zona.grupo} zona={zona} slug={slug} vuelta={vuelta} usaRanking={torneo.usaRanking} contexto={contexto} />
         ))}
-        {torneo.mejoresDelPuestoSiguiente && <TablaDeMejores mejores={torneo.mejoresDelPuestoSiguiente} slug={slug} vuelta={vuelta} />}
+        {torneo.mejoresDelPuestoSiguiente && (
+          <TablaDeMejores mejores={torneo.mejoresDelPuestoSiguiente} slug={slug} vuelta={vuelta} aDonde={aDonde} />
+        )}
       </div>
     </section>
   );

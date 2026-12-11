@@ -25,6 +25,18 @@ export function rotuloDeRonda(ronda: number, rondas: number) {
   return RONDAS_DESDE_LA_FINAL[rondas - ronda] ?? `ronda ${ronda}`;
 }
 
+// A dónde pasan los que clasifican en las zonas, para decirlo en una frase (decisión 217). Con cuadro
+// consuelo, "a Campeonato", que dice a cuál de los dos van; sin él, el cuadro es uno solo y se nombra
+// su primera ronda: "a semis". Los mejores del puesto siguiente llenan los byes sin agregar una ronda
+// (decisión 164), así que alcanza con los que clasifican por su puesto. Más atrás de octavos, "al cuadro".
+export function alPrincipal(zonas: { filas: unknown[] }[], clasificanPorGrupo: number, tieneConsuelo: boolean) {
+  if (tieneConsuelo) return `a ${NOMBRE_DEL_PRINCIPAL}`;
+  const clasificados = zonas.reduce((suma, zona) => suma + Math.min(clasificanPorGrupo, zona.filas.length), 0);
+  const ronda = clasificados < 2 ? undefined : RONDAS_DESDE_LA_FINAL[Math.ceil(Math.log2(clasificados)) - 1];
+  if (!ronda) return 'al cuadro';
+  return ronda === 'final' ? 'a la final' : `a ${ronda}`;
+}
+
 const CON_RESULTADO: EstadoPartido[] = ['jugada', 'walkover', 'abandono'];
 
 export function tieneResultado(partido: PartidoDelCuadro) {
