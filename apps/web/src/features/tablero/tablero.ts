@@ -1,7 +1,7 @@
 import { alConsuelo, puestoSiguiente } from '@setpoint/shared';
 import type { BloqueDelTablero, FilaDePosiciones, PartidoDelTablero, SituacionDelPartido, Tablero } from '@setpoint/shared';
 import { MARCA } from '../../components/marcas';
-import { NOMBRE_DEL_PRINCIPAL, nombreDelCuadro, rotuloDeRonda } from '../cuadros/cuadro';
+import { nombreDelCuadro, rotuloDeRonda } from '../cuadros/cuadro';
 
 // Las fechas límite son días ('AAAA-MM-DD'): se leen y se muestran en UTC para que no se corran.
 const diaLargo = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', timeZone: 'UTC' });
@@ -128,23 +128,50 @@ const enumerar = (nombres: string[]) =>
 // Cuántos del puesto siguiente entran a Campeonato (decisión 164), para decir "uno de los 2 mejores terceros".
 export type MejoresQueEntran = { entran: number; clasificanPorGrupo: number };
 
-// "Antileo y Roa están clasificando a Campeonato. Vera y Peralta van al cuadro consuelo." Quien entra
-// por ser de los mejores del puesto siguiente lo dice aparte: "Soto, por ahora, como uno de los 2
-// mejores terceros."
-export function comoVieneLaZona(filas: FilaDePosiciones[], nombreConsuelo: string, mejores?: MejoresQueEntran) {
-  const de = (destino: FilaDePosiciones['destino']) =>
-    filas.filter((f) => f.destino === destino && !f.porMejorTercero).map((f) => f.apellido);
-  const porMejorTercero = filas.filter((f) => f.porMejorTercero).map((f) => f.apellido);
-  const puesto = puestoSiguiente(mejores?.clasificanPorGrupo ?? 2);
-  const principal = de('campeonato');
-  const consuelo = de('complementaria');
-  const afuera = de(null);
+// Lo que necesita la frase de una zona además de sus filas.
+export type ContextoDeLaZona = {
+  // A dónde pasan los que clasifican: "a Campeonato", o sin cuadro consuelo, la ronda: "a semis".
+  alPrincipal: string;
+  nombreConsuelo: string;
+  mejores: MejoresQueEntran;
+  // Si ya no le quedan partidos a esta zona, y a todas.
+  zonaTerminada: boolean;
+  todasTerminadas: boolean;
+};
+
+// Cómo viene la zona, en una frase. Mientras se juega: "Cobo está clasificando a semis. Jacinto, por
+// ahora, como el mejor segundo." Terminada: "Antileo y Roa pasan a Campeonato. Vera y Peralta van a la
+// Complementaria." A quien no clasifica se lo nombra solo cuando ya es seguro (decisión 217): con su zona
+// terminada y, si todavía puede entrar como uno de los mejores del puesto siguiente, con todas terminadas.
+// Antes, la tabla ya lo muestra debajo de la línea, y decir "queda afuera" a quien le falta jugar no es cierto.
+export function comoVieneLaZona(filas: FilaDePosiciones[], contexto: ContextoDeLaZona) {
+  const { alPrincipal, nombreConsuelo, mejores, zonaTerminada, todasTerminadas } = contexto;
+  const puesto = puestoSiguiente(mejores.clasificanPorGrupo);
+  const losMejores = mejores.entran === 1 ? `el mejor ${puesto.singular}` : `uno de los ${mejores.entran} mejores ${puesto.plural}`;
+  // El del puesto siguiente puede entrar a Campeonato hasta que terminen todas las zonas.
+  const puedeEntrar = (f: FilaDePosiciones) => mejores.entran > 0 && f.posicion === mejores.clasificanPorGrupo + 1;
+  const seguro = (f: FilaDePosiciones) => zonaTerminada && (todasTerminadas || !puedeEntrar(f));
+
+  const apellidos = (lista: FilaDePosiciones[]) => lista.map((f) => f.apellido);
+  const principal = apellidos(filas.filter((f) => f.destino === 'campeonato' && !f.porMejorTercero));
+  const porMejorTercero = apellidos(filas.filter((f) => f.porMejorTercero));
+  const debajo = filas.filter((f) => f.destino !== 'campeonato');
+  const consuelo = apellidos(debajo.filter((f) => f.destino === 'complementaria' && seguro(f)));
+  const afuera = apellidos(debajo.filter((f) => f.destino === null && seguro(f)));
+  // Con la zona terminada, el del puesto siguiente que hoy no entra todavía tiene chance.
+  const esperan = apellidos(debajo.filter((f) => zonaTerminada && !seguro(f)));
+
   const verbo = (n: string[], uno: string, varios: string) => (n.length === 1 ? uno : varios);
   return [
     principal.length > 0 &&
-      `${enumerar(principal)} ${verbo(principal, 'está', 'están')} clasificando a ${NOMBRE_DEL_PRINCIPAL}.`,
+      (zonaTerminada
+        ? `${enumerar(principal)} ${verbo(principal, 'pasa', 'pasan')} ${alPrincipal}.`
+        : `${enumerar(principal)} ${verbo(principal, 'está', 'están')} clasificando ${alPrincipal}.`),
     porMejorTercero.length > 0 &&
-      `${enumerar(porMejorTercero)}, por ahora, como ${mejores?.entran === 1 ? `el mejor ${puesto.singular}` : `uno de los ${mejores?.entran ?? 1} mejores ${puesto.plural}`}.`,
+      (todasTerminadas
+        ? `${enumerar(porMejorTercero)} también, como ${losMejores}.`
+        : `${enumerar(porMejorTercero)}, por ahora, como ${losMejores}.`),
+    esperan.length > 0 && `${enumerar(esperan)} todavía ${verbo(esperan, 'puede', 'pueden')} entrar como ${losMejores}.`,
     consuelo.length > 0 && `${enumerar(consuelo)} ${verbo(consuelo, 'va', 'van')} ${alConsuelo(nombreConsuelo)}.`,
     afuera.length > 0 && `${enumerar(afuera)} ${verbo(afuera, 'queda', 'quedan')} afuera.`,
   ]

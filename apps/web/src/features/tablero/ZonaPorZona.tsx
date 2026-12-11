@@ -1,11 +1,19 @@
-import { entranPorElPuestoSiguiente, zonaConResultados, type FilaDePosiciones, type Tablero, type ZonaDelTablero } from '@setpoint/shared';
+import {
+  entranAlCampeonatoPorElPuestoSiguiente,
+  zonaConResultados,
+  zonaTerminada,
+  type FilaDePosiciones,
+  type Tablero,
+  type ZonaDelTablero,
+} from '@setpoint/shared';
 import { useState, type CSSProperties } from 'react';
 import { Chip } from '../../components/Chip';
 import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
+import { alPrincipal } from '../cuadros/cuadro';
 import { elDiaCorto } from '../torneos/texto';
 import { DesempateDeLaZona } from './DesempateDeLaZona';
-import { comoVieneLaZona, marcadorDesde, partidoEntre, ZONA_SIN_RESULTADOS, type MejoresQueEntran } from './tablero';
+import { comoVieneLaZona, marcadorDesde, partidoEntre, ZONA_SIN_RESULTADOS, type ContextoDeLaZona } from './tablero';
 
 const rotulo = 'text-[12.5px] font-medium text-noche';
 
@@ -46,7 +54,7 @@ function Cruce({ zona, fila, rival }: { zona: ZonaDelTablero; fila: FilaDePosici
   );
 }
 
-function Tabla({ zona, consuelo, usaRanking, mejores }: { zona: ZonaDelTablero; consuelo: string; usaRanking: boolean; mejores: MejoresQueEntran }) {
+function Tabla({ zona, usaRanking, contexto }: { zona: ZonaDelTablero; usaRanking: boolean; contexto: ContextoDeLaZona }) {
   // Una columna por rival: el ancho depende de cuántos son, así que va en una variable.
   const columnas = { '--columnas': `200px repeat(${zona.filas.length}, minmax(0, 1fr)) 48px 58px 74px` } as CSSProperties;
   const grilla = 'grid grid-cols-[minmax(0,1fr)_40px_52px_64px] md:grid-cols-[var(--columnas)]';
@@ -93,7 +101,7 @@ function Tabla({ zona, consuelo, usaRanking, mejores }: { zona: ZonaDelTablero; 
       <div className="flex items-start gap-2.5 bg-niebla px-5 py-[13px]">
         <span className={`mt-[7px] size-1.5 shrink-0 rounded-full ${conResultados ? 'bg-lona-texto' : 'bg-linea'}`} />
         <div className="flex flex-col gap-1">
-          <p className="text-[13px] text-pizarra-500">{conResultados ? comoVieneLaZona(zona.filas, consuelo, mejores) : ZONA_SIN_RESULTADOS}</p>
+          <p className="text-[13px] text-pizarra-500">{conResultados ? comoVieneLaZona(zona.filas, contexto) : ZONA_SIN_RESULTADOS}</p>
           <DesempateDeLaZona filas={zona.filas} usaRanking={usaRanking} />
         </div>
       </div>
@@ -130,25 +138,28 @@ export function ZonaPorZona({ tablero }: { tablero: Tablero }) {
           })}
         </div>
       </div>
-      <Tabla
-        zona={zona}
-        consuelo={tablero.nombreCuadroConsuelo}
-        usaRanking={tablero.usaRanking}
-        // Los lugares que hay para los mejores del puesto siguiente, con los que la API marca.
-        mejores={{
-          entran: lugaresDeLosMejores(tablero),
-          clasificanPorGrupo: tablero.clasificanPorGrupo,
-        }}
-      />
+      <Tabla zona={zona} usaRanking={tablero.usaRanking} contexto={contextoDeLaZona(tablero, zona)} />
     </section>
   );
 }
 
-// Cuántos del puesto siguiente completan el Campeonato. Las zonas sin resultados no marcan a nadie,
-// así que se cuenta con todas, no con los marcados (decisión 179). 0 si nadie está marcado.
-function lugaresDeLosMejores(tablero: Tablero) {
-  if (!tablero.zonas.some((z) => z.filas.some((f) => f.porMejorTercero))) return 0;
-  const puesto = tablero.clasificanPorGrupo + 1;
-  const clasificados = tablero.zonas.reduce((suma, z) => suma + Math.min(tablero.clasificanPorGrupo, z.filas.length), 0);
-  return entranPorElPuestoSiguiente(clasificados, tablero.zonas.filter((z) => z.filas.length >= puesto).length);
+// Lo que dice la frase de la zona además de sus filas (decisión 217). Los lugares para los mejores del
+// puesto siguiente se cuentan con todas las zonas, no con los marcados: las zonas sin resultados no
+// marcan a nadie (decisión 179).
+function contextoDeLaZona(tablero: Tablero, zona: ZonaDelTablero): ContextoDeLaZona {
+  const { zonas, clasificanPorGrupo } = tablero;
+  return {
+    alPrincipal: alPrincipal(zonas, clasificanPorGrupo, tablero.tieneComplementaria),
+    nombreConsuelo: tablero.nombreCuadroConsuelo,
+    mejores: {
+      entran: entranAlCampeonatoPorElPuestoSiguiente(
+        zonas.map((z) => z.filas.length),
+        clasificanPorGrupo,
+        tablero.completarCampeonato,
+      ),
+      clasificanPorGrupo,
+    },
+    zonaTerminada: zonaTerminada(zona.partidos),
+    todasTerminadas: zonas.every((z) => zonaTerminada(z.partidos)),
+  };
 }

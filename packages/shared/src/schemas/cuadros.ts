@@ -22,8 +22,16 @@ export type EstadoPartido = (typeof estadosPartido)[number];
 
 // Una zona tiene resultados desde que algún partido se jugó o se resolvió: jugado, W.O., abandono o
 // doble W.O. Antes, la tabla está en el orden del sorteo y no dice quién clasifica (decisión 179).
+const CON_RESULTADO: EstadoPartido[] = ['jugada', 'walkover', 'abandono', 'doble_walkover'];
+
 export function zonaConResultados(partidos: { estado: EstadoPartido }[]) {
-  return partidos.some((p) => ['jugada', 'walkover', 'abandono', 'doble_walkover'].includes(p.estado));
+  return partidos.some((p) => CON_RESULTADO.includes(p.estado));
+}
+
+// Una zona terminó cuando no le queda nada por jugar: cada partido tiene resultado o se canceló. Recién
+// ahí se dice quién no clasifica (decisión 217).
+export function zonaTerminada(partidos: { estado: EstadoPartido }[]) {
+  return partidos.every((p) => CON_RESULTADO.includes(p.estado) || p.estado === 'cancelada');
 }
 
 export type JugadorDelCuadro = { jugadorId: number; nombre: string; apellido: string };
