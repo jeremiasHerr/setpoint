@@ -1,6 +1,7 @@
 import { explicarDesempate, type MiZona } from '@setpoint/shared';
 import { Fragment } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { NombreJugador } from '../../components/NombreJugador';
 import { colores, fuentes, tabular } from '../../lib/tokens';
 
 // Las posiciones con la línea de corte y, abajo, por qué quedó cada uno de su lado del corte.
@@ -26,12 +27,11 @@ export function PosicionesDeZona({ zona, jugadorId }: { zona: MiZona; jugadorId:
                 <Text style={[estilos.posicion, !clasifica && estilos.apagado]}>{fila.posicion}</Text>
                 <View style={estilos.nombre}>
                   <View style={[estilos.punto, clasifica && estilos.puntoClasifica]} />
-                  <Text
-                    style={[estilos.apellido, !clasifica && estilos.apellidoAfuera, fila.jugadorId === jugadorId && estilos.propio]}
-                    numberOfLines={1}
-                  >
-                    {fila.apellido}
-                  </Text>
+                  <NombreJugador
+                    jugador={fila}
+                    style={[estilos.textoNombre, !clasifica && estilos.nombreAfuera, fila.jugadorId === jugadorId && estilos.propio]}
+                    enFila
+                  />
                 </View>
                 <Text style={[estilos.ganados, !clasifica && estilos.ganadosAfuera]}>{fila.partidosGanados}</Text>
                 <Text style={[estilos.dato, !clasifica && estilos.apagado]}>
@@ -110,17 +110,16 @@ const estilos = StyleSheet.create({
   puntoClasifica: {
     backgroundColor: colores.lonaTexto,
   },
-  apellido: {
-    flexShrink: 1,
+  textoNombre: {
     fontFamily: fuentes.sans[600],
     fontSize: 17,
     color: colores.noche,
   },
-  apellidoAfuera: {
+  nombreAfuera: {
     fontFamily: fuentes.sans[500],
     color: colores.pizarra700,
   },
-  // Tu fila: el apellido subrayado, sin otro color, para no competir con el corte.
+  // Tu fila: el nombre subrayado, sin otro color, para no competir con el corte.
   propio: {
     textDecorationLine: 'underline',
   },

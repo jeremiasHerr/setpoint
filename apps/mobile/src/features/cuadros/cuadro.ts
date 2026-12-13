@@ -1,4 +1,4 @@
-import { lugarSiguiente, type CuadroEliminatorio, type EstadoPartido, type JugadorDelCuadro, type PartidoDelCuadro } from '@setpoint/shared';
+import { lugarSiguiente, nombreEnFrase, nombresEnFrase, type CuadroEliminatorio, type EstadoPartido, type JugadorDelCuadro, type PartidoDelCuadro } from '@setpoint/shared';
 
 // Los cuadros en la app (F11, decisión 136): una ronda a la vez, como el celular en la web
 // (decisión 038). Es la misma lógica que apps/web/src/features/cuadros/cuadro.ts: dónde va cada
@@ -80,12 +80,12 @@ export function siGanas(cuadro: CuadroEliminatorio, ronda: number, jugadorId: nu
   const siguiente = rotuloDeRonda(ronda + 1, cuadro.rondas);
   const en = siguiente === 'final' || siguiente.startsWith('ronda') ? `en la ${siguiente}` : `en ${siguiente}`;
   if (!vecino) return null;
-  if (vecino.tipo === 'pase') return `Si ganás, ${en} jugás con ${vecino.jugador.apellido}.`;
+  if (vecino.tipo === 'pase') return `Si ganás, ${en} jugás con ${nombreEnFrase(vecino.jugador)}.`;
   const { jugadorA: a, jugadorB: b } = vecino.partido;
   if (tieneResultado(vecino.partido)) {
     const ganador = vecino.partido.ganadorId === a?.jugadorId ? a : b;
-    return ganador ? `Si ganás, ${en} jugás con ${ganador.apellido}.` : null;
+    return ganador ? `Si ganás, ${en} jugás con ${nombreEnFrase(ganador)}.` : null;
   }
-  if (a && b) return `Si ganás, ${en} jugás con quien gane ${a.apellido} – ${b.apellido}.`;
+  if (a && b) return `Si ganás, ${en} jugás con quien gane ${nombresEnFrase(a, b).join(' – ')}.`;
   return null;
 }

@@ -1,10 +1,11 @@
 // Comparar a un jugador con otro (F18, decisión 143): desde su ficha, la lista de con quiénes jugó,
 // con un buscador por nombre o apellido (decisiones 146 y 168). Al tocar uno se abre el cara a cara de los dos. Solo los que ya se
 // enfrentaron, como en la web (decisión 122): con otro no habría nada que mostrar.
-import { coincideConLaBusqueda } from '@setpoint/shared';
+import { coincideConLaBusqueda, nombreEnFrase } from '@setpoint/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { NombreJugador } from '../../components/NombreJugador';
 import { tirarParaActualizar } from '../../components/Actualizar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Campo } from '../../components/Campo';
@@ -45,7 +46,7 @@ export default function Comparar() {
             <View style={estilos.flecha} />
           </Pressable>
           <Text style={estilos.titulo} accessibilityRole="header">
-            {esVos ? '¿Con quién te comparás?' : datos ? `¿Con quién comparás a ${datos.apellido}?` : 'Comparar'}
+            {esVos ? '¿Con quién te comparás?' : datos ? `¿Con quién comparás a ${nombreEnFrase(datos)}?` : 'Comparar'}
           </Text>
         </View>
 
@@ -54,13 +55,13 @@ export default function Comparar() {
         {datos &&
           (datos.rivales.length === 0 ? (
             <Text style={estilos.nota}>
-              {esVos ? 'Todavía no jugaste con nadie' : `${datos.apellido} todavía no jugó con nadie`}: cuando haya un resultado, vas a
+              {esVos ? 'Todavía no jugaste con nadie' : `${nombreEnFrase(datos)} todavía no jugó con nadie`}: cuando haya un resultado, vas a
               poder comparar acá.
             </Text>
           ) : (
             <>
               <Text style={estilos.nota}>
-                {esVos ? 'Las personas con las que jugaste' : `Las personas con las que jugó ${datos.nombre}`}, de la que más
+                {esVos ? 'Las personas con las que jugaste' : `Las personas con las que jugó ${nombreEnFrase(datos)}`}, de la que más
                 veces a la que menos.
               </Text>
               <Campo
@@ -86,13 +87,8 @@ export default function Comparar() {
                       style={({ pressed }) => [estilos.fila, pressed && estilos.apretado]}
                     >
                       <View style={estilos.centro}>
-                        <Text style={estilos.apellido} numberOfLines={1}>
-                          {rival.apellido}
-                        </Text>
-                        <Text style={estilos.detalle} numberOfLines={1}>
-                          {rival.nombre}
-                          {rival.categoria ? ` · ${rival.categoria}` : ''}
-                        </Text>
+                        <NombreJugador jugador={rival} style={estilos.nombre} />
+                        {rival.categoria && <Text style={estilos.detalle}>{rival.categoria}</Text>}
                       </View>
                       <Text style={estilos.veces}>{vecesJugadas(rival.partidos)}</Text>
                     </Pressable>
@@ -149,7 +145,7 @@ const estilos = StyleSheet.create({
     borderBottomColor: colores.lineaSuave,
   },
   centro: { flex: 1, gap: 2 },
-  apellido: { fontFamily: fuentes.sans[500], fontSize: 16, color: colores.noche },
+  nombre: { fontFamily: fuentes.sans[500], fontSize: 16, color: colores.noche },
   detalle: { fontFamily: fuentes.sans[400], fontSize: 12, color: colores.pizarra500 },
   veces: { fontFamily: fuentes.mono[400], fontSize: 14, color: colores.pizarra700, ...tabular },
 });

@@ -1,6 +1,7 @@
 import type { PartidoDelJugador } from '@setpoint/shared';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { NombreJugador } from '../../components/NombreJugador';
 import { diaYHora } from '../../lib/fechas';
 import { colores, fuentes, tabular } from '../../lib/tokens';
 
@@ -19,9 +20,7 @@ export function OtrosPartidos({ partidos }: { partidos: PartidoDelJugador[] }) {
         >
           <View style={estilos.nombre}>
             {p.resultado?.gano && <View style={estilos.punto} />}
-            <Text style={estilos.rival} numberOfLines={1}>
-              {p.rival!.nombre} {p.rival!.apellido}
-            </Text>
+            <NombreJugador jugador={p.rival!} style={estilos.rival} enFila />
           </View>
           <View style={estilos.derecha}>
             <Text style={[estilos.dato, p.resultado && estilos.marcador]}>
@@ -59,7 +58,7 @@ const estilos = StyleSheet.create({
     borderBottomColor: colores.linea,
   },
   nombre: {
-    flexShrink: 1,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,

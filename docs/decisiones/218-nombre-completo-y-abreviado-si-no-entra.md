@@ -22,11 +22,11 @@ Opción 1, elegida por el grupo, en la web y en la app.
 - **Las formas, en orden:** «Tomas Agustin Mengon», «Tomas A. Mengon», «T. Mengon» y, si ni eso entra, «Mengon». El apellido nunca se abrevia, y las partículas no llevan inicial: «María de los Ángeles» pasa a «María Á.».
 - **Dos jugadores en una línea se abrevian a la vez:** «C. Sepúlveda · J. Riquelme», nunca «Sepúlveda · Jesús Riquelme».
 - **En una oración no se mide:** va el primer nombre y el apellido («Ganó Tomas Mengon», «Tomas Mengon está clasificando a semis»). Si los dos de un partido quedaran iguales, van con el nombre completo.
-- **La regla vive una sola vez**, en `packages/shared/src/nombres.ts`, con sus tests. Cada cliente tiene un componente que mide: en la web, `NombreJugador.tsx`.
+- **La regla vive una sola vez**, en `packages/shared/src/nombres.ts`, con sus tests. Cada cliente tiene un componente que mide: `NombreJugador.tsx`, en la web y en la app. React Native no dice cuánto mide un texto sin dibujarlo, así que la app dibuja cada forma transparente y muestra la primera que entra.
 - **El nombre entero queda en el `title`** de la línea, para quien lo necesita.
 - **No cambian** la ficha, los formularios y las confirmaciones («Dar de baja a…»), que muestran siempre el nombre completo; los encabezados de tres letras de la tabla cruzada de Mi zona; ni los motivos de *Resultados desde los mensajes* («No nombra a Bravo»), que hablan de lo que dice el mensaje.
 
-La app llega en otro PR, con su APK.
+En la app se ve desde el próximo APK.
 
 ## Por qué
 

@@ -1,5 +1,6 @@
 import type { FilaDePosiciones, PartidoDeMiZona } from '@setpoint/shared';
 import { StyleSheet, Text, View } from 'react-native';
+import { NombreJugador } from '../../components/NombreJugador';
 import { diaCorto } from '../../lib/fechas';
 import { colores, fuentes, radios, tabular } from '../../lib/tokens';
 
@@ -30,9 +31,7 @@ export function MatrizDeZona({ filas, partidos }: Props) {
       {filas.map((fila, i) => (
         <View key={fila.jugadorId} style={[estilos.fila, i < filas.length - 1 && estilos.conLinea]}>
           <View style={estilos.columnaNombre}>
-            <Text style={estilos.nombre} numberOfLines={1}>
-              {fila.apellido}
-            </Text>
+            <NombreJugador jugador={fila} style={estilos.nombre} />
           </View>
           {filas.map((rival) => (
             <Celda key={rival.jugadorId} jugadorId={fila.jugadorId} rivalId={rival.jugadorId} partidos={partidos} />

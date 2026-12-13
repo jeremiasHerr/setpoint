@@ -1,5 +1,6 @@
 import type { PartidoDelJugador } from '@setpoint/shared';
 import { StyleSheet, Text, View } from 'react-native';
+import { NombreJugador } from '../../components/NombreJugador';
 import { Boton } from '../../components/Boton';
 import { ErrorApi } from '../../lib/api';
 import { colores, fuentes, tabular } from '../../lib/tokens';
@@ -31,9 +32,7 @@ export function ResultadoPorConfirmar({ partido }: { partido: PartidoDelJugador 
       <View style={estilos.franja} />
       <View style={estilos.cuerpo}>
         <View style={estilos.arriba}>
-          <Text style={estilos.rival} numberOfLines={1}>
-            {rival.nombre} {rival.apellido}
-          </Text>
+          <NombreJugador jugador={rival} style={estilos.rival} enFila />
           <Text style={estilos.instancia}>{partido.instancia}</Text>
         </View>
         <View style={estilos.resultado}>

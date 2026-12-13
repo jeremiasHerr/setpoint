@@ -1,6 +1,7 @@
 import type { PartidoDelJugador } from '@setpoint/shared';
 import { router } from 'expo-router';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { NombreJugador } from '../../components/NombreJugador';
 import { Boton } from '../../components/Boton';
 import { diasHasta } from '../../lib/fechas';
 import { colores, fuentes, tabular } from '../../lib/tokens';
@@ -26,9 +27,7 @@ export function SinCoordinar({ partido, urgente }: { partido: PartidoDelJugador;
       {rojo && <View style={estilos.franja} />}
       <View style={estilos.cuerpo}>
         <View style={estilos.arriba}>
-          <Text style={estilos.rival} numberOfLines={1}>
-            {rival.nombre} {rival.apellido}
-          </Text>
+          <NombreJugador jugador={rival} style={estilos.rival} enFila />
           {partido.fechaLimite && (
             <Text style={[estilos.plazo, rojo && estilos.plazoRojo]}>{plazo(partido.fechaLimite)}</Text>
           )}

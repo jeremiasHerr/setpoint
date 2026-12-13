@@ -394,7 +394,7 @@ El mismo color marca la estación en la cabecera de la línea, que hace de leyen
 | Código de verificación | mono, seis dígitos en dos grupos de tres | `482 913` |
 | Número de inscripción | mono, sin puntos ni numeral | `100482` |
 
-**El nombre se abrevia solo si no entra**, midiendo el lugar, y nunca se corta con «…» mientras quede una forma más corta. El apellido va siempre entero, y los dos de un partido se abrevian a la vez. En la web lo hace `NombreJugador`; no se arma el nombre a mano en cada pantalla ([decisión 218](decisiones/218-nombre-completo-y-abreviado-si-no-entra.md)).
+**El nombre se abrevia solo si no entra**, midiendo el lugar, y nunca se corta con «…» mientras quede una forma más corta. El apellido va siempre entero, y los dos de un partido se abrevian a la vez. Lo hace `NombreJugador`, en la web y en la app; no se arma el nombre a mano en cada pantalla ([decisión 218](decisiones/218-nombre-completo-y-abreviado-si-no-entra.md)).
 
 **El email no se enmascara.** Lo ven su dueño, que lo verificó o lo acaba de escribir, y las organizaciones en las que se inscribió, para contactarlo. Nunca aparece en una pantalla pública.
 

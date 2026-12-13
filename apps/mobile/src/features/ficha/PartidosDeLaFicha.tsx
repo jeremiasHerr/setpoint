@@ -1,7 +1,8 @@
-import type { PartidoDeLaFicha } from '@setpoint/shared';
+import { nombreCompleto, type PartidoDeLaFicha } from '@setpoint/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { NombreJugador } from '../../components/NombreJugador';
 import { Boton } from '../../components/Boton';
 import { Chip } from '../../components/Chip';
 import { colores, fuentes, tabular } from '../../lib/tokens';
@@ -58,7 +59,7 @@ export function PartidosDeLaFicha({ jugadorId, partidos, consuelo }: { jugadorId
               <Pressable
                 key={partido.id}
                 accessibilityRole="button"
-                accessibilityLabel={`${partido.gano ? 'Le ganó a' : 'Perdió con'} ${partido.rival.apellido}, ${partido.marcador}. Ver el cara a cara`}
+                accessibilityLabel={`${partido.gano ? 'Le ganó a' : 'Perdió con'} ${nombreCompleto(partido.rival)}, ${partido.marcador}. Ver el cara a cara`}
                 onPress={() =>
                   router.push({ pathname: '/rival/[id]', params: { id: String(partido.rival.jugadorId), de: String(jugadorId) } })
                 }
@@ -66,9 +67,10 @@ export function PartidosDeLaFicha({ jugadorId, partidos, consuelo }: { jugadorId
               >
                 <View style={[estilos.punto, partido.gano && estilos.puntoGanado]} />
                 <View style={estilos.centro}>
-                  <Text style={[estilos.rival, partido.gano ? estilos.rivalGanado : estilos.rivalPerdido]} numberOfLines={1}>
-                    {partido.rival.apellido}
-                  </Text>
+                  <NombreJugador
+                    jugador={partido.rival}
+                    style={[estilos.rival, partido.gano ? estilos.rivalGanado : estilos.rivalPerdido]}
+                  />
                   <Text style={estilos.donde} numberOfLines={1}>
                     {partido.torneo} · {donde(partido, consuelo)}
                   </Text>
