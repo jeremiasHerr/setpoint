@@ -14,6 +14,7 @@ import { alPrincipal } from '../cuadros/cuadro';
 import { elDiaCorto } from '../torneos/texto';
 import { DesempateDeLaZona } from './DesempateDeLaZona';
 import { comoVieneLaZona, marcadorDesde, partidoEntre, ZONA_SIN_RESULTADOS, type ContextoDeLaZona } from './tablero';
+import { NombreJugador } from '../../components/NombreJugador';
 
 const rotulo = 'text-[12.5px] font-medium text-noche';
 
@@ -66,9 +67,9 @@ function Tabla({ zona, usaRanking, contexto }: { zona: ZonaDelTablero; usaRankin
       <div className={`${grilla} border-b border-linea bg-niebla`} style={columnas}>
         <span className="px-4 py-2.5 text-xs text-pizarra-500">jugador</span>
         {zona.filas.map((rival) => (
-          <span key={rival.jugadorId} className={`hidden truncate px-1 py-2.5 text-center md:block ${rotulo}`}>
-            {rival.apellido}
-          </span>
+          <div key={rival.jugadorId} className={`hidden min-w-0 px-1.5 py-2.5 text-center md:block ${rotulo}`}>
+            <NombreJugador jugador={rival} />
+          </div>
         ))}
         <span className={`py-2.5 text-center ${rotulo}`}>pg</span>
         <span className={`py-2.5 text-center ${rotulo}`}>sets</span>
@@ -82,7 +83,7 @@ function Tabla({ zona, usaRanking, contexto }: { zona: ZonaDelTablero; usaRankin
             <div className="flex h-[60px] min-w-0 items-center gap-2.5 px-4">
               <Numero className={`text-xs ${clasifica ? 'text-pizarra-500' : 'text-pizarra-450'}`}>{fila.posicion}</Numero>
               <span className={`size-1.5 shrink-0 rounded-full ${clasifica ? 'bg-lona-texto' : 'bg-linea'}`} />
-              <span className={`truncate text-[15px] ${clasifica ? 'font-semibold' : 'font-medium text-pizarra-700'}`}>{fila.apellido}</span>
+              <NombreJugador jugador={fila} className={`text-[15px] ${clasifica ? 'font-semibold' : 'font-medium text-pizarra-700'}`} />
             </div>
             {zona.filas.map((rival) => (
               <Cruce key={rival.jugadorId} zona={zona} fila={fila} rival={rival} />

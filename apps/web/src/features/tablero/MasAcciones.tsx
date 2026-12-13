@@ -19,8 +19,8 @@ const diaSiguiente = (dia: string) => {
 
 const hoyEnArgentina = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
 
-// "Bravo", "Bravo y Vera".
-const yLista = (apellidos: string[]) => (apellidos.length < 2 ? apellidos.join('') : `${apellidos.slice(0, -1).join(', ')} y ${apellidos.at(-1)}`);
+// "Lucas Bravo", "Lucas Bravo y Mateo Vera".
+const yLista = (nombres: string[]) => (nombres.length < 2 ? nombres.join('') : `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`);
 
 function aQuienLlego({ conAviso, conEmail, sinCanal }: RecordatorioEnviado) {
   const partes = [

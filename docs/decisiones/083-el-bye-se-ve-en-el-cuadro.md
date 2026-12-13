@@ -1,6 +1,6 @@
 # 083 — Quien pasa directo por un bye se ve en el cuadro
 
-**Estado:** aceptada — 10 de noviembre de 2026
+**Estado:** aceptada — 10 de noviembre de 2026. Cómo va el nombre lo reemplaza la [decisión 218](218-nombre-completo-y-abreviado-si-no-entra.md).
 
 ## Contexto
 

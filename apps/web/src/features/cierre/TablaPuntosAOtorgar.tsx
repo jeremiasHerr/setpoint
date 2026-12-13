@@ -2,6 +2,7 @@ import type { CierreDelTorneo, FilaDelCierre, Instancia } from '@setpoint/shared
 import { useState } from 'react';
 import { Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
+import { NombreJugador } from '../../components/NombreJugador';
 
 // Las primeras filas, que son las instancias más altas. El resto, con "Ver todos".
 const VISIBLES = 6;
@@ -48,9 +49,7 @@ function Fila({ fila, columnas }: { fila: FilaDelCierre; columnas: string }) {
   return (
     <div className={`grid min-h-[54px] items-center gap-x-3 border-b border-linea-suave px-4 py-2 md:h-[54px] md:gap-x-4 md:px-[18px] md:py-0 ${columnas}`}>
       <div className="flex min-w-0 flex-col items-start gap-1">
-        <span className="max-w-full truncate text-base font-medium">
-          {fila.nombre} {fila.apellido}
-        </span>
+        <NombreJugador jugador={fila} className="text-base font-medium" />
         {ranking && (
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 md:hidden">
             <ChipInstancia instancia={fila.instancia} />

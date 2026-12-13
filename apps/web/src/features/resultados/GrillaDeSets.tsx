@@ -1,10 +1,12 @@
-import type { SistemaDeJuego } from '@setpoint/shared';
+import type { JugadorDelPartido, SistemaDeJuego } from '@setpoint/shared';
 import { Fragment, type CSSProperties, type InputHTMLAttributes } from 'react';
 import { MensajeError } from '../../components/Aviso';
 import { columnasDeLaGrilla, llevaTieBreak, type Problemas, type SetEscrito } from './resultado';
+import { NombreJugador } from '../../components/NombreJugador';
 
 type Props = {
   sistema: SistemaDeJuego;
+  jugadores: [JugadorDelPartido, JugadorDelPartido];
   nombres: [string, string];
   sets: SetEscrito[];
   problemas: Problemas;
@@ -35,13 +37,13 @@ function CampoNumerico({ alCambiar, className = '', ...props }: InputHTMLAttribu
 
 // Una fila por jugador y una columna por set, según el sistema de juego del torneo. En un set
 // que queda 7-6 aparecen abajo los puntos del tie-break, que son opcionales (decisión 030).
-export function GrillaDeSets({ sistema, nombres, sets: escritos, problemas, ganador, alCambiar, bloqueada = false }: Props) {
+export function GrillaDeSets({ sistema, jugadores, nombres, sets: escritos, problemas, ganador, alCambiar, bloqueada = false }: Props) {
   const columnas = columnasDeLaGrilla(sistema);
   const sets = bloqueada ? columnas.map(() => VACIO) : escritos;
   const conTieBreak = columnas.map((columna, i) => llevaTieBreak(sets[i], columna, sistema));
   const filaDeMensajes = conTieBreak.some(Boolean) ? 5 : 4;
   // Va en el panel junto al partido o en su modal (decisión 172): el nombre se lleva lo que sobra y
-  // los casilleros son angostos. En el celular, un poco más, para que entre el apellido.
+  // los casilleros son angostos. En el celular, un poco más, para que entre el nombre.
   const columnasDeLaFila = ['minmax(0,1fr)', ...columnas.map((c) => (c.esSuperTieBreak ? '92px' : '60px'))].join(' ');
   const columnasDelCelular = ['minmax(0,1fr)', ...columnas.map((c) => (c.esSuperTieBreak ? '92px' : '52px'))].join(' ');
 
@@ -59,13 +61,13 @@ export function GrillaDeSets({ sistema, nombres, sets: escritos, problemas, gana
       className="grid grid-cols-(--celular) items-center gap-x-2 gap-y-2.5 sm:grid-cols-(--columnas)"
       style={{ '--columnas': columnasDeLaFila, '--celular': columnasDelCelular } as CSSProperties}
     >
-      {nombres.map((nombre, j) => {
+      {jugadores.map((_, j) => {
         const lado = j === 0 ? 'A' : 'B';
         const perdio = ganador !== null && ganador !== lado;
         return (
           <div key={lado} className="flex min-w-0 items-center gap-2.5" style={{ gridColumn: 1, gridRow: j + 2 }}>
             <span className={`size-[7px] shrink-0 rounded-full ${ganador === lado ? 'bg-lona-texto' : 'bg-linea'}`} />
-            <span className={`truncate text-[15px] ${perdio ? 'font-medium text-pizarra-700' : 'font-semibold'}`}>{nombre}</span>
+            <NombreJugador jugador={jugadores[j]} className={`text-[15px] ${perdio ? 'font-medium text-pizarra-700' : 'font-semibold'}`} />
           </div>
         );
       })}

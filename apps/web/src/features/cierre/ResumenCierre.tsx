@@ -1,4 +1,4 @@
-import type { CierreDelTorneo } from '@setpoint/shared';
+import { nombreEnFrase, type CierreDelTorneo } from '@setpoint/shared';
 import type { ReactNode } from 'react';
 import { Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
@@ -34,7 +34,7 @@ export function ResumenCierre({ resumen, cerrado }: { resumen: Resumen; cerrado:
           <>
             {separador}
             <Dato rotulo={numeroUno.esNuevo ? 'Nuevo número uno' : 'Sigue número uno'}>
-              <span className="text-[15px] font-semibold">{numeroUno.apellido}</span>
+              <span className="text-[15px] font-semibold">{nombreEnFrase(numeroUno)}</span>
             </Dato>
           </>
         )}

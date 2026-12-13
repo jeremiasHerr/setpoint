@@ -4,6 +4,7 @@ import { nombreDeRonda } from '../resultados/resultado';
 import { diaConSemana, diaConSemanaCorto, laHora } from '../torneos/texto';
 import { CuadritoDeEtapa } from './EtiquetaDeEtapa';
 import type { Hito } from './tiposDeInicio';
+import { NombreJugador } from '../../components/NombreJugador';
 
 const diaEnArgentina = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' });
 
@@ -12,9 +13,6 @@ function sieteDias(desde: string) {
   const [anio, mes, dia] = desde.split('-').map(Number);
   return Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(anio, mes - 1, dia + i)).toISOString().slice(0, 10));
 }
-
-// "W. Arias": la inicial del nombre alcanza dentro de una columna angosta.
-const corto = ({ nombre, apellido }: { nombre: string; apellido: string }) => `${nombre.charAt(0)}. ${apellido}`;
 
 function Dia({ dia, hoy, partidos, hitos }: { dia: string; hoy: boolean; partidos: PartidoDeLaSemana[]; hitos: Hito[] }) {
   const [nombre, numero] = diaConSemanaCorto(dia).split(' ');
@@ -48,9 +46,9 @@ function Dia({ dia, hoy, partidos, hitos }: { dia: string; hoy: boolean; partido
               <CuadritoDeEtapa etapa={partido.cuadro ? 'cuadros' : 'zonas'} />
               <Numero>{laHora(partido.fechaAcordada)}</Numero>
             </span>
-            <span>
-              {corto(partido.jugadorA)} – {corto(partido.jugadorB)}
-            </span>
+            {/* Uno por renglón: en una columna angosta, los dos juntos no entran ni abreviados. */}
+            <NombreJugador jugador={partido.jugadorA} />
+            <NombreJugador jugador={partido.jugadorB} />
             <small className="text-[14px] text-pizarra-450">
               {partido.torneo} ·{' '}
               {/* Sin cortar: «zona B» dejaba la letra sola en el renglón de abajo. */}

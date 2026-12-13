@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Numero } from '../../components/Numero';
 import { abreviarTorneo } from './casilleros';
 import { estadoParaLaFicha, type VueltaDeLaFicha } from '../ficha/vuelta';
+import { NombreJugador } from '../../components/NombreJugador';
 
 type Props = {
   slug: string;
@@ -32,9 +33,7 @@ export function TablaRanking({ slug, filas, torneosDelCalendario, vuelta }: Prop
               className="grid h-14 w-full grid-cols-[26px_minmax(0,1fr)_58px_16px] items-center gap-x-2.5 text-left"
             >
               <Numero className="text-sm text-pizarra-500">{fila.puesto}</Numero>
-              <span className="truncate text-lg font-medium">
-                {fila.nombre} {fila.apellido}
-              </span>
+              <NombreJugador jugador={fila} className="text-lg font-medium" />
               <Numero className="text-right text-lg font-medium">{fila.puntos}</Numero>
               {/* Lo único que dice que la fila se abre. */}
               <svg

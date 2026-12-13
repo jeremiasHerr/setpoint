@@ -10,6 +10,7 @@ import { textoDelError } from './errores';
 import { DarDeBaja } from './DarDeBaja';
 import { cuandoVence, nombreDelMedio } from './texto';
 import { useDarDeBaja, useRecordarPago } from './useInscripciones';
+import { NombreJugador } from '../../components/NombreJugador';
 
 // En el celular, el estado lo dicen el filtro y el punto: la fecha y el medio van debajo del nombre, y la acción a la derecha.
 const COLUMNAS = 'grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_120px_130px_130px_130px]';
@@ -73,9 +74,7 @@ export function TablaInscriptos({ slug, torneoId, inscripciones, sePuedeDarDeBaj
                     <span className={`size-[7px] shrink-0 rounded-full ${pagada ? 'bg-lona-texto' : 'bg-pizarra-400'}`} />
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <div className="flex min-w-0 flex-wrap items-center gap-x-[9px] gap-y-1">
-                        <span className={`truncate text-[15px] ${pagada ? 'font-medium' : ''}`}>
-                          {inscripcion.nombre} {inscripcion.apellido}
-                        </span>
+                        <NombreJugador jugador={inscripcion} className={`text-[15px] ${pagada ? 'font-medium' : ''}`} />
                         {inscripcion.revision && <EnlaceParaRevisar jugadorId={inscripcion.jugadorId} />}
                       </div>
                       <ConCifras className={`text-[13px] md:hidden ${fecha.urgente ? 'text-rojo-texto' : 'text-pizarra-500'}`}>

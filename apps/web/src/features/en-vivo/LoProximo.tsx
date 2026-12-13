@@ -4,6 +4,7 @@ import { ConCifras } from '../../components/Numero';
 import { cuandoSeJuega, nombreDelCuadro, rondaEnCurso, rotuloDeRonda, tieneResultado } from '../cuadros/cuadro';
 import { useCuadrosPublicos } from '../cuadros/useCuadrosPublicos';
 import { elDiaYHora } from '../torneos/texto';
+import { NombresDelPartido } from '../../components/NombreJugador';
 
 // Los partidos de zona que se muestran como próximos: los primeros del calendario.
 const PROXIMOS_DE_ZONA = 4;
@@ -14,7 +15,8 @@ type PartidoProximo = {
   donde: string;
   // El color del cuadro, como en sus chips: ámbar el Campeonato, petróleo el consuelo (design.md §3).
   marca: string;
-  jugadores: string;
+  a: JugadorDelCuadro | null;
+  b: JugadorDelCuadro | null;
   cuando: string;
   conFecha: boolean;
   sede: string | null;
@@ -27,7 +29,6 @@ export function LoProximo({ torneo, slug, id }: { torneo: TorneoEnVivo; slug: st
   return torneo.hayCuadros ? <EnLosCuadros slug={slug} id={id} /> : <EnLasZonas torneo={torneo} />;
 }
 
-const nombre = (j: JugadorDelCuadro | null) => (j ? `${j.nombre} ${j.apellido}` : 'a definir');
 const RONDA_CON_ARTICULO: Record<string, string> = { final: 'La final', semis: 'Las semis', cuartos: 'Los cuartos', octavos: 'Los octavos' };
 
 function EnLosCuadros({ slug, id }: { slug: string; id: string }) {
@@ -46,7 +47,8 @@ function EnLosCuadros({ slug, id }: { slug: string; id: string }) {
       clave: `c${p.id}`,
       donde: nombreDelCuadro(cuadro.cuadro, cuadros.data.nombreCuadroConsuelo),
       marca: cuadro.cuadro === 'campeonato' ? 'bg-ambar' : 'bg-petroleo',
-      jugadores: `${nombre(p.jugadorA)} · ${nombre(p.jugadorB)}`,
+      a: p.jugadorA,
+      b: p.jugadorB,
       cuando: cuandoSeJuega(p),
       conFecha: p.fechaAcordada !== null && !p.plazoCumplido,
       sede: p.sede,
@@ -77,7 +79,8 @@ function EnLasZonas({ torneo }: { torneo: TorneoEnVivo }) {
       clave: `z${p.id}`,
       donde: `Zona ${p.grupo}`,
       marca: 'bg-azul',
-      jugadores: `${nombre(p.jugadorA)} · ${nombre(p.jugadorB)}`,
+      a: p.jugadorA,
+      b: p.jugadorB,
       cuando: elDiaYHora(p.fechaAcordada!),
       conFecha: true,
       sede: p.sede,
@@ -101,9 +104,7 @@ function Pieza({ titulo, partidos }: { titulo: string; partidos: PartidoProximo[
               <span className={`size-[7px] rounded-full ${p.marca}`} aria-hidden />
               {p.donde}
             </span>
-            <span className="truncate text-[15px] font-semibold" title={p.jugadores}>
-              {p.jugadores}
-            </span>
+            <NombresDelPartido a={p.a} b={p.b} className="text-[15px] font-semibold" />
             <ConCifras className={`text-[14px] ${p.conFecha ? 'font-medium text-azul-texto' : 'text-pizarra-500'}`}>{p.cuando}</ConCifras>
             {p.sede && <span className="text-[13px] text-pizarra-500">{p.sede}</span>}
           </li>

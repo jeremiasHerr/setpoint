@@ -1,4 +1,4 @@
-import type { PartidoDelTablero, Tablero } from '@setpoint/shared';
+import { nombreEnFrase, nombresEnFrase, type PartidoDelTablero, type Tablero } from '@setpoint/shared';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ConCifras, Numero } from '../../components/Numero';
@@ -12,7 +12,6 @@ import { MasAcciones } from './MasAcciones';
 import {
   dondeSeJuega,
   mensajeParaCoordinar,
-  nombresDelPartido,
   partidosConFecha,
   partidosConResultadoPropuesto,
   resultadoPropuestoEnPalabras,
@@ -20,6 +19,7 @@ import {
 } from './tablero';
 import { useConfirmarResultadoPropuesto } from './useTablero';
 import { MensajeError } from '../../components/Aviso';
+import { NombresDelPartido } from '../../components/NombreJugador';
 
 const accion = 'inline-flex h-8 items-center justify-center rounded-control px-3 text-[13px] font-medium';
 
@@ -39,10 +39,10 @@ function Escribirles({ partido, tablero }: { partido: PartidoDelTablero; tablero
                 rel="noreferrer"
                 className={`${accion} border border-linea hover:bg-niebla`}
               >
-                WhatsApp a {jugador.apellido}
+                WhatsApp a {nombreEnFrase(jugador)}
               </a>
             ) : (
-              <span className={`${accion} border border-linea text-pizarra-450`}>{jugador.apellido} no tiene teléfono en el padrón</span>
+              <span className={`${accion} border border-linea text-pizarra-450`}>{nombreEnFrase(jugador)} no tiene teléfono en el padrón</span>
             )}
           </li>
         );
@@ -86,14 +86,14 @@ function Fila({ slug, partido, tablero, lista }: { slug: string; partido: Partid
         ) : (
           <span className="text-[12.5px] font-medium text-noche">{dondeSeJuega(partido, tablero)}</span>
         )}
-        <span className={`text-base font-semibold ${cargar ? 'md:col-span-2' : ''}`}>
+        <span className={`min-w-0 text-base font-semibold ${cargar ? 'md:col-span-2' : ''}`}>
           {cargar ? (
             <>
-              {partido.jugadorA!.apellido} y {partido.jugadorB!.apellido} jugaban el <Numero>{elDiaCorto(partido.fechaAcordada!)}</Numero>.{' '}
+              {nombresEnFrase(partido.jugadorA!, partido.jugadorB!).join(' y ')} jugaban el <Numero>{elDiaCorto(partido.fechaAcordada!)}</Numero>.{' '}
               <span className="text-pizarra-500">Falta el resultado.</span>
             </>
           ) : (
-            nombresDelPartido(partido)
+            <NombresDelPartido a={partido.jugadorA} b={partido.jugadorB} />
           )}
         </span>
         <span className={`flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 ${cargar ? 'hidden' : ''}`}>
@@ -178,7 +178,7 @@ function FilaDelResultado({ slug, partido, tablero }: { slug: string; partido: P
         }`}
       >
         <span className="text-[12.5px] font-medium text-noche">{dondeSeJuega(partido, tablero)}</span>
-        <span className="text-base font-semibold">{nombresDelPartido(partido)}</span>
+        <NombresDelPartido a={partido.jugadorA} b={partido.jugadorB} className="text-base font-semibold" />
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-[13px] text-noche">
             {cargado}

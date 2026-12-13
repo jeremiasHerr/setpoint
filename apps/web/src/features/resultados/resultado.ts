@@ -2,6 +2,8 @@ import {
   alConsuelo,
   delConsuelo,
   ganadorDeLosSets,
+  nombreEnFrase,
+  nombresEnFrase,
   resultadoDelTorneoSchema,
   setsGanados,
   type ClaveCuadro,
@@ -163,14 +165,14 @@ export function leerCarga(carga: Carga, partido: PartidoConResultado): Lectura {
   return { datos: validado.data, problemas, ganador: ganadorDeLosSets(sets) };
 }
 
-// Cómo se nombra a cada jugador: por el apellido, salvo que los dos lo compartan.
+// Cómo se nombra a cada jugador en un texto corrido (decisión 218).
 export function nombresDelPartido(partido: {
   jugadorA: JugadorDelPartido | null;
   jugadorB: JugadorDelPartido | null;
 }): [string, string] {
   const { jugadorA: a, jugadorB: b } = partido;
-  if (a && b && a.apellido === b.apellido) return [`${a.nombre} ${a.apellido}`, `${b.nombre} ${b.apellido}`];
-  return [a?.apellido ?? 'a definir', b?.apellido ?? 'a definir'];
+  if (a && b) return nombresEnFrase(a, b);
+  return [a ? nombreEnFrase(a) : 'a definir', b ? nombreEnFrase(b) : 'a definir'];
 }
 
 const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto'];

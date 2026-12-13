@@ -279,11 +279,11 @@ En escritorio se le suman columnas de `pg`, `sets` y `games` a la derecha. En m�
 
 ### Tabla de posiciones
 
-Fila de 52–60. Punto de 7px a la izquierda del nombre: `lona-texto` si clasifica, `linea` si no. La línea de corte es una regla de 1px `noche` con el texto centrado encima. Debajo de la tabla, **el desempate explicado en palabras**: "Bustos y Ledesma están igualados en partidos y sets. Desempata games ganados: 23 contra 17."
+Fila de 52–60. Punto de 7px a la izquierda del nombre: `lona-texto` si clasifica, `linea` si no. La línea de corte es una regla de 1px `noche` con el texto centrado encima. Debajo de la tabla, **el desempate explicado en palabras**: "Juan Bustos y Raúl Ledesma están igualados en partidos y sets. Desempata games ganados: 23 contra 17."
 
 ### Cuadro eliminatorio
 
-Columnas por ronda con rótulo en minúscula. Tarjeta de 190×62 con dos filas de 31; el ganador con fondo `lona-fondo` y peso 600. **En las tarjetas va el resultado en sets (2-0, 2-1), no el marcador completo**: es lo que hace legible un cuadro de 16. Las llaves se dibujan con codos de 1px `linea`. La final pendiente del cuadro principal lleva borde 2px `noche` y una franja `lona-fondo` con la fecha y la hora en `lona-texto`; la del consuelo, borde `borde-campo` y franja `linea-suave`. El partido elegido en *Cargar resultado* suma un anillo de 2–3px `lona-borde`. En *Cargar resultado* la carga se abre en un panel `papel` de 460 con borde 1px `noche`, al lado del partido elegido y unido a él por un trazo de 1px `noche`; debajo de 1280 va en el modal de Confirmación ([decisión 172](decisiones/172-la-carga-se-abre-junto-al-partido.md)). Donde hubo un bye no hay partido: el lugar lleva una tarjeta del mismo alto, sin fondo, con el apellido de quien pasa directo en `pizarra-500` y el rótulo "pasa directo a semis" en `pizarra-400` ([decisión 083](decisiones/083-el-bye-se-ve-en-el-cuadro.md)).
+Columnas por ronda con rótulo en minúscula. Tarjeta de 190×62 con dos filas de 31; el ganador con fondo `lona-fondo` y peso 600. **En las tarjetas va el resultado en sets (2-0, 2-1), no el marcador completo**: es lo que hace legible un cuadro de 16. Las llaves se dibujan con codos de 1px `linea`. La final pendiente del cuadro principal lleva borde 2px `noche` y una franja `lona-fondo` con la fecha y la hora en `lona-texto`; la del consuelo, borde `borde-campo` y franja `linea-suave`. El partido elegido en *Cargar resultado* suma un anillo de 2–3px `lona-borde`. En *Cargar resultado* la carga se abre en un panel `papel` de 460 con borde 1px `noche`, al lado del partido elegido y unido a él por un trazo de 1px `noche`; debajo de 1280 va en el modal de Confirmación ([decisión 172](decisiones/172-la-carga-se-abre-junto-al-partido.md)). Donde hubo un bye no hay partido: el lugar lleva una tarjeta del mismo alto, sin fondo, con el nombre de quien pasa directo en `pizarra-500` y el rótulo "pasa directo a semis" en `pizarra-400` ([decisión 083](decisiones/083-el-bye-se-ve-en-el-cuadro.md)).
 
 ### Errores
 
@@ -379,6 +379,8 @@ El mismo color marca la estación en la cabecera de la línea, que hace de leyen
 
 | Dato | Formato | Ejemplo |
 |---|---|---|
+| Nombre de un jugador | nombre y apellido; si no entra, se abrevia de a poco | `Tomas Agustin Mengon`, `Tomas A. Mengon`, `T. Mengon` |
+| Jugador en una oración | primer nombre y apellido | `Ganó Tomas Mengon` |
 | Fecha corta | día abreviado + número, minúscula | `sáb 14` |
 | Fecha y hora | separados por punto medio | `sáb 14 · 10:00` |
 | Fecha larga | día de semana completo | `domingo 22 de septiembre` |
@@ -391,6 +393,8 @@ El mismo color marca la estación en la cabecera de la línea, que hace de leyen
 | Torneo del calendario abreviado | tres letras minúscula; en las barras de la ficha de la app, con los dos últimos números del año del casillero debajo, si tiene puntos | `pri` `ver` `pre` `oto` `inv`; `inv` sobre `26` |
 | Código de verificación | mono, seis dígitos en dos grupos de tres | `482 913` |
 | Número de inscripción | mono, sin puntos ni numeral | `100482` |
+
+**El nombre se abrevia solo si no entra**, midiendo el lugar, y nunca se corta con «…» mientras quede una forma más corta. El apellido va siempre entero, y los dos de un partido se abrevian a la vez. En la web lo hace `NombreJugador`; no se arma el nombre a mano en cada pantalla ([decisión 218](decisiones/218-nombre-completo-y-abreviado-si-no-entra.md)).
 
 **El email no se enmascara.** Lo ven su dueño, que lo verificó o lo acaba de escribir, y las organizaciones en las que se inscribió, para contactarlo. Nunca aparece en una pantalla pública.
 

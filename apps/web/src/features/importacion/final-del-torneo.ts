@@ -1,6 +1,7 @@
 import {
   entranAlCampeonatoPorElPuestoSiguiente,
   explicarDesempate,
+  nombresEnFrase,
   puestoSiguiente,
   type FilaDeLaZona,
   type Importacion,
@@ -78,7 +79,7 @@ const TOTALES: { total: TotalComparado; dice: (n: number) => string; valor: (n: 
 // Con la fila completa, la frase del tablero y del torneo en vivo (explicarDesempate). El último desempate
 // de la auditoría no es el ranking, que todavía no existía, sino el orden de los renglones del PDF.
 function razonDelPuesto(arriba: JugadorDeZona, abajo: JugadorDeZona, tablaArriba: FilaDeLaZona | undefined, tablaAbajo: FilaDeLaZona | undefined) {
-  const nombres = arriba.apellido === abajo.apellido ? [`${arriba.nombre} ${arriba.apellido}`, `${abajo.nombre} ${abajo.apellido}`] : [arriba.apellido, abajo.apellido];
+  const nombres = nombresEnFrase(arriba, abajo);
   if (!tablaArriba || !tablaAbajo) {
     return 'El reglamento también mira los sets y los games ganados, que tu PDF no tiene.';
   }

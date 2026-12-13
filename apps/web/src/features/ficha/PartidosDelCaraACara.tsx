@@ -4,12 +4,12 @@ import { donde } from './hastaDonde';
 
 const TEXTO_DEL_ESTADO = { jugada: '', walkover: ' por W.O.', abandono: ' por abandono' } as const;
 
-type Props = { partidos: PartidoDelCaraACara[]; apellidoA: string; apellidoB: string; consuelo: string };
+type Props = { partidos: PartidoDelCaraACara[]; nombreA: string; nombreB: string; consuelo: string };
 
 // Cada enfrentamiento, del más reciente al más viejo: quién ganó, en qué torneo e instancia, y el
 // marcador desde el lado del primer jugador. Las filas que ganó el primero van en negrita y con el
 // punto verde, como los partidos de la ficha.
-export function PartidosDelCaraACara({ partidos, apellidoA, apellidoB, consuelo }: Props) {
+export function PartidosDelCaraACara({ partidos, nombreA, nombreB, consuelo }: Props) {
   return (
     <ul className="flex flex-col">
       {partidos.map((partido) => {
@@ -22,7 +22,7 @@ export function PartidosDelCaraACara({ partidos, apellidoA, apellidoB, consuelo 
             <span className={`size-[7px] rounded-full ${gana ? 'bg-lona-texto' : 'bg-linea'}`} />
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className={`text-base ${gana ? 'font-semibold' : 'text-pizarra-700'}`}>
-                Ganó {gana ? apellidoA : apellidoB}
+                Ganó {gana ? nombreA : nombreB}
                 {TEXTO_DEL_ESTADO[partido.estado]}
               </span>
               <span className="text-xs text-pizarra-500">

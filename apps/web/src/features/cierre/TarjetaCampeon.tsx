@@ -1,16 +1,17 @@
-import type { CampeonDelCuadro } from '@setpoint/shared';
+import { nombreEnFrase, type CampeonDelCuadro } from '@setpoint/shared';
 import { Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { nombreDelCuadro } from '../cuadros/cuadro';
 import { iniciales } from '../organizador/encabezado';
+import { NombreJugador } from '../../components/NombreJugador';
 
 // Cómo ganó la final: el marcador, o cómo terminó si no se jugó entero.
 function ComoGano({ campeon: { rival, estado, sets } }: { campeon: CampeonDelCuadro }) {
-  if (estado === 'walkover') return <>le ganó a {rival.apellido} por W.O.</>;
-  if (estado === 'abandono') return <>le ganó a {rival.apellido} por abandono</>;
+  if (estado === 'walkover') return <>le ganó a {nombreEnFrase(rival)} por W.O.</>;
+  if (estado === 'abandono') return <>le ganó a {nombreEnFrase(rival)} por abandono</>;
   return (
     <>
-      le ganó a {rival.apellido} <Numero>{sets.map((s) => `${s.propios}-${s.rival}`).join(' ')}</Numero>
+      le ganó a {nombreEnFrase(rival)} <Numero>{sets.map((s) => `${s.propios}-${s.rival}`).join(' ')}</Numero>
     </>
   );
 }
@@ -30,9 +31,7 @@ export function TarjetaCampeon({ campeon, consuelo }: { campeon: CampeonDelCuadr
           {iniciales(`${campeon.nombre} ${campeon.apellido}`)}
         </span>
         <div className="flex min-w-0 flex-col gap-px">
-          <p className="truncate text-[17px] font-semibold">
-            {campeon.nombre} {campeon.apellido}
-          </p>
+          <NombreJugador jugador={campeon} className="text-[17px] font-semibold" />
           <p className="text-[13px] text-pizarra-500">
             campeón · <ComoGano campeon={campeon} />
           </p>

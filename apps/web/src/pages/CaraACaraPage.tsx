@@ -1,6 +1,7 @@
 import {
   cortaDe,
   cruceEnPalabras,
+  nombresEnFrase,
   type CaraACara,
   type FichaDelJugador,
   type JugadorDelCaraACara,
@@ -21,6 +22,7 @@ import { PartidosDelCaraACara } from '../features/ficha/PartidosDelCaraACara';
 import { useCaraACara, useRivales } from '../features/ficha/useCaraACara';
 import { useFichaPublica } from '../features/ficha/useFichaPublica';
 import { ErrorApi } from '../lib/api';
+import { NombreJugador } from '../components/NombreJugador';
 
 function mensajeDeError(error: Error) {
   if (error instanceof ErrorApi && (error.codigo === 'ORGANIZACION_NO_ENCONTRADA' || error.codigo === 'JUGADOR_NO_ENCONTRADO')) {
@@ -144,7 +146,7 @@ function ElegirRival({ datos, ficha, slug, administra }: PropsElegir) {
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {datos.rivales.map((rival) => (
-            <li key={rival.jugadorId}>
+            <li key={rival.jugadorId} className="min-w-0">
               <FilaDelRival rival={rival} nombre={datos.nombre} ruta={`/c/${slug}/jugadores/${datos.jugadorId}/cara-a-cara/${rival.jugadorId}`} />
             </li>
           ))}
@@ -167,9 +169,7 @@ function FilaDelRival({ rival, nombre, ruta }: { rival: RivalDelJugador; nombre:
       className="grid min-h-[76px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 rounded-tarjeta border border-linea px-4 py-3 hover:border-noche focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche lg:px-5"
     >
       <span className="flex min-w-0 flex-col gap-1">
-        <span className="truncate text-[17px] font-semibold">
-          {rival.nombre} {rival.apellido}
-        </span>
+        <NombreJugador jugador={rival} className="text-[17px] font-semibold" />
         <span className="text-[13px] text-pizarra-500">
           {rival.categoria && `${rival.categoria} · `}
           <Numero>{partidos}</Numero> {partidos === 1 ? 'partido' : 'partidos'}
@@ -214,7 +214,8 @@ function Comparativa({ cara, slug, administra }: { cara: CaraACara; slug: string
   // El filtro solo achica la lista: el panel sigue mostrando el cruce de todas las canchas.
   const [superficie, setSuperficie] = useState<Superficie | null>(null);
   const partidos = superficie ? cara.partidos.filter((p) => p.superficie === superficie) : cara.partidos;
-  const titulo = `${a.apellido} y ${b.apellido}`;
+  const [nombreA, nombreB] = nombresEnFrase(a, b);
+  const titulo = `${nombreA} y ${nombreB}`;
   const { jugados, ganadosA, ganadosB, walkovers } = resumen;
   // Quien lidera va en verde sobre el panel; con el cruce igualado, nadie.
   const color = (propios: number, ajenos: number) => (propios > ajenos ? 'text-lona-borde' : 'text-white');
@@ -276,13 +277,13 @@ function Comparativa({ cara, slug, administra }: { cara: CaraACara; slug: string
         {cara.partidos.length === 0 ? (
           <p className="text-[15px] text-pizarra-500">Todavía no hay partidos con resultado entre los dos.</p>
         ) : (
-          <PartidosDelCaraACara partidos={partidos} apellidoA={a.apellido} apellidoB={b.apellido} consuelo={cara.nombreCuadroConsuelo} />
+          <PartidosDelCaraACara partidos={partidos} nombreA={nombreA} nombreB={nombreB} consuelo={cara.nombreCuadroConsuelo} />
         )}
       </section>
 
       {cara.porSuperficie.length > 0 && (
         <p className="max-w-[60ch] text-[15px] leading-[1.45] text-pizarra-700">
-          {cruceEnPalabras(cara.porSuperficie, a.apellido, b.apellido)}
+          {cruceEnPalabras(cara.porSuperficie, nombreA, nombreB)}
         </p>
       )}
 

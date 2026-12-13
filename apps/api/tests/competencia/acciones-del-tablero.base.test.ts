@@ -106,12 +106,12 @@ describe.skipIf(!process.env.DATABASE_URL)('las acciones del tablero, contra la 
   });
 
   it('el recordatorio llega por aviso a quien tiene la app y por email a quien tiene cuenta', async () => {
-    expect(await recordarPartido(slug, ids.admin, ids.torneo, ids.pendiente)).toEqual({ conAviso: ['Bravo'], conEmail: ['Bravo', 'Vera'], sinCanal: [] });
+    expect(await recordarPartido(slug, ids.admin, ids.torneo, ids.pendiente)).toEqual({ conAviso: ['Jugador Bravo'], conEmail: ['Jugador Bravo', 'Jugador Vera'], sinCanal: [] });
     expect(avisos.at(-1)).toEqual([expect.objectContaining({ usuarioId: ids.conApp })]);
     expect(correos.map((c) => c.para)).toEqual([`bravo.${marca}@example.com`, `vera.${marca}@example.com`]);
 
     // Ojeda y Rivas no tienen cuenta: quedan para "Escribirles".
-    expect(await recordarPartido(slug, ids.admin, ids.torneo, ids.otro)).toEqual({ conAviso: [], conEmail: [], sinCanal: ['Ojeda', 'Rivas'] });
+    expect(await recordarPartido(slug, ids.admin, ids.torneo, ids.otro)).toEqual({ conAviso: [], conEmail: [], sinCanal: ['Jugador Ojeda', 'Jugador Rivas'] });
   });
 
   it('el doble W.O. se guarda sin ganador, y en un cuadro no se puede', async () => {
