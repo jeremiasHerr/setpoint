@@ -1,12 +1,13 @@
 import {
   alConsuelo,
+  nombreCompleto,
   puestoSiguiente,
+  zonaConResultados,
+  zonaTerminada,
   type MejoresDelPuestoSiguiente,
   type PartidoEnVivo,
   type TorneoEnVivo,
   type ZonaEnVivo,
-  zonaConResultados,
-  zonaTerminada,
 } from '@setpoint/shared';
 import { Link } from 'react-router-dom';
 import { ConCifras, Numero } from '../../components/Numero';
@@ -16,6 +17,7 @@ import { alPrincipal, PLAZO_CUMPLIDO } from '../cuadros/cuadro';
 import { DesempateDeLaZona } from '../tablero/DesempateDeLaZona';
 import { comoVieneLaZona, marcadorDesde, ZONA_SIN_RESULTADOS, type ContextoDeLaZona } from '../tablero/tablero';
 import { laHora, elDia, tieneResultado } from './enVivo';
+import { LineaDeNombres, Nombre, NombreJugador, NombresDelPartido } from '../../components/NombreJugador';
 
 const rotulo = 'text-[12.5px] font-medium text-noche';
 
@@ -64,10 +66,9 @@ function TablaDeZona({
               <Link
                 to={`/c/${slug}/jugadores/${fila.jugadorId}`}
                 state={estadoParaLaFicha(vuelta)}
-                // Si el nombre igual no entra, sigue en una segunda línea en lugar de cortarse.
-                className={`line-clamp-2 text-[15px] leading-tight break-words hover:underline ${clasifica ? 'font-semibold' : 'font-medium text-pizarra-700'}`}
+                className={`min-w-0 text-[15px] leading-tight hover:underline ${clasifica ? 'font-semibold' : 'font-medium text-pizarra-700'}`}
               >
-                {fila.nombre} {fila.apellido}
+                <NombreJugador jugador={fila} />
               </Link>
             </div>
             <Numero className={`text-center text-[15px] font-semibold ${clasifica ? '' : 'text-pizarra-700'}`}>{fila.partidosGanados}</Numero>
@@ -137,9 +138,9 @@ function TablaDeMejores({ mejores, slug, vuelta, aDonde }: { mejores: MejoresDel
                 <Link
                   to={`/c/${slug}/jugadores/${fila.jugadorId}`}
                   state={estadoParaLaFicha(vuelta)}
-                  className={`line-clamp-2 text-[15px] leading-tight break-words hover:underline ${clasifica ? 'font-semibold' : 'font-medium text-pizarra-700'}`}
+                  className={`min-w-0 text-[15px] leading-tight hover:underline ${clasifica ? 'font-semibold' : 'font-medium text-pizarra-700'}`}
                 >
-                  {fila.nombre} {fila.apellido}
+                  <NombreJugador jugador={fila} />
                 </Link>
                 <span className="text-xs text-pizarra-500">Zona {fila.grupo}</span>
               </div>
@@ -184,28 +185,31 @@ function PartidoDeZona({ partido }: { partido: PartidoEnVivo }) {
   const perdedor = ganador && (ganador === jugadorA ? jugadorB : jugadorA);
 
   return (
-    <li className="flex h-[38px] items-center justify-between gap-3 border-b border-linea-suave text-sm last:border-b-0">
+    // El texto del plazo cumplido es largo: en el celular va debajo, para que entren los dos nombres.
+    <li
+      className={`flex items-center justify-between gap-3 border-b border-linea-suave text-sm last:border-b-0 ${
+        !jugado && !dobleWo && partido.plazoCumplido ? 'max-sm:flex-col max-sm:items-start max-sm:gap-0.5 max-sm:py-2 sm:h-[38px]' : 'h-[38px]'
+      }`}
+    >
       {dobleWo ? (
         <>
-          <span className="min-w-0 truncate text-pizarra-500">
-            {jugadorA.apellido} · {jugadorB.apellido}
-          </span>
+          <NombresDelPartido a={jugadorA} b={jugadorB} className="text-pizarra-500" />
           <span className="shrink-0 text-[13px] font-medium text-pizarra-500">W.O. doble</span>
         </>
       ) : ganador && perdedor ? (
         <>
-          <span className="min-w-0 truncate">
-            <span className="font-semibold">{ganador.apellido}</span>
+          <LineaDeNombres title={`${nombreCompleto(ganador)} le ganó a ${nombreCompleto(perdedor)}`}>
+            <span className="font-semibold">
+              <Nombre jugador={ganador} />
+            </span>
             <span className="text-pizarra-450"> le ganó a </span>
-            {perdedor.apellido}
-          </span>
+            <Nombre jugador={perdedor} />
+          </LineaDeNombres>
           <ConCifras className="shrink-0 text-[13px] font-semibold">{marcadorDesde(partido, ganador.jugadorId)}</ConCifras>
         </>
       ) : (
         <>
-          <span className="min-w-0 truncate text-pizarra-700">
-            {jugadorA.apellido} · {jugadorB.apellido}
-          </span>
+          <NombresDelPartido a={jugadorA} b={jugadorB} className="text-pizarra-700" />
           {partido.plazoCumplido ? (
             <span className="shrink-0 text-[13px] text-pizarra-500">{PLAZO_CUMPLIDO}</span>
           ) : (

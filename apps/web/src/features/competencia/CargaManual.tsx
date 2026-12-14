@@ -16,6 +16,7 @@ import { useState, type ReactNode } from 'react';
 import { Boton } from '../../components/Boton';
 import { Numero } from '../../components/Numero';
 import type { ZonaACargar } from './zonas';
+import { NombreJugador } from '../../components/NombreJugador';
 
 // Modo manual: la organización arrastra a cada jugador a un puesto de una zona (decisiones 020 y
 // 214). Lo que ubica queda fijo, y «Sortear el resto» reparte al azar a los demás. Lo que se
@@ -265,7 +266,7 @@ function Contenido({
       }`}
     >
       <Numero className="w-5 shrink-0 text-xs text-pizarra-450">{numero === null ? '—' : String(numero).padStart(2, '0')}</Numero>
-      <span className={`min-w-0 truncate text-sm ${fijo ? 'font-semibold' : ''}`}>{jugador.apellido}</span>
+      <NombreJugador jugador={jugador} className={`text-sm ${fijo ? 'font-semibold' : ''}`} />
       {fijo && <span className="ml-auto shrink-0 text-xs text-pizarra-450">fijo</span>}
     </span>
   );

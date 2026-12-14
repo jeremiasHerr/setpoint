@@ -2,6 +2,7 @@ import type { JugadorDelCuadro, PartidoDelCuadro } from '@setpoint/shared';
 import { useState } from 'react';
 import { ConCifras, Numero } from '../../components/Numero';
 import { cuandoSeJuega, gamesPorSet, marcadorDelLado, tieneResultado, type Destacado } from './cuadro';
+import { NombreJugador } from '../../components/NombreJugador';
 
 // Para elegir un partido desde el cuadro (Cargar resultado): tocarlo lo elige en vez de abrirlo.
 export type Eleccion = {
@@ -13,7 +14,7 @@ type Props = {
   partido: PartidoDelCuadro;
   destacado?: Destacado;
   eleccion?: Eleccion;
-  // Con lugar de sobra: el nombre completo y el marcador set por set, sin tener que tocarla (decisión 161).
+  // Con lugar de sobra: el marcador set por set, sin tener que tocarla (decisión 161).
   completo?: boolean;
   className?: string;
 };
@@ -59,8 +60,8 @@ export function TarjetaPartido({ partido, destacado, eleccion, completo = false,
             <ConCifras>{cuandoSeJuega(partido)}</ConCifras>
           </span>
         ))}
-      <Fila partido={partido} lado="A" abierta={abierta} destacado={!!destacado} completo={completo} />
-      <Fila partido={partido} lado="B" abierta={abierta} destacado={!!destacado} completo={completo} />
+      <Fila partido={partido} lado="A" abierta={abierta} destacado={!!destacado} />
+      <Fila partido={partido} lado="B" abierta={abierta} destacado={!!destacado} />
       {destacado && partido.sede && (
         <span className="flex h-7 items-center justify-center border-t border-linea-suave bg-niebla text-xs text-pizarra-500">
           {partido.sede}
@@ -76,17 +77,15 @@ export function TarjetaPartido({ partido, destacado, eleccion, completo = false,
 export function TarjetaPaseDirecto({ jugador, rotulo, className = '' }: { jugador: JugadorDelCuadro; rotulo: string; className?: string }) {
   return (
     <div className={`flex h-16 flex-col justify-center gap-1 rounded-lg border border-linea px-2.5 ${className}`}>
-      <span className="truncate text-[13px] text-pizarra-500" title={`${jugador.nombre} ${jugador.apellido}`}>
-        {jugador.apellido}
-      </span>
+      <NombreJugador jugador={jugador} className="text-[13px] text-pizarra-500" />
       <span className="truncate text-[12.5px] font-medium text-pizarra-450">{rotulo}</span>
     </div>
   );
 }
 
-type PropsFila = { partido: PartidoDelCuadro; lado: 'A' | 'B'; abierta: boolean; destacado: boolean; completo: boolean };
+type PropsFila = { partido: PartidoDelCuadro; lado: 'A' | 'B'; abierta: boolean; destacado: boolean };
 
-function Fila({ partido, lado, abierta, destacado, completo }: PropsFila) {
+function Fila({ partido, lado, abierta, destacado }: PropsFila) {
   const jugador: JugadorDelCuadro | null = lado === 'A' ? partido.jugadorA : partido.jugadorB;
   const jugado = tieneResultado(partido);
   const gano = jugado && jugador !== null && partido.ganadorId === jugador.jugadorId;
@@ -96,15 +95,11 @@ function Fila({ partido, lado, abierta, destacado, completo }: PropsFila) {
   const fondo = gano ? 'bg-lona-fondo' : '';
   const separador = lado === 'B' ? 'border-t border-linea-suave' : '';
   const nombre = !jugador ? 'text-pizarra-450' : gano || destacado ? 'font-semibold' : perdio ? 'text-pizarra-450' : '';
+  const clase = `${destacado ? 'text-sm' : 'text-[13px]'} ${nombre}`;
 
   return (
     <span className={`flex ${destacado ? 'h-[34px]' : 'h-[31px]'} items-center justify-between gap-2 px-2.5 ${fondo} ${separador}`}>
-      <span
-        className={`truncate ${destacado ? 'text-sm' : 'text-[13px]'} ${nombre}`}
-        title={jugador ? `${jugador.nombre} ${jugador.apellido}` : undefined}
-      >
-        {jugador ? (completo ? `${jugador.nombre} ${jugador.apellido}` : jugador.apellido) : 'a definir'}
-      </span>
+      {jugador ? <NombreJugador jugador={jugador} className={clase} /> : <span className={clase}>a definir</span>}
       {porSet ? (
         // Cada set en su celda de ancho fijo: así el 8 de "6 3 8" queda arriba del 10 de "2 6 10".
         <span className={`flex shrink-0 gap-1.5 text-xs ${gano ? 'font-semibold' : 'text-pizarra-450'}`}>

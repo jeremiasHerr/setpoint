@@ -2,6 +2,7 @@ import type { EnListaDeEspera } from '@setpoint/shared';
 import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { diaCorto } from '../torneos/texto';
+import { NombreJugador } from '../../components/NombreJugador';
 
 // Cuántos se ven en la tarjeta: los que siguen. El resto está en la pestaña.
 const VISIBLES = 3;
@@ -26,9 +27,7 @@ export function ResumenListaDeEspera({ listaDeEspera, horasReserva }: Props) {
           {listaDeEspera.slice(0, VISIBLES).map((enEspera) => (
             <li key={enEspera.id} className="flex h-[46px] items-center gap-3 border-b border-linea-suave px-4">
               <Numero className="text-[13px] text-pizarra-500">{enEspera.posicion}</Numero>
-              <span className={`min-w-0 flex-1 truncate text-sm ${enEspera.posicion === 1 ? 'font-semibold' : ''}`}>
-                {enEspera.nombre} {enEspera.apellido}
-              </span>
+              <NombreJugador jugador={enEspera} className={`flex-1 text-sm ${enEspera.posicion === 1 ? 'font-semibold' : ''}`} />
               {enEspera.posicion === 1 && <span className="size-[7px] shrink-0 rounded-full bg-lona-texto" />}
               <ConCifras className="text-xs text-pizarra-500">{diaCorto(enEspera.fecha)}</ConCifras>
             </li>

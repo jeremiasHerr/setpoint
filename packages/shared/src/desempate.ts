@@ -1,7 +1,8 @@
 import type { CriterioDesempate, FilaDePosiciones } from './schemas/posiciones';
+import { nombresEnFrase } from './nombres';
 
 // Explica en una línea por qué una fila de la tabla quedó arriba de la siguiente, para que
-// nadie tenga que rehacer la cuenta: "Bustos y Ledesma están igualados en partidos y sets.
+// nadie tenga que rehacer la cuenta: "Juan Bustos y Raúl Ledesma están igualados en partidos y sets.
 // Desempata games ganados: 23 contra 17."
 
 type Fila = Pick<
@@ -62,11 +63,7 @@ export function explicarDesempate(arriba: Fila, abajo: Fila, usaRanking: boolean
   const criterio = arriba.desempateConElSiguiente;
   if (criterio === null) return null;
 
-  // Por apellido, salvo que los dos lo compartan.
-  const nombres: [string, string] =
-    arriba.apellido === abajo.apellido
-      ? [`${arriba.nombre} ${arriba.apellido}`, `${abajo.nombre} ${abajo.apellido}`]
-      : [arriba.apellido, abajo.apellido];
+  const nombres = nombresEnFrase(arriba, abajo);
 
   if (criterio === 'partidos_ganados') {
     return `${nombres[0]} ganó ${arriba.partidosGanados} ${arriba.partidosGanados === 1 ? 'partido' : 'partidos'} y ${nombres[1]}, ${abajo.partidosGanados}.`;

@@ -2,6 +2,7 @@ import type { EnListaDeEspera } from '@setpoint/shared';
 import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { diaCorto } from '../torneos/texto';
+import { NombreJugador } from '../../components/NombreJugador';
 
 type Props = { listaDeEspera: EnListaDeEspera[]; horasReserva: number };
 
@@ -25,9 +26,7 @@ export function TablaListaDeEspera({ listaDeEspera, horasReserva }: Props) {
               className="grid h-14 grid-cols-[40px_minmax(0,1fr)_110px] items-center gap-x-1 border-b border-linea-suave px-4 md:px-[18px] last:border-b-0"
             >
               <Numero className="text-[13px] text-pizarra-500">{enEspera.posicion}</Numero>
-              <span className={`truncate text-[15px] ${enEspera.posicion === 1 ? 'font-semibold' : ''}`}>
-                {enEspera.nombre} {enEspera.apellido}
-              </span>
+              <NombreJugador jugador={enEspera} className={`text-[15px] ${enEspera.posicion === 1 ? 'font-semibold' : ''}`} />
               <ConCifras className="text-[13px] text-pizarra-500">{diaCorto(enEspera.fecha)}</ConCifras>
             </li>
           ))}

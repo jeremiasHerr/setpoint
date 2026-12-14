@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import type { JugadorDelFinal, TotalComparado, ZonaDelFinal } from './final-del-torneo';
+import { NombreJugador } from '../../components/NombreJugador';
 
 type Props = {
   zonas: ZonaDelFinal[];
@@ -122,9 +123,7 @@ export function CompararConElPdf({ zonas, conTabla }: Props) {
                   <Numero className="text-pizarra-500">{j.puesto}</Numero>
                 </td>
                 <td className="max-w-0 pl-2">
-                  <span className="block truncate text-[15px] font-medium md:text-base">
-                    {j.nombre} {j.apellido}
-                  </span>
+                  <NombreJugador jugador={j} className="text-[15px] font-medium md:text-base" />
                   {cambia && <ConCifras className="block text-[13px] text-pizarra-500">{`en tu PDF, ${j.enElPdf}.º`}</ConCifras>}
                 </td>
                 <Total jugador={j} total="partidosGanados" />

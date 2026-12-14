@@ -7,6 +7,7 @@ import { BotonAccion } from './BotonAccion';
 import { textoDelError } from './errores';
 import { plata } from './texto';
 import { useMarcarDevolucion } from './useInscripciones';
+import { NombreJugador } from '../../components/NombreJugador';
 
 type Props = { slug: string; torneoId: number; bajas: BajaDelTorneo[] };
 
@@ -29,9 +30,7 @@ export function Devoluciones({ slug, torneoId, bajas }: Props) {
         {pendientes.map((baja) => (
           <li key={baja.id} className="flex items-center gap-3 border-b border-linea-suave px-4 py-3">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-sm font-medium">
-                {baja.nombre} {baja.apellido}
-              </span>
+              <NombreJugador jugador={baja} className="text-sm font-medium" />
               <ConCifras className="text-xs text-pizarra-500">{`${plata(baja.monto)} · ${diaCorto(baja.fecha)}`}</ConCifras>
             </div>
             <BotonAccion onClick={() => marcar.mutate(baja.id)} disabled={marcar.isPending}>

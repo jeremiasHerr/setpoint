@@ -12,6 +12,7 @@ import { BotonCopiarLink } from './BotonCopiarLink';
 import { EstaSemana } from './EstaSemana';
 import type { TorneosDeInicio } from './tiposDeInicio';
 import { usePanelDelCircuito } from './useTorneos';
+import { NombreJugador } from '../../components/NombreJugador';
 
 const plata = (monto: number) => `$${monto.toLocaleString('es-AR')}`;
 const enlace = 'text-[15px] font-medium underline underline-offset-[3px] hover:text-pizarra-500';
@@ -106,9 +107,7 @@ function Ranking({ panel, casilleros }: { panel: Panel; casilleros: TorneosDeIni
             <span className="text-[14.5px] text-pizarra-450">{categoria}</span>
             {primero ? (
               <>
-                <b className="font-semibold">
-                  {primero.nombre.charAt(0)}. {primero.apellido}
-                </b>
+                <NombreJugador jugador={primero} className="font-semibold" />
                 <span className="text-[15px] text-pizarra-700">
                   <Numero className="text-[17px] font-medium text-noche">{primero.puntos}</Numero> puntos
                 </span>

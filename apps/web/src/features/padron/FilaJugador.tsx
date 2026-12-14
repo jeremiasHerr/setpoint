@@ -4,6 +4,7 @@ import { Numero } from '../../components/Numero';
 import { EnlaceParaRevisar } from '../revisiones/piezas';
 import { MenuJugador } from './MenuJugador';
 import { diasDesde } from './vinculacion';
+import { NombreJugador } from '../../components/NombreJugador';
 
 const DIAS_COMO_NUEVO = 7;
 
@@ -54,14 +55,12 @@ export function FilaJugador({ jugador, columnas, conRanking, seleccionado, slug,
           {jugador.activo ? (
             <Link
               to={`/c/${slug}/jugadores/${jugador.id}`}
-              className="max-w-full shrink-0 truncate rounded-sm text-base font-medium underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche md:shrink"
+              className="max-w-full min-w-0 shrink-0 rounded-sm text-base font-medium underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche md:shrink"
             >
-              {jugador.nombre} {jugador.apellido}
+              <NombreJugador jugador={jugador} />
             </Link>
           ) : (
-            <span className="max-w-full shrink-0 truncate text-base font-medium md:shrink">
-              {jugador.nombre} {jugador.apellido}
-            </span>
+            <NombreJugador jugador={jugador} className="shrink-0 text-base font-medium md:shrink" />
           )}
           {esNuevo && <span className="shrink-0 rounded-full bg-lona-fondo text-lona-texto px-[7px] py-0.5 text-[12.5px] font-medium whitespace-nowrap">nuevo</span>}
           {vinculacionNueva && (

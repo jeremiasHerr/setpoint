@@ -1,4 +1,4 @@
-import { rutaDelTorneo, type CategoriaDeRanking, type TorneoDelCalendario } from '@setpoint/shared';
+import { nombreEnFrase, rutaDelTorneo, type CategoriaDeRanking, type TorneoDelCalendario } from '@setpoint/shared';
 import { Link } from 'react-router-dom';
 import { ConCifras, Numero } from '../../components/Numero';
 import { diaLargo } from '../torneo-publico/convocatoria';
@@ -36,7 +36,7 @@ export function EncabezadoDeLaTemporada({ slug, categoria, torneosDelCalendario 
           {segundo && (
             <p className="text-[13px] text-pizarra-500">
               {segundo.puntos === primero.puntos ? (
-                `Empatado con ${segundo.apellido}`
+                `Empatado con ${nombreEnFrase(segundo)}`
               ) : (
                 <>
                   <Numero>{primero.puntos - segundo.puntos}</Numero> puntos sobre el segundo

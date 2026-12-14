@@ -1,6 +1,7 @@
 import type { ZonaSorteada } from '@setpoint/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Numero } from '../../components/Numero';
+import { NombreJugador } from '../../components/NombreJugador';
 
 // Modo asistido: el sorteo en pantalla completa, para proyectarlo durante la reunión. El
 // servidor ya sorteó todo; acá se revela de a un jugador, bombo por bombo (decisión 021).
@@ -128,10 +129,7 @@ function Revelacion({ zonas, cantidadGrupos, alVolverASortear, alCerrar }: Props
                   {visibles.has(integrante.jugadorId) ? (
                     <span className="flex min-w-0 items-center gap-2.5 motion-safe:animate-aparecer">
                       <Numero className="w-5 shrink-0 text-xs text-pizarra-400">{String(integrante.posicionSiembra).padStart(2, '0')}</Numero>
-                      {/* min-w-0 en la cadena de flex: si no, el apellido largo no se recorta a 375. */}
-                      <span className="min-w-0 truncate text-sm" title={integrante.apellido}>
-                        {integrante.apellido}
-                      </span>
+                      <NombreJugador jugador={integrante} className="text-sm" />
                     </span>
                   ) : (
                     <span className="h-px w-16 bg-borde-noche" aria-hidden="true" />

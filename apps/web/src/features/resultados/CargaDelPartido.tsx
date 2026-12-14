@@ -230,6 +230,7 @@ function Formulario({
                 cuenta 6-0 6-0 a favor de quien se elige (decisiones 016 y 059). */}
             <GrillaDeSets
               sistema={partido.sistema}
+              jugadores={[partido.jugadorA!, partido.jugadorB!]}
               nombres={nombres}
               sets={carga.sets}
               problemas={lectura.problemas}

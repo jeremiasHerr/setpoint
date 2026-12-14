@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Boton } from '../../components/Boton';
 import { Numero } from '../../components/Numero';
 import { donde } from './hastaDonde';
+import { NombreJugador } from '../../components/NombreJugador';
 
 // Los últimos, y el resto se despliega en el lugar.
 const VISIBLES = 5;
@@ -29,10 +30,8 @@ export function PartidosDeLaFicha({ partidos, consuelo }: { partidos: PartidoDeL
             >
               <span className={`size-[7px] rounded-full ${partido.gano ? 'bg-lona-texto' : 'bg-linea'}`} />
               <div className="flex min-w-0 flex-col gap-0.5">
-                <span className={`truncate text-base ${partido.gano ? 'font-medium' : 'text-pizarra-700'}`}>
-                  <span className="sr-only">{partido.gano ? 'Le ganó a ' : 'Perdió con '}</span>
-                  {partido.rival.apellido}
-                </span>
+                <span className="sr-only">{partido.gano ? 'Le ganó a ' : 'Perdió con '}</span>
+                <NombreJugador jugador={partido.rival} className={`text-base ${partido.gano ? 'font-medium' : 'text-pizarra-700'}`} />
                 <span className="truncate text-xs text-pizarra-500">
                   {partido.torneo} · {donde(partido, consuelo)}
                 </span>

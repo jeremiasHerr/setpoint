@@ -1,4 +1,4 @@
-import { alConsuelo, puestoSiguiente } from '@setpoint/shared';
+import { alConsuelo, nombreEnFrase, nombresEnFrase, puestoSiguiente } from '@setpoint/shared';
 import type { BloqueDelTablero, FilaDePosiciones, PartidoDelTablero, SituacionDelPartido, Tablero } from '@setpoint/shared';
 import { MARCA } from '../../components/marcas';
 import { nombreDelCuadro, rotuloDeRonda } from '../cuadros/cuadro';
@@ -25,12 +25,11 @@ export function partidosConResultadoPropuesto(tablero: Tablero) {
 const darVuelta = (marcador: string) => marcador.replace(/(\d+)-(\d+)/g, '$2-$1');
 
 // El resultado que cargó un jugador, en palabras: quién lo cargó y cómo quedó desde el lado del que
-// gana. "Bravo cargó: gana Roa 6-3 6-4", y lo que falta: que confirme el otro, o que lo resuelva la
+// gana. "Lucas Bravo cargó: gana Ivan Roa 6-3 6-4", y lo que falta: que confirme el otro, o que lo resuelva la
 // organización si el otro dijo que no fue así.
 export function resultadoPropuestoEnPalabras(partido: PartidoDelTablero) {
   const propuesta = partido.resultadoPropuesto!;
-  const a = partido.jugadorA!.apellido;
-  const b = partido.jugadorB!.apellido;
+  const [a, b] = nombresEnFrase(partido.jugadorA!, partido.jugadorB!);
   const [cargo, otro] = propuesta.cargadoPor === 'a' ? [a, b] : [b, a];
   const ganador = propuesta.ganador === 'a' ? a : b;
   const marcador = propuesta.ganador === 'a' ? propuesta.marcador : darVuelta(propuesta.marcador);
@@ -79,8 +78,8 @@ export function textoDeLosDias(dias: number | null) {
   return dias === 1 ? 'queda 1 día' : `quedan ${dias} días`;
 }
 
-// Los apellidos del partido, como en la referencia: "Curihual · Nieva".
-export const nombresDelPartido = (partido: PartidoDelTablero) => `${partido.jugadorA!.apellido} · ${partido.jugadorB!.apellido}`;
+// Los dos del partido en un texto corrido: "Walter Curihual · Pablo Nieva".
+export const nombresDelPartido = (partido: PartidoDelTablero) => nombresEnFrase(partido.jugadorA!, partido.jugadorB!).join(' · ');
 
 // El mensaje de "Escribirles": a cada jugador, con quién juega y hasta cuándo.
 export function mensajeParaCoordinar(partido: PartidoDelTablero, aQuien: 'A' | 'B', tablero: Tablero) {
@@ -152,14 +151,14 @@ export function comoVieneLaZona(filas: FilaDePosiciones[], contexto: ContextoDeL
   const puedeEntrar = (f: FilaDePosiciones) => mejores.entran > 0 && f.posicion === mejores.clasificanPorGrupo + 1;
   const seguro = (f: FilaDePosiciones) => zonaTerminada && (todasTerminadas || !puedeEntrar(f));
 
-  const apellidos = (lista: FilaDePosiciones[]) => lista.map((f) => f.apellido);
-  const principal = apellidos(filas.filter((f) => f.destino === 'campeonato' && !f.porMejorTercero));
-  const porMejorTercero = apellidos(filas.filter((f) => f.porMejorTercero));
+  const nombres = (lista: FilaDePosiciones[]) => lista.map(nombreEnFrase);
+  const principal = nombres(filas.filter((f) => f.destino === 'campeonato' && !f.porMejorTercero));
+  const porMejorTercero = nombres(filas.filter((f) => f.porMejorTercero));
   const debajo = filas.filter((f) => f.destino !== 'campeonato');
-  const consuelo = apellidos(debajo.filter((f) => f.destino === 'complementaria' && seguro(f)));
-  const afuera = apellidos(debajo.filter((f) => f.destino === null && seguro(f)));
+  const consuelo = nombres(debajo.filter((f) => f.destino === 'complementaria' && seguro(f)));
+  const afuera = nombres(debajo.filter((f) => f.destino === null && seguro(f)));
   // Con la zona terminada, el del puesto siguiente que hoy no entra todavía tiene chance.
-  const esperan = apellidos(debajo.filter((f) => zonaTerminada && !seguro(f)));
+  const esperan = nombres(debajo.filter((f) => zonaTerminada && !seguro(f)));
 
   const verbo = (n: string[], uno: string, varios: string) => (n.length === 1 ? uno : varios);
   return [

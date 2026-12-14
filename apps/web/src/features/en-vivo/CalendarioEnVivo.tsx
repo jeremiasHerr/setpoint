@@ -2,12 +2,12 @@ import type { PartidoEnVivo, TorneoEnVivo } from '@setpoint/shared';
 import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { dondeSeJuega, hoy, laHora, marcador, porDia, tieneResultado, type DiaDelCalendario } from './enVivo';
+import { NombresDelPartido } from '../../components/NombreJugador';
 
 // Un partido del calendario: la hora, quiénes juegan, dónde y en qué instancia. Si ya se jugó,
 // el resultado; si la fecha la anotó un jugador y el rival no la confirmó, se dice.
 function Fila({ partido, torneo }: { partido: PartidoEnVivo; torneo: TorneoEnVivo }) {
   const jugado = tieneResultado(partido);
-  const nombre = (j: PartidoEnVivo['jugadorA']) => j?.apellido ?? 'a definir';
   const estilo = (j: PartidoEnVivo['jugadorA']) =>
     jugado && j !== null && partido.ganadorId === j.jugadorId ? 'font-semibold' : jugado ? 'text-pizarra-500' : '';
   const detalle = [dondeSeJuega(partido, torneo), partido.sede].filter(Boolean).join(' · ');
@@ -16,11 +16,13 @@ function Fila({ partido, torneo }: { partido: PartidoEnVivo; torneo: TorneoEnViv
     <li className="grid grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linea-suave px-4 py-3 last:border-b-0">
       <Numero className={`text-[15px] ${jugado ? 'text-pizarra-450' : 'font-semibold'}`}>{laHora(partido.fechaAcordada!)}</Numero>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-[15px]">
-          <span className={estilo(partido.jugadorA)}>{nombre(partido.jugadorA)}</span>
-          <span className="text-pizarra-450"> · </span>
-          <span className={estilo(partido.jugadorB)}>{nombre(partido.jugadorB)}</span>
-        </span>
+        <NombresDelPartido
+          a={partido.jugadorA}
+          b={partido.jugadorB}
+          className="text-[15px]"
+          claseA={estilo(partido.jugadorA)}
+          claseB={estilo(partido.jugadorB)}
+        />
         <span className="truncate text-[13px] text-pizarra-500">{detalle}</span>
       </div>
       {jugado ? (

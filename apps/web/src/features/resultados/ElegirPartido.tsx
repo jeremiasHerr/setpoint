@@ -7,10 +7,11 @@ import { Numero } from '../../components/Numero';
 import { nombreDelCuadro } from '../cuadros/cuadro';
 import { CuadroCompleto } from '../cuadros/CuadroCompleto';
 import { CuadroPorRonda } from '../cuadros/CuadroPorRonda';
-import { nombresDelPartido, seccionesDeLaLista, type FilaDeLaLista, type Situacion } from './resultado';
+import { seccionesDeLaLista, type FilaDeLaLista, type Situacion } from './resultado';
 import { CargaFlotante } from './CargaFlotante';
 import { useCuadros, usePartidos } from './useResultado';
 import { Esqueleto } from '../../components/Esqueleto';
+import { NombresDelPartido } from '../../components/NombreJugador';
 
 type Props = {
   slug: string;
@@ -161,10 +162,9 @@ function PartidosDeLaZona({ filas, actual, alElegir }: { filas: FilaDeLaLista[];
   return (
     <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
       {filas.map(({ partido, situacion, estado }) => {
-        const [a, b] = nombresDelPartido(partido);
         const elegido = partido.id === actual;
         return (
-          <li key={partido.id}>
+          <li key={partido.id} className="min-w-0">
             <button
               type="button"
               data-partido={partido.id}
@@ -174,9 +174,7 @@ function PartidosDeLaZona({ filas, actual, alElegir }: { filas: FilaDeLaLista[];
                 elegido ? 'rounded-[10px] border-2 border-noche ring-2 ring-lona-borde' : 'rounded-lg border border-linea hover:border-pizarra-500'
               }`}
             >
-              <span className={`truncate text-sm ${elegido ? 'font-semibold' : ''}`}>
-                {a} · {b}
-              </span>
+              <NombresDelPartido a={partido.jugadorA} b={partido.jugadorB} className={`text-sm ${elegido ? 'font-semibold' : ''}`} />
               <span className={`text-[13px] ${colorDelEstado[situacion]}`}>{estado}</span>
             </button>
           </li>

@@ -11,13 +11,13 @@ export function cortaDe(superficie: Superficie) {
 // Una frase por superficie: "En polvo están 2 a 2. La única vez que jugaron en cemento ganó
 // Sanhueza." Es la respuesta que busca quien abre la comparativa antes de jugar en una cancha que
 // conoce.
-export function cruceEnPalabras(cruces: CruceEnSuperficie[], apellidoA: string, apellidoB: string) {
+export function cruceEnPalabras(cruces: CruceEnSuperficie[], nombreA: string, nombreB: string) {
   return cruces
     .map(({ superficie, jugados, ganadosA, ganadosB }) => {
       const en = cortaDe(superficie);
-      if (jugados === 1) return `La única vez que jugaron en ${en} ganó ${ganadosA === 1 ? apellidoA : apellidoB}.`;
+      if (jugados === 1) return `La única vez que jugaron en ${en} ganó ${ganadosA === 1 ? nombreA : nombreB}.`;
       if (ganadosA === ganadosB) return `En ${en} están ${ganadosA} a ${ganadosB}.`;
-      const [lider, mas, menos] = ganadosA > ganadosB ? [apellidoA, ganadosA, ganadosB] : [apellidoB, ganadosB, ganadosA];
+      const [lider, mas, menos] = ganadosA > ganadosB ? [nombreA, ganadosA, ganadosB] : [nombreB, ganadosB, ganadosA];
       return `En ${en} gana ${lider} ${mas} a ${menos}.`;
     })
     .join(' ');

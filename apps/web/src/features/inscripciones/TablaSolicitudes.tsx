@@ -7,6 +7,7 @@ import { Tarjeta } from '../../components/Tarjeta';
 import { ErrorApi } from '../../lib/api';
 import { diaCorto } from '../torneos/texto';
 import { useAprobarSolicitud, useRechazarSolicitud } from './useInscripciones';
+import { NombreJugador } from '../../components/NombreJugador';
 
 // En el celular, el día va debajo del nombre y Rechazar y Aprobar abajo: al lado no entran.
 const COLUMNAS = 'grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_230px_110px_200px]';
@@ -70,9 +71,7 @@ export function TablaSolicitudes({ slug, torneoId, solicitudes, abierta }: Props
                       className={`size-2 shrink-0 rounded-full ${aprobada ? 'bg-noche' : 'border-[1.5px] border-pizarra-400'}`}
                     />
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="truncate text-[15px] font-medium">
-                        {solicitud.nombre} {solicitud.apellido}
-                      </span>
+                      <NombreJugador jugador={solicitud} className="text-[15px] font-medium" />
                       <span className="truncate text-[13px] text-pizarra-500">
                         {aprobada ? 'aprobada · falta pagar' : 'no está en el padrón'}
                         <span className="md:hidden"> · {diaCorto(solicitud.fecha)}</span>

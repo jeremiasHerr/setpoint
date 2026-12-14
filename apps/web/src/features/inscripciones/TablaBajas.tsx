@@ -7,6 +7,7 @@ import { BotonAccion } from './BotonAccion';
 import { textoDelError } from './errores';
 import { nombreDelMedio, plata } from './texto';
 import { useMarcarDevolucion } from './useInscripciones';
+import { NombreJugador } from '../../components/NombreJugador';
 
 const COLUMNAS = 'grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_130px_110px_150px_150px]';
 
@@ -43,9 +44,7 @@ export function TablaBajas({ slug, torneoId, bajas }: Props) {
                 className={`grid min-h-14 items-center gap-x-3 border-b border-linea-suave px-4 py-2 last:border-b-0 md:gap-x-1 md:px-[18px] md:py-1.5 ${COLUMNAS}`}
               >
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="truncate text-[15px] text-pizarra-700">
-                    {baja.nombre} {baja.apellido}
-                  </span>
+                  <NombreJugador jugador={baja} className="text-[15px] text-pizarra-700" />
                   <span className="text-[13px] text-pizarra-500 md:hidden">
                     <ConCifras>{diaCorto(baja.fecha)}</ConCifras> ·{' '}
                     {/* Si no entra en una línea, corta acá: el monto queda con "a devolver". */}

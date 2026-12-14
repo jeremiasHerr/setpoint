@@ -8,6 +8,7 @@ import { Numero } from '../../components/Numero';
 import { usePadron } from '../padron/usePadron';
 import { textoDelError } from './errores';
 import { useInscribirAMano } from './useInscripciones';
+import { NombreJugador } from '../../components/NombreJugador';
 
 type Medio = DatosInscripcionManual['medio'];
 
@@ -207,9 +208,7 @@ export function InscribirAMano({ slug, torneoId, categoria, suelto, precio, libr
                         onClick={() => elegir(jugador)}
                         className={`flex h-11 w-full items-center justify-between gap-2.5 px-3 text-left text-sm hover:bg-lona-fondo disabled:hover:bg-transparent ${resaltada ? 'bg-lona-fondo' : ''}`}
                       >
-                        <span className={motivo ? 'text-pizarra-450' : 'font-medium'}>
-                          {jugador.nombre} {jugador.apellido}
-                        </span>
+                        <NombreJugador jugador={jugador} className={motivo ? 'text-pizarra-450' : 'font-medium'} />
                         <span className="text-[13px] whitespace-nowrap text-pizarra-450">
                           {motivo ?? (suelto ? (jugador.categoria ?? SIN_CATEGORIA) : '')}
                         </span>

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { sumaDeSiembra } from './zonas';
+import { NombreJugador } from '../../components/NombreJugador';
 
 // Hasta cuatro zonas por fila, repartidas parejo: 6 zonas van en dos filas de 3, no en una de 4 y otra de 2.
 const GRILLA = ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'];
@@ -72,9 +73,11 @@ export function HojaDeZonas({
                     >
                       {String(posicionSiembra).padStart(2, '0')}
                     </Numero>
-                    <span className="truncate text-[17px] text-pizarra-700">
-                      {nombre} <span className="font-semibold text-noche">{apellido}</span>
-                    </span>
+                    <NombreJugador
+                      jugador={{ nombre, apellido }}
+                      className="text-[17px] text-pizarra-700"
+                      claseApellido="font-semibold text-noche"
+                    />
                   </li>
                 ))}
               </ul>

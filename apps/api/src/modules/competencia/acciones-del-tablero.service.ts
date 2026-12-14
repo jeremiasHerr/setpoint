@@ -1,5 +1,5 @@
 import { EstadoPartido, EstadoTorneo, FasePartido, TipoEventoCoordinacion } from '@prisma/client';
-import { nombreCuadroConsuelo, type DatosExtenderPlazo, type RecordatorioEnviado, type Tablero } from '@setpoint/shared';
+import { nombreCuadroConsuelo, nombreEnFrase, type DatosExtenderPlazo, type RecordatorioEnviado, type Tablero } from '@setpoint/shared';
 import { enviarCorreo } from '../../lib/correo';
 import { hoy } from '../../lib/fechas';
 import { organizacionAdministrada } from '../../lib/permisos';
@@ -117,10 +117,11 @@ export async function recordarPartido(slug: string, usuarioId: number, torneoId:
   const enviado: RecordatorioEnviado = { conAviso: [], conEmail: [], sinCanal: [] };
   const avisos = [];
   for (const { yo, rival } of lados) {
+    const quien = nombreEnFrase(yo);
     const texto = `Te falta jugar con ${rival.nombre} ${rival.apellido}, en ${nombreTorneo} (${donde}).${plazo}`;
     if (yo.usuario && conApp.has(yo.usuario.id)) {
-      avisos.push({ usuarioId: yo.usuario.id, titulo: `Te falta el partido con ${rival.apellido}`, cuerpo: texto });
-      enviado.conAviso.push(yo.apellido);
+      avisos.push({ usuarioId: yo.usuario.id, titulo: `Te falta el partido con ${nombreEnFrase(rival)}`, cuerpo: texto });
+      enviado.conAviso.push(quien);
     }
     if (yo.usuario) {
       try {
@@ -129,12 +130,12 @@ export async function recordarPartido(slug: string, usuarioId: number, torneoId:
           asunto: `Te falta el partido con ${rival.nombre} ${rival.apellido}`,
           texto: `Hola, ${yo.nombre}.\n\n${texto}\n\nTe lo recuerda ${torneo.organizacion.nombre}, desde Setpoint.`,
         });
-        enviado.conEmail.push(yo.apellido);
+        enviado.conEmail.push(quien);
       } catch (error) {
         console.error('No se pudo mandar el recordatorio por email', error);
       }
     }
-    if (!enviado.conAviso.includes(yo.apellido) && !enviado.conEmail.includes(yo.apellido)) enviado.sinCanal.push(yo.apellido);
+    if (!enviado.conAviso.includes(quien) && !enviado.conEmail.includes(quien)) enviado.sinCanal.push(quien);
   }
   await enviarAvisos(avisos);
   return enviado;
