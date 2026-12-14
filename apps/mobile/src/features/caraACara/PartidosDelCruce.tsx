@@ -13,11 +13,11 @@ function donde(p: PartidoDelCaraACara, consuelo: string) {
   return p.cuadro === 'complementaria' ? `${ronda} · ${consuelo}` : ronda;
 }
 
-// apellidoJugador: null cuando el primero es quien tiene la sesión ("Ganaste").
-type Props = { partidos: PartidoDelCaraACara[]; apellidoJugador: string | null; apellidoRival: string; consuelo: string };
+// nombreJugador: null cuando el primero es quien tiene la sesión ("Ganaste").
+type Props = { partidos: PartidoDelCaraACara[]; nombreJugador: string | null; nombreRival: string; consuelo: string };
 
 // Cada enfrentamiento, del más reciente al más viejo. El punto verde marca los que ganó el primero.
-export function PartidosDelCruce({ partidos, apellidoJugador, apellidoRival, consuelo }: Props) {
+export function PartidosDelCruce({ partidos, nombreJugador, nombreRival, consuelo }: Props) {
   return (
     <View style={estilos.lista}>
       {partidos.map((p, i) => {
@@ -27,7 +27,7 @@ export function PartidosDelCruce({ partidos, apellidoJugador, apellidoRival, con
             <View style={[estilos.punto, gane && estilos.puntoGanado]} />
             <View style={estilos.texto}>
               <Text style={[estilos.titulo, gane && estilos.ganado]}>
-                {gane ? (apellidoJugador === null ? 'Ganaste' : `Ganó ${apellidoJugador}`) : `Ganó ${apellidoRival}`}
+                {gane ? (nombreJugador === null ? 'Ganaste' : `Ganó ${nombreJugador}`) : `Ganó ${nombreRival}`}
                 {TEXTO_DEL_ESTADO[p.estado]}
               </Text>
               <Text style={estilos.detalle}>

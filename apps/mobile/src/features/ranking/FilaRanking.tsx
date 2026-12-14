@@ -1,6 +1,7 @@
 import type { FilaDeRanking, TorneoDelCalendario } from '@setpoint/shared';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { NombreJugador } from '../../components/NombreJugador';
 import { Boton } from '../../components/Boton';
 import { colores, fuentes, radios, tabular } from '../../lib/tokens';
 import { Casilleros } from './Casilleros';
@@ -29,10 +30,14 @@ export function FilaRanking({ fila, torneosDelCalendario, propia, abierta, alToc
       >
         <Text style={[estilos.puesto, propia && estilos.textoPropio]}>{fila.puesto}</Text>
         <View style={estilos.nombre}>
-          <Text style={[estilos.textoNombre, propia && estilos.nombrePropio]} numberOfLines={1}>
-            {propia ? 'Vos' : nombre}
-          </Text>
-          {propia && <View style={estilos.punto} />}
+          {propia ? (
+            <>
+              <Text style={[estilos.textoNombre, estilos.nombrePropio]}>Vos</Text>
+              <View style={estilos.punto} />
+            </>
+          ) : (
+            <NombreJugador jugador={fila} style={estilos.textoNombre} enFila />
+          )}
         </View>
         <Text style={[estilos.total, propia && estilos.textoPropio]}>{fila.puntos}</Text>
       </Pressable>

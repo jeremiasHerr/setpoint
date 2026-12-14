@@ -1,7 +1,7 @@
 // Cómo te fue con él (F18): el historial del jugador con el rival de un partido, para mirarlo antes
 // de jugar. Con ?de=, el de dos jugadores cualesquiera, elegidos desde una ficha (decisión 143).
 // Usa las mismas rutas públicas que el cara a cara de la web (decisión 122).
-import { cortaDe, cruceEnPalabras, type Superficie } from '@setpoint/shared';
+import { cortaDe, cruceEnPalabras, nombresEnFrase, type Superficie } from '@setpoint/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -45,7 +45,7 @@ export default function ComoTeFueConEl() {
             <View style={estilos.flecha} />
           </Pressable>
           <Text style={estilos.titulo} accessibilityRole="header">
-            {!cara ? 'Cara a cara' : conVos ? `Cómo te fue con ${cara.b.nombre}` : `${cara.a.apellido} y ${cara.b.apellido}`}
+            {!cara ? 'Cara a cara' : conVos ? `Cómo te fue con ${cara.b.nombre}` : nombresEnFrase(cara.a, cara.b).join(' y ')}
           </Text>
         </View>
 
@@ -104,12 +104,12 @@ export default function ComoTeFueConEl() {
                 )}
                 <PartidosDelCruce
                   partidos={partidos}
-                  apellidoJugador={conVos ? null : cara.a.apellido}
-                  apellidoRival={cara.b.apellido}
+                  nombreJugador={conVos ? null : nombresEnFrase(cara.a, cara.b)[0]}
+                  nombreRival={nombresEnFrase(cara.a, cara.b)[1]}
                   consuelo={cara.nombreCuadroConsuelo}
                 />
                 {cara.porSuperficie.length > 0 && (
-                  <Text style={estilos.nota}>{cruceEnPalabras(cara.porSuperficie, cara.a.apellido, cara.b.apellido)}</Text>
+                  <Text style={estilos.nota}>{cruceEnPalabras(cara.porSuperficie, ...nombresEnFrase(cara.a, cara.b))}</Text>
                 )}
               </>
             )}

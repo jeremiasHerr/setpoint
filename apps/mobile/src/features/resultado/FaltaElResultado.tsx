@@ -1,6 +1,7 @@
 import type { PartidoDelJugador } from '@setpoint/shared';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
+import { NombreJugador } from '../../components/NombreJugador';
 import { Boton } from '../../components/Boton';
 import { diaYHora } from '../../lib/fechas';
 import { colores, fuentes, tabular } from '../../lib/tokens';
@@ -33,9 +34,7 @@ export function FaltaElResultado({ partido }: { partido: PartidoDelJugador }) {
   return (
     <View style={estilos.tarjeta}>
       <View style={estilos.arriba}>
-        <Text style={estilos.rival} numberOfLines={1}>
-          {rival.nombre} {rival.apellido}
-        </Text>
+        <NombreJugador jugador={rival} style={estilos.rival} enFila />
         <Text style={estilos.instancia}>{partido.instancia}</Text>
       </View>
       <Text style={estilos.texto}>{estado(partido)}</Text>

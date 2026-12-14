@@ -4,6 +4,7 @@ import type { ClaveCuadro, CuadroEliminatorio, JugadorDelCuadro, PartidoDelCuadr
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { NombreJugador } from '../../components/NombreJugador';
 import { tirarParaActualizar } from '../../components/Actualizar';
 import { FranjaDeVuelta } from '../../components/FranjaDeVuelta';
 import { Esqueleto } from '../../components/Esqueleto';
@@ -118,7 +119,7 @@ function CuadroPorRonda({ cuadro, jugadorId }: { cuadro: CuadroEliminatorio; jug
           <TarjetaPartido key={lugar.partido.id} partido={lugar.partido} jugadorId={jugadorId} />
         ) : lugar?.tipo === 'pase' ? (
           <View key={`pase-${i}`} style={estilos.pase}>
-            <Text style={estilos.paseNombre}>{lugar.jugador.apellido}</Text>
+            <NombreJugador jugador={lugar.jugador} style={estilos.paseNombre} />
             <Text style={estilos.paseRotulo}>{rotuloDelPaseDirecto(cuadro.rondas)}</Text>
           </View>
         ) : null,
@@ -146,10 +147,16 @@ function Fila({ jugador, gano, marcador, jugadorId }: { jugador: JugadorDelCuadr
   const vos = jugador !== null && jugador.jugadorId === jugadorId;
   return (
     <View style={[estilos.fila, gano && estilos.filaGanadora]}>
-      <Text style={[estilos.nombre, !jugador && estilos.aDefinir, gano && estilos.ganador]} numberOfLines={1}>
-        {jugador ? `${jugador.nombre} ${jugador.apellido}` : 'a definir'}
-        {vos && <Text style={estilos.vos}> · vos</Text>}
-      </Text>
+      {jugador ? (
+        <NombreJugador
+          jugador={jugador}
+          style={[estilos.nombre, gano && estilos.ganador]}
+          enFila
+          sufijo={vos && <Text style={estilos.vos}> · vos</Text>}
+        />
+      ) : (
+        <Text style={[estilos.nombre, estilos.aDefinir]}>a definir</Text>
+      )}
       <Text style={[estilos.marcador, gano && estilos.marcadorGanador]}>{marcador}</Text>
     </View>
   );
@@ -212,7 +219,7 @@ const estilos = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 46, paddingHorizontal: 14 },
   // El ganador, en lima claro como la celda ganada de la zona (design.md §6).
   filaGanadora: { backgroundColor: colores.lonaFondo },
-  nombre: { flex: 1, fontFamily: fuentes.sans[400], fontSize: 16, color: colores.pizarra700 },
+  nombre: { fontFamily: fuentes.sans[400], fontSize: 16, color: colores.pizarra700 },
   aDefinir: { color: colores.pizarra450 },
   ganador: { fontFamily: fuentes.sans[600], color: colores.noche },
   vos: { fontFamily: fuentes.sans[400], fontSize: 14, color: colores.pizarra500 },

@@ -6,6 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NombreJugador } from '../../../components/NombreJugador';
 import { Boton } from '../../../components/Boton';
 import { Campo } from '../../../components/Campo';
 import { Esqueleto } from '../../../components/Esqueleto';
@@ -87,9 +88,7 @@ function TarjetaDelRival({ coordinacion }: { coordinacion: CoordinacionDelPartid
   return (
     <View style={estilos.tarjeta}>
       <View style={estilos.rival}>
-        <Text style={estilos.nombreRival} numberOfLines={1}>
-          {rival!.nombre} {rival!.apellido}
-        </Text>
+        <NombreJugador jugador={rival!} style={estilos.nombreRival} />
         <Text style={estilos.instancia}>{coordinacion.instancia}</Text>
       </View>
       {ultimoDia && (
@@ -292,7 +291,7 @@ const estilos = StyleSheet.create({
     gap: 12,
   },
   rival: {
-    flexShrink: 1,
+    flex: 1,
     gap: 4,
   },
   nombreRival: {
