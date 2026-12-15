@@ -11,7 +11,8 @@ function ComoGano({ campeon: { rival, estado, sets } }: { campeon: CampeonDelCua
   if (estado === 'abandono') return <>le ganó a {nombreEnFrase(rival)} por abandono</>;
   return (
     <>
-      le ganó a {nombreEnFrase(rival)} <Numero>{sets.map((s) => `${s.propios}-${s.rival}`).join(' ')}</Numero>
+      le ganó a {nombreEnFrase(rival)}{' '}
+      <Numero className="whitespace-nowrap">{sets.map((s) => `${s.propios}-${s.rival}`).join(' ')}</Numero>
     </>
   );
 }

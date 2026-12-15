@@ -303,5 +303,5 @@ function JugadorDestino({
 
 // "Tercera · 24 partidos · desde 2023", para distinguir a dos jugadores parecidos.
 function descripcion(j: JugadorPadron) {
-  return [j.categoria ?? 'sin categoría', `${j.partidos} partidos`, `desde ${new Date(j.creadoEn).getFullYear()}`].join(' · ');
+  return [j.categoria ?? 'sin categoría', j.partidos === 1 ? '1 partido' : `${j.partidos} partidos`, `desde ${new Date(j.creadoEn).getFullYear()}`].join(' · ');
 }

@@ -37,7 +37,7 @@ function Marcador({ partido, resultado }: { partido: PartidoDeLaLista; resultado
   }
   return (
     <span>
-      {a} <Numero className="font-medium">{resultado.sets.map((s) => `${s.gamesA}-${s.gamesB}`).join(' ')}</Numero> {b}
+      {a} <Numero className="font-medium whitespace-nowrap">{resultado.sets.map((s) => `${s.gamesA}-${s.gamesB}`).join(' ')}</Numero> {b}
     </span>
   );
 }

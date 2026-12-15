@@ -297,7 +297,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
               {importacion.data.archivoNombre} ·{' '}
               {soloZonas(importacion.data)
                 ? `${importacion.data.torneos.length === 1 ? '1 torneo leído' : `${importacion.data.torneos.length} torneos leídos`}`
-                : `${importacion.data.hojas.reduce((suma, h) => suma + h.propuesta.length, 0)} jugadores leídos`}
+                : leidos(importacion.data.hojas.reduce((suma, h) => suma + h.propuesta.length, 0))}
             </span>
           </div>
         )}
@@ -310,6 +310,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
 }
 
 const jugadores = (n: number) => (n === 1 ? '1 jugador' : `${n} jugadores`);
+const leidos = (n: number) => `${jugadores(n)} ${n === 1 ? 'leído' : 'leídos'}`;
 
 // Las filas de las hojas leídas que ya se importaron, y las que quedan por decidir.
 function filasDe(importacion: Importacion) {
