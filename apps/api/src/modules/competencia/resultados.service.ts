@@ -58,6 +58,10 @@ export const DE_LA_LISTA = {
   estado: true,
   jugadorA: jugador,
   jugadorB: jugador,
+  sets: {
+    select: { gamesA: true, gamesB: true, tieBreakA: true, tieBreakB: true, esSuperTieBreak: true },
+    orderBy: { numero: 'asc' },
+  },
 } satisfies Prisma.PartidoSelect;
 
 const DEL_PARTIDO = {
@@ -66,10 +70,6 @@ const DEL_PARTIDO = {
   jugadorAId: true,
   jugadorBId: true,
   actualizadoEn: true,
-  sets: {
-    select: { gamesA: true, gamesB: true, tieBreakA: true, tieBreakB: true, esSuperTieBreak: true },
-    orderBy: { numero: 'asc' },
-  },
 } satisfies Prisma.PartidoSelect;
 
 type Torneo = Prisma.TorneoGetPayload<{ select: typeof DEL_TORNEO }>;
@@ -118,6 +118,7 @@ export function aPartidoDeLaLista(partido: Prisma.PartidoGetPayload<{ select: ty
     jugadorB: aJugador(partido.jugadorB),
     estado: partido.estado.toLowerCase() as EstadoPartido,
     ganadorId: partido.ganadorId,
+    sets: partido.sets,
   };
 }
 
@@ -138,7 +139,6 @@ async function aPartidoConResultado(torneo: Torneo, partido: Partido): Promise<P
     nombre: nombreDelTorneo(torneo),
     nombreCuadroConsuelo: nombreCuadroConsuelo(torneo.organizacion.nombreCuadroConsuelo),
     rondas: await rondasDelCuadro(partido),
-    sets: partido.sets,
     sistema: sistemaDeJuego(torneo),
   };
 }

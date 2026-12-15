@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Boton, BotonLink } from '../../components/Boton';
 import { Chip } from '../../components/Chip';
-import { Numero } from '../../components/Numero';
+import { ConCifras, Numero } from '../../components/Numero';
 import { nombreDelCuadro } from '../cuadros/cuadro';
 import { CuadroCompleto } from '../cuadros/CuadroCompleto';
 import { CuadroPorRonda } from '../cuadros/CuadroPorRonda';
@@ -161,7 +161,7 @@ export function ElegirPartido({ slug, torneoId, actual, carga, alCerrar, bloquea
 function PartidosDeLaZona({ filas, actual, alElegir }: { filas: FilaDeLaLista[]; actual?: number; alElegir: (id: number) => void }) {
   return (
     <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
-      {filas.map(({ partido, situacion, estado }) => {
+      {filas.map(({ partido, situacion, estado, marcador }) => {
         const elegido = partido.id === actual;
         return (
           <li key={partido.id} className="min-w-0">
@@ -175,7 +175,11 @@ function PartidosDeLaZona({ filas, actual, alElegir }: { filas: FilaDeLaLista[];
               }`}
             >
               <NombresDelPartido a={partido.jugadorA} b={partido.jugadorB} className={`text-sm ${elegido ? 'font-semibold' : ''}`} />
-              <span className={`text-[13px] ${colorDelEstado[situacion]}`}>{estado}</span>
+              {/* El marcador, para ver qué se va a corregir sin abrir cada partido. */}
+              <span className={`flex items-baseline justify-between gap-3 text-[13px] ${colorDelEstado[situacion]}`}>
+                <span className="min-w-0 truncate">{estado}</span>
+                {marcador && <ConCifras className="shrink-0 font-medium text-noche">{marcador}</ConCifras>}
+              </span>
             </button>
           </li>
         );

@@ -57,11 +57,7 @@ type ResumenLectura = {
 
 const MAXIMO_INTENTOS = 2;
 
-const DEL_PARTIDO = {
-  ...DE_LA_LISTA,
-  sets: { select: { gamesA: true, gamesB: true, tieBreakA: true, tieBreakB: true, esSuperTieBreak: true }, orderBy: { numero: 'asc' } },
-} satisfies Prisma.PartidoSelect;
-type PartidoLeido = Prisma.PartidoGetPayload<{ select: typeof DEL_PARTIDO }>;
+type PartidoLeido = Prisma.PartidoGetPayload<{ select: typeof DE_LA_LISTA }>;
 
 const CON_RESULTADO: Partial<Record<EstadoPartido, PartidoAuditable['estado']>> = {
   [EstadoPartido.JUGADA]: 'jugada',
@@ -97,7 +93,7 @@ async function partidosDelTorneo(torneoId: number) {
   return prisma.partido.findMany({
     where: { torneoId, estado: { not: EstadoPartido.CANCELADA } },
     orderBy: [{ fase: 'asc' }, { grupo: 'asc' }, { cuadro: 'asc' }, { ronda: 'asc' }, { ordenEnRonda: 'asc' }, { id: 'asc' }],
-    select: DEL_PARTIDO,
+    select: DE_LA_LISTA,
   });
 }
 

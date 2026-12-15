@@ -208,11 +208,11 @@ export type PartidoConResultado = {
   sistema: SistemaDeJuego;
 };
 
-// Un partido en la lista para elegir cuál cargar: lo justo para ubicarlo y saber si falta su
-// resultado (decisión 031).
+// Un partido en la lista para elegir cuál cargar: lo justo para ubicarlo, saber si falta su
+// resultado (decisión 031) y, si lo tiene, ver cuál es.
 export type PartidoDeLaLista = Pick<
   PartidoConResultado,
-  'id' | 'fase' | 'grupo' | 'cuadro' | 'ronda' | 'jugadorA' | 'jugadorB' | 'estado' | 'ganadorId'
+  'id' | 'fase' | 'grupo' | 'cuadro' | 'ronda' | 'jugadorA' | 'jugadorB' | 'estado' | 'ganadorId' | 'sets'
 >;
 
 // Los partidos de un torneo: primero los de las zonas, de la A en adelante; después los de
