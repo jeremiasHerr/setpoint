@@ -43,8 +43,8 @@ export function ResumenImportacion({ conteos, categoria, casilleros, jugadores }
           ))}
         </div>
         <p className="text-[13px] text-pizarra-500">
-          Se leyeron <Numero>{jugadores}</Numero> jugadores. Las filas de títulos, encabezados, totales y notas se
-          descartaron.
+          {jugadores === 1 ? 'Se leyó' : 'Se leyeron'} <Numero>{jugadores}</Numero> {jugadores === 1 ? 'jugador' : 'jugadores'}. Las filas
+          de títulos, encabezados, totales y notas se descartaron.
         </p>
       </div>
     </div>

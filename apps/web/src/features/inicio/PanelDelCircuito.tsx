@@ -137,19 +137,19 @@ function Cobros({ circuito, torneos }: { circuito: Circuito; torneos: TorneosDeI
             <circle cx="9" cy="9" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
             <path d="M5.8 9.2l2.2 2.2 4.2-4.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          MercadoPago conectado
+          Mercado Pago conectado
         </p>
       ) : (
         // Sin cuenta conectada, solo se publican torneos gratis (decisión 137).
         <p className="flex flex-wrap items-baseline gap-x-3 text-[15px]">
-          <span className="font-medium">Sin MercadoPago: solo torneos gratis</span>
+          <span className="font-medium">Sin Mercado Pago: solo torneos gratis</span>
           <Link to="/circuito" className={enlace}>
             Conectar
           </Link>
         </p>
       )}
 
-      <p className="flex items-baseline gap-2 text-[15px] text-pizarra-700">
+      <p className="flex flex-wrap items-baseline gap-x-2 text-[15px] text-pizarra-700">
         <Numero className="text-[34px] leading-[1.1] font-medium text-noche">{plata(torneos.recaudadoEnInscripcionesAbiertas)}</Numero>
         en inscripciones abiertas
       </p>

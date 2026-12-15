@@ -47,7 +47,7 @@ export const ESTACIONES: { etapa: ClaveEtapa; nombre: string }[] = [
 
 // El nombre corto de la ronda, contando desde la final, para el rótulo debajo de sus marcas.
 export function rondaCorta(ronda: number, rondas: number) {
-  return ['final', 'semis', '4tos', '8vos', '16vos'][rondas - ronda] ?? `${ronda}.ª ronda`;
+  return ['final', 'semis', 'cuartos', 'octavos', '16avos'][rondas - ronda] ?? `${ronda}.ª ronda`;
 }
 
 // La ronda como título de la miniatura: "Octavos".
