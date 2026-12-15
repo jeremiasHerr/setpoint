@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Boton } from '../../components/Boton';
 import { Campo } from '../../components/Campo';
 import { Chip } from '../../components/Chip';
+import { IconoCerrar } from '../../components/Iconos';
 import { Selector } from '../../components/Selector';
 import { Tarjeta } from '../../components/Tarjeta';
 import { MensajeError } from '../../components/Aviso';
@@ -32,14 +33,6 @@ type Props = {
   alCambiarEtapa: (etapa: string | null, sumaAlRanking: boolean) => void;
   alCambiarCategorias: (categorias: DatosConvocatoria['categorias']) => void;
 };
-
-function IconoQuitar({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true" className={className}>
-      <path d="M7 7l10 10M17 7L7 17" />
-    </svg>
-  );
-}
 
 // El valor de «Ninguno» en el selector del torneo del calendario. Ningún nombre de torneo del
 // calendario empieza con un espacio: se guardan sin espacios a los costados.
@@ -306,7 +299,7 @@ function CategoriasSueltas({
                   onClick={() => alCambiar(categorias.filter((c) => c.categoria !== categoria))}
                   className="flex size-5 items-center justify-center rounded-full text-pizarra-400 hover:bg-borde-noche hover:text-white"
                 >
-                  <IconoQuitar className="size-3" />
+                  <IconoCerrar className="size-2.5 stroke-[2.6]" />
                 </button>
               )}
             </span>

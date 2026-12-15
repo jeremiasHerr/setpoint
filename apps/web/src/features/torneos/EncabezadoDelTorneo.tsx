@@ -1,9 +1,10 @@
 import { pestanasDelTorneo, type PestanaDelTorneo } from '@setpoint/shared';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Boton } from '../../components/Boton';
+import { Link } from 'react-router-dom';
+import { BotonLink } from '../../components/Boton';
 import { EncabezadoOrganizador } from '../../components/EncabezadoOrganizador';
 import { EstadoDelTorneo } from '../../components/EstadoDelTorneo';
+import { IconoEngranaje } from '../../components/IconoEngranaje';
 import { Migas } from '../../components/Migas';
 import type { Sesion } from '../auth/sesion';
 import { useCerrarSesion } from '../auth/useCerrarSesion';
@@ -48,7 +49,6 @@ type Props = {
 export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui, sinPantallas = false }: Props) {
   const cerrarSesion = useCerrarSesion();
   const navegacion = useNavegacionDelTorneo(sesion.organizacion.slug, torneoId);
-  const navegar = useNavigate();
   const [apagadaTocada, setApagadaTocada] = useState<PestanaDelTorneo | null>(null);
   const datos = navegacion.data;
   // Sin los datos del torneo, el título lleva solo la pantalla.
@@ -74,7 +74,7 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui, sinPantall
           pantalla ya dice lo suyo. */}
       {!navegacion.isError && (
         <div className="border-b border-linea px-4 pt-[18px] md:px-7 md:pb-[18px]">
-          <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="flex min-h-10 items-start justify-between gap-x-3 sm:items-center">
             {datos && (
               <>
                 <div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -96,9 +96,20 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui, sinPantall
                   )}
                   <EstadoDelTorneo estado={datos.estado} />
                 </div>
-                {/* La edición vuelve, por sus migas, a esta categoría y no a la primera de la convocatoria. */}
+                {/* La edición vuelve, por sus migas, a esta categoría y no a la primera de la convocatoria. El
+                    engranaje es el de la fila del inicio (decisiones 101 y 219), y siempre queda arriba a la
+                    derecha, en el celular a la altura de las migas: el dibujo, y no su área de toque, termina
+                    donde termina la página. */}
                 {datos.sePuedeEditar && !aqui && (
-                  <Boton onClick={() => navegar(`/torneos/${datos.convocatoriaId}`, { state: { desde: torneoId } })}>Editar el torneo</Boton>
+                  <BotonLink
+                    to={`/torneos/${datos.convocatoriaId}`}
+                    state={{ desde: torneoId }}
+                    variante="suave"
+                    soloIcono="Editar el torneo"
+                    className="-mt-2 -mr-3 sm:-my-0.5"
+                  >
+                    <IconoEngranaje className="size-5" />
+                  </BotonLink>
                 )}
               </>
             )}

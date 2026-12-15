@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Boton } from '../../components/Boton';
 import { Campo } from '../../components/Campo';
 import { Chip } from '../../components/Chip';
+import { IconoCerrar } from '../../components/Iconos';
 import { Tarjeta } from '../../components/Tarjeta';
 
 type Props = {
@@ -24,14 +25,6 @@ const TIPOS: Record<Contacto['tipo'], { rotulo: string; ejemplo: string }> = {
   whatsapp: { rotulo: 'WhatsApp', ejemplo: '299 412 3456' },
   red_social: { rotulo: 'Red social', ejemplo: '@ligadelvalle o un link' },
 };
-
-function IconoQuitar({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true" className={className}>
-      <path d="M7 7l10 10M17 7L7 17" />
-    </svg>
-  );
-}
 
 export function SeccionQuienesSon({
   nombre,
@@ -126,7 +119,7 @@ function Contactos({ contactos, alCambiar }: { contactos: Contacto[]; alCambiar:
                 onClick={() => alCambiar(contactos.filter((_, j) => j !== i))}
                 className="flex size-8 shrink-0 items-center justify-center rounded-control text-pizarra-500 hover:bg-niebla hover:text-noche"
               >
-                <IconoQuitar className="size-3.5" />
+                <IconoCerrar className="size-3 stroke-[2.2]" />
               </button>
             </li>
           ))}

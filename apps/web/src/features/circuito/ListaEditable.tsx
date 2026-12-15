@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { Boton } from '../../components/Boton';
+import { IconoCerrar } from '../../components/Iconos';
 
 type Props = {
   items: string[];
@@ -10,14 +11,6 @@ type Props = {
   // Las etapas se muestran numeradas porque el orden define el calendario.
   numerada?: boolean;
 };
-
-function IconoCerrar() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-      <path d="M18 6L6 18M6 6l12 12" />
-    </svg>
-  );
-}
 
 export function ListaEditable({ items, alCambiar, rotuloNuevo, rotuloAgregar, numerada = false }: Props) {
   const [agregando, setAgregando] = useState(false);
@@ -71,7 +64,7 @@ export function ListaEditable({ items, alCambiar, rotuloNuevo, rotuloAgregar, nu
             aria-label={`Quitar ${item}`}
             className={`text-pizarra-400 ${numerada ? 'hover:text-noche' : 'hover:text-white'}`}
           >
-            <IconoCerrar />
+            <IconoCerrar className="size-3 stroke-[2.6]" />
           </button>
         </li>
       ))}

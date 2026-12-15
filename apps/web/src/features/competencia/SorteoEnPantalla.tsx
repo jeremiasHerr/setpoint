@@ -1,5 +1,7 @@
 import type { ZonaSorteada } from '@setpoint/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Boton } from '../../components/Boton';
+import { IconoCerrar } from '../../components/Iconos';
 import { Numero } from '../../components/Numero';
 import { NombreJugador } from '../../components/NombreJugador';
 
@@ -24,7 +26,7 @@ export function SorteoEnPantalla({ nombre, zonas, cantidadGrupos, ronda, error, 
   const contenedor = useRef<HTMLDivElement>(null);
 
   // Pantalla completa si el navegador la permite; si no, igual tapa toda la página. Salir de la
-  // pantalla completa no corta el sorteo: se cierra con «Cerrar» o con Escape.
+  // pantalla completa no corta el sorteo: se cierra con la X o con Escape.
   useEffect(() => {
     contenedor.current?.requestFullscreen?.().catch(() => {});
     const alTeclear = (evento: KeyboardEvent) => {
@@ -50,7 +52,9 @@ export function SorteoEnPantalla({ nombre, zonas, cantidadGrupos, ronda, error, 
           <p className="text-[12.5px] font-medium text-pizarra-400">sorteo de zonas</p>
           <span className="text-xl font-semibold">{nombre}</span>
         </div>
-        <BotonOscuro onClick={alCerrar}>Cerrar</BotonOscuro>
+        <Boton variante="noche" soloIcono="Cerrar" className="size-12" onClick={alCerrar}>
+          <IconoCerrar className="size-6" />
+        </Boton>
       </div>
 
       {zonas ? (

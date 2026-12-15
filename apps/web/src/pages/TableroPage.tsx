@@ -7,8 +7,9 @@ import {
 } from '@setpoint/shared';
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Boton } from '../components/Boton';
+import { Boton, BotonAfuera } from '../components/Boton';
 import { Confirmacion } from '../components/Confirmacion';
+import { IconoAfuera } from '../components/Iconos';
 import { Numero } from '../components/Numero';
 import { Tarjeta } from '../components/Tarjeta';
 import { leerSesion, type Sesion } from '../features/auth/sesion';
@@ -189,15 +190,17 @@ function Contenido({ sesion, tablero }: { sesion: Sesion; tablero: Tablero }) {
           )}
         </div>
         <div className="flex flex-wrap gap-[9px]">
-          <BotonCopiarLink ruta={`/torneos/${torneoId}/en-vivo`} className="" />
+          <BotonCopiarLink ruta={`/torneos/${torneoId}/en-vivo`} soloIcono />
           {/* En otra pestaña: la página pública no tiene menú, y así se vuelve al tablero cerrándola (decisión 084). */}
-          <Boton onClick={() => window.open(enVivo, '_blank', 'noopener')}>Ver la página pública</Boton>
+          <BotonAfuera href={enVivo} soloIcono="Ver la página pública">
+            <IconoAfuera />
+          </BotonAfuera>
           {fase === 'terminado' ? (
-            <Boton variante="organizador" className="font-semibold" onClick={() => navegar(`/torneos/${torneoId}/cierre`)}>
+            <Boton variante="organizador" className="h-11 font-semibold" onClick={() => navegar(`/torneos/${torneoId}/cierre`)}>
               Ver el cierre
             </Boton>
           ) : (
-            <Boton variante="organizador" className="font-semibold" onClick={() => navegar(`/torneos/${torneoId}/resultados`)}>
+            <Boton variante="organizador" className="h-11 font-semibold" onClick={() => navegar(`/torneos/${torneoId}/resultados`)}>
               Cargar resultado
             </Boton>
           )}

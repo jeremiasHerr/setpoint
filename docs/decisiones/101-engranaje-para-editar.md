@@ -1,6 +1,6 @@
 # 101 — Un torneo publicado se edita desde el engranaje de su tarjeta
 
-**Estado:** aceptada — 14 de noviembre de 2026.
+**Estado:** aceptada — 14 de noviembre de 2026. **Reemplazada en parte por la [219](219-iconos-en-los-botones.md):** en la franja, "Editar el torneo" también es el engranaje, y su nombre aparece en una etiqueta en lugar del `title`.
 
 ## Contexto
 

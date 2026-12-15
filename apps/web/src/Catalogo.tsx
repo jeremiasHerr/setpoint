@@ -5,6 +5,7 @@ import { Campo } from './components/Campo';
 import { Chip } from './components/Chip';
 import { EncabezadoOrganizador } from './components/EncabezadoOrganizador';
 import { Esqueleto } from './components/Esqueleto';
+import { IconoLink, IconoOpciones } from './components/Iconos';
 import { Numero } from './components/Numero';
 import { Tarjeta } from './components/Tarjeta';
 
@@ -65,6 +66,12 @@ export function Catalogo() {
             <Boton>Importar planilla</Boton>
             <Boton variante="organizador" disabled>
               Guardar resultado
+            </Boton>
+            <Boton soloIcono="Copiar link">
+              <IconoLink />
+            </Boton>
+            <Boton variante="suave" soloIcono="Más">
+              <IconoOpciones />
             </Boton>
           </div>
         </Seccion>

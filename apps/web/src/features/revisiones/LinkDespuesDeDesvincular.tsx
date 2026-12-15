@@ -2,6 +2,7 @@ import type { JugadorPadron } from '@setpoint/shared';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Boton } from '../../components/Boton';
+import { IconoLink, IconoMensaje, IconoTilde } from '../../components/Iconos';
 import { mensajeDelLink, urlDelLink, urlDeWhatsApp } from '../padron/linkPersonal';
 
 type Props = {
@@ -35,8 +36,9 @@ export function LinkDespuesDeDesvincular({ organizacion, jugador, fallo }: Props
             href={urlDeWhatsApp(jugador.telefono, mensaje)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-10 items-center justify-center rounded-control bg-noche px-4 text-[15px] font-medium text-white"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-control bg-noche px-4 text-[15px] font-medium text-white"
           >
+            <IconoMensaje className="size-[18px]" />
             Compartir por WhatsApp
           </a>
         )}
@@ -50,6 +52,7 @@ export function LinkDespuesDeDesvincular({ organizacion, jugador, fallo }: Props
             );
           }}
         >
+          {copiado ? <IconoTilde className="size-[18px]" /> : <IconoLink className="size-[18px]" />}
           {copiado ? 'Link copiado' : 'Copiar link'}
         </Boton>
         <Link to="/padron" className="inline-flex h-10 items-center px-2 text-[15px] font-medium text-pizarra-500 underline underline-offset-[3px]">

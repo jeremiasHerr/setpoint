@@ -180,9 +180,9 @@ En la app es el mismo dibujo, con cuatro `View` para no sumar `react-native-svg`
 
 Franja `noche-900` de 56 de alto, el mismo noche que rodea la landing: el logo, la organización en `pizarra-400` y, a la derecha, el menú. Debajo va el fondo blanco de la página, con el encabezado del inicio y la franja del torneo sin bandas propias ([decisión 123](decisiones/123-inicio-en-noche-y-rotulos-sin-mono.md)). Ítem activo con fondo `noche-2` y texto blanco; los demás en `pizarra-400`, blancos con el mouse encima. **Queda fija arriba al bajar**, en todas las pantallas del organizador; los paneles laterales fijos van debajo de ella ([decisión 149](decisiones/149-encabezado-fijo.md)).
 
-**El círculo de las iniciales abre el menú de la cuenta**, y no hay "Salir" en la barra ([decisión 178](decisiones/178-menu-de-la-cuenta-en-las-iniciales.md)). El menú baja alineado a la derecha, sobre papel con borde `linea`, radio 12 y sin sombra, como el de las filas del padrón: "Cambiar la contraseña", que abre su modal ([decisión 162](decisiones/162-cambiar-la-contrasena-desde-las-iniciales.md)), y "Cerrar sesión", en filas de 14 que con el mouse o el teclado pasan a `niebla`. Se cierra con un clic afuera o con Escape. Con el mouse, su borde pasa a `pizarra-400`; con el teclado, el anillo blanco de todo lo que va sobre noche.
+**El círculo de las iniciales abre el menú de la cuenta**, y no hay "Salir" en la barra ([decisión 178](decisiones/178-menu-de-la-cuenta-en-las-iniciales.md)). El menú baja alineado a la derecha, sobre papel con borde `linea`, radio 12 y sin sombra, como el de las filas del padrón: "Cambiar la contraseña", que abre su modal ([decisión 162](decisiones/162-cambiar-la-contrasena-desde-las-iniciales.md)), y "Cerrar sesión", en filas de 14 con su ícono en `pizarra-500` (candado y puerta), que con el mouse o el teclado pasan a `niebla`. Se cierra con un clic afuera o con Escape. Con el mouse, su borde pasa a `pizarra-400`; con el teclado, el anillo blanco de todo lo que va sobre noche.
 
-**Debajo de 768 px** no entra en una fila: el menú y la cuenta van en un panel que abre el botón "Menú" ([decisión 109](decisiones/109-menu-del-organizador-en-el-celular.md)). El panel baja en `noche-900`, sin borde que lo separe de la franja, con las secciones en filas de 48 (el fondo `noche-2` del activo abraza la palabra, como en la compu, y la fila entera se toca) y, abajo de una línea, "Cambiar la contraseña" y "Cerrar sesión" en filas iguales a las de las secciones (decisión 178). Detrás va el velo del modal de confirmación, y se cierra con Escape, tocando el velo o al elegir una sección.
+**Debajo de 768 px** no entra en una fila: el menú y la cuenta van en un panel ([decisión 109](decisiones/109-menu-del-organizador-en-el-celular.md)) que abren tres líneas en blanco, sin borde y con un toque de 44; abierto, se vuelven una X en el mismo lugar ([decisión 219](decisiones/219-iconos-en-los-botones.md)). El panel baja en `noche-900`, sin borde que lo separe de la franja, con las secciones en filas de 48 (el fondo `noche-2` del activo abraza la palabra, como en la compu, y la fila entera se toca) y, abajo de una línea, "Cambiar la contraseña" y "Cerrar sesión" en filas iguales a las de las secciones, con su ícono (decisión 178). Detrás va el velo del modal de confirmación, y se cierra con Escape, tocando el velo o al elegir una sección.
 
 ### Botones
 
@@ -192,6 +192,11 @@ Franja `noche-900` de 56 de alto, el mismo noche que rodea la landing: el logo, 
 | Principal sobre noche | `papel` | `noche-900` | La misma acción sobre una superficie noche: "Crear mi circuito" en la landing, el sorteo en pantalla y las tarjetas noche de la app |
 | Secundario | `papel` + borde 1px `linea` | `noche` | Todo lo demás |
 | Sobre noche | transparente + borde `borde-noche` | blanco | Acción alternativa dentro de una tarjeta noche |
+| Suave | transparente, sin borde | `pizarra-500` | Solo para un ícono que acompaña: el engranaje de la franja, Más y quitar un renglón |
+
+**Solo ícono, ícono con texto o solo texto** ([decisión 219](decisiones/219-iconos-en-los-botones.md)). Va solo el ícono cuando la acción se repite, se deshace o solo navega, y su dibujo es conocido: copiar link, compartir, editar el torneo. Van los dos en las opciones de un menú y donde hay que decir qué link se copia. Va solo el texto en lo que no se deshace, en la acción principal de la pantalla y en lo que cambia de una fila a otra.
+
+Un botón de solo ícono mide 44 de lado, con un dibujo de 18 a 20, y dice su nombre en una etiqueta de 13 con radio de control que aparece al pasar el mouse o al llegar con el teclado: `noche` con texto blanco, o `papel` con texto `noche` sobre noche. Va debajo del botón, o arriba si la tarjeta la cortaría. Al copiar un link, los eslabones pasan a un tilde y la etiqueta queda a la vista 2 segundos con "Copiado", también en el celular.
 
 Agregar un elemento a una lista (contacto, categoría, torneo del calendario, club, cancha) usa siempre el botón secundario, sin "+" y con el texto "Agregar" más lo que se agrega: "Agregar cancha". Una lista crece hacia abajo y el secundario es el botón de "todo lo demás"; un chip punteado no es una variante de botón.
 
@@ -199,7 +204,7 @@ Un link que tiene que verse como botón usa `BotonLink`, que toma las clases de 
 
 Nunca hay flechas pegadas al texto del botón. El texto dice la acción completa: "Anotar y avisarle a Pablo", no "Continuar".
 
-**Estados en la web.** Con el mouse, el principal pasa a `pizarra-700` (9,52:1), el principal sobre noche y el secundario toman `linea-suave`. Al apretar, el botón se achica apenas. Con el teclado, un anillo `noche` de 2px separado 2px del borde: es un outline, no una sombra. Deshabilitado, opacidad 40% y sin reacción.
+**Estados en la web.** Con el mouse, el principal pasa a `pizarra-700` (9,52:1), el principal sobre noche, el secundario y el suave toman `linea-suave`. Al apretar, el botón se achica apenas. Con el teclado, un anillo `noche` de 2px separado 2px del borde: es un outline, no una sombra. Deshabilitado, opacidad 40% y sin reacción.
 
 ### Chips
 
@@ -438,9 +443,11 @@ La interfaz usa términos genéricos, no los del código ni los de un circuito e
 
 ## 10. Iconos
 
-SVG en línea, trazo de 1.7–1.9, grilla de 16/18/20/24, `stroke-linecap: round`, con el color de un token (`stroke-pizarra-500`, `currentColor`), nunca un hex. Nunca emoji ni glifos unicode como ícono. El set actual: búsqueda, chevron, reloj, cámara, compartir, mensaje, check, cuadro, calendario, tarjeta, archivo, barras, engranaje, información, y los cinco de las pantallas del torneo: inscripciones (una persona que se suma), zonas (la matriz con la diagonal), tablero (la barra de marcas con un partido pendiente), resultados (el marcador) y cierre (la copa).
+SVG en línea, trazo de 1.7–1.9, grilla de 16/18/20/24, `stroke-linecap: round`, con el color de un token (`stroke-pizarra-500`, `currentColor`), nunca un hex. Nunca emoji ni glifos unicode como ícono. El set actual: búsqueda, chevron, reloj, cámara, compartir, mensaje, check, cuadro, calendario, tarjeta, archivo, barras, engranaje, tacho, información, los de los botones (menú, cerrar, eslabones, flecha hacia afuera, tres puntos, lápiz, renovar, unir, candado y puerta), y los cinco de las pantallas del torneo: inscripciones (una persona que se suma), zonas (la matriz con la diagonal), tablero (la barra de marcas con un partido pendiente), resultados (el marcador) y cierre (la copa).
 
-Un ícono sin texto dice qué hace en `aria-label` y en `title`, y tiene un área de toque de 44 aunque el dibujo sea de 20. El engranaje abre la configuración de algo: hoy, *Editar el torneo* desde su tarjeta en el inicio ([decisión 101](decisiones/101-engranaje-para-editar.md)).
+**Una acción lleva siempre el mismo dibujo**, y los de los botones viven en un solo archivo, `components/Iconos.tsx` ([decisión 219](decisiones/219-iconos-en-los-botones.md)). El engranaje abre la configuración de algo: hoy, *Editar el torneo*, desde su fila en el inicio y desde la franja del torneo ([decisión 101](decisiones/101-engranaje-para-editar.md)). El lápiz corrige los datos de alguien. La X cierra lo que se abrió o quita un renglón; el tacho borra algo que se lleva otras cosas, como un club con sus canchas.
+
+Un ícono sin texto dice qué hace en `aria-label` y en la etiqueta de §6 (Botones), no en el `title` del navegador, y tiene un área de toque de 44 aunque el dibujo sea de 20. En las filas del tablero y del historial de importaciones, desde 768, baja a 36.
 
 ---
 

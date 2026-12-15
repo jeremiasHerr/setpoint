@@ -62,8 +62,8 @@ function Previa({ torneo, slug }: { torneo: TorneoPublico; slug: string }) {
       <title>{`${titulo} · en vivo · ${torneo.organizacion.nombre}`}</title>
       <div className="flex flex-col gap-1.5">
         <LinkDeVuelta ruta={rutaDelTorneo(slug, torneo)}>El torneo</LinkDeVuelta>
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <h1 className="text-[28px] font-display font-semibold tracking-[-0.02em]">
+        <div className="flex items-start justify-between gap-x-4">
+          <h1 className="min-w-0 pt-0.5 text-[28px] font-display font-semibold tracking-[-0.02em]">
             <ConCifras>{titulo}</ConCifras>
           </h1>
           <BotonCompartir titulo={`${titulo} · ${torneo.organizacion.nombre}`} />

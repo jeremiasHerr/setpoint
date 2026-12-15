@@ -92,7 +92,7 @@ function Ficha({ ficha, slug, desde, administra }: PropsFicha) {
       <title>{`${nombre} · ${ficha.organizacion}`}</title>
       {/* La vuelta y Compartir arriba, en una línea. Quien administra y llegó desde Jugadores ya tiene
           las migas: sin otra página de la que volver, no hay vuelta. */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         {administra && !desde ? (
           <span />
         ) : vuelta ? (

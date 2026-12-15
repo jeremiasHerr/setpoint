@@ -1,19 +1,29 @@
 import { rutaDelTorneo } from '@setpoint/shared';
 import { useEffect, useState } from 'react';
 import { Boton, type Variante } from '../../components/Boton';
+import { IconoLink, IconoTilde } from '../../components/Iconos';
 import { leerSesion } from '../auth/sesion';
 
 // Copia un link público de la organización para compartir en el grupo: el del torneo (F12), el
 // del ranking (F09) o el del torneo en vivo (F10). El del torneo lleva su nombre (decisión 140);
 // los demás pasan la ruta que va después de /c/:slug. Sin className, tiene el tamaño chico de las
-// tarjetas del inicio.
+// tarjetas del inicio. Con soloIcono es el dibujo, sin el texto, que queda de nombre (decisión 219): donde
+// se sabe de qué link se habla.
 type Props = {
   variante?: Variante;
   texto?: string;
+  soloIcono?: boolean;
   className?: string;
 } & ({ ruta: string; torneo?: never } | { torneo: { id: number; slugPublico: string | null }; ruta?: never });
 
-export function BotonCopiarLink({ ruta, torneo, variante, texto = 'Copiar link', className = 'h-[38px] self-start px-3.5 text-sm' }: Props) {
+export function BotonCopiarLink({
+  ruta,
+  torneo,
+  variante,
+  texto = 'Copiar link',
+  soloIcono = false,
+  className = soloIcono ? '' : 'h-[38px] self-start px-3.5 text-sm',
+}: Props) {
   const [copiado, setCopiado] = useState(false);
 
   useEffect(() => {
@@ -34,8 +44,22 @@ export function BotonCopiarLink({ ruta, torneo, variante, texto = 'Copiar link',
     }
   }
 
+  const Icono = copiado ? IconoTilde : IconoLink;
+
+  if (soloIcono) {
+    return (
+      <Boton onClick={copiar} variante={variante} className={className} soloIcono={copiado ? 'Copiado' : texto} nombreALaVista={copiado} aria-label={texto}>
+        <Icono />
+        <span aria-live="polite" className="sr-only">
+          {copiado ? 'Copiado' : ''}
+        </span>
+      </Boton>
+    );
+  }
+
   return (
     <Boton onClick={copiar} variante={variante} className={className}>
+      <Icono className="size-[18px]" />
       <span aria-live="polite">{copiado ? 'Copiado' : texto}</span>
     </Boton>
   );

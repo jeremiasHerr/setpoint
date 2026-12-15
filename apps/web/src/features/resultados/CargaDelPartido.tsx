@@ -5,6 +5,7 @@ import { MensajeError } from '../../components/Aviso';
 import { Boton } from '../../components/Boton';
 import { Chip } from '../../components/Chip';
 import { Esqueleto } from '../../components/Esqueleto';
+import { IconoCerrar } from '../../components/Iconos';
 import { useSesionInvalida } from '../auth/useSesionInvalida';
 import type { Sesion } from '../auth/sesion';
 import { AlGuardar, TextoConNumeros } from './AlGuardar';
@@ -47,17 +48,9 @@ function Encabezado({ titulo, rotulo, alCerrar, deshabilitado = false }: { titul
         </h2>
         {rotulo && <p className="text-[13px] text-pizarra-500">{rotulo}</p>}
       </div>
-      <button
-        type="button"
-        aria-label="Cerrar"
-        disabled={deshabilitado}
-        onClick={alCerrar}
-        className="-mt-1 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-control text-pizarra-700 not-disabled:hover:bg-linea-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche disabled:opacity-40"
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </button>
+      <Boton variante="suave" soloIcono="Cerrar" disabled={deshabilitado} onClick={alCerrar} className="-mt-1.5 -mr-3">
+        <IconoCerrar className="size-[18px]" />
+      </Boton>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # 084 — Ida y vuelta entre el tablero y la página en vivo
 
-**Estado:** aceptada — 10 de noviembre de 2026
+**Estado:** aceptada — 10 de noviembre de 2026. **Reemplazada en parte por la [219](219-iconos-en-los-botones.md):** "Ver la página pública" y "Copiar link" van solo con su ícono. A dónde llevan no cambia.
 
 ## Contexto
 

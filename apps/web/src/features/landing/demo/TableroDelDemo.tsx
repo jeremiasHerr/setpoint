@@ -1,3 +1,4 @@
+import { IconoMensaje } from '../../../components/Iconos';
 import { MARCA } from '../../../components/marcas';
 import { Numero } from '../../../components/Numero';
 import { FILA_VENCIDA, FILAS_SIN_COORDINAR, type FilaDeFalta } from './datos';
@@ -104,10 +105,10 @@ function Fila({ fila, vencida }: { fila: FilaDeFalta; vencida?: boolean }) {
           </>
         )}
       </span>
-      <span className="grid grid-cols-[100px_136px] justify-end gap-2">
+      <span className="grid grid-cols-[36px_136px] justify-end gap-2">
         {/* Escribirles y la acción principal, siempre en el mismo lugar. */}
-        <BotonDelDemo chico className="justify-center">
-          Escribirles
+        <BotonDelDemo chico className="justify-center px-0!">
+          <IconoMensaje className="size-[18px]" />
         </BotonDelDemo>
         <BotonDelDemo chico principal={vencida} className="justify-center">
           {vencida ? 'Resolver' : 'Anotar fecha'}
