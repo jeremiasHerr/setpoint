@@ -1,6 +1,6 @@
 # 109 — En el celular, el menú del organizador va en un panel
 
-**Estado:** aceptada — 18 de noviembre de 2026.
+**Estado:** aceptada — 18 de noviembre de 2026. **Reemplazada en parte por la [219](219-iconos-en-los-botones.md):** el botón "Menú" pasa a tres líneas, que se vuelven una X al abrirlo.
 
 ## Contexto
 

@@ -1,7 +1,12 @@
 import type { JugadorPadron } from '@setpoint/shared';
 import { useEffect, useRef, useState } from 'react';
+import { IconoLapiz, IconoLink, IconoMensaje, IconoOpciones, IconoRenovar, IconoUnir } from '../../components/Iconos';
 import { mensajeDelLink, urlDelLink, urlDeWhatsApp } from './linkPersonal';
 import { useGenerarLink } from './usePadron';
+
+// Cada fila del menú: el ícono ayuda a encontrarla, y el texto dice qué hace (decisión 219).
+const fila = 'flex items-start gap-[11px] px-3.5 py-[11px] text-left hover:bg-niebla';
+const icono = 'mt-px size-[17px] text-pizarra-500';
 
 type Props = {
   jugador: JugadorPadron;
@@ -71,11 +76,7 @@ export function MenuJugador({ jugador, slug, organizacion, alEditar, alUnir }: P
         aria-expanded={abierto}
         className="flex size-8 items-center justify-center rounded-lg text-pizarra-450 hover:bg-linea-suave hover:text-noche"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="size-[17px]" aria-hidden="true">
-          <circle cx="12" cy="5" r="1" />
-          <circle cx="12" cy="12" r="1" />
-          <circle cx="12" cy="19" r="1" />
-        </svg>
+        <IconoOpciones className="size-[18px]" />
       </button>
 
       {abierto && (
@@ -88,14 +89,9 @@ export function MenuJugador({ jugador, slug, organizacion, alEditar, alUnir }: P
                 rel="noreferrer"
                 aria-disabled={!mensaje}
                 onClick={() => setAbierto(false)}
-                className={`flex items-start gap-[11px] px-3.5 py-[11px] hover:bg-niebla ${mensaje ? '' : 'pointer-events-none opacity-40'}`}
+                className={`${fila} ${mensaje ? '' : 'pointer-events-none opacity-40'}`}
               >
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-px shrink-0" aria-hidden="true">
-                  <circle cx="18" cy="5" r="2.5" />
-                  <circle cx="6" cy="12" r="2.5" />
-                  <circle cx="18" cy="19" r="2.5" />
-                  <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
-                </svg>
+                <IconoMensaje className={icono} />
                 <span className="flex flex-col gap-[3px]">
                   <span className="text-sm font-medium">Compartir link por WhatsApp</span>
                   <span className="text-xs text-pizarra-500">
@@ -112,18 +108,22 @@ export function MenuJugador({ jugador, slug, organizacion, alEditar, alUnir }: P
                 type="button"
                 onClick={copiar}
                 disabled={!url}
-                className="border-t border-linea-suave px-3.5 py-[11px] text-left text-sm font-medium hover:bg-niebla disabled:opacity-40"
+                className={`${fila} border-t border-linea-suave text-sm font-medium disabled:opacity-40`}
               >
+                <IconoLink className={icono} />
                 Copiar link
               </button>
               <button
                 type="button"
                 onClick={generarNuevo}
                 disabled={!codigo || generar.isPending}
-                className="flex flex-col gap-[3px] border-t border-linea-suave px-3.5 py-[11px] text-left hover:bg-niebla disabled:opacity-40"
+                className={`${fila} border-t border-linea-suave disabled:opacity-40`}
               >
-                <span className="text-sm font-medium">Generar link nuevo</span>
-                <span className="text-xs text-pizarra-500">El anterior deja de andar</span>
+                <IconoRenovar className={icono} />
+                <span className="flex flex-col gap-[3px]">
+                  <span className="text-sm font-medium">Generar link nuevo</span>
+                  <span className="text-xs text-pizarra-500">El anterior deja de andar</span>
+                </span>
               </button>
             </>
           )}
@@ -133,8 +133,9 @@ export function MenuJugador({ jugador, slug, organizacion, alEditar, alUnir }: P
               setAbierto(false);
               alEditar();
             }}
-            className={`px-3.5 py-[11px] text-left text-sm font-medium hover:bg-niebla ${conLink ? 'border-t border-linea-suave' : ''}`}
+            className={`${fila} text-sm font-medium ${conLink ? 'border-t border-linea-suave' : ''}`}
           >
+            <IconoLapiz className={icono} />
             Editar jugador
           </button>
           <button
@@ -143,10 +144,13 @@ export function MenuJugador({ jugador, slug, organizacion, alEditar, alUnir }: P
               setAbierto(false);
               alUnir();
             }}
-            className="flex flex-col gap-[3px] border-t border-linea-suave px-3.5 py-[11px] text-left hover:bg-niebla"
+            className={`${fila} border-t border-linea-suave`}
           >
-            <span className="text-sm font-medium">Unir con otro jugador</span>
-            <span className="text-xs text-pizarra-500">Para un repetido: sus partidos y puntos pasan acá</span>
+            <IconoUnir className={icono} />
+            <span className="flex flex-col gap-[3px]">
+              <span className="text-sm font-medium">Unir con otro jugador</span>
+              <span className="text-xs text-pizarra-500">Para un repetido: sus partidos y puntos pasan acá</span>
+            </span>
           </button>
           {aviso && (
             <p role="status" className="border-t border-linea-suave px-3.5 py-[11px] text-[13px] text-pizarra-500">

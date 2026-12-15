@@ -75,8 +75,8 @@ function Contenido({ torneo, slug, id, pestanaInicial }: { torneo: TorneoEnVivo;
       <div className="flex flex-col gap-1.5">
         {/* Las páginas públicas no tienen menú: esta vuelve a la del torneo, que enlaza acá (decisión 084). */}
         <LinkDeVuelta ruta={`/c/${slug}/torneos/${id}`}>El torneo</LinkDeVuelta>
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <h1 className="text-[28px] font-display font-semibold tracking-[-0.02em]"><ConCifras>{torneo.nombre}</ConCifras></h1>
+        <div className="flex items-start justify-between gap-x-4">
+          <h1 className="min-w-0 pt-0.5 text-[28px] font-display font-semibold tracking-[-0.02em]"><ConCifras>{torneo.nombre}</ConCifras></h1>
           <BotonCompartir titulo={`${torneo.nombre} · ${torneo.organizacion}`} />
         </div>
       </div>

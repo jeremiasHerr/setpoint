@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Boton } from '../../components/Boton';
 import { Confirmacion } from '../../components/Confirmacion';
 import { IconoTacho } from '../../components/IconoTacho';
 import { ConCifras } from '../../components/Numero';
@@ -36,15 +37,9 @@ export function BotonBorrarTorneo({ id, nombre, consecuencias }: Props) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setAbierta(true)}
-        aria-label={`Borrar ${nombre}`}
-        title="Borrar el torneo"
-        className="flex size-11 shrink-0 items-center justify-center rounded-control text-pizarra-500 hover:text-noche"
-      >
+      <Boton variante="suave" soloIcono="Borrar el torneo" nombreArriba nombreALaDerecha aria-label={`Borrar ${nombre}`} onClick={() => setAbierta(true)}>
         <IconoTacho className="size-5" />
-      </button>
+      </Boton>
       <Confirmacion
         abierta={abierta}
         titulo={<ConCifras>{`¿Borrar ${nombre}?`}</ConCifras>}

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { BotonLink } from '../../components/Boton';
 import { IconoEngranaje } from '../../components/IconoEngranaje';
+import { IconoEntrar } from '../../components/Iconos';
 import { ConCifras } from '../../components/Numero';
 import { BotonBorrarTorneo } from './BotonBorrarTorneo';
 import { BotonCopiarLink } from './BotonCopiarLink';
@@ -80,14 +81,6 @@ function PuntosDeEtapa({ etapa }: { etapa: ClaveEtapa }) {
   );
 }
 
-function Chevron() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true">
-      <path d="M7 4l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 // Una fila de la línea de etapas: un torneo, con lo que ya pasó, dónde está y qué hacer ahora
 // (decisión 193). En la compu es una fila de la grilla; en el celular, una tarjeta.
 export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombreCuadroConsuelo: string }) {
@@ -119,15 +112,16 @@ export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombr
         {(editar || borrar) && (
           <div className="-mx-2.5 mt-1 flex">
             {editar && (
-              <Link
+              <BotonLink
                 to={`/torneos/${fila.convocatoriaId}`}
                 state={{ desde: fila.id }}
-                aria-label="Editar el torneo"
-                title="Editar el torneo"
-                className="flex size-11 shrink-0 items-center justify-center rounded-control text-pizarra-500 hover:text-noche"
+                variante="suave"
+                soloIcono="Editar el torneo"
+                nombreArriba
+                nombreALaDerecha
               >
                 <IconoEngranaje className="size-5" />
-              </Link>
+              </BotonLink>
             )}
             {borrar && (
               <BotonBorrarTorneo id={fila.id} nombre={fila.nombre} consecuencias={consecuenciasDeBorrar(fila)} />
@@ -171,7 +165,7 @@ export function FilaDeTorneo({ fila, nombreCuadroConsuelo }: { fila: Fila; nombr
           aria-hidden="true"
           className="absolute top-2 right-0 flex size-11 items-center justify-center rounded-control text-pizarra-450 hover:text-noche lg:static"
         >
-          <Chevron />
+          <IconoEntrar />
         </Link>
       </div>
     </div>

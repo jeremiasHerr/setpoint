@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { Boton } from '../../components/Boton';
+import { IconoCerrar } from '../../components/Iconos';
 import { Selector } from '../../components/Selector';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Numero } from '../../components/Numero';
@@ -200,17 +201,9 @@ export function FormularioSubida({ para, categorias, enviando, error, alSubir }:
                       </svg>
                       <span className="min-w-0 flex-1 truncate font-medium">{a.name}</span>
                       <Numero className="shrink-0 text-[13px] text-pizarra-500">{tamanio(a.size)}</Numero>
-                      <button
-                        type="button"
-                        onClick={() => quitar(i)}
-                        aria-label={`Quitar ${a.name}`}
-                        title={`Quitar ${a.name}`}
-                        className="grid size-11 shrink-0 place-items-center rounded-control text-pizarra-500 hover:text-noche focus-visible:outline-2 focus-visible:outline-noche"
-                      >
-                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                          <path d="M5 5l10 10M15 5L5 15" />
-                        </svg>
-                      </button>
+                      <Boton variante="suave" soloIcono="Quitar" aria-label={`Quitar ${a.name}`} onClick={() => quitar(i)}>
+                        <IconoCerrar className="size-[18px]" />
+                      </Boton>
                     </li>
                   ))}
                 </ul>

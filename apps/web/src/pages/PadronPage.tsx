@@ -1,11 +1,12 @@
 import type { DatosCrearJugador, EstadoDelHistorial, ImportacionDelHistorial, JugadorPadron } from '@setpoint/shared';
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { MensajeError } from '../components/Aviso';
-import { Boton } from '../components/Boton';
+import { Boton, BotonLink } from '../components/Boton';
 import { Confirmacion } from '../components/Confirmacion';
 import { EncabezadoOrganizador } from '../components/EncabezadoOrganizador';
 import { IconoMas } from '../components/IconoMas';
+import { IconoCerrar, IconoEntrar } from '../components/Iconos';
 import { leerSesion, type Sesion } from '../features/auth/sesion';
 import { useCerrarSesion } from '../features/auth/useCerrarSesion';
 import { useSesionInvalida } from '../features/auth/useSesionInvalida';
@@ -320,30 +321,30 @@ function Importaciones({ slug, importaciones }: { slug: string; importaciones: I
                   {ESTADO_DEL_HISTORIAL[i.estado]}
                 </span>
                 <div className="flex items-center gap-1">
-                  <Link
-                    to={`/padron/importar?id=${i.id}`}
-                    className="rounded-control px-1 text-[15px] font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
-                  >
-                    Abrir
-                    <span className="sr-only"> la importación de {i.archivoNombre}</span>
-                  </Link>
                   {seBorra ? (
-                    <button
-                      type="button"
+                    <Boton
+                      variante="suave"
+                      soloIcono="Borrar del historial"
+                      aria-label={`Borrar la importación de ${i.archivoNombre}`}
                       onClick={() => tocarX(i)}
                       disabled={borrar.isPending && borrar.variables === i.id}
-                      title="Borrar del historial"
-                      className="grid size-8 place-items-center rounded-control text-pizarra-500 not-disabled:hover:bg-linea-suave not-disabled:hover:text-noche disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
+                      className="md:size-9"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="size-[14px]" aria-hidden="true">
-                        <path d="M18 6L6 18M6 6l12 12" />
-                      </svg>
-                      <span className="sr-only">Borrar la importación de {i.archivoNombre}</span>
-                    </button>
+                      <IconoCerrar className="size-[18px]" />
+                    </Boton>
                   ) : (
-                    // El hueco de la X, para que los «Abrir» queden alineados.
-                    <span className="size-8" aria-hidden="true" />
+                    // El hueco de la X, para que los estados queden alineados.
+                    <span className="size-11 md:size-9" aria-hidden="true" />
                   )}
+                  <BotonLink
+                    to={`/padron/importar?id=${i.id}`}
+                    variante="suave"
+                    soloIcono="Abrir"
+                    aria-label={`Abrir la importación de ${i.archivoNombre}`}
+                    className="-mr-2 md:size-9"
+                  >
+                    <IconoEntrar />
+                  </BotonLink>
                 </div>
               </div>
             </li>

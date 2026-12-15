@@ -1,6 +1,8 @@
 import { nombreEnFrase, nombresEnFrase, type PartidoDelTablero, type Tablero } from '@setpoint/shared';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Boton } from '../../components/Boton';
+import { IconoMensaje, IconoOpciones } from '../../components/Iconos';
 import { ConCifras, Numero } from '../../components/Numero';
 import { Pildora } from '../../components/Pildora';
 import { Tarjeta } from '../../components/Tarjeta';
@@ -22,6 +24,13 @@ import { MensajeError } from '../../components/Aviso';
 import { NombresDelPartido } from '../../components/NombreJugador';
 
 const accion = 'inline-flex h-8 items-center justify-center rounded-control px-3 text-[13px] font-medium';
+
+// Las acciones de una fila: Escribirles y Más son un ícono, porque son las mismas en todas, y en el medio
+// va con texto la que cambia de una fila a otra (decisión 219). En la compu, tres columnas fijas para que
+// queden alineadas; en el celular, la del medio ocupa el lugar que sobra y todas se tocan en 44.
+const acciones = 'flex gap-2 md:grid md:grid-cols-[36px_148px_36px] md:justify-end';
+const principal = 'inline-flex h-11 flex-1 items-center justify-center rounded-control px-3 text-[13px] font-medium md:h-9 md:w-full';
+const chico = 'md:size-9';
 
 // "Escribirles" abre, debajo de la fila, el WhatsApp de cada jugador con el mensaje listo
 // (decisión 062). Sin teléfono en el padrón, ese jugador no tiene enlace.
@@ -111,47 +120,50 @@ function Fila({ slug, partido, tablero, lista }: { slug: string; partido: Partid
             </>
           )}
         </span>
-        {/* Dos columnas fijas: los botones quedan alineados en todas las filas. */}
-        <div className="flex flex-wrap gap-2 md:grid md:grid-cols-[96px_148px_60px] md:justify-end">
-          <button
-            type="button"
+        <div className={acciones}>
+          <Boton
+            soloIcono="Escribirles"
+            nombreArriba
             aria-expanded={abierto === 'escribirles'}
             onClick={() => alternar('escribirles')}
-            className={`${accion} md:w-full border border-linea hover:bg-niebla`}
+            className={chico}
           >
-            Escribirles
-          </button>
+            <IconoMensaje className="size-[18px]" />
+          </Boton>
           {/* La organización la carga en nombre de los dos y queda confirmada (F14, decisiones 062 y 064). */}
           {!resolver && !cargar && (
             <button
               type="button"
               aria-expanded={abierto === 'anotar'}
               onClick={() => alternar('anotar')}
-              className={`${accion} md:w-full border border-linea hover:bg-niebla`}
+              className={`${principal} border border-linea hover:bg-niebla`}
             >
               {textoDeAnotar(lista, partido)}
             </button>
           )}
           {cargar && (
-            <Link to={`/torneos/${tablero.torneoId}/resultados/${partido.id}`} className={`${accion} w-full bg-noche font-semibold text-white`}>
+            <Link to={`/torneos/${tablero.torneoId}/resultados/${partido.id}`} className={`${principal} bg-noche font-semibold text-white`}>
               Cargar resultado
             </Link>
           )}
           {resolver && (
             // Resolver es cargarlo como W.O.: la pantalla de carga abre con el W.O. elegido (decisión 062).
-            <Link to={`/torneos/${tablero.torneoId}/resultados/${partido.id}?tipo=walkover`} className={`${accion} md:w-full bg-noche font-semibold text-white`}>
+            <Link to={`/torneos/${tablero.torneoId}/resultados/${partido.id}?tipo=walkover`} className={`${principal} bg-noche font-semibold text-white`}>
               Resolver
             </Link>
           )}
           {/* Extender el plazo, recordarles y el doble W.O. (decisión 135). */}
-          <button
-            type="button"
+          <Boton
+            variante="suave"
+            soloIcono="Más"
+            nombreArriba
+            aria-label="Más opciones"
             aria-expanded={abierto === 'mas'}
             onClick={() => alternar('mas')}
-            className={`${accion} md:w-full border border-linea hover:bg-niebla`}
+            className={chico}
           >
-            Más
-          </button>
+            <IconoOpciones className="size-[18px]" />
+          </Boton>
         </div>
       </div>
       {abierto === 'escribirles' && <Escribirles partido={partido} tablero={tablero} />}
@@ -186,19 +198,19 @@ function FilaDelResultado({ slug, partido, tablero }: { slug: string; partido: P
           </span>
           <span className="text-[13px] text-pizarra-500">{falta}</span>
         </span>
-        <div className="flex flex-wrap gap-2 md:grid md:grid-cols-[96px_148px_60px] md:justify-end">
+        <div className={acciones}>
           <span className="hidden md:block" />
           {pendiente ? (
             <button
               type="button"
               disabled={confirmar.isPending}
               onClick={() => confirmar.mutate(partido.id)}
-              className={`${accion} md:w-full bg-noche font-semibold text-white disabled:opacity-60`}
+              className={`${principal} bg-noche font-semibold text-white disabled:opacity-60`}
             >
               {confirmar.isPending ? 'Confirmando…' : 'Confirmar el resultado'}
             </button>
           ) : (
-            <Link to={`/torneos/${tablero.torneoId}/resultados/${partido.id}`} className={`${accion} md:w-full border border-linea hover:bg-niebla`}>
+            <Link to={`/torneos/${tablero.torneoId}/resultados/${partido.id}`} className={`${principal} border border-linea hover:bg-niebla`}>
               Cargar el resultado
             </Link>
           )}

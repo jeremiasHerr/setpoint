@@ -1,6 +1,8 @@
 import { superficies, type Cancha, type Club, type Superficie } from '@setpoint/shared';
 import { Boton } from '../../components/Boton';
 import { Campo } from '../../components/Campo';
+import { IconoCerrar } from '../../components/Iconos';
+import { IconoTacho } from '../../components/IconoTacho';
 
 type Props = {
   // Posición en la lista: los ids de los campos salen de acá, porque un club nuevo todavía no tiene id.
@@ -34,7 +36,8 @@ export function TarjetaClub({ indice, club, alCambiar, alQuitar }: Props) {
 
   return (
     <li className="flex flex-col gap-3.5 rounded-xl border border-linea p-4">
-      <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+      {/* En el celular, el tacho va al lado del nombre del club, y la dirección abajo. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         <Campo
           id={`club-${indice}-nombre`}
           rotulo="Club"
@@ -44,14 +47,16 @@ export function TarjetaClub({ indice, club, alCambiar, alQuitar }: Props) {
         />
         <Campo
           id={`club-${indice}-direccion`}
+          className="max-sm:order-last max-sm:col-span-2"
           rotulo="Dirección — opcional"
           maxLength={120}
           value={club.direccion}
           onChange={(e) => alCambiar({ ...club, direccion: e.target.value })}
         />
-        <button type="button" onClick={alQuitar} className="h-12 text-sm font-medium text-pizarra-500 hover:text-noche">
-          Quitar club
-        </button>
+        {/* El tacho y no la X: se lleva también sus canchas (decisión 219). */}
+        <Boton variante="suave" soloIcono="Quitar club" aria-label={club.nombre ? `Quitar ${club.nombre}` : 'Quitar club'} onClick={alQuitar} className="mb-0.5">
+          <IconoTacho className="size-5" />
+        </Boton>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -59,7 +64,7 @@ export function TarjetaClub({ indice, club, alCambiar, alQuitar }: Props) {
         {club.canchas.length > 0 && (
           <ul className="flex flex-col gap-2">
             {club.canchas.map((cancha, i) => (
-              <li key={i} className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_200px_auto]">
+              <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_200px_auto]">
                 <input
                   aria-label={`Nombre de la cancha ${i + 1}`}
                   maxLength={40}
@@ -71,7 +76,7 @@ export function TarjetaClub({ indice, club, alCambiar, alQuitar }: Props) {
                   aria-label={`Superficie de ${cancha.nombre}`}
                   value={cancha.superficie}
                   onChange={(e) => cambiarCancha(i, { superficie: e.target.value as Superficie })}
-                  className={estiloControl}
+                  className={`${estiloControl} max-sm:order-last max-sm:col-span-2`}
                 >
                   {superficies.map(({ clave, etiqueta }) => (
                     <option key={clave} value={clave}>
@@ -79,13 +84,14 @@ export function TarjetaClub({ indice, club, alCambiar, alQuitar }: Props) {
                     </option>
                   ))}
                 </select>
-                <button
-                  type="button"
+                <Boton
+                  variante="suave"
+                  soloIcono="Quitar cancha"
+                  aria-label={cancha.nombre ? `Quitar ${cancha.nombre}` : 'Quitar cancha'}
                   onClick={() => alCambiar({ ...club, canchas: club.canchas.filter((_, otra) => otra !== i) })}
-                  className="justify-self-start text-sm font-medium text-pizarra-500 hover:text-noche"
                 >
-                  Quitar
-                </button>
+                  <IconoCerrar className="size-[18px]" />
+                </Boton>
               </li>
             ))}
           </ul>

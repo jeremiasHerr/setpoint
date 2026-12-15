@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CambiarContrasena } from '../features/auth/CambiarContrasena';
+import { IconoCandado, IconoMenu, IconoSalir } from './Iconos';
 import { Logo } from './Logo';
 
 // El círculo de las iniciales abre el menú de la cuenta: Cambiar la contraseña (decisión 162) y Cerrar
@@ -28,7 +29,7 @@ type Props = {
 };
 
 // En el celular el menú y la cuenta (contraseña y Cerrar sesión, decisión 178) no entran en una fila: debajo de
-// 768 px van en un panel que se abre con "Menú" (decisión 109).
+// 768 px van en un panel que se abre con las tres líneas (decisiones 109 y 219).
 export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], activo, iniciales, alSalir, className = '' }: Props) {
   const idPanel = useId();
   const boton = useRef<HTMLButtonElement>(null);
@@ -140,15 +141,17 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
               </button>
               {menuCuenta && (
                 <div className="absolute top-full right-0 mt-2 flex w-[220px] flex-col overflow-hidden rounded-[12px] border border-linea bg-papel py-1 text-left text-noche">
-                  <button type="button" onClick={abrirCambio} className="px-3.5 py-[11px] text-left text-sm font-medium hover:bg-niebla focus-visible:bg-niebla focus-visible:outline-none">
+                  <button type="button" onClick={abrirCambio} className="flex items-center gap-[11px] px-3.5 py-[11px] text-left text-sm font-medium hover:bg-niebla focus-visible:bg-niebla focus-visible:outline-none">
+                    <IconoCandado className="size-[17px] text-pizarra-500" />
                     Cambiar la contraseña
                   </button>
                   {alSalir && (
                     <button
                       type="button"
                       onClick={alSalir}
-                      className="border-t border-linea-suave px-3.5 py-[11px] text-left text-sm font-medium hover:bg-niebla focus-visible:bg-niebla focus-visible:outline-none"
+                      className="flex items-center gap-[11px] border-t border-linea-suave px-3.5 py-[11px] text-left text-sm font-medium hover:bg-niebla focus-visible:bg-niebla focus-visible:outline-none"
                     >
+                      <IconoSalir className="size-[17px] text-pizarra-500" />
                       Cerrar sesión
                     </button>
                   )}
@@ -163,12 +166,14 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
         <button
           ref={boton}
           type="button"
+          aria-label={abierto ? 'Cerrar el menú' : 'Menú'}
           aria-expanded={abierto}
           aria-controls={idPanel}
           onClick={() => setAbierto(!abierto)}
-          className={`flex h-9 shrink-0 items-center rounded-control border border-borde-noche px-3 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:hidden ${abierto ? 'bg-noche-2' : ''}`}
+          // El dibujo, y no su área de toque, termina donde termina la página.
+          className="-mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-control text-white hover:bg-noche-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white md:hidden"
         >
-          {abierto ? 'Cerrar' : 'Menú'}
+          <IconoMenu abierto={abierto} className="size-6" />
         </button>
       )}
 
@@ -213,8 +218,9 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
                   <button
                     type="button"
                     onClick={abrirCambio}
-                    className="flex h-12 items-center rounded-control px-3 text-left text-base font-medium text-pizarra-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+                    className="flex h-12 items-center gap-3 rounded-control px-3 text-left text-base font-medium text-pizarra-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
                   >
+                    <IconoCandado className="size-[19px]" />
                     Cambiar la contraseña
                   </button>
                 )}
@@ -222,8 +228,9 @@ export function EncabezadoOrganizador({ organizacion, titulo, navegacion = [], a
                   <button
                     type="button"
                     onClick={alSalir}
-                    className="flex h-12 items-center rounded-control px-3 text-left text-base font-medium text-pizarra-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+                    className="flex h-12 items-center gap-3 rounded-control px-3 text-left text-base font-medium text-pizarra-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
                   >
+                    <IconoSalir className="size-[19px]" />
                     Cerrar sesión
                   </button>
                 )}

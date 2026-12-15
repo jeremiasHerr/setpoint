@@ -1,5 +1,6 @@
 import { BarraDeMarcas } from '../../../components/BarraDeMarcas';
 import { BotonAfuera } from '../../../components/Boton';
+import { IconoMensaje } from '../../../components/Iconos';
 import { Numero } from '../../../components/Numero';
 import { BotonCopiarLink } from '../../inicio/BotonCopiarLink';
 import { urlDeWhatsApp } from '../../padron/linkPersonal';
@@ -12,24 +13,6 @@ type Props = {
   mensaje: string;
   cierreInscripcion: string | null;
 };
-
-function IconoWhatsApp() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z" />
-    </svg>
-  );
-}
 
 // La tarjeta noche con el link de cada categoría y lo que se hace con él (decisión 210). El último
 // tramo del link, el nombre del torneo, va en lima: es lo que se reconoce en el grupo.
@@ -68,7 +51,7 @@ export function TarjetaDelLink({ links, mensaje, cierreInscripcion }: Props) {
                       <span className="text-lona">{link.visible.slice(corte)}</span>
                     </Numero>
                   </div>
-                  <BotonCopiarLink torneo={link} variante="noche" className="shrink-0" />
+                  <BotonCopiarLink torneo={link} variante="noche" soloIcono />
                 </div>
                 <div className="flex flex-col gap-2">
                   <BarraDeMarcas
@@ -99,7 +82,7 @@ export function TarjetaDelLink({ links, mensaje, cierreInscripcion }: Props) {
           grande
           className="font-semibold"
         >
-          <IconoWhatsApp />
+          <IconoMensaje className="size-[18px]" />
           Mandar al grupo por WhatsApp
         </BotonAfuera>
         {!varias && (
