@@ -29,7 +29,7 @@ export function AvisarALaOrganizacion({ slug, token, jugadorId, enviado, childre
   return (
     <>
       {children}
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="mt-auto md:mt-0 flex flex-col gap-3">
         <Aviso mensaje={mensaje(reclamar.error)} />
         <BotonPrincipal onClick={() => reclamar.mutate({ jugadorId })} disabled={reclamar.isPending}>
           {reclamar.isPending ? 'Avisando…' : 'Avisarle a la organización'}
@@ -53,7 +53,7 @@ export function AvisoEnviado({ organizacion, perfil, email, torneo, pie }: Props
   return (
     <>
       <div className="flex flex-col gap-4 pt-7">
-        <span className="flex size-[46px] items-center justify-center rounded-full bg-niebla">
+        <span className="flex size-[46px] items-center justify-center rounded-full border border-linea bg-papel">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M4 5.5h16v10.5H9.5L4 20z" />
           </svg>
@@ -64,12 +64,12 @@ export function AvisoEnviado({ organizacion, perfil, email, torneo, pie }: Props
           <span className="font-medium text-noche">{email}</span>.
         </p>
       </div>
-      <p className="rounded-[12px] bg-niebla px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
+      <p className="rounded-[12px] border border-linea bg-papel px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
         {torneo
           ? `Todavía no estás inscripto en ${torneo}. Si la organización te pasa el perfil, inscribite desde el mismo link.`
           : 'Si la organización te pasa el perfil, inscribite desde el mismo link.'}
       </p>
-      {pie && <div className="mt-auto">{pie}</div>}
+      {pie && <div className="mt-auto md:mt-0">{pie}</div>}
     </>
   );
 }

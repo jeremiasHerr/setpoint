@@ -97,7 +97,7 @@ function Marco({ organizacion, children }: { organizacion?: string; children: Re
   return (
     <>
       <EncabezadoPublico organizacion={organizacion} />
-      <main className="mx-auto flex min-h-screen max-w-[480px] flex-col gap-[22px] px-4 pt-5 pb-7">{children}</main>
+      <main className="mx-auto flex min-h-[calc(100dvh-56px)] max-w-[480px] flex-col gap-[22px] px-4 pt-5 pb-7 md:min-h-0">{children}</main>
     </>
   );
 }
@@ -144,7 +144,7 @@ const linkTorneo = (datos: InscripcionParaPagar) => `/c/${datos.torneo.organizac
 
 function VolverAlTorneo({ datos }: { datos: InscripcionParaPagar }) {
   return (
-    <Link to={linkTorneo(datos)} className="mt-auto flex h-[52px] items-center justify-center rounded-[12px] border border-linea text-base font-medium hover:bg-niebla">
+    <Link to={linkTorneo(datos)} className="mt-auto md:mt-0 flex h-[52px] items-center justify-center rounded-[12px] border border-linea text-base font-medium hover:bg-niebla">
       Volver al torneo
     </Link>
   );
@@ -258,7 +258,7 @@ function Pagar({
       <Resumen datos={datos} />
       <Aviso mensaje={error ?? (pagoNoCompletado ? AVISO_VUELTA_SIN_PAGO : null)} />
 
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="mt-auto md:mt-0 flex flex-col gap-3">
         {esGratis ? (
           <>
             <Monto precio={0} />
@@ -343,8 +343,8 @@ function LugarLiberado({
   const esGratis = datos.precio === 0;
 
   return (
-    <div className="-mx-4 flex grow flex-col">
-      <div className="flex flex-col gap-4 bg-noche px-5 pt-[30px] pb-[26px]">
+    <div className="-mx-4 -mt-5 flex grow flex-col md:mt-0">
+      <div className="flex flex-col gap-4 bg-noche px-5 pt-[30px] pb-[26px] md:rounded-superficie">
         <ConCifras className="self-start rounded-full bg-lona px-3 py-1.5 text-[15px] font-medium text-noche-900">
           {etiquetaReservaLista(reservaVence)}
         </ConCifras>
@@ -376,7 +376,7 @@ function LugarLiberado({
           Eras el primero de la lista de espera. Si no {esGratis ? 'confirmás' : 'pagás'} a tiempo, el lugar pasa al siguiente y no se te cobra nada.
         </p>
       </dl>
-      <div className="mt-auto flex flex-col gap-3 border-t border-linea px-[18px] pt-[18px]">
+      <div className="mt-auto md:mt-0 flex flex-col gap-3 border-t border-linea px-[18px] pt-[18px]">
         <Aviso mensaje={error ?? (pagoNoCompletado ? AVISO_VUELTA_SIN_PAGO : null)} />
         {esGratis ? (
           <BotonPrincipal onClick={pagar} disabled={iniciar.isPending}>
@@ -420,7 +420,7 @@ function EnRevision({ datos }: { datos: InscripcionParaPagar }) {
   return (
     <>
       <div className="flex flex-col gap-4 pt-10">
-        <span className="flex size-[46px] items-center justify-center rounded-full bg-niebla">
+        <span className="flex size-[46px] items-center justify-center rounded-full border border-linea bg-papel">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <circle cx="12" cy="12" r="8.5" />
             <path d="M12 7.5V12l3 2" />
@@ -452,7 +452,7 @@ function Aprobada({ datos, token }: { datos: InscripcionParaPagar; token: string
       </div>
       <Resumen datos={datos} />
       <Aviso mensaje={mensajeReserva(reservar.error)} />
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="mt-auto md:mt-0 flex flex-col gap-3">
         <Monto precio={datos.precio} />
         <BotonPrincipal onClick={() => reservar.mutate()} disabled={reservar.isPending}>
           {reservar.isPending ? 'Reservando…' : datos.precio === 0 ? 'Reservar lugar' : 'Reservar y pagar'}
@@ -513,8 +513,8 @@ function Confirmando({
 // 2 · Listo.
 function Listo({ datos }: { datos: InscripcionParaPagar }) {
   return (
-    <div className="-mx-4 flex grow flex-col">
-      <div className="flex flex-col gap-4 bg-noche px-5 pt-[30px] pb-[26px]">
+    <div className="-mx-4 -mt-5 flex grow flex-col md:mt-0">
+      <div className="flex flex-col gap-4 bg-noche px-5 pt-[30px] pb-[26px] md:rounded-superficie">
         <span className="flex size-[46px] items-center justify-center rounded-full bg-lona">
           <svg className="stroke-noche-900" width="24" height="24" viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -557,7 +557,7 @@ function Listo({ datos }: { datos: InscripcionParaPagar }) {
           Ver el torneo en vivo
         </Link>
       </div>
-      <p className="mx-[18px] mt-auto rounded-tarjeta bg-niebla px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
+      <p className="mx-[18px] mt-auto md:mt-0 rounded-tarjeta border border-linea bg-papel px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
         La app para Android todavía no está publicada. Cuando esté, entrás con este mismo email.
       </p>
     </div>
@@ -569,7 +569,7 @@ function Rechazado({ datos }: { datos: InscripcionParaPagar }) {
   return (
     <>
       <div className="flex flex-col gap-4 pt-10">
-        <span className="flex size-[46px] items-center justify-center rounded-full bg-niebla">
+        <span className="flex size-[46px] items-center justify-center rounded-full border border-linea bg-papel">
           <svg className="stroke-noche-900" width="22" height="22" viewBox="0 0 24 24" fill="none" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <rect x="3" y="5.5" width="18" height="13" rx="2" />
             <path d="M3 10h18" />
@@ -581,7 +581,7 @@ function Rechazado({ datos }: { datos: InscripcionParaPagar }) {
         </p>
       </div>
       <Resumen datos={datos} />
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="mt-auto md:mt-0 flex flex-col gap-3">
         <Link to={linkInscripcion(datos)} className="flex h-14 items-center justify-center gap-2.5 rounded-[12px] bg-noche-900 text-white text-[17px] font-semibold hover:bg-pizarra-700">
           Probar de nuevo
         </Link>
@@ -614,7 +614,7 @@ function Vencida({ datos }: { datos: InscripcionParaPagar }) {
       {lista ? (
         <VolverAlTorneo datos={datos} />
       ) : (
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="mt-auto md:mt-0 flex flex-col gap-3">
           <Link to={linkInscripcion(datos)} className="flex h-14 items-center justify-center gap-2.5 rounded-[12px] bg-noche-900 text-white text-[17px] font-semibold hover:bg-pizarra-700">
             Reservar otra vez y pagar
           </Link>

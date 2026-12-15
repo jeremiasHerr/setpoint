@@ -30,7 +30,7 @@ La opción 1 en las dos, elegida por el grupo.
 
 - **La banda es `noche-900`, a todo el ancho, fuera del `<main>`,** con el contenido alineado al ancho de cada página. Lleva el logo sobre noche (que sigue siendo el link de la [decisión 157](157-el-logo-en-las-paginas-publicas.md)), el nombre del circuito y, si la página es de un torneo, su categoría o su nombre.
 - **"Ranking" a la derecha** en el torneo, la inscripción y el torneo en vivo, si el circuito lleva ranking. Por eso la página del torneo deja de mostrar "← Ranking del circuito" de la [decisión 156](156-el-torneo-en-la-compu-y-su-vuelta.md): queda solo "← Inicio" para quien administra.
-- **La categoría pasa a la banda** en el torneo, la inscripción y el link personal. El chip quedaba solo en una fila, en la compu.
+- **La categoría pasa a la banda** en el torneo, la inscripción y el link personal. El chip quedaba solo en una fila, en la compu. Desde el 15 de diciembre, en el torneo y en la inscripción va con el nombre del torneo, en el título: en la banda medía 13 px, y es lo que define qué se está por pagar.
 - **La tarjeta noche del torneo no cambia:** queda separada de la banda por la niebla.
 - **Las pestañas** se suman cuando exista la página de torneos del circuito, en su propio cambio.
 

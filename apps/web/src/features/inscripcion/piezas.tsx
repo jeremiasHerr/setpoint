@@ -14,7 +14,7 @@ export function Ayuda({ children }: { children: ReactNode }) {
 }
 
 export function Caja({ children }: { children: ReactNode }) {
-  return <div className="rounded-[12px] border border-linea bg-niebla px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">{children}</div>;
+  return <div className="rounded-[12px] border border-linea bg-papel px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">{children}</div>;
 }
 
 // El rojo es solo para vencimientos (design.md §3): los errores van con el aviso de toda la web
@@ -60,7 +60,7 @@ export function Tilde() {
 // El email verificado arriba de cada paso. "Cambiar" cierra la sesión en este dispositivo.
 export function CuentaVerificada({ email, onCambiar }: { email: string; onCambiar: () => void }) {
   return (
-    <div className="flex h-[52px] items-center justify-between gap-3 rounded-[12px] border border-linea bg-niebla px-4">
+    <div className="flex h-[52px] items-center justify-between gap-3 rounded-[12px] border border-linea bg-papel px-4">
       <div className="flex min-w-0 items-center gap-2.5">
         <Tilde />
         <span className="truncate text-base">{email}</span>
@@ -75,7 +75,7 @@ export function CuentaVerificada({ email, onCambiar }: { email: string; onCambia
 // "Al mandarla" en una solicitud, que todavía no es una inscripción.
 export function Consentimiento({ organizacion, al = 'Al inscribirte' }: { organizacion: string; al?: string }) {
   return (
-    <p className="rounded-[12px] border border-linea px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
+    <p className="rounded-[12px] border border-linea bg-papel px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
       {al}, {organizacion} va a ver tu nombre y tu email.
     </p>
   );

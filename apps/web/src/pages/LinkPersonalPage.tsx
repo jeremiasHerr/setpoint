@@ -28,7 +28,7 @@ export function LinkPersonalPage() {
     <>
     {/* Sin código encontrado no se sabe de qué organización es: la banda va solo con el logo. */}
     <EncabezadoPublico organizacion={link.data?.organizacion.nombre} detalle={link.data?.jugador.categoria ?? undefined} />
-    <main className="mx-auto flex min-h-screen max-w-[480px] flex-col gap-5 px-4 pt-5 pb-7">
+    <main className="mx-auto flex min-h-[calc(100dvh-56px)] max-w-[480px] flex-col gap-5 px-4 pt-5 pb-7 md:min-h-0">
       {link.isPending && <Esqueleto forma="lista" />}
       {noAnda && <LinkQueNoAnda />}
       {link.error && !noAnda && (
@@ -150,7 +150,7 @@ function LinkQueNoAnda() {
           </li>
         </ol>
       </section>
-      <p className="mt-auto text-center text-[15px] leading-[1.42] text-pizarra-500">
+      <p className="mt-auto md:mt-0 text-center text-[15px] leading-[1.42] text-pizarra-500">
         Mirar el ranking, las zonas y los cuadros no necesita cuenta ni link personal.
       </p>
     </>
