@@ -18,6 +18,7 @@ import {
   type SistemaDeJuego,
 } from '@setpoint/shared';
 import { nombreDelCuadro } from '../cuadros/cuadro';
+import { marcadorDesde } from '../tablero/tablero';
 import { ErrorApi } from '../../lib/api';
 
 // Lógica de la pantalla Cargar resultado (F06): de lo que se escribe en la grilla al resultado
@@ -328,6 +329,8 @@ export type FilaDeLaLista = {
   situacion: Situacion;
   // "falta", "ganó Roa"...
   estado: string;
+  // Desde quien ganó: "6-4 3-6 10-7", "W.O.". null si falta el resultado o no ganó ninguno.
+  marcador: string | null;
 };
 
 export type SeccionDeLaLista = {
@@ -367,7 +370,8 @@ export function seccionesDeLaLista(partidos: PartidoDeLaLista[], consuelo: strin
         ? `Zona ${partido.grupo}`
         : `${nombreDelCuadro(partido.cuadro!, consuelo)} · ${nombreDeRonda(partido.ronda!, rondas.get(partido.cuadro!)!)}`;
     const situacion = situacionEnLaLista(partido);
-    secciones.set(titulo, [...(secciones.get(titulo) ?? []), { partido, situacion, estado: estadoEnLaLista(partido, situacion) }]);
+    const marcador = situacion === 'con_resultado' && partido.ganadorId !== null ? marcadorDesde(partido, partido.ganadorId) : null;
+    secciones.set(titulo, [...(secciones.get(titulo) ?? []), { partido, situacion, estado: estadoEnLaLista(partido, situacion), marcador }]);
   }
 
   return [...secciones]
