@@ -3,11 +3,13 @@ import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { dondeSeJuega, hoy, laHora, marcador, porDia, tieneResultado, type DiaDelCalendario } from './enVivo';
 import { NombresDelPartido } from '../../components/NombreJugador';
+import { faltaElResultado } from '../torneos/texto';
 
 // Un partido del calendario: la hora, quiénes juegan, dónde y en qué instancia. Si ya se jugó,
-// el resultado; si la fecha la anotó un jugador y el rival no la confirmó, se dice.
+// el resultado, o que falta si el día ya pasó; si el rival no confirmó la fecha, se dice.
 function Fila({ partido, torneo }: { partido: PartidoEnVivo; torneo: TorneoEnVivo }) {
   const jugado = tieneResultado(partido);
+  const falta = !jugado && faltaElResultado(partido.fechaAcordada!) !== null;
   const estilo = (j: PartidoEnVivo['jugadorA']) =>
     jugado && j !== null && partido.ganadorId === j.jugadorId ? 'font-semibold' : jugado ? 'text-pizarra-500' : '';
   const detalle = [dondeSeJuega(partido, torneo), partido.sede].filter(Boolean).join(' · ');
@@ -24,10 +26,11 @@ function Fila({ partido, torneo }: { partido: PartidoEnVivo; torneo: TorneoEnViv
           claseB={estilo(partido.jugadorB)}
         />
         <span className="truncate text-[13px] text-pizarra-500">{detalle}</span>
+        {falta && <span className="text-[13px] text-pizarra-500">Falta el resultado</span>}
       </div>
       {jugado ? (
         <ConCifras className="text-[13px] font-semibold">{marcador(partido)}</ConCifras>
-      ) : partido.estado === 'anotada' ? (
+      ) : partido.estado === 'anotada' && !falta ? (
         <span className="text-xs text-pizarra-500">a confirmar</span>
       ) : (
         <span />

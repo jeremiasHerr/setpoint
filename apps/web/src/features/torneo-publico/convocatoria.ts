@@ -1,10 +1,17 @@
 import type { TorneoPublico } from '@setpoint/shared';
+import { hoy } from '../torneos/texto';
 
 // 'AAAA-MM-DD' -> "viernes 26 de septiembre" (design.md §8, fecha larga). Se arma al mediodía
 // para que la zona horaria no la corra de día.
 const fechaLarga = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 export function diaLargo(fecha: string) {
   return fechaLarga.format(new Date(`${fecha}T12:00:00`)).replace(',', '');
+}
+
+// "Cierra el viernes 26 de septiembre" de una inscripción abierta. La cierra la organización, y puede
+// seguir abierta después de la fecha: ahí dice "Cerraba" (decisión 174).
+export function cuandoCierra(fecha: string) {
+  return `${fecha < hoy() ? 'Cerraba' : 'Cierra'} el ${diaLargo(fecha)}`;
 }
 
 const pesos = new Intl.NumberFormat('es-AR');

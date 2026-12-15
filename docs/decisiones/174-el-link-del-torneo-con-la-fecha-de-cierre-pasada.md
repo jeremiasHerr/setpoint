@@ -19,7 +19,7 @@ La página pública del torneo decía, en presente, "Inscripción abierta · Cie
 
 Opción 1, elegida por el grupo. La regla no cambia; cambian los textos:
 
-- **Cierre:** abierta y con la fecha anterior a hoy, "Cerraba"; abierta y con la fecha de hoy o futura, "Cierra"; cerrada, "Cerró".
+- **Cierre:** abierta y con la fecha anterior a hoy, "Cerraba"; abierta y con la fecha de hoy o futura, "Cierra"; cerrada, "Cerró". Vale también para la tarjeta de la inscripción abierta del ranking público y para el link personal del jugador.
 - **Inicio:** si ya pasó y el torneo sigue en inscripción o sorteo, "Tenía que arrancar"; si ya pasó y está en zonas o después, "Arrancó"; si no pasó, "Arranca".
 - **Nota** en la columna del botón, con la inscripción abierta y la fecha de cierre pasada: "La fecha de cierre ya pasó, pero la organización todavía no cerró la inscripción: todavía te podés anotar."
 

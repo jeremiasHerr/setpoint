@@ -4,7 +4,7 @@ import { Numero } from '../../components/Numero';
 import { Aviso, AvisoLista, AvisoReserva, Ayuda, BotonPrincipal, Consentimiento, Titulo } from '../inscripcion/piezas';
 import { mensajeReserva } from '../inscripcion/mensajeReserva';
 import { useAnotarEnListaDeEspera, useReservar } from '../inscripcion/useInscripcion';
-import { diaLargo, importe, lugaresLibres } from '../torneo-publico/convocatoria';
+import { cuandoCierra, importe, lugaresLibres } from '../torneo-publico/convocatoria';
 
 type Props = {
   link: LinkPersonal;
@@ -104,7 +104,7 @@ function Tarjeta({ torneo }: { torneo: TorneoPublico }) {
         <h2 className="text-[26px] leading-[1.1] font-semibold tracking-[-0.03em] text-white">{torneo.nombre}</h2>
         <p className="text-[15px] text-pizarra-400">
           {torneo.categoria}
-          {torneo.cierreInscripcion && <> · cierra el {diaLargo(torneo.cierreInscripcion)}</>}
+          {torneo.cierreInscripcion && ` · ${cuandoCierra(torneo.cierreInscripcion).replace(/^C/, 'c')}`}
         </p>
       </div>
       <div className="flex flex-col gap-[9px]">
@@ -144,7 +144,7 @@ function Opcion({ torneo, elegido, onElegir }: { torneo: TorneoPublico; elegido:
         <Numero className="text-[17px] font-medium">{importe(torneo.precio)}</Numero>
       </div>
       <span className="text-[15px] text-pizarra-500">
-        {torneo.cierreInscripcion ? `Cierra el ${diaLargo(torneo.cierreInscripcion)}` : torneo.categoria} ·{' '}
+        {torneo.cierreInscripcion ? cuandoCierra(torneo.cierreInscripcion) : torneo.categoria} ·{' '}
         {libres === 0 ? (
           'sin lugares'
         ) : (

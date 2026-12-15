@@ -35,7 +35,7 @@ Las opciones 1, elegidas por el grupo.
 
 - **Cuadros de hasta 3 rondas (8 jugadores):** en la compu se reparten el ancho en partes iguales, y cada tarjeta muestra nombre y apellido y los games de cada set, sin tocarla. Con 4 rondas o más quedan como antes: los sets no entran. `CuadroCompleto` y `TarjetaPartido` suman la opción; Cargar resultado, que usa el mismo cuadro, no cambia.
 - **"Lo próximo"**, en papel, arriba de las pestañas:
-  - **En los cuadros,** los partidos de la ronda en curso de cada cuadro que ya tienen a sus dos jugadores, con fecha, hora y sede, o "a coordinar". El título dice la ronda ("La final", "Las finales", "Las semis") si todos los cuadros están en la misma; si no, "Los próximos partidos".
+  - **En los cuadros,** los partidos de la ronda en curso de cada cuadro que ya tienen a sus dos jugadores, con fecha, hora y sede, o "a coordinar". El título dice la ronda de cada uno: "La final", "Las finales", "Las semis" o, si van en distintas, "La final y las semis". Si el día acordado ya pasó y no hay resultado, el partido dice "mar 1 · falta el resultado"; cuando ninguno está por jugarse, la pieza se llama "Falta definir" en lugar de "Lo próximo" (15 de diciembre: decía "Los próximos partidos" con uno de dos semanas atrás, y Calendario lo ponía en los días anteriores).
   - **En las zonas,** los próximos 4 partidos con fecha.
   - **Sin nada por jugarse, no aparece.**
 - **No cambia la API:** usa los cuadros y el calendario que la página ya pide.

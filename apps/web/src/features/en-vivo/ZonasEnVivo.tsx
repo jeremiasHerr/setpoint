@@ -14,6 +14,7 @@ import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { estadoParaLaFicha, type VueltaDeLaFicha } from '../ficha/vuelta';
 import { alPrincipal, PLAZO_CUMPLIDO } from '../cuadros/cuadro';
+import { faltaElResultado } from '../torneos/texto';
 import { DesempateDeLaZona } from '../tablero/DesempateDeLaZona';
 import { comoVieneLaZona, marcadorDesde, ZONA_SIN_RESULTADOS, type ContextoDeLaZona } from '../tablero/tablero';
 import { laHora, elDia, tieneResultado } from './enVivo';
@@ -170,7 +171,8 @@ function TablaDeMejores({ mejores, slug, vuelta, aDonde }: { mejores: MejoresDel
   );
 }
 
-// "Pérez · Gómez   6-3 6-4", con el ganador en negrita. Sin resultado, la fecha, "a coordinar" o, con el plazo cumplido, el texto neutro (decisión 152).
+// "Pérez · Gómez   6-3 6-4", con el ganador en negrita. Sin resultado, la fecha (o que falta el
+// resultado, si el día ya pasó), "a coordinar" o, con el plazo cumplido, el texto neutro (decisión 152).
 function PartidoDeZona({ partido }: { partido: PartidoEnVivo }) {
   const { jugadorA, jugadorB } = partido;
   if (!jugadorA || !jugadorB) return null;
@@ -214,7 +216,9 @@ function PartidoDeZona({ partido }: { partido: PartidoEnVivo }) {
             <span className="shrink-0 text-[13px] text-pizarra-500">{PLAZO_CUMPLIDO}</span>
           ) : (
             <ConCifras className="shrink-0 text-[13px] text-pizarra-500">
-              {partido.fechaAcordada ? `${elDia(partido.fechaAcordada)} · ${laHora(partido.fechaAcordada)}` : 'a coordinar'}
+              {partido.fechaAcordada
+                ? (faltaElResultado(partido.fechaAcordada) ?? `${elDia(partido.fechaAcordada)} · ${laHora(partido.fechaAcordada)}`)
+                : 'a coordinar'}
             </ConCifras>
           )}
         </>

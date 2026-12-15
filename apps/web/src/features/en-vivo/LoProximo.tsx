@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ConCifras } from '../../components/Numero';
 import { cuandoSeJuega, nombreDelCuadro, rondaEnCurso, rotuloDeRonda, tieneResultado } from '../cuadros/cuadro';
 import { useCuadrosPublicos } from '../cuadros/useCuadrosPublicos';
-import { elDiaYHora } from '../torneos/texto';
+import { elDiaYHora, faltaElResultado } from '../torneos/texto';
 import { NombresDelPartido } from '../../components/NombreJugador';
 
 // Los partidos de zona que se muestran como próximos: los primeros del calendario.
@@ -19,6 +19,8 @@ type PartidoProximo = {
   b: JugadorDelCuadro | null;
   cuando: string;
   conFecha: boolean;
+  // Todavía está por jugarse: ni pasó el día acordado ni se cumplió el plazo.
+  porJugarse: boolean;
   sede: string | null;
 };
 
@@ -29,7 +31,7 @@ export function LoProximo({ torneo, slug, id }: { torneo: TorneoEnVivo; slug: st
   return torneo.hayCuadros ? <EnLosCuadros slug={slug} id={id} /> : <EnLasZonas torneo={torneo} />;
 }
 
-const RONDA_CON_ARTICULO: Record<string, string> = { final: 'La final', semis: 'Las semis', cuartos: 'Los cuartos', octavos: 'Los octavos' };
+const RONDA_CON_ARTICULO: Record<string, string | undefined> = { final: 'La final', semis: 'Las semis', cuartos: 'Los cuartos', octavos: 'Los octavos' };
 
 function EnLosCuadros({ slug, id }: { slug: string; id: string }) {
   // La misma consulta que la pestaña Cuadros: se pide una sola vez.
@@ -50,21 +52,23 @@ function EnLosCuadros({ slug, id }: { slug: string; id: string }) {
       a: p.jugadorA,
       b: p.jugadorB,
       cuando: cuandoSeJuega(p),
-      conFecha: p.fechaAcordada !== null && !p.plazoCumplido,
+      conFecha: p.fechaAcordada !== null && !p.plazoCumplido && !faltaElResultado(p.fechaAcordada),
+      porJugarse: !p.plazoCumplido && !(p.fechaAcordada && faltaElResultado(p.fechaAcordada)),
       sede: p.sede,
     }));
   });
 
-  // "Las finales" si todos los cuadros están en la misma ronda; si no, "Los próximos partidos".
-  const misma = rondas.length > 0 && rondas.every((r) => r === rondas[0]) ? rondas[0] : null;
-  const titulo =
-    misma === 'final' && rondas.length > 1
-      ? 'Las finales'
-      : misma
-        ? (RONDA_CON_ARTICULO[misma] ?? 'Los próximos partidos')
-        : 'Los próximos partidos';
+  return <Pieza titulo={lasRondas(rondas)} partidos={partidos} />;
+}
 
-  return <Pieza titulo={titulo} partidos={partidos} />;
+// La ronda en curso de cada cuadro: "Las semis"; "Las finales" si los dos están en la final; "La final
+// y las semis" si van en distintas. No dice "próximos", porque alguno puede tener el día ya pasado.
+function lasRondas(rondas: string[]) {
+  const distintas = [...new Set(rondas)].map((r) => RONDA_CON_ARTICULO[r]);
+  // Más atrás de octavos no hay nombre con artículo.
+  if (distintas.includes(undefined)) return 'Los cuadros';
+  if (distintas.length === 1 && rondas[0] === 'final' && rondas.length > 1) return 'Las finales';
+  return distintas.map((r, i) => (i === 0 ? r : r!.replace(/^L/, 'l'))).join(' y ');
 }
 
 function EnLasZonas({ torneo }: { torneo: TorneoEnVivo }) {
@@ -83,6 +87,7 @@ function EnLasZonas({ torneo }: { torneo: TorneoEnVivo }) {
       b: p.jugadorB,
       cuando: elDiaYHora(p.fechaAcordada!),
       conFecha: true,
+      porJugarse: true,
       sede: p.sede,
     }));
 
@@ -94,7 +99,9 @@ function Pieza({ titulo, partidos }: { titulo: string; partidos: PartidoProximo[
   return (
     <section className="flex flex-col gap-4 rounded-[16px] border border-linea bg-papel p-[18px] lg:flex-row lg:items-center lg:gap-6">
       <div className="flex shrink-0 flex-col gap-0.5 lg:w-[180px]">
-        <span className="text-[13px] font-medium text-pizarra-500">Lo próximo</span>
+        <span className="text-[13px] font-medium text-pizarra-500">
+          {partidos.some((p) => p.porJugarse) ? 'Lo próximo' : 'Falta definir'}
+        </span>
         <h2 className="text-xl leading-[1.15] font-display font-semibold tracking-[-0.02em]">{titulo}</h2>
       </div>
       <ul className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
