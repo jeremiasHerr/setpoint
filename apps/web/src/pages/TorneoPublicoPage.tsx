@@ -35,7 +35,6 @@ export function TorneoPublicoPage() {
     <>
     <EncabezadoPublico
       organizacion={datos?.organizacion.nombre}
-      detalle={datos?.categoria}
       rutaRanking={datos?.organizacion.usaRanking ? `/c/${datos.organizacion.slug}/ranking` : undefined}
       ancho="ancho"
     />
@@ -94,7 +93,13 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
                   {abierta ? 'Inscripción abierta' : 'Inscripción cerrada'}
                 </p>
               </div>
-              <h1 className="text-[32px] leading-[1.08] font-display font-semibold tracking-[-0.02em] text-white lg:text-[44px]">{torneo.nombre}</h1>
+              {/* La categoría va con el nombre: es lo que define en qué torneo se está por pagar. */}
+              <h1 className="text-[32px] leading-[1.08] font-display font-semibold tracking-[-0.02em] text-white lg:text-[44px]">
+                {torneo.nombre}{' '}
+                <span className="mt-1.5 block text-[22px] leading-[1.15] font-medium tracking-[-0.015em] text-pizarra-400 lg:text-[28px]">
+                  {torneo.categoria}
+                </span>
+              </h1>
             </div>
 
             <div className="h-px bg-borde-noche" />
@@ -144,7 +149,7 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
         {/* En el celular, 'contents': sus piezas se ordenan con las de la izquierda, y los contactos van al final. */}
         <aside className="contents lg:sticky lg:top-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-5">
           {lista && (
-            <div className="flex gap-[11px] rounded-[12px] bg-niebla px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
+            <div className="flex gap-[11px] rounded-[12px] border border-linea bg-papel px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-px shrink-0 text-pizarra-500" aria-hidden>
                 <circle cx="12" cy="12" r="8.5" />
                 <path d="M12 11v5.5M12 8h.01" />
@@ -157,7 +162,7 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
           )}
 
           {cierrePasado && (
-            <div className="flex gap-[11px] rounded-[12px] bg-niebla px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700 lg:order-first">
+            <div className="flex gap-[11px] rounded-[12px] border border-linea bg-papel px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700 lg:order-first">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-px shrink-0 text-pizarra-500" aria-hidden>
                 <circle cx="12" cy="12" r="8.5" />
                 <path d="M12 11v5.5M12 8h.01" />
@@ -186,7 +191,7 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
                   {textoDeInscripcion(torneo, !!lista)}
                 </Link>
               ) : (
-                <p className="rounded-[12px] bg-niebla px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
+                <p className="rounded-[12px] border border-linea bg-papel px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
                   El cupo está completo y este torneo no tiene lista de espera.
                 </p>
               )}
@@ -198,7 +203,7 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              <p className="rounded-[12px] bg-niebla px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
+              <p className="rounded-[12px] border border-linea bg-papel px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
                 Ya no se puede inscribir nadie. Después del sorteo, las zonas, los cuadros y los resultados se pueden mirar sin cuenta.
               </p>
               {/* Antes del sorteo, la página en vivo lo dice: no hace falta saber acá si ya se confirmó. */}

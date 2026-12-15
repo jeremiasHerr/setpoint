@@ -62,7 +62,7 @@ export function EncontrarPerfil({ torneo, token, email, nombre, situacion, onRes
     enCurso ? (lista ? 'Anotándote…' : 'Reservando…') : lista ? 'Anotarme en la lista de espera' : pagar;
 
   const pie = (texto: string, jugadorId: number, vinculaPor?: 'busqueda' | 'propuesta', consentimiento = true) => (
-    <div className="mt-auto flex flex-col gap-3">
+    <div className="mt-auto md:mt-0 flex flex-col gap-3">
       {consentimiento && <Consentimiento organizacion={torneo.organizacion.nombre} al={lista ? 'Al anotarte' : undefined} />}
       <Aviso mensaje={mensajeReserva(error)} />
       <Monto precio={torneo.precio} />
@@ -127,7 +127,7 @@ export function EncontrarPerfil({ torneo, token, email, nombre, situacion, onRes
             <ListaPerfiles perfiles={situacion.propuestas} elegido={elegido} onElegir={setElegido} />
           </div>
         )}
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="mt-auto md:mt-0 flex flex-col gap-3">
           <Consentimiento organizacion={torneo.organizacion.nombre} al={lista ? 'Al anotarte' : undefined} />
           <Aviso mensaje={mensajeReserva(error)} />
           <Monto precio={torneo.precio} />
@@ -225,7 +225,7 @@ export function EncontrarPerfil({ torneo, token, email, nombre, situacion, onRes
           <Ayuda>Este torneo es solo para los jugadores del circuito. Pedile a la organización que te agregue, y después volvé a este link.</Ayuda>
         </div>
         <ContactosDeLaOrganizacion contactos={torneo.organizacion.contactos} torneo={torneo.nombre} />
-        <div className="mt-auto">
+        <div className="mt-auto md:mt-0">
           <BotonSecundario onClick={() => setModo('buscar')}>Volver a buscarme</BotonSecundario>
         </div>
       </>
@@ -325,14 +325,14 @@ function Buscar({
           ) : (
             <Ayuda>No encontramos a nadie con ese nombre en {torneo.categoria}. Revisá cómo lo escribiste.</Ayuda>
           )}
-          <div className="mt-auto">
+          <div className="mt-auto md:mt-0">
             <BotonSecundario onClick={onNoEsta}>No estoy en la lista</BotonSecundario>
           </div>
         </>
       )}
 
       {corta && (
-        <div className="mt-auto">
+        <div className="mt-auto md:mt-0">
           <Caja>Tu perfil queda vinculado a este email cuando se confirme el pago. La próxima vez vas directo.</Caja>
         </div>
       )}

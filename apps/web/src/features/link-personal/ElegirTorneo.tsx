@@ -70,9 +70,9 @@ export function ElegirTorneo({ link, codigo, token, propio, onReservado }: Props
       )}
       <Ayuda>Cuando se abra otra inscripción de {categoria}, este mismo link te sirve.</Ayuda>
 
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="mt-auto md:mt-0 flex flex-col gap-3">
         {libres === 0 && !lista ? (
-          <p className="rounded-[12px] bg-niebla px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
+          <p className="rounded-[12px] border border-linea bg-papel px-4 py-3.5 text-[15px] leading-[1.42] text-pizarra-700">
             El cupo está completo y este torneo no tiene lista de espera.
           </p>
         ) : (
@@ -137,7 +137,7 @@ function Opcion({ torneo, elegido, onElegir }: { torneo: TorneoPublico; elegido:
       type="button"
       onClick={onElegir}
       aria-pressed={elegido}
-      className={`flex w-full flex-col gap-1.5 rounded-tarjeta p-4 text-left ${elegido ? 'border-2 border-noche p-[15px]' : 'border border-linea hover:bg-niebla'}`}
+      className={`flex w-full flex-col gap-1.5 rounded-tarjeta bg-papel p-4 text-left ${elegido ? 'border-2 border-noche p-[15px]' : 'border border-linea hover:bg-niebla'}`}
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[17px] font-semibold">{torneo.nombre}</span>

@@ -66,7 +66,7 @@ export function InscribirmeComoNuevo({ torneo, token, email, nombre: nombreDeLaC
         Volver a buscarme
       </button>
 
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="mt-auto md:mt-0 flex flex-col gap-3">
         {conAprobacion && (
           <Caja>No te cobramos ni te guardamos lugar hasta que te aprueben. Si te aprueban, te llega un email con el link para pagar.</Caja>
         )}
@@ -125,7 +125,7 @@ function SolicitudEnviada({ torneo, email }: { torneo: TorneoPublico; email: str
   return (
     <>
       <div className="flex flex-col gap-4 pt-7">
-        <span className="flex size-[46px] items-center justify-center rounded-full bg-niebla">
+        <span className="flex size-[46px] items-center justify-center rounded-full border border-linea bg-papel">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <circle cx="12" cy="12" r="8.5" />
             <path d="M12 7.5V12l3 2" />
@@ -151,7 +151,7 @@ function SolicitudEnviada({ torneo, email }: { torneo: TorneoPublico; email: str
         )}
       </dl>
       <Caja>Todavía no tenés lugar: se asignan por orden de pago. Si te aprueban, pagá apenas te llegue el email.</Caja>
-      <div className="mt-auto">
+      <div className="mt-auto md:mt-0">
         <Link
           to={`/c/${torneo.organizacion.slug}/torneos/${torneo.id}`}
           className="flex h-[52px] w-full items-center justify-center rounded-[12px] border border-linea text-base font-medium hover:bg-niebla"

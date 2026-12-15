@@ -80,7 +80,7 @@ function Casilleros({ fila, torneosDelCalendario }: { fila: FilaDeRanking; torne
           <div
             key={torneo.id}
             title={casillero ? `${torneo.nombre} ${String(casillero.anio).slice(-2)}` : torneo.nombre}
-            className="flex flex-col items-center gap-1 rounded-lg bg-niebla px-1 py-[9px]"
+            className="flex flex-col items-center gap-1 rounded-lg border border-linea bg-papel px-1 py-[9px]"
           >
             <span className="text-[15px] leading-none text-pizarra-500">{abreviarTorneo(torneo.nombre)}</span>
             <Numero className={`text-[17px] font-medium ${casillero ? 'text-noche' : 'text-pizarra-450'}`}>

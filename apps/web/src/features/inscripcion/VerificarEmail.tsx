@@ -99,7 +99,7 @@ export function VerificarEmail({ onVerificado, desdeLink = false }: Props) {
           </Caja>
         )}
         <Aviso mensaje={mensaje(codigoDe(pedirCodigo.error))} />
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="mt-auto md:mt-0 flex flex-col gap-3">
           <BotonPrincipal type="submit" disabled={pedirCodigo.isPending}>
             {pedirCodigo.isPending ? 'Mandando…' : 'Mandarme el código'}
           </BotonPrincipal>
@@ -130,7 +130,7 @@ export function VerificarEmail({ onVerificado, desdeLink = false }: Props) {
           </Ayuda>
         </div>
         <Aviso mensaje={mensaje(codigoDe(pedirCodigo.error))} />
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="mt-auto md:mt-0 flex flex-col gap-3">
           <BotonPrincipal onClick={mandarCodigo} disabled={pedirCodigo.isPending}>
             {pedirCodigo.isPending ? 'Mandando…' : 'Mandarme un código nuevo'}
           </BotonPrincipal>
@@ -170,7 +170,7 @@ export function VerificarEmail({ onVerificado, desdeLink = false }: Props) {
         </button>
       </div>
       <Caja>¿No te llegó? Fijate en spam o en correo no deseado. Puede tardar un minuto.</Caja>
-      <div className="mt-auto">
+      <div className="mt-auto md:mt-0">
         <BotonPrincipal onClick={() => confirmar()} disabled={verificar.isPending || codigo.length < 6}>
           {verificar.isPending ? 'Confirmando…' : 'Confirmar'}
         </BotonPrincipal>

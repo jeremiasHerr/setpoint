@@ -46,7 +46,7 @@ export function EstadoInscripcion({ torneo, perfil, inscripcion, email }: Props)
         </div>
         <Link
           to={`/c/${torneo.organizacion.slug}/torneos/${torneo.id}`}
-          className="mt-auto flex h-[52px] items-center justify-center rounded-[12px] border border-linea text-base font-medium"
+          className="mt-auto md:mt-0 flex h-[52px] items-center justify-center rounded-[12px] border border-linea text-base font-medium"
         >
           Ver el torneo
         </Link>
@@ -64,7 +64,7 @@ export function EstadoInscripcion({ torneo, perfil, inscripcion, email }: Props)
         </div>
         <Ayuda>Si no pagás antes de que termine, el lugar vuelve a quedar libre.</Ayuda>
       </div>
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="mt-auto md:mt-0 flex flex-col gap-3">
         <Monto precio={torneo.precio} />
         <Link
           to={`/c/${torneo.organizacion.slug}/inscripciones/${inscripcion.id}`}
