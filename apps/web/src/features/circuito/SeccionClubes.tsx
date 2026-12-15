@@ -1,5 +1,8 @@
 import type { Club } from '@setpoint/shared';
+import { useState } from 'react';
 import { Boton } from '../../components/Boton';
+import { Confirmacion } from '../../components/Confirmacion';
+import { Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { TarjetaClub } from './TarjetaClub';
 
@@ -16,7 +19,29 @@ function nombreDeClubNuevo(clubes: Club[]) {
   return `Club ${numero}`;
 }
 
+// La pantalla se guarda sola: quitar un club lo borra en el momento, con sus canchas.
+function loQuePasaAlQuitar(club: Club, esElUltimo: boolean) {
+  const canchas = club.canchas.length;
+  return [
+    canchas === 0 ? (
+      'Se borra de tu circuito.'
+    ) : canchas === 1 ? (
+      'Se borra de tu circuito, con su cancha.'
+    ) : (
+      <>
+        Se borra de tu circuito, con sus <Numero>{canchas}</Numero> canchas.
+      </>
+    ),
+    'Si un torneo o un partido ya lo usa, no se puede quitar.',
+    ...(esElUltimo ? ['Sin clubes cargados, la sede de cada partido se escribe a mano.'] : []),
+  ];
+}
+
 export function SeccionClubes({ clubes, alCambiar }: Props) {
+  // La posición del club que se está por quitar.
+  const [aQuitar, setAQuitar] = useState<number | null>(null);
+  const clubAQuitar = aQuitar === null ? undefined : clubes[aQuitar];
+
   function agregarClub() {
     alCambiar([...clubes, { nombre: nombreDeClubNuevo(clubes), direccion: '', canchas: [] }]);
   }
@@ -44,7 +69,7 @@ export function SeccionClubes({ clubes, alCambiar }: Props) {
                 indice={i}
                 club={club}
                 alCambiar={(cambiado) => alCambiar(clubes.map((otro, j) => (j === i ? cambiado : otro)))}
-                alQuitar={() => alCambiar(clubes.filter((_, j) => j !== i))}
+                alQuitar={() => setAQuitar(i)}
               />
             ))}
           </ul>
@@ -58,6 +83,20 @@ export function SeccionClubes({ clubes, alCambiar }: Props) {
           <Boton onClick={agregarClub}>Agregar club</Boton>
         </div>
       )}
+
+      <Confirmacion
+        abierta={clubAQuitar !== undefined}
+        titulo={`Quitar ${clubAQuitar?.nombre || 'el club'}`}
+        consecuencias={clubAQuitar && loQuePasaAlQuitar(clubAQuitar, clubes.length === 1)}
+        accion="Quitar club"
+        accionEnCurso="Quitando…"
+        enCurso={false}
+        alCancelar={() => setAQuitar(null)}
+        alConfirmar={() => {
+          alCambiar(clubes.filter((_, j) => j !== aQuitar));
+          setAQuitar(null);
+        }}
+      />
     </Tarjeta>
   );
 }
