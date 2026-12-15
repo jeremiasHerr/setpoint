@@ -45,6 +45,17 @@ export function elDiaYHora(fechaHora: string) {
   return `${elDiaCorto(fechaHora)} · ${hora.format(new Date(fechaHora))}`;
 }
 
+const claveDeDia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' });
+
+// Lo que dice un partido sin resultado cuando ya pasó el día que acordaron: "mar 1 · falta el
+// resultado". null si es hoy o más adelante. Se mira el día y no la hora, como en el Calendario:
+// el que arrancó hace una hora se está jugando. En el tablero, en cambio, cuenta la hora, porque
+// ahí la organización ya lo puede cargar (decisión 151).
+export function faltaElResultado(fechaHora: string) {
+  if (claveDeDia.format(new Date(fechaHora)) >= claveDeDia.format(new Date())) return null;
+  return `${elDiaCorto(fechaHora)} · falta el resultado`;
+}
+
 // '2026-12-21' -> '21/12', para las fechas de un cronograma en una línea.
 export function diaYMes(dia: string) {
   const [, mes, numero] = dia.split('-').map(Number);

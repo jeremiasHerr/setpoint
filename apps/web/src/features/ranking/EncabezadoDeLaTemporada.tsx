@@ -1,7 +1,7 @@
 import { nombreEnFrase, rutaDelTorneo, type CategoriaDeRanking, type TorneoDelCalendario } from '@setpoint/shared';
 import { Link } from 'react-router-dom';
 import { ConCifras, Numero } from '../../components/Numero';
-import { diaLargo } from '../torneo-publico/convocatoria';
+import { cuandoCierra } from '../torneo-publico/convocatoria';
 import { abreviarTorneo } from './casilleros';
 
 type Props = {
@@ -55,7 +55,7 @@ export function EncabezadoDeLaTemporada({ slug, categoria, torneosDelCalendario 
           </h2>
           <p className="text-[17px] font-semibold tracking-[-0.01em]">{abierta.nombre}</p>
           {abierta.cierreInscripcion && (
-            <ConCifras className="text-[13px] text-pizarra-500">{`Cierra el ${diaLargo(abierta.cierreInscripcion)}`}</ConCifras>
+            <ConCifras className="text-[13px] text-pizarra-500">{cuandoCierra(abierta.cierreInscripcion)}</ConCifras>
           )}
           <Link to={rutaDelTorneo(slug, abierta)} className="mt-auto self-start pt-1 text-[15px] font-semibold underline underline-offset-4 hover:text-pizarra-700">
             Ver el torneo

@@ -8,7 +8,7 @@ import {
   type JugadorDelCuadro,
   type PartidoDelCuadro,
 } from '@setpoint/shared';
-import { elDiaYHora } from '../torneos/texto';
+import { elDiaYHora, faltaElResultado } from '../torneos/texto';
 
 // El cuadro consuelo se llama como lo configuró la organización (07 §1.2): cada pantalla recibe el
 // nombre en la respuesta de la API. "Campeonato" sigue fijo hasta cerrar la decisión abierta 16.
@@ -124,11 +124,12 @@ export function marcadorDelLado(partido: PartidoDelCuadro, lado: Lado, abierta: 
 // marca como vencido ni en rojo, porque lo resuelve la organización (decisión 152).
 export const PLAZO_CUMPLIDO = 'Plazo cumplido · lo resuelve la organización';
 
-// "dom 22 · 11:00" (design.md §8). Sin fecha anotada, "a coordinar".
+// "dom 22 · 11:00" (design.md §8). Sin fecha anotada, "a coordinar"; con el día ya pasado, que falta
+// el resultado.
 export function cuandoSeJuega(partido: PartidoDelCuadro) {
   if (partido.plazoCumplido) return PLAZO_CUMPLIDO;
   if (!partido.fechaAcordada) return 'a coordinar';
-  return elDiaYHora(partido.fechaAcordada);
+  return faltaElResultado(partido.fechaAcordada) ?? elDiaYHora(partido.fechaAcordada);
 }
 
 const PRIMEROS = ['', 'el primero', 'los dos primeros', 'los tres primeros', 'los cuatro primeros'];
