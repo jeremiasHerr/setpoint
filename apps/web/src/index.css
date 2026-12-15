@@ -161,14 +161,19 @@ body {
     cursor: pointer;
   }
 
-  /* Reserva el lugar de la barra de scroll: la página no salta de ancho entre pantallas. */
+  /* La barra de scroll está siempre, aunque la página entre entera: así no salta de ancho entre
+     pantallas ni queda una franja clara vacía a la derecha (decisión 220). */
   html {
-    scrollbar-gutter: stable;
+    overflow-y: scroll;
   }
 
-  /* Con una confirmación abierta, la pantalla de atrás no se mueve con la rueda (decisión 096). */
+  /* Con una confirmación abierta, la pantalla de atrás no se mueve con la rueda (decisión 096). La
+     barra desaparece, pero su lugar queda reservado para que el fondo no se corra, y va del tono
+     del fondo velado, porque el velo del modal no lo tapa. */
   html:has(dialog[open]) {
     overflow: hidden;
+    scrollbar-gutter: stable;
+    background-color: color-mix(in srgb, var(--color-noche) 40%, var(--color-papel));
   }
 }
 /* La pelota que pica en las esperas largas, como la lectura con IA o el pago (decisión 199). Cae acelerando, se
