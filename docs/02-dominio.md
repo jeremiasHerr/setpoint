@@ -151,7 +151,7 @@ Si no se llena el cupo y quedan zonas de 3, las de 4 siguen sumando lo mismo. A 
 - `asistido` — sortea en pantalla con animación, para proyectar durante la reunión
 - `manual` — la organización carga a mano el resultado del sorteo físico, o ubica a los que quiere en una zona y un puesto y el sistema sortea al resto. El puesto elegido es la posición de siembra, también con ranking ([decisión 214](decisiones/214-fijar-jugadores-y-sortear-el-resto.md))
 
-> El modo `manual` respeta la tradición existente sin obligar a nadie a cambiarla, y es el más simple de programar. Debería implementarse primero.
+> El modo `manual` respeta la tradición existente sin obligar a nadie a cambiarla. Los tres modos están implementados (decisiones 020 y 021).
 
 ---
 
@@ -200,7 +200,7 @@ El mismo procedimiento se usa para comparar entre grupos cuando hay que definir,
 
 **En la plataforma:** la cascada es fija en v1, porque coincide con la práctica habitual ([07](07-configurabilidad.md) §3). Al ser una lista de comparadores, reordenarla para otro circuito es cambiar un array.
 
-**Se implementa como una lista ordenada de comparadores.** Es el único lugar del proyecto donde los tests unitarios se pagan solos: los casos borde son numerosos y no se verifican a mano de forma confiable.
+**Se implementa como una lista ordenada de comparadores**, con tests unitarios: los casos borde son numerosos y no se verifican a mano de forma confiable.
 
 ---
 

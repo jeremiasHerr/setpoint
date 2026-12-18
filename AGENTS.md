@@ -9,7 +9,7 @@ Cliente de validación real: **POLENTA Team Tenis**, circuito amateur de Neuqué
 ## Decisiones de arquitectura
 
 - Cuando una tarea implique una decisión de arquitectura o diseño (había otra alternativa razonable y la elección tiene consecuencias), **no la tomes vos**: presentá 2–3 alternativas con sus contras y esperá a que elijamos.
-- Una vez elegida, escribila en `docs/decisiones/NNN-titulo-corto.md` (siguiendo la numeración correlativa existente en `docs/decisiones/`) con: contexto, opciones consideradas, decisión, por qué y qué se resigna.
+- Una vez elegida, escribila en `docs/decisiones/NNN-titulo-corto.md` (con el número siguiente al más alto de `docs/decisiones/` en `origin/main` y en los PR abiertos, porque el resto del equipo también crea decisiones en paralelo) con: contexto, opciones consideradas, decisión, por qué y qué se resigna.
 - El ADR va en el mismo commit que el código que lo implementa.
 - No documentes detalles de implementación que no sean decisiones.
 - Si una decisión reemplaza a otra, no borres la vieja: marcala como "Reemplazada por NNN".
@@ -51,16 +51,19 @@ Leer según el alcance de la tarea antes de proponer o editar código:
 ### Diseño frontend
 
 <diseño_frontend>
-Tendés a converger en elecciones genéricas "de promedio", y eso produce el
-estilo que la gente reconoce como hecho por IA. Quiero lo contrario: un diseño
-con punto de vista propio, pensado para ESTE proyecto y no para cualquiera.
+Quiero un diseño con punto de vista propio, pensado para este proyecto y no
+para cualquiera: las ideas salen del tema (paso 1) y no de los defaults de la
+lista de abajo.
 
 Antes de escribir código:
 1. Identificá el tema: qué es, para quién y cuál es la tarea principal del
    usuario. Sacá las ideas visuales del mundo de ese tema (materiales, objetos,
    jerga, cultura), no de tendencias de diseño.
-2. Armá un plan corto: 4–6 colores con nombre y hex, 1–2 tipografías con su
-   rol, el layout en una frase más un wireframe ASCII, y 2–3 principios.
+2. Armá un plan corto con lo que ya tiene `docs/design.md`: qué color domina
+   y qué acentos, con el nombre de cada token; qué tipografías del sistema y
+   con qué rol; el layout en una frase más un wireframe ASCII, y 2–3
+   principios. Si falta algo, se resuelve con los tokens que hay, no
+   inventando uno.
 3. Revisá el plan: si alguna parte es lo que harías para cualquier página
    parecida, cambiala y decime por qué.
 
@@ -76,8 +79,8 @@ Evitá estos defaults salvo que yo los pida:
 Sí quiero:
 - La tipografía como protagonista: escala clara, contraste fuerte de pesos y
   tamaños, líneas de menos de 80 caracteres.
-- Una paleta comprometida: un color dominante con acentos marcados, en
-  variables CSS.
+- Una paleta comprometida: un color dominante con acentos marcados, de los
+  tokens.
 - Fondos con atmósfera (capas, texturas, patrones ligados al tema) cuando sumen.
 - Un solo momento de animación orquestado (por ejemplo, la carga de la página
   con entradas escalonadas). El resto de la animación, solo como respuesta a
@@ -89,8 +92,9 @@ Sí quiero:
 Piso de calidad, sin anunciarlo: responsive, foco visible con teclado,
 prefers-reduced-motion y contraste accesible.
 
-Al terminar, si podés, sacá una captura, criticala como un director de arte
-exigente y corregí.
+Al terminar, si podés, sacá una captura y revisala contra el plan: que no
+aparezca ningún default de la lista, que haya un solo elemento memorable y que
+la tipografía mande; corregí lo que no cumpla.
 </diseño_frontend>
 
 ## Restricciones de la cátedra
@@ -110,7 +114,7 @@ exigente y corregí.
   - `functions/`: función de Cloudflare Pages (`functions/inscripcion/[org]/[torneo].ts`) para la vista previa Open Graph del link del torneo en WhatsApp (decisión 144).
 - Validar siempre con Zod en el borde: bodies de la API, webhook de MercadoPago y salidas de los modelos de IA.
 - Las llamadas a modelos de IA (`apps/api/src/lib/ia.ts` con Anthropic SDK: Haiku para importación, Sonnet para lectura de mensajes) se hacen **solo desde el backend**, nunca desde el cliente, siempre auditadas contra el archivo/texto fuente y bajo los límites de uso y gasto (`IA_PEDIDOS_POR_HORA`, `IA_TOPE_DIARIO_USD`).
-- Prisma para acceso a datos (`apps/api/prisma/schema.prisma`, con migraciones en `prisma/migrations/` commiteadas). `organizacionId` (`organizacion_id` en SQL) es la clave de aislamiento multi-organización y debe estar en toda entidad del dominio.
+- Prisma para acceso a datos (`apps/api/prisma/schema.prisma`, con migraciones en `prisma/migrations/` commiteadas). `organizacionId` (`organizacion_id` en `docs/schema.sql`) es la clave de aislamiento multi-organización y debe estar en toda entidad del dominio.
 - `Usuario` (credencial/cuenta) y `Jugador` (ficha dentro de un circuito) son entidades separadas.
 - Ninguna ruta pública (`/api/publico/...`) devuelve datos de contacto (teléfono ni email).
 - Nada de secretos, `.env` ni credenciales (`google-services.json`, claves, tokens) en el repo.
@@ -135,6 +139,6 @@ exigente y corregí.
 - El cupo se reserva **antes** de ir al checkout, con vencimiento, o se sobrevende. Las inscripciones usan transacciones serializables; por eso los `*.base.test.ts` corren sin paralelismo de archivos (`apps/api/vitest.config.ts`).
 - La lógica de `apps/api/src/modules/competencia/` (sorteo, posiciones, cascada de desempates, cuadros) es **lógica pura sin acceso a base de datos**, cubierta por tests unitarios. La cascada de desempates se implementa como **lista ordenada de comparadores**, no como `if` anidados.
 - El ranking se calcula por **casillero de etapa con reemplazo** (modelo ATP), no como suma rodante. Ver `docs/02-dominio.md` §7.
-- El W.O. y el abandono se computan como **6-0 6-0** al calcular, sin guardar sets en la base (decisiones 016 y 059). El doble W.O. (solo en zonas) computa **0-6 0-6** para ambos (decisión 135).
+- El W.O. y el abandono cuentan **6-0 6-0** para quien ganó en todas las tablas y desempates. Los sets no se guardan en la base: los arma `tablaDeZona` (`apps/api/src/modules/competencia/clasificacion.ts`) al calcular, y las pantallas muestran «W.O.» (decisiones 016 y 059). El abandono importado de una planilla guarda los sets completados si la planilla los explica (decisión 166). El doble W.O. (solo en zonas) computa **0-6 0-6** para ambos (decisión 135).
 - **Ojo con `Torneo.edicion`:** en la base nombra la convocatoria completa ("Primavera 2026"), mientras que en la interfaz "edición" es un `Torneo` (una categoría de esa convocatoria). No renombrar el campo.
 - **Un solo lugar para buscar jugadores:** los buscadores por nombre/apellido usan `coincideConElNombre` en `packages/shared` (decisión 146).

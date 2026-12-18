@@ -6,7 +6,8 @@
 
 ```
 tp-torneos/
-├── CLAUDE.md                    # contexto para Claude Code, cargado en cada sesión
+├── AGENTS.md                    # reglas para los agentes de IA (decisión 221)
+├── CLAUDE.md                    # importa AGENTS.md; Claude Code lo carga en cada sesión
 ├── README.md                    # cómo levantar el proyecto
 ├── CONTRIBUTING.md              # reglas de trabajo del equipo
 ├── docker-compose.yml           # api + web + postgres, autosuficiente
