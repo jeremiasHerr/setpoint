@@ -69,7 +69,7 @@ Lo que define la arquitectura:
 
 Dónde corre cada parte:
 
-| | Entrega (`docker compose up`) | Versión publicada |
+| | Local (`docker compose up`) | Versión publicada |
 |---|---|---|
 | Web | nginx | Cloudflare Pages |
 | API | Node | Railway, con el mismo Dockerfile |
