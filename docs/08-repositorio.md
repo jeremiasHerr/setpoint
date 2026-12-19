@@ -8,7 +8,7 @@
 tp-torneos/
 ├── AGENTS.md                    # reglas para los agentes de IA (decisión 221)
 ├── CLAUDE.md                    # importa AGENTS.md; Claude Code lo carga en cada sesión
-├── README.md                    # cómo levantar el proyecto
+├── README.md                    # qué es Setpoint, cómo está construido y cómo se levanta
 ├── CONTRIBUTING.md              # reglas de trabajo del equipo
 ├── docker-compose.yml           # api + web + postgres, autosuficiente
 ├── .env.example                 # variables necesarias, sin valores reales

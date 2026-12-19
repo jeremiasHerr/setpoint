@@ -24,7 +24,7 @@ Leer según el alcance de la tarea antes de proponer o editar código:
 - **Resumen general:** `docs/00-resumen.md`
 - **Sistema visual:** `docs/design.md` (Última luz) y pantallas de referencia en `docs/pantallas/`
 - **Estructura, ramas y forma de trabajo:** `docs/08-repositorio.md` y `CONTRIBUTING.md`
-- **Según el módulo que toques:** `docs/01-vision.md`, `docs/03-flujo-organizacion.md`, `docs/04-flujo-jugador.md`, `docs/05-pagos.md`, `docs/06-ia.md`, `docs/09-setup-inicial.md`, `docs/10-features.md`, `docs/devolucion-25.md`.
+- **Según el módulo que toques:** `docs/01-vision.md`, `docs/03-flujo-organizacion.md`, `docs/04-flujo-jugador.md`, `docs/05-pagos.md`, `docs/06-ia.md`, `docs/09-setup-inicial.md`, `docs/10-features.md`, `docs/11-publicar.md`, `docs/devolucion-25.md`.
 
 ## Reglas del proyecto
 
