@@ -77,7 +77,19 @@ export type Hito = {
 export type Aviso =
   | { tipo: 'partidos-vencidos'; torneoId: number; categoria: string; partidos: number }
   // «Cerrar la inscripción» lleva a Inscripciones, que tiene el botón. `cierre` es 'AAAA-MM-DD'.
-  | { tipo: 'inscripcion-sin-cerrar'; torneoId: number; categoria: string; cierre: string };
+  // `pocosPagos`, si los que pagaron no alcanzan para las zonas: no se puede cerrar (decisión 025).
+  | {
+      tipo: 'inscripcion-sin-cerrar';
+      torneoId: number;
+      categoria: string;
+      cierre: string;
+      pocosPagos: {
+        pagaron: number;
+        minimo: number;
+        // Donde se cambian las fechas. null si otra categoría ya cerró: la convocatoria ya no se edita.
+        convocatoriaId: number | null;
+      } | null;
+    };
 
 // Una categoría con la inscripción abierta que cierra pronto y todavía no tiene los pagos para
 // sortear las zonas (decisión 125). No venció nada: va aparte de «Necesita tu atención», sin rojo.

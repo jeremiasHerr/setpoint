@@ -134,31 +134,34 @@ describe('tablaDeCategoria', () => {
 });
 
 describe('temporadaDeCategoria', () => {
+  const HOY = '2026-12-01';
+  const temporadaDe = (torneos: TorneoDeLaTemporada[]) => temporadaDeCategoria(torneos, HOY);
   const torneo = (datos: Partial<TorneoDeLaTemporada> & { id: number; estado: string }): TorneoDeLaTemporada => ({
     slugPublico: null,
     nombre: `Torneo ${datos.id}`,
     etapaId: 1,
     fechaInicio: null,
     cierreInscripcion: null,
+    lugaresLibres: 8,
     ...datos,
   });
 
   it('sin torneos, no hay nada en juego ni abierto', () => {
-    expect(temporadaDeCategoria([])).toEqual({ enJuego: null, inscripcionAbierta: null });
+    expect(temporadaDe([])).toEqual({ enJuego: null, inscripcionAbierta: null });
   });
 
   it('en juego es la edición de un torneo del calendario que se está jugando', () => {
-    const { enJuego } = temporadaDeCategoria([torneo({ id: 1, nombre: 'Primavera 2026', estado: 'GRUPOS_EN_CURSO', etapaId: 3 })]);
+    const { enJuego } = temporadaDe([torneo({ id: 1, nombre: 'Primavera 2026', estado: 'GRUPOS_EN_CURSO', etapaId: 3 })]);
 
     expect(enJuego).toEqual({ nombre: 'Primavera 2026', etapaId: 3 });
   });
 
   it('un torneo suelto que se está jugando no está en juego: no cambia ningún casillero', () => {
-    expect(temporadaDeCategoria([torneo({ id: 1, estado: 'ELIMINATORIAS', etapaId: null })]).enJuego).toBeNull();
+    expect(temporadaDe([torneo({ id: 1, estado: 'ELIMINATORIAS', etapaId: null })]).enJuego).toBeNull();
   });
 
   it('con dos jugándose, en juego es el que arrancó más tarde', () => {
-    const { enJuego } = temporadaDeCategoria([
+    const { enJuego } = temporadaDe([
       torneo({ id: 1, nombre: 'Invierno', estado: 'ELIMINATORIAS', etapaId: 5, fechaInicio: new Date('2026-07-01') }),
       torneo({ id: 2, nombre: 'Primavera', estado: 'GRUPOS_EN_CURSO', etapaId: 1, fechaInicio: new Date('2026-10-01') }),
     ]);
@@ -167,7 +170,7 @@ describe('temporadaDeCategoria', () => {
   });
 
   it('un publicado no está en juego: es el de la inscripción abierta', () => {
-    const temporada = temporadaDeCategoria([
+    const temporada = temporadaDe([
       torneo({ id: 7, slugPublico: 'verano-26-27', nombre: 'Verano 26/27', estado: 'PUBLICADO', cierreInscripcion: new Date('2026-12-07') }),
     ]);
 
@@ -176,7 +179,7 @@ describe('temporadaDeCategoria', () => {
   });
 
   it('con dos abiertos, va el que cierra primero, y uno sin fecha de cierre va último', () => {
-    const { inscripcionAbierta } = temporadaDeCategoria([
+    const { inscripcionAbierta } = temporadaDe([
       torneo({ id: 1, estado: 'PUBLICADO' }),
       torneo({ id: 2, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-12-20') }),
       torneo({ id: 3, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-12-07') }),
@@ -185,7 +188,45 @@ describe('temporadaDeCategoria', () => {
     expect(inscripcionAbierta?.id).toBe(3);
   });
 
+  it('uno lleno o con la fecha de cierre pasada va después del que todavía recibe inscriptos (decisión 223)', () => {
+    const { inscripcionAbierta } = temporadaDe([
+      torneo({ id: 1, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-11-20') }),
+      torneo({ id: 2, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-12-05'), lugaresLibres: 0 }),
+      torneo({ id: 3, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-12-20') }),
+    ]);
+
+    expect(inscripcionAbierta?.id).toBe(3);
+  });
+
+  it('el que cierra hoy todavía recibe inscriptos', () => {
+    const { inscripcionAbierta } = temporadaDe([
+      torneo({ id: 1, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-12-20') }),
+      torneo({ id: 2, estado: 'PUBLICADO', cierreInscripcion: new Date(HOY) }),
+    ]);
+
+    expect(inscripcionAbierta?.id).toBe(2);
+  });
+
+  it('el lugar pesa más que la fecha: con el cierre pasado todavía se anotan, y lleno no', () => {
+    const { inscripcionAbierta } = temporadaDe([
+      torneo({ id: 1, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-12-10'), lugaresLibres: 0 }),
+      torneo({ id: 2, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-11-29') }),
+      torneo({ id: 3, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-11-20'), lugaresLibres: 0 }),
+    ]);
+
+    expect(inscripcionAbierta?.id).toBe(2);
+  });
+
+  it('si están todos llenos, va igual el que cierra primero', () => {
+    const { inscripcionAbierta } = temporadaDe([
+      torneo({ id: 1, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-12-10'), lugaresLibres: 0 }),
+      torneo({ id: 2, estado: 'PUBLICADO', cierreInscripcion: new Date('2026-12-05'), lugaresLibres: 0 }),
+    ]);
+
+    expect(inscripcionAbierta?.id).toBe(2);
+  });
+
   it('un torneo suelto con la inscripción abierta también va: se anota cualquiera de la categoría', () => {
-    expect(temporadaDeCategoria([torneo({ id: 4, estado: 'PUBLICADO', etapaId: null })]).inscripcionAbierta?.id).toBe(4);
+    expect(temporadaDe([torneo({ id: 4, estado: 'PUBLICADO', etapaId: null })]).inscripcionAbierta?.id).toBe(4);
   });
 });

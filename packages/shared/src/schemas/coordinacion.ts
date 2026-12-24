@@ -61,6 +61,21 @@ export type FechaDelPartido = {
   sede: string | null;
 };
 
+// Un paso del historial de coordinación de un partido (decisión 066), para que la organización decida
+// un partido que no se jugó (02-dominio §8.4).
+export type EventoDeCoordinacion = {
+  tipo: 'anotada' | 'cambiada' | 'reprogramada' | 'confirmada' | 'plazo_extendido';
+  // null si lo hizo una cuenta que ya no es la de ninguno de los dos.
+  quien: 'jugadorA' | 'jugadorB' | 'organizacion' | null;
+  // Cuándo lo hizo, en ISO.
+  cuando: string;
+  // La fecha como quedó, en ISO. null al extender el plazo.
+  fechaAcordada: string | null;
+  sede: string | null;
+  // El último día del plazo nuevo, 'AAAA-MM-DD'. Solo al extenderlo.
+  ultimoDia: string | null;
+};
+
 // Lo que necesita la pantalla Anotar la fecha (docs/pantallas/jugador/anotar-fecha.html), y la
 // web de la organización para cargarla en nombre de los jugadores.
 export type CoordinacionDelPartido = {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { EventoDeCoordinacion } from './coordinacion';
 import type { ClaveCuadro, EstadoPartido } from './cuadros';
 import type { ZonaDePosiciones } from './posiciones';
 
@@ -206,6 +207,8 @@ export type PartidoConResultado = {
   // antes pueden traer lo que se jugó.
   sets: SetCargado[];
   sistema: SistemaDeJuego;
+  // Quién anotó, cambió o confirmó la fecha, del primer paso al último. Vacío si nadie anotó ninguna.
+  coordinacion: EventoDeCoordinacion[];
 };
 
 // Un partido en la lista para elegir cuál cargar: lo justo para ubicarlo, saber si falta su

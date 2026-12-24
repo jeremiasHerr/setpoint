@@ -51,6 +51,8 @@ export function useAutoguardadoCircuito(slug: string, circuito: Circuito) {
       const guardado = await guardarCircuito(slug, configuracion.data);
       ultimoGuardado.current = json;
       queryClient.setQueryData(['circuito', slug], guardado);
+      // Un torneo nombra sus categorías y su club: con el nombre de antes no se podría guardar.
+      queryClient.removeQueries({ queryKey: ['convocatoria', slug] });
     } catch {
       setEstado('error');
       return;

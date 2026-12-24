@@ -448,7 +448,10 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
           <SeccionSedes
             sedeGrupos={datos.sedeGrupos}
             sedeEliminatorias={datos.sedeEliminatorias}
+            clubSede={datos.clubSede}
+            clubes={circuito.clubes}
             alCambiar={(campo, valor) => cambiar(campo, valor)}
+            alIrAlCircuito={() => void salir('/circuito')}
           />
         </div>
 

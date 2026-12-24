@@ -1,7 +1,9 @@
 import type { RankingPublico } from '@setpoint/shared';
+import { hoy } from '../../lib/fechas';
 import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
+import { ocupanCupo } from '../inscripcion/inscripcion.service';
 import { tablaDeCategoria, temporadaDeCategoria } from './ranking';
 
 // Ranking de todas las categorías de la organización, sin login (F09). Como en el padrón,
@@ -45,6 +47,8 @@ export async function rankingPublico(slug: string): Promise<RankingPublico> {
         categoriaId: true,
         fechaInicio: true,
         cierreInscripcion: true,
+        cupo: true,
+        _count: { select: { inscripciones: { where: ocupanCupo(new Date()) } } },
       },
     }),
   ]);
@@ -60,8 +64,8 @@ export async function rankingPublico(slug: string): Promise<RankingPublico> {
       // El nombre, como en la página del torneo: la edición, o el nombre si es suelto.
       const suyosTorneos = torneos
         .filter((t) => t.categoriaId === categoria.id)
-        .map((t) => ({ ...t, nombre: t.edicion ?? t.nombre }));
-      return { ...categoria, filas: tablaDeCategoria(deLaCategoria, suyos), ...temporadaDeCategoria(suyosTorneos) };
+        .map((t) => ({ ...t, nombre: t.edicion ?? t.nombre, lugaresLibres: t.cupo - t._count.inscripciones }));
+      return { ...categoria, filas: tablaDeCategoria(deLaCategoria, suyos), ...temporadaDeCategoria(suyosTorneos, hoy()) };
     }),
   };
 }
