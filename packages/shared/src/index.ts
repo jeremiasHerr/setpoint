@@ -1,5 +1,6 @@
 export * from './schemas/registro';
 export * from './schemas/circuito';
+export * from './schemas/circuito-publico';
 export * from './schemas/jugador';
 export * from './schemas/torneo';
 export * from './schemas/torneo-publico';

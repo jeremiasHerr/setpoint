@@ -27,6 +27,7 @@ import { jugadoresRouter } from './modules/jugadores/jugadores.routes';
 import { linkPersonalRouter } from './modules/link-personal/link-personal.routes';
 import { programarRenovacionDeTokens } from './modules/mercadopago/cuenta.service';
 import { cuentaMercadoPagoRouter, vueltaMercadoPagoRouter } from './modules/mercadopago/mercadopago.routes';
+import { circuitoPublicoRouter } from './modules/organizaciones/circuito-publico.routes';
 import { organizacionesRouter } from './modules/organizaciones/organizaciones.routes';
 import { pagoRouter } from './modules/pagos/pago.routes';
 import { vueltaALaAppRouter } from './modules/pagos/vuelta-a-la-app.routes';
@@ -82,6 +83,7 @@ app.use('/api/publico/:slug/torneos/:id/en-vivo', enVivoRouter);
 app.use('/api/publico/:slug/torneos/:id/padron', padronPublicoRouter);
 app.use('/api/publico/:slug/torneos/:id/proyeccion', proyeccionPublicaRouter);
 app.use('/api/publico/:slug/torneos/:id', torneoPublicoRouter);
+app.use('/api/publico/:slug', circuitoPublicoRouter);
 // Con la sesión del código, todavía sin perfil: encontrarlo y reservar el lugar (F12).
 app.use('/api/links/:codigo', linkPersonalRouter);
 app.use('/api/inscripcion/:slug/torneos/:id', inscripcionRouter);

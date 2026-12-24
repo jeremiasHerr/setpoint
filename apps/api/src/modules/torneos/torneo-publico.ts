@@ -3,7 +3,7 @@ import { nombreCuadroConsuelo, type Contacto, type FaseDelTorneo, type TorneoPub
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
 
-const OCUPAN_CUPO = [EstadoInscripcion.PAGADA, EstadoInscripcion.PENDIENTE_PAGO];
+export const OCUPAN_CUPO = [EstadoInscripcion.PAGADA, EstadoInscripcion.PENDIENTE_PAGO];
 
 // Un borrador o un torneo cancelado no se publican: para el link es como si no existieran.
 export const NO_PUBLICOS: EstadoTorneo[] = [EstadoTorneo.BORRADOR, EstadoTorneo.CANCELADO];

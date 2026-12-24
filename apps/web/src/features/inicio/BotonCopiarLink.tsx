@@ -6,7 +6,7 @@ import { leerSesion } from '../auth/sesion';
 
 // Copia un link público de la organización para compartir en el grupo: el del torneo (F12), el
 // del ranking (F09) o el del torneo en vivo (F10). El del torneo lleva su nombre (decisión 140);
-// los demás pasan la ruta que va después de /c/:slug. Sin className, tiene el tamaño chico de las
+// los demás pasan la ruta que va después de /c/:slug, y delCircuito es su página, /:slug (decisión 226). Sin className, tiene el tamaño chico de las
 // tarjetas del inicio. Con soloIcono es el dibujo, sin el texto, que queda de nombre (decisión 219): donde
 // se sabe de qué link se habla.
 type Props = {
@@ -14,11 +14,16 @@ type Props = {
   texto?: string;
   soloIcono?: boolean;
   className?: string;
-} & ({ ruta: string; torneo?: never } | { torneo: { id: number; slugPublico: string | null }; ruta?: never });
+} & (
+  | { ruta: string; torneo?: never; delCircuito?: never }
+  | { torneo: { id: number; slugPublico: string | null }; ruta?: never; delCircuito?: never }
+  | { delCircuito: true; ruta?: never; torneo?: never }
+);
 
 export function BotonCopiarLink({
   ruta,
   torneo,
+  delCircuito,
   variante,
   texto = 'Copiar link',
   soloIcono = false,
@@ -35,7 +40,7 @@ export function BotonCopiarLink({
   async function copiar() {
     const slug = leerSesion()?.organizacion.slug;
     if (!slug) return;
-    const camino = torneo ? rutaDelTorneo(slug, torneo) : `/c/${slug}${ruta}`;
+    const camino = delCircuito ? `/${slug}` : torneo ? rutaDelTorneo(slug, torneo) : `/c/${slug}${ruta}`;
     try {
       await navigator.clipboard.writeText(`${window.location.origin}${camino}`);
       setCopiado(true);

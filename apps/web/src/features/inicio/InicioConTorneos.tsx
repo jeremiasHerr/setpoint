@@ -16,7 +16,7 @@ export function InicioConTorneos({ torneos, slug, circuito, primerosPasos }: Pro
 
   return (
     <>
-      <EncabezadoDelCircuito torneos={torneos} />
+      <EncabezadoDelCircuito slug={slug} torneos={torneos} />
 
       {/* Lo único urgente: en rojo, que en el sistema solo significa vencimiento. */}
       {avisos.length > 0 && (

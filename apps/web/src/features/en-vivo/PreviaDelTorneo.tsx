@@ -21,6 +21,7 @@ export function PreviaDelTorneo({ slug, id }: { slug: string; id: string }) {
     <>
       <EncabezadoPublico
         organizacion={datos?.organizacion.nombre}
+        slug={slug}
         detalle={datos?.categoria}
         rutaRanking={datos?.organizacion.usaRanking ? `/c/${slug}/ranking` : undefined}
         ancho="ancho"

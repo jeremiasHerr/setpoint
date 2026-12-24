@@ -12,9 +12,14 @@ const ANCHOS = {
   completo: 'max-w-[480px] md:max-w-[960px] md:px-6 xl:max-w-none xl:px-[30px]',
 } as const;
 
+const NOMBRE = 'truncate text-base font-semibold tracking-[-0.015em]';
+
 type Props = {
   // El circuito de la página. Sin él, solo el logo: mientras carga, el pago o un link que ya no anda.
   organizacion?: string;
+  // El slug del circuito, para que su nombre lleve a su página (decisión 226). Sin él, el nombre es texto:
+  // en la inscripción y el pago no se ofrece otra salida a mitad de camino.
+  slug?: string;
   // Lo que se está mirando, al lado del nombre: "Copa Alta Barda 2026 · Tercera".
   detalle?: string;
   // El ranking del circuito, si lo lleva y la página no es el ranking.
@@ -25,7 +30,7 @@ type Props = {
 // La banda del circuito arriba de las páginas públicas, que no tienen sesión ni menú (decisión 158):
 // el logo de Setpoint, que lleva al Inicio de quien administra o a la landing (decisión 157), y el
 // circuito. Va fuera del <main>, a todo el ancho.
-export function EncabezadoPublico({ organizacion, detalle, rutaRanking, ancho = 'angosto' }: Props) {
+export function EncabezadoPublico({ organizacion, slug, detalle, rutaRanking, ancho = 'angosto' }: Props) {
   return (
     <header className="bg-noche-900 text-white">
       <div className={`mx-auto flex min-h-14 items-center justify-between gap-4 px-4 py-3 ${ANCHOS[ancho]}`}>
@@ -38,9 +43,15 @@ export function EncabezadoPublico({ organizacion, detalle, rutaRanking, ancho = 
             {organizacion && (
               <>
                 <div className="h-[18px] w-px shrink-0 bg-borde-noche" />
-                <span className="truncate text-base font-semibold tracking-[-0.015em]" title={organizacion}>
-                  {organizacion}
-                </span>
+                {slug ? (
+                  <Link to={`/${slug}`} className={`${NOMBRE} rounded-[4px] py-1 underline-offset-4 hover:underline`} title={organizacion}>
+                    {organizacion}
+                  </Link>
+                ) : (
+                  <span className={NOMBRE} title={organizacion}>
+                    {organizacion}
+                  </span>
+                )}
               </>
             )}
           </div>

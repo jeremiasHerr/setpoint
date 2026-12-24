@@ -1,6 +1,7 @@
 import { NOMBRE_CUADRO_CONSUELO, type Contacto } from '@setpoint/shared';
 import { MensajeError } from '../../components/Aviso';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Boton } from '../../components/Boton';
 import { Campo } from '../../components/Campo';
 import { Chip } from '../../components/Chip';
@@ -10,7 +11,7 @@ import { Tarjeta } from '../../components/Tarjeta';
 type Props = {
   nombre: string;
   slug: string;
-  // Sin ranking, el link del ranking no lleva a ninguna tabla: no se muestra.
+  // Sin ranking, la página del circuito no lo muestra.
   usaRanking: boolean;
   nombreCuadroConsuelo: string | null;
   contactos: Contacto[];
@@ -42,15 +43,14 @@ export function SeccionQuienesSon({
 
       <div className="flex flex-col gap-2">
         <Campo id="circuito-nombre" rotulo="Nombre del circuito" required value={nombre} onChange={(e) => alCambiarNombre(e.target.value)} />
-        {/* El slug lo asigna la API al registrar la organización y no se edita. No hay una página en
-            setpoint.com.ar/<slug>: aparece en los links que se comparten (decisión 176). */}
+        {/* El slug lo asigna la API al registrar la organización y no se edita. Es la dirección de la
+            página del circuito y va en los demás links (decisión 226). */}
         <p className="text-[13px] break-words text-pizarra-500">
-          Va en tus links: <span className="font-mono">setpoint.com.ar/inscripcion/{slug}/…</span>
-          {usaRanking && (
-            <>
-              {' '}y <span className="font-mono">setpoint.com.ar/c/{slug}/ranking</span>
-            </>
-          )}
+          Tu página:{' '}
+          <Link to={`/${slug}`} className="font-medium text-noche underline underline-offset-[3px]">
+            setpoint.com.ar/{slug}
+          </Link>
+          . Muestra tus torneos{usaRanking && ', el ranking'} y a los campeones, sin cuenta.
         </p>
       </div>
 
@@ -104,7 +104,7 @@ function Contactos({ contactos, alCambiar }: { contactos: Contacto[]; alCambiar:
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-col gap-0.5">
         <h3 className="text-[13px] font-semibold text-pizarra-500">Contactos</h3>
-        <p className="text-[13px] text-pizarra-500">Los ven los jugadores en el link del torneo, para saber a quién escribirle.</p>
+        <p className="text-[13px] text-pizarra-500">Los ve cualquiera en tu página y en el link de cada torneo, para saber a quién escribirle.</p>
       </div>
 
       {contactos.length > 0 && (
