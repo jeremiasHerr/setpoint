@@ -8,7 +8,7 @@ import {
   type JugadorDelCuadro,
   type PartidoDelCuadro,
 } from '@setpoint/shared';
-import { elDiaYHora, faltaElResultado } from '../torneos/texto';
+import { diaCorto, elDiaCorto, elDiaYHora, faltaElResultado } from '../torneos/texto';
 
 // El cuadro consuelo se llama como lo configuró la organización (07 §1.2): cada pantalla recibe el
 // nombre en la respuesta de la API. "Campeonato" sigue fijo hasta cerrar la decisión abierta 16.
@@ -131,6 +131,19 @@ export function cuandoSeJuega(partido: PartidoDelCuadro) {
   if (!partido.fechaAcordada) return 'a coordinar';
   return faltaElResultado(partido.fechaAcordada) ?? elDiaYHora(partido.fechaAcordada);
 }
+
+const claveDelDia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' });
+
+// "sáb" y "21 nov", en dos renglones al costado de cada partido de un torneo terminado (decisión 222).
+export function diaDelPartido(fechaHora: string) {
+  return { semana: elDiaCorto(fechaHora).split(' ')[0], dia: diaCorto(claveDelDia.format(new Date(fechaHora))) };
+}
+
+// La final de un cuadro y quién la ganó. undefined mientras no esté.
+export const finalDe = (cuadro: CuadroEliminatorio) => cuadro.partidos.find((p) => p.ronda === cuadro.rondas);
+
+export const ganadorDe = (partido: PartidoDelCuadro | undefined) =>
+  [partido?.jugadorA, partido?.jugadorB].find((j) => j && j.jugadorId === partido?.ganadorId) ?? null;
 
 const PRIMEROS = ['', 'el primero', 'los dos primeros', 'los tres primeros', 'los cuatro primeros'];
 

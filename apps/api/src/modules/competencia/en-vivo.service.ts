@@ -3,9 +3,11 @@ import { nombreCuadroConsuelo, type ClaveCuadro, type EstadoPartido, type Partid
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
 import { hoy } from '../../lib/fechas';
+import { cuadrosTerminados } from './cierre';
 import { partidosDelCalendario, partidosSinFecha, plazoCumplido } from './en-vivo';
 import { mejoresEnVivo, zonasConPosiciones } from './posiciones';
 import { INCLUIR_ZONAS, inscriptosYPartidos } from './posiciones.service';
+import { torneoTerminado } from './terminado.service';
 
 // El torneo en vivo (F10): las tablas de las zonas y el calendario, sin login. La tabla sale de
 // la misma cuenta que las posiciones de la organización (decisión 019): esta es la ruta pública.
@@ -60,7 +62,7 @@ export async function torneoEnVivo(slug: string, torneoId: number): Promise<Torn
   // El filtro por organización es el aislamiento: el id solo no alcanza.
   const torneo = await prisma.torneo.findFirst({
     where: { id: torneoId, organizacionId: organizacion.id },
-    include: { categoria: { select: { nombre: true } }, ...INCLUIR_ZONAS },
+    include: { categoria: { select: { id: true, nombre: true, suelta: true } }, ...INCLUIR_ZONAS },
   });
   if (!torneo) throw new ErrorHttp(404, 'TORNEO_NO_ENCONTRADO');
   // Antes de confirmar, las zonas son un borrador de la organización (decisión 014): no se publican.
@@ -88,12 +90,20 @@ export async function torneoEnVivo(slug: string, torneoId: number): Promise<Torn
     if (delCuadro.length > 0) rondas[cuadro.toLowerCase() as ClaveCuadro] = Math.max(...delCuadro.map((p) => p.ronda!));
   }
 
+  // Terminado desde que se jugaron las finales, sin esperar a que la organización lo cierre (decisión 222).
+  const deLosCuadros = leidos.filter((p) => p.cuadro !== null).map((p) => ({ ...p, cuadro: p.cuadro!, ronda: p.ronda! }));
+  const terminado =
+    torneo.gruposCerrados && cuadrosTerminados(deLosCuadros) ? await torneoTerminado(torneo, organizacion.usaRanking) : null;
+  const { categoria } = torneo;
+
   return {
     torneoId: torneo.id,
     organizacion: organizacion.nombre,
     nombreCuadroConsuelo: nombreCuadroConsuelo(organizacion.nombreCuadroConsuelo),
     usaRanking: organizacion.usaRanking,
-    nombre: `${torneo.edicion ?? torneo.nombre} · ${torneo.categoria.nombre}`,
+    nombre: `${torneo.edicion ?? torneo.nombre} · ${categoria.nombre}`,
+    categoria: categoria.suelta ? null : { id: categoria.id, nombre: categoria.nombre },
+    terminado,
     clasificanPorGrupo: torneo.clasificanPorGrupo,
     tieneComplementaria: torneo.tieneComplementaria,
     completarCampeonato: torneo.completarCampeonato,

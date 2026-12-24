@@ -233,6 +233,7 @@ Cualquier persona podrá seguir el desarrollo de un torneo desde un enlace, sin 
 - Zonas: la tabla de cada zona con quién clasifica a cada cuadro, y los partidos de la zona con su resultado o su fecha. Cada nombre de la tabla lleva a la ficha del jugador (F17).
 - Calendario: los partidos con fecha, día por día desde hoy, con la hora, la sede y la instancia; los días anteriores, con su resultado. Cuenta los que todavía no tienen fecha.
 - Se llega desde el tablero, con dos íconos ([decisión 219](decisiones/219-iconos-en-los-botones.md)): "Ver la página pública", que la abre en otra pestaña, y "Copiar link" para compartirla, y desde la convocatoria cerrada ("Ver el torneo en vivo"). La página vuelve a la convocatoria con "← El torneo" ([decisión 084](decisiones/084-ida-y-vuelta-a-la-pagina-en-vivo.md)).
+- Con las finales de todos los cuadros jugadas, la misma página muestra el torneo terminado: el marcador de la final, el ranking de la categoría con un buscador de jugadores, y debajo Cuadros y Zonas con todos los partidos, sin Calendario ([decisión 222](decisiones/222-el-torneo-terminado-muestra-quien-gano.md)).
 
 ---
 

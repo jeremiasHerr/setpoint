@@ -36,3 +36,4 @@ export * from './superficie';
 export * from './busqueda';
 export * from './sorteo-manual';
 export * from './nombres';
+export * from './recorrido';

@@ -89,6 +89,25 @@ export function IconoMensaje({ className }: Props) {
   );
 }
 
+// Una lupa: buscar en una lista.
+export function IconoBuscar({ className }: Props) {
+  return (
+    <Base className={className}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-4-4" />
+    </Base>
+  );
+}
+
+// Cuánto subió o bajó alguien en una tabla.
+export function IconoFlecha({ abajo = false, className }: Props & { abajo?: boolean }) {
+  return (
+    <Base className={className}>
+      <path d={abajo ? 'M12 5v14M6 13l6 6 6-6' : 'M12 19V5M6 11l6-6 6 6'} />
+    </Base>
+  );
+}
+
 // Las demás opciones de una fila.
 export function IconoOpciones({ className }: Props) {
   return (

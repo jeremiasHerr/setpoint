@@ -9,7 +9,9 @@ import {
   type TorneoEnVivo,
   type ZonaEnVivo,
 } from '@setpoint/shared';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Chip } from '../../components/Chip';
 import { ConCifras, Numero } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
 import { estadoParaLaFicha, type VueltaDeLaFicha } from '../ficha/vuelta';
@@ -31,8 +33,10 @@ function TablaDeZona({
   vuelta,
   usaRanking,
   contexto,
+  className = '',
 }: {
   zona: ZonaEnVivo;
+  className?: string;
   slug: string;
   vuelta: VueltaDeLaFicha;
   usaRanking: boolean;
@@ -43,7 +47,7 @@ function TablaDeZona({
   // Sin ningún resultado, la tabla no dice quién clasifica (decisión 179).
   const conResultados = zonaConResultados(zona.partidos);
   return (
-    <Tarjeta className="overflow-hidden">
+    <Tarjeta className={`overflow-hidden ${className}`}>
       <div className="flex items-center justify-between border-b border-linea px-4 py-3">
         <h3 className="text-[17px] font-semibold tracking-[-0.02em]">Zona {zona.grupo}</h3>
         <span className="text-xs text-pizarra-500">
@@ -107,7 +111,16 @@ function TablaDeZona({
 // clasificados. Es la tabla que ya publica POLENTA como "Mejores terceros". Viene ordenada de la API.
 // Es una celda más de la grilla de las zonas, con su mismo ancho: ocupa el lugar que queda al lado de la
 // última zona. Si la fila es más alta, la nota de abajo queda al pie, alineada con las zonas de al lado.
-function TablaDeMejores({ mejores, slug, vuelta, aDonde }: { mejores: MejoresDelPuestoSiguiente; slug: string; vuelta: VueltaDeLaFicha; aDonde: string }) {
+type PropsMejores = {
+  mejores: MejoresDelPuestoSiguiente;
+  slug: string;
+  vuelta: VueltaDeLaFicha;
+  aDonde: string;
+  // Con los cuadros armados, las zonas ya terminaron y la comparación no cambia más.
+  cerradas: boolean;
+};
+
+function TablaDeMejores({ mejores, slug, vuelta, aDonde, cerradas }: PropsMejores) {
   const grilla = 'grid grid-cols-[minmax(0,1fr)_28px_40px_56px] items-center sm:grid-cols-[minmax(0,1fr)_36px_52px_64px]';
   const puesto = puestoSiguiente(mejores.puesto - 1);
   return (
@@ -159,7 +172,9 @@ function TablaDeMejores({ mejores, slug, vuelta, aDonde }: { mejores: MejoresDel
 
       <div className="mt-auto flex flex-col gap-1 bg-niebla px-4 py-3">
         <p className="text-[13px] text-pizarra-500">
-          Se comparan entre zonas con los resultados de ahora: puede cambiar hasta que terminen todas.
+          {cerradas
+            ? 'Se compararon entre zonas al terminar la fase de grupos.'
+            : 'Se comparan entre zonas con los resultados de ahora: puede cambiar hasta que terminen todas.'}
         </p>
         {mejores.conDescarte && (
           <p className="text-[13px] text-pizarra-500">
@@ -256,8 +271,26 @@ function columnasParaZonas(n: number): string {
   }
 }
 
+// En el celular entran hasta 7 letras de 44 px en una fila; con más, en filas iguales.
+const letrasPorFila = (zonas: number) => (zonas > 7 ? Math.ceil(zonas / Math.ceil(zonas / 7)) : zonas);
+
+type PropsZonas = {
+  torneo: TorneoEnVivo;
+  slug: string;
+  // Con el torneo terminado (decisión 222): debajo de 1280 se ve una zona a la vez, y la del jugador
+  // elegido lleva borde noche.
+  deAUna?: boolean;
+  zonaDelElegido?: string;
+};
+
 // Todas las zonas, una debajo de la otra en el celular y en columnas en escritorio.
-export function ZonasEnVivo({ torneo, slug }: { torneo: TorneoEnVivo; slug: string }) {
+export function ZonasEnVivo({ torneo, slug, deAUna = false, zonaDelElegido }: PropsZonas) {
+  // La letra tocada vale mientras no cambie el jugador elegido: al elegir otro, se va a su zona.
+  const [tocada, setTocada] = useState<{ letra: string; para?: string }>();
+  const letra = (tocada && tocada.para === zonaDelElegido ? tocada.letra : zonaDelElegido) ?? torneo.zonas[0]?.grupo;
+  const claseDeZona = (grupo: string) =>
+    `${deAUna && grupo !== letra ? 'max-xl:hidden' : ''} ${grupo === zonaDelElegido ? 'border-noche!' : ''}`;
+
   // Los mejores del puesto siguiente que completan el Campeonato (decisión 164).
   const entran = torneo.mejoresDelPuestoSiguiente?.entran ?? 0;
   const puesto = puestoSiguiente(torneo.clasificanPorGrupo);
@@ -280,12 +313,46 @@ export function ZonasEnVivo({ torneo, slug }: { torneo: TorneoEnVivo; slug: stri
         {primeros}{mejores} {verbo} {aDonde}
         {consuelo}.{torneo.hayCuadros && ' Las zonas ya terminaron: así quedaron.'}
       </p>
+      {deAUna && torneo.zonas.length > 1 && (
+        <div
+          role="group"
+          aria-label="Qué zona ver"
+          className="grid gap-1.5 xl:hidden"
+          style={{ gridTemplateColumns: `repeat(${letrasPorFila(torneo.zonas.length)}, minmax(0, 1fr))` }}
+        >
+          {torneo.zonas.map((zona) => (
+            <Chip
+              key={zona.grupo}
+              activo={zona.grupo === letra}
+              aria-label={`Zona ${zona.grupo}`}
+              onClick={() => setTocada({ letra: zona.grupo, para: zonaDelElegido })}
+              className="h-11! justify-center text-[15px]!"
+            >
+              {zona.grupo}
+            </Chip>
+          ))}
+        </div>
+      )}
       <div className={`grid gap-4 ${columnasParaZonas(torneo.zonas.length + (torneo.mejoresDelPuestoSiguiente ? 1 : 0))}`}>
         {torneo.zonas.map((zona) => (
-          <TablaDeZona key={zona.grupo} zona={zona} slug={slug} vuelta={vuelta} usaRanking={torneo.usaRanking} contexto={contexto} />
+          <TablaDeZona
+            key={zona.grupo}
+            zona={zona}
+            slug={slug}
+            vuelta={vuelta}
+            usaRanking={torneo.usaRanking}
+            contexto={contexto}
+            className={claseDeZona(zona.grupo)}
+          />
         ))}
         {torneo.mejoresDelPuestoSiguiente && (
-          <TablaDeMejores mejores={torneo.mejoresDelPuestoSiguiente} slug={slug} vuelta={vuelta} aDonde={aDonde} />
+          <TablaDeMejores
+            mejores={torneo.mejoresDelPuestoSiguiente}
+            slug={slug}
+            vuelta={vuelta}
+            aDonde={aDonde}
+            cerradas={torneo.hayCuadros}
+          />
         )}
       </div>
     </section>
