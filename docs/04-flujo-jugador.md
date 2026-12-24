@@ -41,13 +41,14 @@ La distinción clave: coordinar la fecha **no es carga nueva**. El reglamento ya
 
 | Pantalla | Contenido |
 |---|---|
+| Página del circuito | En `setpoint.com.ar/<circuito>`: torneos con la inscripción abierta, los que se están jugando, los primeros del ranking, los campeones y el contacto de la organización ([decisión 226](decisiones/226-la-pagina-del-circuito.md)) |
 | Ranking del circuito | Tabla por categoría, con el desglose por torneo del calendario, como el Excel actual |
 | Ficha del jugador | Historial de partidos, torneos disputados, evolución |
 | Head-to-head | Comparación entre dos jugadores |
 | Cuadros y zonas | Cuadro principal y, si hay, cuadro consuelo, en vivo |
 | Calendario | Partidos acordados por fecha |
 
-Se accede por link directo, sin sesión. **No exponen datos de contacto.** La búsqueda de jugador es **por nombre o apellido** ([decisión 146](decisiones/146-buscar-por-nombre-y-apellido.md)), no un listado completo del padrón.
+Se accede por link directo, sin sesión. **No exponen datos de contacto de los jugadores.** La búsqueda de jugador es **por nombre o apellido** ([decisión 146](decisiones/146-buscar-por-nombre-y-apellido.md)), no un listado completo del padrón.
 
 ---
 

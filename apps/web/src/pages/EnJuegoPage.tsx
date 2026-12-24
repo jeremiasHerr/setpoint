@@ -33,7 +33,7 @@ export function EnJuegoPage() {
 
   return (
     <>
-    <EncabezadoPublico organizacion={proyeccion.data?.organizacion} />
+    <EncabezadoPublico organizacion={proyeccion.data?.organizacion} slug={slug} />
     <main className="mx-auto flex min-h-screen max-w-[480px] flex-col gap-[22px] px-4 pt-5 pb-7">
       {proyeccion.isPending && <Esqueleto forma="lista" />}
       {proyeccion.error && (

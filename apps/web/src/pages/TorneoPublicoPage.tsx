@@ -35,6 +35,7 @@ export function TorneoPublicoPage() {
     <>
     <EncabezadoPublico
       organizacion={datos?.organizacion.nombre}
+      slug={slug}
       rutaRanking={datos?.organizacion.usaRanking ? `/c/${datos.organizacion.slug}/ranking` : undefined}
       ancho="ancho"
     />
@@ -217,7 +218,7 @@ function Convocatoria({ torneo }: { torneo: TorneoPublico }) {
           )}
 
           <div className="order-last lg:order-none">
-            <ContactosDeLaOrganizacion contactos={torneo.organizacion.contactos} torneo={torneo.nombre} />
+            <ContactosDeLaOrganizacion contactos={torneo.organizacion.contactos} mensaje={`Hola, te escribo por el torneo ${torneo.nombre}`} />
           </div>
         </aside>
 

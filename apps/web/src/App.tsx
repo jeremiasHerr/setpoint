@@ -3,6 +3,7 @@ import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 
 // Cada página se descarga cuando se la pide: quien abre el ranking desde el celular no baja también
 // el panel del organizador ni el arrastrar y soltar del sorteo.
+const CircuitoPublicoPage = lazy(() => import('./pages/CircuitoPublicoPage').then((m) => ({ default: m.CircuitoPublicoPage })));
 const CargarResultadoPage = lazy(() => import('./pages/CargarResultadoPage').then((m) => ({ default: m.CargarResultadoPage })));
 const ResultadosDesdeMensajesPage = lazy(() =>
   import('./pages/ResultadosDesdeMensajesPage').then((m) => ({ default: m.ResultadosDesdeMensajesPage })),
@@ -98,6 +99,10 @@ export default function App() {
         <Route path="/c/:slug/torneos/:id/en-vivo" element={<EnVivoPage />} />
         <Route path="/c/:slug/torneos/:id/cuadros" element={<EnVivoPage pestanaInicial="cuadros" />} />
         <Route path="/c/:slug/torneos/:torneoId/en-juego/:jugadorId" element={<EnJuegoPage />} />
+        {/* Pública, sin login: la página del circuito (decisión 226). Las rutas de arriba le ganan, y por eso
+            un circuito no puede llamarse como una: al sumar una de una sola palabra, va también en
+            SLUGS_RESERVADOS de la API. */}
+        <Route path="/:slug" element={<CircuitoPublicoPage />} />
         <Route path="*" element={<NoEncontradaPage />} />
       </Routes>
     </Suspense>

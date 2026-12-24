@@ -27,12 +27,12 @@ export function RankingPublicoPage() {
 
   return (
     <>
-    <EncabezadoPublico organizacion={ranking.data?.organizacion} ancho="ancho" />
+    <EncabezadoPublico organizacion={ranking.data?.organizacion} slug={slug} ancho="ancho" />
     <main className="mx-auto flex min-h-screen max-w-[480px] flex-col gap-[18px] px-4 pt-5 pb-7 lg:max-w-[1040px] lg:px-8">
       {/* Las páginas que se comparten por link dicen en la pestaña qué son. React lo sube al <head>. */}
       {ranking.data && <title>{`Ranking · ${ranking.data.organizacion}`}</title>}
-      {/* Quien llega por el link no tiene historial: vuelve a su Inicio o a Setpoint (decisión 157). */}
-      {leerSesion() ? <LinkDeVuelta ruta="/inicio">Inicio</LinkDeVuelta> : <LinkDeVuelta ruta="/">Setpoint</LinkDeVuelta>}
+      {/* Quien llega por el link no tiene historial: vuelve a su Inicio o a la página del circuito (decisión 226). */}
+      {leerSesion() ? <LinkDeVuelta ruta="/inicio">Inicio</LinkDeVuelta> : <LinkDeVuelta ruta={`/${slug}`}>El circuito</LinkDeVuelta>}
       {ranking.isPending && <Esqueleto forma="lista" />}
       {ranking.error && <p className="text-[15px] text-pizarra-700">{mensajeDeError(ranking.error)}</p>}
       {ranking.data &&

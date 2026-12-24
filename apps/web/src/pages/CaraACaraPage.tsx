@@ -65,7 +65,7 @@ export function CaraACaraPage() {
   if (!administra) {
     return (
       <>
-        <EncabezadoPublico organizacion={rivales.data?.organizacion ?? cara.data?.organizacion} ancho="ancho" />
+        <EncabezadoPublico organizacion={rivales.data?.organizacion ?? cara.data?.organizacion} slug={slug} ancho="ancho" />
         <main className="mx-auto flex min-h-screen max-w-[480px] flex-col gap-[22px] px-4 pt-5 pb-7 lg:max-w-[1040px] lg:px-8">
           {contenido}
         </main>

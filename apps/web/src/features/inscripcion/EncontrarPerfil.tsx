@@ -224,7 +224,7 @@ export function EncontrarPerfil({ torneo, token, email, nombre, situacion, onRes
           <Titulo>No estás en el padrón de {torneo.organizacion.nombre}</Titulo>
           <Ayuda>Este torneo es solo para los jugadores del circuito. Pedile a la organización que te agregue, y después volvé a este link.</Ayuda>
         </div>
-        <ContactosDeLaOrganizacion contactos={torneo.organizacion.contactos} torneo={torneo.nombre} />
+        <ContactosDeLaOrganizacion contactos={torneo.organizacion.contactos} mensaje={`Hola, te escribo por el torneo ${torneo.nombre}`} />
         <div className="mt-auto md:mt-0">
           <BotonSecundario onClick={() => setModo('buscar')}>Volver a buscarme</BotonSecundario>
         </div>

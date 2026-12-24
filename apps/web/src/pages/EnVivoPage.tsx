@@ -51,6 +51,7 @@ export function EnVivoPage({ pestanaInicial }: { pestanaInicial?: Pestana }) {
     <>
     <EncabezadoPublico
       organizacion={datos?.organizacion}
+      slug={slug}
       detalle={datos?.nombre}
       rutaRanking={
         datos?.usaRanking ? `/c/${slug}/ranking${datos.categoria ? `?categoria=${datos.categoria.id}` : ''}` : undefined

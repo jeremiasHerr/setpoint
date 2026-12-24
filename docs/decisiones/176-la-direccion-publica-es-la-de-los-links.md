@@ -1,6 +1,6 @@
 # 176 — La dirección del circuito es la de sus links
 
-**Estado:** aceptada — 30 de noviembre de 2026.
+**Estado:** aceptada — 30 de noviembre de 2026. **Reemplazada en parte por la [226](226-la-pagina-del-circuito.md):** `setpoint.com.ar/<circuito>` existe, y es la que muestran el registro y *Tu circuito*.
 
 ## Contexto
 

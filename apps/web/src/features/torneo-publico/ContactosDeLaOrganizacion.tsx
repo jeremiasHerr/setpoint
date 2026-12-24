@@ -4,8 +4,8 @@ import { urlDeWhatsApp } from '../padron/linkPersonal';
 // Un link de red social se abre; un usuario ("@polenta") se muestra tal cual.
 const esLink = (valor: string) => /^https?:\/\//i.test(valor);
 
-// El WhatsApp abre el chat con el torneo ya escrito (decisión 091).
-export function ContactosDeLaOrganizacion({ contactos, torneo }: { contactos: Contacto[]; torneo: string }) {
+// El WhatsApp abre el chat con el mensaje ya escrito: por qué torneo es, o que es por el circuito (decisión 091).
+export function ContactosDeLaOrganizacion({ contactos, mensaje }: { contactos: Contacto[]; mensaje: string }) {
   if (contactos.length === 0) return null;
 
   return (
@@ -17,7 +17,7 @@ export function ContactosDeLaOrganizacion({ contactos, torneo }: { contactos: Co
             <span className="text-[12.5px] font-medium text-noche">{c.tipo === 'whatsapp' ? 'whatsapp' : 'red social'}</span>
             {c.tipo === 'whatsapp' ? (
               <a
-                href={urlDeWhatsApp(c.valor, `Hola, te escribo por el torneo ${torneo}`)}
+                href={urlDeWhatsApp(c.valor, mensaje)}
                 target="_blank"
                 rel="noreferrer"
                 className="font-mono text-[17px] font-semibold tabular-nums underline underline-offset-[3px]"
