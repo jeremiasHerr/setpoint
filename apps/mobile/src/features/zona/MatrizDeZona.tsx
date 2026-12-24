@@ -1,7 +1,7 @@
 import type { FilaDePosiciones, PartidoDeMiZona } from '@setpoint/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { NombreJugador } from '../../components/NombreJugador';
-import { diaCorto } from '../../lib/fechas';
+import { diaSinMes } from '../../lib/fechas';
 import { colores, fuentes, radios, tabular } from '../../lib/tokens';
 
 type Props = {
@@ -54,7 +54,7 @@ function Celda({ jugadorId, rivalId, partidos }: { jugadorId: number; rivalId: n
     return (
       <View style={estilos.celda}>
         {partido.fechaAcordada ? (
-          <Text style={estilos.fecha}>{diaCorto(partido.fechaAcordada)}</Text>
+          <Text style={estilos.fecha}>{diaSinMes(partido.fechaAcordada)}</Text>
         ) : (
           <View style={estilos.sinCoordinar} />
         )}

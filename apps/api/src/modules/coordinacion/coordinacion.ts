@@ -174,12 +174,13 @@ export function quienAnoto(anotadaPorId: number | null, miUsuarioId: number | nu
 }
 
 const DIAS_DE_LA_SEMANA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
-// "sáb 14 · 10:00", para los avisos. Igual que en la app (apps/mobile/src/lib/fechas.ts).
+// "sáb 14 nov · 10:00", para los avisos. Igual que en la app (apps/mobile/src/lib/fechas.ts).
 export function fechaCorta(instante: Date) {
   const { dia, hora } = diaYHoraEnArgentina(instante);
   const fecha = new Date(`${dia}T00:00:00.000Z`);
-  return `${DIAS_DE_LA_SEMANA[fecha.getUTCDay()]} ${fecha.getUTCDate()} · ${hora}`;
+  return `${DIAS_DE_LA_SEMANA[fecha.getUTCDay()]} ${fecha.getUTCDate()} ${MESES[fecha.getUTCMonth()]} · ${hora}`;
 }
 
 type EventoGuardado = {

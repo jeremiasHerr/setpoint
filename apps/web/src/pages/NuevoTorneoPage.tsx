@@ -366,7 +366,7 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
         </div>
         <span aria-live="polite" className="shrink-0 text-[13px] text-pizarra-500">
           {guardado.estado === 'sin-cambios'
-            ? `${enBorrador ? 'borrador · ' : despuesDelCierre ? '' : 'publicado · '}${textoEstado['sin-cambios']}`
+            ? `${enBorrador ? 'borrador · ' : despuesDelCierre ? '' : 'inscripción abierta · '}${textoEstado['sin-cambios']}`
             : textoEstado[guardado.estado]}
         </span>
       </div>

@@ -84,11 +84,9 @@ export async function extenderPlazo(
   return obtenerTablero(slug, usuarioId, torneoId);
 }
 
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const diaConSemana = (dia: string) => {
-  const fecha = new Date(`${dia}T12:00:00.000Z`);
-  return `${DIAS[fecha.getUTCDay()]} ${fecha.getUTCDate()}`;
-};
+// "sábado 14 de noviembre". El día es una medianoche UTC: se lee en UTC para que no se corra.
+const formatoDia = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const diaConSemana = (dia: string) => formatoDia.format(new Date(`${dia}T00:00:00.000Z`)).replace(',', '');
 
 // Les avisa a los dos jugadores que les falta este partido: un aviso a quien tiene la app y un
 // email a quien tiene cuenta (decisión 135). A quien no tiene ninguna de las dos se le escribe por

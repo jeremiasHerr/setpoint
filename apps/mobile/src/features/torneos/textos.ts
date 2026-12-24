@@ -1,5 +1,5 @@
 import type { TorneoDelJugador } from '@setpoint/shared';
-import { diaCorto } from '../../lib/fechas';
+import { diaDelCalendario } from '../../lib/fechas';
 import { colores } from '../../lib/tokens';
 
 // Cómo se cuenta cada torneo en Tus torneos (decisión 182). El color de la marca dice el momento,
@@ -34,7 +34,7 @@ export function rotuloDelMomento(torneo: TorneoDelJugador) {
 
 // Lo que le importa de su lugar en el torneo, en una línea.
 export function detalleDelTorneo(torneo: TorneoDelJugador) {
-  const cierre = torneo.cierreInscripcion ? `cierra el ${diaCorto(torneo.cierreInscripcion)}` : null;
+  const cierre = torneo.cierreInscripcion ? `cierra el ${diaDelCalendario(torneo.cierreInscripcion)}` : null;
   switch (torneo.miInscripcion) {
     case 'pagada':
       if (torneo.momento === 'inscripcion') return cierre ? `Pagaste · ${cierre}` : 'Pagaste';

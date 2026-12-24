@@ -8,7 +8,7 @@ import {
   type SituacionDelPartido,
 } from '@setpoint/shared';
 import { nombreDeRonda } from '../resultados/resultado';
-import { diaConSemana, diaCorto, hoy } from '../torneos/texto';
+import { diaConSemanaCorto, diaCorto, hoy } from '../torneos/texto';
 import { ETAPAS, tituloDeRonda, type ClaveEtapa } from './etapas';
 import type { FilaDeTorneo, Hito, Miniatura, TorneosDeInicio } from './tiposDeInicio';
 
@@ -56,7 +56,7 @@ function etapaDe(estado: EstadoTorneo, avance: AvanceDelTorneo | null): Exclude<
   }
 }
 
-// "16 jugadores · zonas hasta el viernes 20": qué se está jugando y hasta cuándo, o qué falta hacer.
+// "16 jugadores · zonas hasta el vie 20 nov": qué se está jugando y hasta cuándo, o qué falta hacer.
 function detalleEnJuego({ fechaInicio }: ResumenConvocatoria, { estado, inscriptos }: ResumenTorneo, avance: AvanceDelTorneo) {
   const jugadores = `${inscriptos} jugadores`;
   // Con el sorteo confirmado, sigue en zonas_generadas hasta la fecha de inicio (decisión 029).
@@ -67,7 +67,7 @@ function detalleEnJuego({ fechaInicio }: ResumenConvocatoria, { estado, inscript
   if (!avance.plazo) return jugadores;
 
   const tramo = avance.ronda ? nombreDeRonda(avance.ronda.ronda, avance.ronda.rondas) : 'zonas';
-  const dia = diaConSemana(avance.plazo.fechaLimite);
+  const dia = diaConSemanaCorto(avance.plazo.fechaLimite);
   return `${jugadores} · ${tramo} ${avance.plazo.dias < 0 ? `con el plazo vencido el ${dia}` : `hasta el ${dia}`}`;
 }
 
@@ -93,7 +93,7 @@ function miniaturaEnJuego(etapa: 'zonas' | 'cuadros', convocatoria: ResumenConvo
       : sinEmpezar && convocatoria.fechaInicio
         ? fechaDeInicio(convocatoria.fechaInicio).replace(/^empieza/, 'empiezan')
         : avance.plazo
-          ? `${avance.plazo.dias < 0 ? 'plazo vencido el' : 'hasta el'} ${diaConSemana(avance.plazo.fechaLimite)}`
+          ? `${avance.plazo.dias < 0 ? 'plazo vencido el' : 'hasta el'} ${diaConSemanaCorto(avance.plazo.fechaLimite)}`
           : '';
     const titulo = completas ? 'Zonas completas' : sinEmpezar ? 'Zonas sorteadas' : 'Jugados';
     return { tipo: 'zonas', titulo, hechos, total: partidos.length, nota, zonas: avance.zonas };

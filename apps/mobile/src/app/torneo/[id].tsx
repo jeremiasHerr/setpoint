@@ -15,7 +15,7 @@ import { Inscribirme } from '../../features/inscripcion/Inscribirme';
 import { useInscripcionEnElTorneo, type InscripcionEnElTorneo } from '../../features/inscripcion/useInscripcionEnElTorneo';
 import { detalleDelTorneo, marcaDelMomento, precio, rotuloDelMomento } from '../../features/torneos/textos';
 import { useMisTorneos } from '../../features/torneos/useMisTorneos';
-import { diaCorto } from '../../lib/fechas';
+import { diaDelCalendario } from '../../lib/fechas';
 import { colores, fuentes, medidas, radios, tabular } from '../../lib/tokens';
 
 export default function Torneo() {
@@ -91,8 +91,8 @@ function Contenido({ torneo }: { torneo: TorneoDelJugador }) {
 
       <View style={estilos.datos}>
         <Dato rotulo="Inscripción" valor={precio(torneo.precio)} mono />
-        {torneo.cierreInscripcion && <Dato rotulo={abierta ? 'Cierra la inscripción' : 'Cerró la inscripción'} valor={diaCorto(torneo.cierreInscripcion)} mono />}
-        {torneo.fechaInicio && <Dato rotulo="Arrancan las zonas" valor={diaCorto(torneo.fechaInicio)} mono />}
+        {torneo.cierreInscripcion && <Dato rotulo={abierta ? 'Cierra la inscripción' : 'Cerró la inscripción'} valor={diaDelCalendario(torneo.cierreInscripcion)} mono />}
+        {torneo.fechaInicio && <Dato rotulo="Arrancan las zonas" valor={diaDelCalendario(torneo.fechaInicio)} mono />}
         <Dato
           rotulo="Cómo se juega"
           valor={`${torneo.cantidadGrupos} ${torneo.cantidadGrupos === 1 ? 'zona' : 'zonas'} de ${jugadoresPorZona} y ${torneo.tieneComplementaria ? 'dos cuadros' : 'un cuadro'}`}

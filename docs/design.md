@@ -211,7 +211,7 @@ Nunca hay flechas pegadas al texto del botón. El texto dice la acción completa
 Dos objetos distintos:
 
 - **Chip de filtro u opción** (zona A, Campeonato, "Fue walkover"): rectángulo de radio 8 y alto 34, borde 1px `linea`, fondo `papel`, texto `pizarra-700`. Activo: fondo `noche`, texto blanco 600; el número que lleva al lado va en mono.
-- **Píldora de estado** (radio 999, alto 24, 12; la fecha en mono): `sáb 21 · 10:00` en `azul-fondo` con `azul-texto`; `sin fecha` con un contorno punteado 1,5px `pizarra-500`; `principal` en `ambar-fondo` con `ambar`; `consuelo` en `petroleo-fondo` con `petroleo`.
+- **Píldora de estado** (radio 999, alto 24, 12; la fecha en mono): `sáb 21 nov · 10:00` en `azul-fondo` con `azul-texto`; `sin fecha` con un contorno punteado 1,5px `pizarra-500`; `principal` en `ambar-fondo` con `ambar`; `consuelo` en `petroleo-fondo` con `petroleo`.
 
 ### Pestañas del torneo
 
@@ -328,7 +328,7 @@ El único lugar con atmósfera. Sobre `noche-900`, un marco de radio 20 con un f
 | Estado | Cómo se ve |
 |---|---|
 | `pendiente` (sin coordinar) | Marca punteada; en una fila, la píldora `sin fecha` punteada y los días que quedan |
-| `anotada` / `confirmada` | Marca azul; en una fila, la píldora de fecha en azul: `sáb 14 · 10:00` |
+| `anotada` / `confirmada` | Marca azul; en una fila, la píldora de fecha en azul: `sáb 14 nov · 10:00` |
 | `jugada` | Marca noche. Marcador en tinta, ganador en peso 600, perdedor en pizarra |
 | `vencida` | Rojo. En una fila, un punto rojo antes de la zona, y la zona y el plazo en `rojo-texto`. El fondo `rojo-fondo` va en el encabezado del grupo de vencidos, no en cada fila |
 
@@ -365,7 +365,7 @@ Cómo está conectado un perfil del padrón con la persona ([04-flujo-jugador.md
 
 ### Torneo
 
-`borrador` · `publicado` · `inscripciones cerradas` · `zonas generadas` · `grupos en curso` · `cuadros` · `finalizado`. Se muestran como chip en minúscula, con un solo componente (`EstadoDelTorneo`), en la franja del torneo.
+`borrador` · `inscripción abierta` · `inscripción cerrada` · `zonas generadas` · `grupos en curso` · `cuadros` · `finalizado`. Se muestran como chip en minúscula, con un solo componente (`EstadoDelTorneo`), en la franja del torneo.
 
 **Etiqueta de etapa.** En el inicio, el estado se agrupa en seis etapas, y cada una tiene su etiqueta: una píldora en minúscula con un círculo de 12 px que se llena con la etapa, vacío y punteado a medio armar y lleno al terminar. El círculo y el texto dicen la etapa sin depender del color ([decisión 193](decisiones/193-el-inicio-como-linea-de-etapas.md)).
 
@@ -388,8 +388,8 @@ El mismo color marca la estación en la cabecera de la línea, que hace de leyen
 |---|---|---|
 | Nombre de un jugador | nombre y apellido; si no entra, se abrevia de a poco | `Tomas Agustin Mengon`, `Tomas A. Mengon`, `T. Mengon` |
 | Jugador en una oración | primer nombre y apellido | `Ganó Tomas Mengon` |
-| Fecha corta | día abreviado + número, minúscula | `sáb 14` |
-| Fecha y hora | separados por punto medio | `sáb 14 · 10:00` |
+| Fecha corta | día y mes abreviados, minúscula ([decisión 224](decisiones/224-la-fecha-corta-lleva-el-mes.md)). Sin el mes solo en la tira de *Esta semana* y en las celdas de la zona de la app, donde no entra | `sáb 14 nov` |
+| Fecha y hora | separados por punto medio | `sáb 14 nov · 10:00` |
 | Fecha larga | día de semana completo | `domingo 22 de septiembre` |
 | Marcador de set | guion simple, espacio entre sets | `6-4 3-6 10-8` |
 | Marcador en cuadro | sets ganados | `2-1` |

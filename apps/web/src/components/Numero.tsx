@@ -4,7 +4,7 @@ export function Numero({ className = '', ...props }: HTMLAttributes<HTMLSpanElem
   return <span className={`font-mono tabular-nums ${className}`} {...props} />;
 }
 
-// Un texto que mezcla palabras y cifras ("sáb 21 · 10:00", "5 días de atraso"): las palabras van en
+// Un texto que mezcla palabras y cifras ("sáb 21 nov · 10:00", "5 días de atraso"): las palabras van en
 // la sans y solo las cifras en mono (design.md §4, decisión 123). Los marcadores de varios sets
 // ("6-3 6-4", "6-4 3-6 10-7") se mantienen juntos en un mismo bloque mono para no perder el espacio
 // entre sets.

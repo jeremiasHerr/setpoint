@@ -44,7 +44,7 @@ describe('fechas de Argentina', () => {
   });
 
   it('arma la fecha corta de los avisos', () => {
-    expect(fechaCorta(instanteEnArgentina('2026-11-14', '10:00'))).toBe('sáb 14 · 10:00');
+    expect(fechaCorta(instanteEnArgentina('2026-11-14', '10:00'))).toBe('sáb 14 nov · 10:00');
   });
 });
 

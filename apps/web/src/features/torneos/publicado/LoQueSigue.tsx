@@ -1,7 +1,7 @@
 import { MINIMO_POR_ZONA, letrasDeZonas, type Convocatoria } from '@setpoint/shared';
 import type { ReactNode } from 'react';
 import { Etiqueta } from '../../../components/Etiqueta';
-import { Numero } from '../../../components/Numero';
+import { ConCifras, Numero } from '../../../components/Numero';
 import { diaConSemanaCorto } from '../texto';
 
 // Los cuatro pasos que vienen después de publicar (decisión 210): qué hace la organización y cuándo.
@@ -44,7 +44,7 @@ function Paso({
 function Fecha({ dia }: { dia: string | null }) {
   return dia ? (
     <>
-      <Numero className="font-medium">{diaConSemanaCorto(dia)}</Numero>
+      <ConCifras className="font-medium">{diaConSemanaCorto(dia)}</ConCifras>
       <span className="font-normal text-pizarra-450"> · </span>
     </>
   ) : null;

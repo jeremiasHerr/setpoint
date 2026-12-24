@@ -18,9 +18,11 @@ import { NOMBRE_DEL_PRINCIPAL } from '../features/cuadros/cuadro';
 import { BotonCopiarLink } from '../features/inicio/BotonCopiarLink';
 import { BarrasDelTorneo } from '../features/tablero/BarrasDelTorneo';
 import { LoQueFalta } from '../features/tablero/LoQueFalta';
-import { elDia, elDiaYMes } from '../features/tablero/tablero';
+import { elDiaYMes } from '../features/tablero/tablero';
 import { useCerrarZonas, useTablero } from '../features/tablero/useTablero';
 import { EncabezadoDelTorneo } from '../features/torneos/EncabezadoDelTorneo';
+import { diaConSemana } from '../features/torneos/texto';
+import { TodaviaNo } from '../features/torneos/TodaviaNo';
 import { ZonaPorZona } from '../features/tablero/ZonaPorZona';
 import { Esqueleto } from '../components/Esqueleto';
 
@@ -44,7 +46,6 @@ function Marco({ sesion, torneoId, children }: { sesion: Sesion; torneoId: numbe
 
 const ERRORES: Record<string, string> = {
   TORNEO_NO_ENCONTRADO: 'No encontramos ese torneo.',
-  TABLERO_NO_DISPONIBLE: 'Este torneo todavía no tiene las zonas confirmadas: el tablero aparece después del sorteo.',
   SIN_CONEXION: 'No hay conexión. Probá de nuevo.',
 };
 
@@ -56,15 +57,22 @@ function TableroDelTorneo({ sesion, torneoId }: { sesion: Sesion; torneoId: numb
   if (tablero.data) return <Contenido sesion={sesion} tablero={tablero.data} />;
 
   const codigo = tablero.error?.message ?? '';
+  if (codigo === 'TABLERO_NO_DISPONIBLE') {
+    return (
+      <Marco sesion={sesion} torneoId={torneoId}>
+        <TodaviaNo slug={sesion.organizacion.slug} torneoId={torneoId} titulo="Tablero">
+          Acá vas a ver cómo viene cada zona y qué partidos faltan. Aparece cuando se confirma el sorteo.
+        </TodaviaNo>
+      </Marco>
+    );
+  }
   return (
     <Marco sesion={sesion} torneoId={torneoId}>
       <div className="flex flex-col items-start gap-3 px-4 md:px-7 pt-[34px]">
         {tablero.error && !sesionInvalida ? (
           <>
             <p className="text-[15px] text-pizarra-500">{ERRORES[codigo] ?? 'No pudimos cargar el tablero.'}</p>
-            {codigo === 'TABLERO_NO_DISPONIBLE' ? (
-              <Boton onClick={() => navegar(`/torneos/${torneoId}/sorteo`)}>Ir al sorteo</Boton>
-            ) : codigo === 'TORNEO_NO_ENCONTRADO' ? (
+            {codigo === 'TORNEO_NO_ENCONTRADO' ? (
               <Boton onClick={() => navegar('/inicio')}>Volver al inicio</Boton>
             ) : (
               <Boton onClick={() => void tablero.refetch()}>Probar de nuevo</Boton>
@@ -78,12 +86,12 @@ function TableroDelTorneo({ sesion, torneoId }: { sesion: Sesion; torneoId: numb
   );
 }
 
-// "8 zonas de 4 · terminan el sábado 20". Con zonas de 3 y de 4, dice las dos. El plazo solo se dice
+// "8 zonas de 4 · terminan el sábado 20 de noviembre". Con zonas de 3 y de 4, dice las dos. El plazo solo se dice
 // acá (decisión 106), así que también cuando ya venció.
 function bajada(tablero: Tablero): string {
   const { plazo } = tablero;
   const elPlazo = (termina: string) =>
-    plazo ? ` · ${plazo.dias >= 0 ? termina : 'el plazo venció'} el ${elDia(plazo.fechaLimite)}` : '';
+    plazo ? ` · ${plazo.dias >= 0 ? termina : 'el plazo venció'} el ${diaConSemana(plazo.fechaLimite)}` : '';
   if (tablero.fase === 'terminado') {
     return tablero.usaRanking
       ? 'El torneo está cerrado y los puntos ya están en el ranking.'

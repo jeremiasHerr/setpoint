@@ -1,10 +1,11 @@
 import type { EstadoTorneo } from '@setpoint/shared';
 
-// Como los nombra design.md: en los cuadros, el estado de la base es "eliminatorias".
+// Como los nombra design.md §7: en los cuadros, el estado de la base es "eliminatorias"; y "publicado"
+// no dice que la gente ya se puede anotar.
 const TEXTO: Record<EstadoTorneo, string> = {
   borrador: 'borrador',
-  publicado: 'publicado',
-  inscripciones_cerradas: 'inscripciones cerradas',
+  publicado: 'inscripción abierta',
+  inscripciones_cerradas: 'inscripción cerrada',
   zonas_generadas: 'zonas generadas',
   grupos_en_curso: 'grupos en curso',
   eliminatorias: 'cuadros',

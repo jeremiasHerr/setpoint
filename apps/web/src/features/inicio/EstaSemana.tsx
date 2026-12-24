@@ -1,7 +1,7 @@
 import type { PanelDelCircuito, PartidoDeLaSemana } from '@setpoint/shared';
 import { ConCifras, Numero } from '../../components/Numero';
 import { nombreDeRonda } from '../resultados/resultado';
-import { diaConSemana, diaConSemanaCorto, laHora } from '../torneos/texto';
+import { diaConSemanaCorto, laHora } from '../torneos/texto';
 import { CuadritoDeEtapa } from './EtiquetaDeEtapa';
 import type { Hito } from './tiposDeInicio';
 import { NombreJugador } from '../../components/NombreJugador';
@@ -70,7 +70,7 @@ export function EstaSemana({ panel, hitos }: { panel: PanelDelCircuito; hitos: H
       <div>
         <h2 className="font-display text-[26px] leading-tight font-semibold tracking-[-0.02em]">El circuito</h2>
         <p className="text-[15px] text-pizarra-450">
-          <ConCifras>{`Del ${diaConSemana(dias[0])} al ${diaConSemana(dias[6])}: los partidos con fecha y lo que vence, cierra o empieza.`}</ConCifras>
+          <ConCifras>{`Del ${diaConSemanaCorto(dias[0])} al ${diaConSemanaCorto(dias[6])}: los partidos con fecha y lo que vence, cierra o empieza.`}</ConCifras>
         </p>
       </div>
       <div className="grid overflow-hidden rounded-tarjeta border border-linea lg:grid-cols-7">
