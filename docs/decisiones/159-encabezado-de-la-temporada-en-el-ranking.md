@@ -1,6 +1,6 @@
 # 159 — El ranking público abre con lo que pasa en la temporada
 
-**Estado:** aceptada — 27 de noviembre de 2026.
+**Estado:** aceptada — 27 de noviembre de 2026. Reemplazada en parte por la [decisión 223](223-el-ranking-muestra-el-torneo-con-lugar.md): con dos torneos abiertos, va primero el que todavía tiene lugar.
 
 ## Contexto
 

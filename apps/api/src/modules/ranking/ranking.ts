@@ -94,21 +94,34 @@ export type TorneoDeLaTemporada = {
   etapaId: number | null;
   fechaInicio: Date | null;
   cierreInscripcion: Date | null;
+  // Los lugares del cupo que nadie pagó ni tiene reservados.
+  lugaresLibres: number;
 };
 
 // Lo que pasa en la temporada de una categoría (decisión 159), con sus torneos. En juego, la edición
 // de un torneo del calendario que arrancó más tarde: un torneo suelto no cambia ningún casillero.
-// Con la inscripción abierta, el que cierra primero, sea del calendario o no.
-export function temporadaDeCategoria(torneos: TorneoDeLaTemporada[]): TemporadaDeCategoria {
+// Con la inscripción abierta, primero uno con lugar, y entre esos uno que no pasó su fecha de cierre
+// (decisión 223); después, el que cierra primero, sea del calendario o no. `hoy` es 'AAAA-MM-DD'.
+export function temporadaDeCategoria(torneos: TorneoDeLaTemporada[], hoy: string): TemporadaDeCategoria {
   const tiempo = (fecha: Date | null) => fecha?.getTime() ?? 0;
+  const aDia = (fecha: Date | null) => fecha?.toISOString().slice(0, 10) ?? null;
+  // El lugar pesa más que la fecha: con el cierre pasado todavía se anotan (decisión 174), y lleno no.
+  const prioridad = (t: TorneoDeLaTemporada) => {
+    if (t.lugaresLibres <= 0) return 0;
+    return (aDia(t.cierreInscripcion) ?? hoy) >= hoy ? 2 : 1;
+  };
 
   const enJuego = torneos
     .filter((t) => t.etapaId !== null && JUGANDOSE.includes(t.estado))
     .sort((a, b) => tiempo(b.fechaInicio) - tiempo(a.fechaInicio))[0];
   const abierto = torneos
     .filter((t) => t.estado === 'PUBLICADO')
-    // Sin fecha de cierre, al final: no se sabe cuándo apura.
-    .sort((a, b) => (tiempo(a.cierreInscripcion) || Infinity) - (tiempo(b.cierreInscripcion) || Infinity))[0];
+    .sort(
+      (a, b) =>
+        prioridad(b) - prioridad(a) ||
+        // Sin fecha de cierre, al final: no se sabe cuándo apura.
+        (tiempo(a.cierreInscripcion) || Infinity) - (tiempo(b.cierreInscripcion) || Infinity),
+    )[0];
 
   return {
     enJuego: enJuego ? { nombre: enJuego.nombre, etapaId: enJuego.etapaId! } : null,
@@ -117,7 +130,7 @@ export function temporadaDeCategoria(torneos: TorneoDeLaTemporada[]): TemporadaD
           id: abierto.id,
           slugPublico: abierto.slugPublico,
           nombre: abierto.nombre,
-          cierreInscripcion: abierto.cierreInscripcion?.toISOString().slice(0, 10) ?? null,
+          cierreInscripcion: aDia(abierto.cierreInscripcion),
         }
       : null,
   };

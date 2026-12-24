@@ -1,11 +1,14 @@
-import type { DatosConvocatoria } from '@setpoint/shared';
+import type { Club, DatosConvocatoria } from '@setpoint/shared';
 import { Selector } from '../../components/Selector';
 import { Tarjeta } from '../../components/Tarjeta';
 
-type Sedes = Pick<DatosConvocatoria, 'sedeGrupos' | 'sedeEliminatorias'>;
+type Sedes = Pick<DatosConvocatoria, 'sedeGrupos' | 'sedeEliminatorias' | 'clubSede'>;
 type ModoSede = DatosConvocatoria['sedeGrupos'];
 
 type Props = Sedes & {
+  clubes: Club[];
+  // Guarda lo pendiente antes de salir de la pantalla.
+  alIrAlCircuito: () => void;
   alCambiar: <K extends keyof Sedes>(campo: K, valor: DatosConvocatoria[K]) => void;
 };
 
@@ -18,7 +21,14 @@ function Opciones() {
   );
 }
 
-export function SeccionSedes({ sedeGrupos, sedeEliminatorias, alCambiar }: Props) {
+// Un torneo tiene un solo club designado, que vale para las fases que decide la organización.
+function rotuloDelClub({ sedeGrupos, sedeEliminatorias }: Pick<Sedes, 'sedeGrupos' | 'sedeEliminatorias'>) {
+  if (sedeGrupos === 'libre') return 'Club de las eliminatorias';
+  return sedeEliminatorias === 'libre' ? 'Club de la fase de grupos' : 'Club de todo el torneo';
+}
+
+export function SeccionSedes({ sedeGrupos, sedeEliminatorias, clubSede, clubes, alCambiar, alIrAlCircuito }: Props) {
+  const hayDesignada = sedeGrupos === 'designada' || sedeEliminatorias === 'designada';
   return (
     <Tarjeta className="flex flex-col gap-4 p-5">
       <h2 className="text-[17px] font-semibold">Dónde se juega</h2>
@@ -42,8 +52,42 @@ export function SeccionSedes({ sedeGrupos, sedeEliminatorias, alCambiar }: Props
         </Selector>
       </div>
 
-      {/* El club de las eliminatorias (clubSede) se elige cuando exista el alta de clubes. */}
-      <p className="text-sm text-pizarra-500">Todavía no se puede elegir el club: por ahora queda anotado quién define la sede.</p>
+      {hayDesignada &&
+        (clubes.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            <Selector
+              id="torneo-club-sede"
+              rotulo={rotuloDelClub({ sedeGrupos, sedeEliminatorias })}
+              value={clubSede ?? ''}
+              vacio={clubSede === null}
+              onChange={(e) => alCambiar('clubSede', e.target.value || null)}
+            >
+              <option value="">Sin elegir todavía</option>
+              {clubes.map((c) => (
+                <option key={c.id ?? c.nombre} value={c.nombre}>
+                  {c.nombre}
+                </option>
+              ))}
+            </Selector>
+            <p className="text-sm text-pizarra-500">
+              {clubSede === null
+                ? 'Mientras no lo elijas, esos partidos figuran sin sede.'
+                : 'Los jugadores lo ven en sus partidos. Si lo cambiás, los que ya se jugaron quedan donde estaban.'}
+            </p>
+          </div>
+        ) : (
+          <p className="text-sm text-pizarra-500">
+            Para elegir el club, primero cargalo en{' '}
+            <button
+              type="button"
+              onClick={alIrAlCircuito}
+              className="font-medium text-noche underline underline-offset-4 hover:text-pizarra-700"
+            >
+              Tu circuito
+            </button>
+            . Mientras tanto, esos partidos figuran sin sede.
+          </p>
+        ))}
     </Tarjeta>
   );
 }

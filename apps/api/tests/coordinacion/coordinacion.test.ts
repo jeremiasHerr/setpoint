@@ -10,6 +10,7 @@ import {
   problemaAlConfirmar,
   problemaDeFecha,
   quienAnoto,
+  historialDeCoordinacion,
   sedeElegida,
   ultimoDiaDelPlazo,
   type PartidoACoordinar,
@@ -198,6 +199,50 @@ describe('problemaAlConfirmar', () => {
   it('solo se confirma una fecha anotada', () => {
     expect(problemaAlConfirmar({ estado: 'PENDIENTE_COORDINACION', anotadaPorId: null }, 20)).toBe('NADA_PARA_CONFIRMAR');
     expect(problemaAlConfirmar({ estado: 'CONFIRMADA', anotadaPorId: 10 }, 20)).toBe('NADA_PARA_CONFIRMAR');
+  });
+});
+
+describe('historialDeCoordinacion', () => {
+  const evento = (datos: Partial<Parameters<typeof historialDeCoordinacion>[0][number]>) => ({
+    tipo: 'ANOTADA' as const,
+    usuarioId: null,
+    porOrganizacion: false,
+    fechaAcordada: new Date('2026-12-05T13:00:00.000Z'),
+    sede: null,
+    fechaLimite: null,
+    creadoEn: new Date('2026-12-01T15:00:00.000Z'),
+    ...datos,
+  });
+
+  it('dice cuál de los dos hizo cada paso, sin la cuenta', () => {
+    const historial = historialDeCoordinacion(
+      [evento({ usuarioId: 20, sede: 'Club Alta Barda' }), evento({ tipo: 'REPROGRAMADA', usuarioId: 10 }), evento({ usuarioId: 10, porOrganizacion: true })],
+      10,
+      20,
+    );
+
+    expect(historial.map((e) => e.quien)).toEqual(['jugadorB', 'jugadorA', 'organizacion']);
+    expect(historial[0]).toEqual({
+      tipo: 'anotada',
+      quien: 'jugadorB',
+      cuando: '2026-12-01T15:00:00.000Z',
+      fechaAcordada: '2026-12-05T13:00:00.000Z',
+      sede: 'Club Alta Barda',
+      ultimoDia: null,
+    });
+  });
+
+  it('una cuenta que ya no es de ninguno de los dos queda sin nombre, aunque ellos no tengan cuenta', () => {
+    expect(historialDeCoordinacion([evento({ usuarioId: null }), evento({ usuarioId: 99 })], null, null).map((e) => e.quien)).toEqual([null, null]);
+  });
+
+  it('al extender el plazo trae el último día nuevo', () => {
+    const [extendido] = historialDeCoordinacion(
+      [evento({ tipo: 'PLAZO_EXTENDIDO', porOrganizacion: true, fechaAcordada: null, fechaLimite: new Date('2026-12-12T00:00:00.000Z') })],
+      null,
+      null,
+    );
+    expect(extendido).toMatchObject({ tipo: 'plazo_extendido', quien: 'organizacion', fechaAcordada: null, ultimoDia: '2026-12-12' });
   });
 });
 

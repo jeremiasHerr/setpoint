@@ -3,8 +3,9 @@ import {
   EstadoInscripcion,
   EstadoPartido,
   EstadoTorneo,
+  FasePartido,
   type ModoInscripcion,
-  type ModoSede,
+  ModoSede,
   type Prisma,
   type TerceroSet,
 } from '@prisma/client';
@@ -325,10 +326,46 @@ async function editarDespuesDelCierre(torneos: TorneoConRelaciones[], datos: Dat
     columnasCompartidas(datos, null, clubSedeId);
   const cuadros = seEdita === 'sin_cuadros' ? { tieneComplementaria, completarCampeonato } : {};
 
-  await prisma.torneo.updateMany({
-    where: { id: { in: torneos.map((t) => t.id) } },
-    data: { nombre, edicion, descripcion, sedeGrupos, sedeEliminatorias, clubSedeId, ...cuadros },
+  const ids = torneos.map((t) => t.id);
+  await prisma.$transaction(async (tx) => {
+    await tx.torneo.updateMany({
+      where: { id: { in: ids } },
+      data: { nombre, edicion, descripcion, sedeGrupos, sedeEliminatorias, clubSedeId, ...cuadros },
+    });
+    const antes = torneos[0].clubSedeId;
+    await llevarLaSedeALosPartidos(tx, ids, FasePartido.GRUPOS, { modo: torneos[0].sedeGrupos, clubId: antes }, { modo: sedeGrupos, clubId: clubSedeId });
+    await llevarLaSedeALosPartidos(tx, ids, FasePartido.ELIMINATORIA, { modo: torneos[0].sedeEliminatorias, clubId: antes }, { modo: sedeEliminatorias, clubId: clubSedeId });
   });
+}
+
+const SIN_RESULTADO = [
+  EstadoPartido.PENDIENTE_COORDINACION,
+  EstadoPartido.ANOTADA,
+  EstadoPartido.CONFIRMADA,
+  EstadoPartido.VENCIDA,
+];
+
+type Sede = { modo: ModoSede; clubId: number | null };
+
+// Cada partido guarda su club al armarse los cuadros o al anotar la fecha. Si después cambia la sede
+// del torneo, los que ya se jugaron quedan con el suyo y los demás pasan a la nueva. Se compara con lo
+// guardado porque la pantalla se guarda sola: cambiar el nombre no toca la sede de ningún partido.
+async function llevarLaSedeALosPartidos(tx: Prisma.TransactionClient, torneoIds: number[], fase: FasePartido, antes: Sede, ahora: Sede) {
+  const cambioDeModo = antes.modo !== ahora.modo;
+  const pendientes = { torneoId: { in: torneoIds }, fase, estado: { in: SIN_RESULTADO } };
+
+  if (ahora.modo === ModoSede.DESIGNADA) {
+    // Designada y sin club todavía: lo que ya acordaron los jugadores no se borra por nada a cambio.
+    if (cambioDeModo ? ahora.clubId === null : antes.clubId === ahora.clubId) return;
+    await tx.partido.updateMany({
+      // En las zonas, el club llega con la fecha; en los cuadros, desde que se arman.
+      where: { ...pendientes, ...(fase === FasePartido.GRUPOS && { fechaAcordada: { not: null } }) },
+      data: { clubId: ahora.clubId, canchaId: null, sedeTexto: null },
+    });
+  } else if (cambioDeModo) {
+    // Pasó a libre: el que tiene fecha sigue donde estaba, y en los demás eligen los jugadores.
+    await tx.partido.updateMany({ where: { ...pendientes, fechaAcordada: null }, data: { clubId: null, canchaId: null } });
+  }
 }
 
 // Inscripciones que ocupan un lugar del cupo. La lista de espera no ocupa: espera uno.

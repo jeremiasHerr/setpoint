@@ -83,7 +83,7 @@ La respuesta incluye un token de sesión (JWT), así la organización queda ingr
 - Las que cerraron y todavía no se sortearon van en "Para sortear", con "Sortear zonas" como acción principal. No van en "Necesita tu atención": ese bloque es rojo, y el rojo solo significa vencimiento.
 - Con el sorteo confirmado, y hasta que se cierra, la categoría va en "En juego": la fase, los partidos jugados y los vencidos, qué se está jugando y hasta cuándo, y "Ver tablero" (F15). Los vencidos y el plazo salen de la misma cuenta que el tablero ([decisión 080](decisiones/080-torneos-en-juego-y-terminados-en-el-inicio.md)).
 - Cerrado el torneo (F16), va en "Terminados", de la que se cerró último a la primera, con la fecha del cierre, el campeón del cuadro principal y los jugadores. Cada fila lleva al cierre. Se ven las últimas 5 y el resto se despliega en la misma tabla.
-- "Necesita tu atención" junta los partidos vencidos, que llevan al tablero para resolverlos, y las inscripciones que siguen abiertas con su fecha de cierre pasada, que llevan a Inscripciones para cerrarlas. El bloque es rojo solo si hay partidos vencidos; el aviso de la inscripción lleva el punto noche.
+- "Necesita tu atención" junta los partidos vencidos, que llevan al tablero para resolverlos, y las inscripciones que siguen abiertas con su fecha de cierre pasada, que llevan a Inscripciones para cerrarlas. Si los que pagaron no alcanzan para las zonas no se puede cerrar ([decisión 025](decisiones/025-no-se-cierra-sin-inscriptos-para-las-zonas.md)): el aviso dice cuántos faltan y lleva a **Cambiar las fechas**. El bloque es rojo solo si hay partidos vencidos; el aviso de la inscripción lleva el punto noche.
 - Una fecha que ya pasó no se escribe en presente en las tarjetas: "Tenía que cerrar el 13 nov · tenía que empezar el 16 nov".
 - Una categoría con la inscripción abierta que cierra en 3 días o menos sin los pagos para sortear las zonas (3 por zona) aparece en "Faltan inscriptos para sortear", sin rojo, con "Copiar link" para mandarlo de nuevo al grupo ([decisión 125](decisiones/125-aviso-de-pocos-inscriptos.md)).
 
@@ -116,7 +116,7 @@ Sin cuenta conectada, la sección lo dice y solo se publican torneos gratis. Con
 
 Nombre, dirección y canchas con superficie. Alta de datos, sin usuario asociado.
 
-Para las fases eliminatorias, el torneo declara su **sede designada**. En fase de grupos no hace falta: cada partido se juega donde acuerden los jugadores.
+Para las fases eliminatorias, el torneo declara su **sede designada**, y el club se elige entre estos en *Nuevo torneo*, en «Dónde se juega» (§6). En fase de grupos no hace falta: cada partido se juega donde acuerden los jugadores.
 
 ---
 
@@ -235,7 +235,7 @@ El formulario replica la convocatoria que hoy publican en WhatsApp ([02](02-domi
 - **Sistema de juego**: sets, punto de oro, super tie-break
 - Fecha de cierre de inscripción
 - **Cronograma por instancia**
-- Sedes: libre o designada, por fase
+- Sedes: libre o designada, por fase. Si alguna es designada, **el club**, que es uno solo para el torneo. Puede quedar sin elegir: esos partidos figuran sin sede hasta que se elija
 
 > Todos los valores por defecto salen de la configuración de la organización. El listado completo de parámetros está en [07-configurabilidad.md](07-configurabilidad.md).
 
@@ -243,7 +243,7 @@ El formulario replica la convocatoria que hoy publican en WhatsApp ([02](02-domi
 
 **Editar con la inscripción abierta.** Mientras el torneo está publicado se puede seguir ajustando todo menos las categorías: cada una ya puede tener inscripciones, y en borrador cambiarlas implica borrar y recrear torneos ([decisión 003](decisiones/003-torneo-con-varias-categorias.md)). El cupo de una categoría no puede bajar de la cantidad de inscriptos que ocupan lugar (pendientes de pago y pagados; la lista de espera no cuenta). Cuando se cierra la inscripción, el formato ya no cambia: el sorteo lo usa. Como el formato es uno solo para toda la convocatoria, alcanza con que una categoría cierre para que la convocatoria deje de editarse entera, aunque otra siga abierta.
 
-**Editar con la inscripción cerrada.** Se siguen cambiando el nombre, la descripción y las sedes, y hasta que se arman los cuadros también el cuadro consuelo y «Completar el Campeonato», que recién se usan al cerrar las zonas. Lo demás ya se usó en las inscripciones, el sorteo, los resultados, la fecha límite de cada partido o el ranking, y no cambia. La página de edición muestra solo lo que se puede cambiar, y la API ignora el resto ([decisión 215](decisiones/215-editar-el-torneo-despues-del-cierre.md)).
+**Editar con la inscripción cerrada.** Se siguen cambiando el nombre, la descripción y las sedes, y hasta que se arman los cuadros también el cuadro consuelo y «Completar el Campeonato», que recién se usan al cerrar las zonas. Lo demás ya se usó en las inscripciones, el sorteo, los resultados, la fecha límite de cada partido o el ranking, y no cambia. La página de edición muestra solo lo que se puede cambiar, y la API ignora el resto ([decisión 215](decisiones/215-editar-el-torneo-despues-del-cierre.md)). Cambiar la sede o el club llega a los partidos que faltan jugar; los que ya tienen resultado quedan con el suyo. Si la fase pasa a sede libre, los que ya tienen fecha siguen donde estaban.
 
 ---
 
@@ -374,14 +374,14 @@ Al guardar:
 - En un cuadro, si cambia el ganador, solo si el partido siguiente todavía no se jugó: el nuevo ganador reemplaza al anterior.
 - Con el torneo finalizado, con las mismas reglas, y los puntos de quien cambia de instancia se recalculan ([decisión 055](decisiones/055-correccion-despues-del-cierre.md)). En la práctica, solo puede cambiar el ganador de una final.
 
-**Partidos no jugados en plazo:** no se resuelven con regla automática. El sistema presenta el caso con el historial de coordinación y la organización decide W.O., doble W.O. o extensión. El W.O. se registra como **6-0 6-0**. El doble W.O. todavía no se puede cargar.
+**Partidos no jugados en plazo:** no se resuelven con regla automática. El sistema presenta el caso con el historial de coordinación y la organización decide W.O., doble W.O. o extensión. Con el W.O. o el doble W.O. elegido, la carga muestra **Cómo coordinaron**: quién anotó qué fecha, quién la cambió o la confirmó, y quién no la confirmó. El W.O. se registra como **6-0 6-0**, y el doble W.O., como 0-6 0-6 para los dos ([decisión 135](decisiones/135-mas-acciones-del-tablero.md)).
 
 ### API de la carga de resultados
 
 | Endpoint | Qué hace |
 |---|---|
 | `GET /api/organizaciones/:slug/torneos/:id/partidos` | Los partidos del torneo, para elegir cuál cargar: zona o cuadro y ronda, jugadores, estado y ganador, sin los sets ([decisión 031](decisiones/031-como-se-llega-a-cargar-resultado.md)) |
-| `GET /api/organizaciones/:slug/torneos/:id/partidos/:partidoId` | El partido con su resultado y el sistema de juego del torneo. Si es de cuadro, también cuántas rondas tiene el cuadro |
+| `GET /api/organizaciones/:slug/torneos/:id/partidos/:partidoId` | El partido con su resultado, el sistema de juego del torneo y el historial de coordinación. Si es de cuadro, también cuántas rondas tiene el cuadro |
 | `PUT /api/organizaciones/:slug/torneos/:id/partidos/:partidoId/resultado` | Guarda o corrige el resultado: `{ tipo: 'jugado', sets }`, `{ tipo: 'walkover', ganadorId }` o `{ tipo: 'abandono', ganadorId }` |
 | `POST /api/organizaciones/:slug/torneos/:id/partidos/:partidoId/simulacion` | Con el mismo body que el `PUT`, cómo quedaría la tabla de la zona sin guardar nada, y si con las zonas cerradas la corrección cambiaría los cuadros. Rechaza lo mismo que el `PUT`. En un partido de cuadro devuelve la zona en `null` ([decisión 032](decisiones/032-vista-previa-del-resultado.md)) |
 
