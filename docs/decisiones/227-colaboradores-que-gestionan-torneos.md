@@ -45,7 +45,7 @@ Opción 1 en las dos.
 - **Quien ya tiene contraseña pone la suya**, y quien ya juega con ese email solo elige una para la web. En la app sigue entrando con el código.
 - **El permiso se controla en la API, en cada pedido.** Lo que es del titular responde `SOLO_TITULAR`. Al sacar a alguien deja de poder en el momento, aunque tenga la sesión abierta; lo que cargó queda.
 - **La web no le muestra lo que no puede hacer:** su menú es *Inicio*, sin *Circuito* ni *Jugadores*.
-- **De Mercado Pago sabe solo si se puede cobrar**, que es lo que necesita para publicar un torneo con precio, y no de quién es la cuenta. **Del padrón ve los nombres, las categorías y los puntos**, para inscribir a mano, sin teléfonos ni emails.
+- **De Mercado Pago sabe solo si se puede cobrar**, que es lo que necesita para publicar un torneo con precio, y no de quién es la cuenta. **Del padrón ve los nombres, las categorías y los puntos**, para inscribir a mano, sin teléfonos ni emails. En el tablero sí puede escribirles a los dos jugadores de un partido, que es parte de llevar el torneo ([decisión 062](062-acciones-del-tablero.md)).
 - **Hasta 10 colaboradores,** contando las invitaciones sin aceptar.
 
 ## Por qué

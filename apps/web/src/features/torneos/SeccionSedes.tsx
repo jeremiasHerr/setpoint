@@ -1,6 +1,7 @@
 import type { Club, DatosConvocatoria } from '@setpoint/shared';
 import { Selector } from '../../components/Selector';
 import { Tarjeta } from '../../components/Tarjeta';
+import { soyTitular } from '../auth/sesion';
 
 type Sedes = Pick<DatosConvocatoria, 'sedeGrupos' | 'sedeEliminatorias' | 'clubSede'>;
 type ModoSede = DatosConvocatoria['sedeGrupos'];
@@ -77,15 +78,22 @@ export function SeccionSedes({ sedeGrupos, sedeEliminatorias, clubSede, clubes, 
           </div>
         ) : (
           <p className="text-sm text-pizarra-500">
-            Para elegir el club, primero cargalo en{' '}
-            <button
-              type="button"
-              onClick={alIrAlCircuito}
-              className="font-medium text-noche underline underline-offset-4 hover:text-pizarra-700"
-            >
-              Tu circuito
-            </button>
-            . Mientras tanto, esos partidos figuran sin sede.
+            {soyTitular() ? (
+              <>
+                Para elegir el club, primero cargalo en{' '}
+                <button
+                  type="button"
+                  onClick={alIrAlCircuito}
+                  className="font-medium text-noche underline underline-offset-4 hover:text-pizarra-700"
+                >
+                  Tu circuito
+                </button>
+                .
+              </>
+            ) : (
+              'Los clubes los carga quien administra el circuito.'
+            )}{' '}
+            Mientras tanto, esos partidos figuran sin sede.
           </p>
         ))}
     </Tarjeta>
