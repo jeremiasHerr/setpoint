@@ -3,11 +3,13 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { BarraDeMarcas } from '../../components/BarraDeMarcas';
 import { BotonLink } from '../../components/Boton';
+import { BotonBajarExcel } from '../../components/BotonBajarExcel';
 import { Esqueleto } from '../../components/Esqueleto';
 import { Numero } from '../../components/Numero';
 import { MARCA } from '../../components/marcas';
 import { Tarjeta } from '../../components/Tarjeta';
 import { useRevisiones } from '../revisiones/useRevisiones';
+import { hoy } from '../torneos/texto';
 import { BotonCopiarLink } from './BotonCopiarLink';
 import { EstaSemana } from './EstaSemana';
 import type { TorneosDeInicio } from './tiposDeInicio';
@@ -94,7 +96,9 @@ function textoDelCasillero(casilleros: TorneosDeInicio['casilleros']) {
   return `Al cerrar ${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}, sus puntos reemplazan a los del año anterior en cada casillero.`;
 }
 
-function Ranking({ panel, casilleros }: { panel: Panel; casilleros: TorneosDeInicio['casilleros'] }) {
+type PropsRanking = { slug: string; organizacion: string; panel: Panel; casilleros: TorneosDeInicio['casilleros'] };
+
+function Ranking({ slug, organizacion, panel, casilleros }: PropsRanking) {
   const casillero = textoDelCasillero(casilleros);
   return (
     <Seccion titulo="Ranking">
@@ -119,8 +123,15 @@ function Ranking({ panel, casilleros }: { panel: Panel; casilleros: TorneosDeIni
         ))}
       </ul>
       {casillero && <p className="text-[14.5px] text-pizarra-450">{casillero}</p>}
-      {/* El enlace del ranking para el grupo, que hoy recibe la planilla por mensaje (F09). */}
-      <BotonCopiarLink ruta="/ranking" texto="Copiar el link del ranking" className="h-12 w-full text-[15px] lg:mt-auto lg:h-11 lg:w-auto lg:self-start" />
+      <div className="flex flex-col gap-2 lg:mt-auto lg:flex-row lg:flex-wrap">
+        {/* El enlace del ranking para el grupo, que hoy recibe la planilla por mensaje (F09). */}
+        <BotonCopiarLink ruta="/ranking" texto="Copiar el link del ranking" className="h-12 w-full text-[15px] lg:h-11 lg:w-auto" />
+        <BotonBajarExcel
+          ruta={`/api/organizaciones/${slug}/ranking/excel`}
+          nombre={`Ranking ${organizacion} ${hoy()}`}
+          className="h-12 w-full lg:h-11 lg:w-auto"
+        />
+      </div>
     </Seccion>
   );
 }
@@ -189,7 +200,7 @@ export function PanelDelCircuito({ slug, circuito, torneos }: { slug: string; ci
       <EstaSemana panel={panel.data} hitos={torneos.hitos} />
       <div className={`grid gap-3.5 lg:gap-5 ${conRanking ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
         <Jugadores slug={slug} panel={panel.data} />
-        {conRanking && <Ranking panel={panel.data} casilleros={torneos.casilleros} />}
+        {conRanking && <Ranking slug={slug} organizacion={circuito.nombre} panel={panel.data} casilleros={torneos.casilleros} />}
         <Cobros circuito={circuito} torneos={torneos} />
       </div>
     </section>

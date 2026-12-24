@@ -80,6 +80,24 @@ export function IconoCompartir({ className }: Props) {
   );
 }
 
+// La flecha sale de la bandeja: un archivo que se sube.
+export function IconoSubir({ className }: Props) {
+  return (
+    <Base className={className}>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 8l5-5 5 5M12 3v12" />
+    </Base>
+  );
+}
+
+// La flecha entra en la bandeja: un archivo que se baja.
+export function IconoBajar({ className }: Props) {
+  return (
+    <Base className={className}>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+    </Base>
+  );
+}
+
 // Un globo: escribirle a alguien, por WhatsApp.
 export function IconoMensaje({ className }: Props) {
   return (

@@ -7,6 +7,7 @@ import {
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Boton } from '../components/Boton';
+import { BotonBajarExcel } from '../components/BotonBajarExcel';
 import { Chip } from '../components/Chip';
 import { Confirmacion } from '../components/Confirmacion';
 import { Numero } from '../components/Numero';
@@ -217,6 +218,7 @@ function Inscripciones({ sesion, datos }: { sesion: Sesion; datos: Inscripciones
   const irAlSorteo = () => navegar(`/torneos/${datos.torneoId}/sorteo`);
   const termino = busqueda.trim();
   const primeroEnEspera = datos.listaDeEspera[0] ?? null;
+  const hayAlguien = datos.inscripciones.length + datos.listaDeEspera.length + datos.bajas.length > 0;
   // Sin lugares no se inscribe a mano: la organización no se pasa del cupo (decisión 079).
   const sinLugares = datos.libres === 0;
 
@@ -232,6 +234,13 @@ function Inscripciones({ sesion, datos }: { sesion: Sesion; datos: Inscripciones
 
         <div className="flex w-full flex-col gap-1.5 sm:w-auto sm:items-end">
           <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-[9px]">
+            {hayAlguien && (
+              <BotonBajarExcel
+                ruta={`/api/organizaciones/${slug}/torneos/${datos.torneoId}/inscripciones/excel`}
+                nombre={`Inscriptos ${datos.nombre.replace(' · ', ' ')}`}
+                className="w-full sm:w-auto"
+              />
+            )}
             {datos.sePuedeModificar && (
               <Boton onClick={() => setAMano(true)} disabled={sinLugares || aMano} className="w-full text-sm sm:w-auto">
                 Inscribir a mano
