@@ -124,7 +124,7 @@ export function marcadorDelLado(partido: PartidoDelCuadro, lado: Lado, abierta: 
 // marca como vencido ni en rojo, porque lo resuelve la organización (decisión 152).
 export const PLAZO_CUMPLIDO = 'Plazo cumplido · lo resuelve la organización';
 
-// "dom 22 · 11:00" (design.md §8). Sin fecha anotada, "a coordinar"; con el día ya pasado, que falta
+// "dom 22 nov · 11:00" (design.md §8). Sin fecha anotada, "a coordinar"; con el día ya pasado, que falta
 // el resultado.
 export function cuandoSeJuega(partido: PartidoDelCuadro) {
   if (partido.plazoCumplido) return PLAZO_CUMPLIDO;

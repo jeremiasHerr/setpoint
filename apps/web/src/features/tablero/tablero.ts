@@ -2,14 +2,7 @@ import { alConsuelo, marcadorDesde, nombreEnFrase, nombresEnFrase, puestoSiguien
 import type { BloqueDelTablero, FilaDePosiciones, PartidoDelTablero, SituacionDelPartido, Tablero } from '@setpoint/shared';
 import { MARCA } from '../../components/marcas';
 import { nombreDelCuadro, rotuloDeRonda } from '../cuadros/cuadro';
-
-// Las fechas límite son días ('AAAA-MM-DD'): se leen y se muestran en UTC para que no se corran.
-const diaLargo = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', timeZone: 'UTC' });
-
-// "sábado 20"
-export function elDia(fecha: string) {
-  return diaLargo.format(new Date(`${fecha}T00:00:00Z`)).replace(',', '');
-}
+import { diaConSemana } from '../torneos/texto';
 
 // "30/11": el día en que se confirmó la importación, contado en Argentina.
 const diaYMes = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'numeric', timeZone: 'America/Argentina/Buenos_Aires' });
@@ -86,8 +79,8 @@ export function mensajeParaCoordinar(partido: PartidoDelTablero, aQuien: 'A' | '
   const [yo, rival] = aQuien === 'A' ? [partido.jugadorA!, partido.jugadorB!] : [partido.jugadorB!, partido.jugadorA!];
   const plazo = partido.fechaLimite
     ? partido.dias! < 0
-      ? ` El plazo venció el ${elDia(partido.fechaLimite)}.`
-      : ` Hay tiempo hasta el ${elDia(partido.fechaLimite)}.`
+      ? ` El plazo venció el ${diaConSemana(partido.fechaLimite)}.`
+      : ` Hay tiempo hasta el ${diaConSemana(partido.fechaLimite)}.`
     : '';
   return `Hola ${yo.nombre}, ¿cuándo jugás con ${rival.nombre} ${rival.apellido} (${dondeSeJuega(partido, tablero)}, ${tablero.nombre})?${plazo}`;
 }

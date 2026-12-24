@@ -10,6 +10,7 @@ import type { Sesion } from '../auth/sesion';
 import { useCerrarSesion } from '../auth/useCerrarSesion';
 import { inicialesDeLaCuenta, navegacionOrganizador } from '../organizador/encabezado';
 import { ColumnaDelTorneo } from './ColumnaDelTorneo';
+import { pasoQueFalta } from './pasoQueFalta';
 import { useNavegacionDelTorneo } from './useNavegacionDelTorneo';
 
 // La ruta de cada pestaña cuelga de /torneos/:id. El motivo se muestra al tocar una apagada.
@@ -45,7 +46,7 @@ type Props = {
 // migas hasta el torneo (decisión 100). Las pantallas del torneo, iguales en las cinco (decisión 095),
 // van en pestañas debajo de 768 px y en la columna de íconos desde ahí (decisión 177); quien usa el
 // encabezado deja `md:pl-16` para la columna. Las que todavía no aplican se ven apagadas y, al
-// tocarlas, dicen por qué.
+// tocarlas, dicen por qué y llevan a lo que hay que hacer antes.
 export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui, sinPantallas = false }: Props) {
   const cerrarSesion = useCerrarSesion();
   const navegacion = useNavegacionDelTorneo(sesion.organizacion.slug, torneoId);
@@ -54,6 +55,7 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui, sinPantall
   // Sin los datos del torneo, el título lleva solo la pantalla.
   const pantalla = aqui ?? (actual ? PESTANAS[actual].etiqueta : null);
   const titulo = [...(pantalla ? [pantalla] : []), ...(datos ? [datos.nombre] : []), sesion.organizacion.nombre].join(' · ');
+  const paso = datos ? pasoQueFalta(datos) : null;
   const alTocarApagada = (clave: PestanaDelTorneo) => setApagadaTocada(apagadaTocada === clave ? null : clave);
 
   return (
@@ -174,6 +176,15 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui, sinPantall
 
       <p id="motivo-pestana" aria-live="polite" className={apagadaTocada ? 'px-4 pt-3 text-sm text-pizarra-500 md:px-7' : 'sr-only'}>
         {apagadaTocada && PESTANAS[apagadaTocada].motivo}
+        {/* Si lo que falta se hace en esta misma pantalla, alcanza con decirlo. */}
+        {apagadaTocada && paso && paso.pantalla !== actual && (
+          <>
+            {' '}
+            <Link to={paso.ruta} className="font-medium text-noche underline underline-offset-4 hover:text-pizarra-700">
+              {paso.texto}
+            </Link>
+          </>
+        )}
       </p>
     </>
   );

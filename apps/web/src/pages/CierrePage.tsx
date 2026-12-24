@@ -11,6 +11,7 @@ import { TablaPuntosAOtorgar } from '../features/cierre/TablaPuntosAOtorgar';
 import { TarjetaCampeon } from '../features/cierre/TarjetaCampeon';
 import { useCerrarTorneo, useCierre } from '../features/cierre/useCierre';
 import { EncabezadoDelTorneo } from '../features/torneos/EncabezadoDelTorneo';
+import { TodaviaNo } from '../features/torneos/TodaviaNo';
 import { Esqueleto } from '../components/Esqueleto';
 
 // Cerrar el torneo (F16). Se llega desde el tablero y desde Cargar resultado, con las finales cargadas
@@ -47,15 +48,24 @@ function Cierre({ sesion, torneoId }: { sesion: Sesion; torneoId: number }) {
   if (cierre.data) return <VistaDelCierre sesion={sesion} cierre={cierre.data} />;
 
   const codigo = cierre.error?.message ?? '';
+  if (codigo === 'TORNEO_NO_CERRABLE' || codigo === 'CUADROS_INCOMPLETOS') {
+    return (
+      <Marco sesion={sesion} torneoId={torneoId}>
+        <TodaviaNo slug={slug} torneoId={torneoId} titulo="Cerrar el torneo">
+          {codigo === 'CUADROS_INCOMPLETOS'
+            ? 'Todavía faltan resultados de los cuadros. Cuando estén todos, acá ves a los campeones y cerrás el torneo.'
+            : 'El torneo se cierra cuando se definen los campeones, y todavía no llegó a los cuadros.'}
+        </TodaviaNo>
+      </Marco>
+    );
+  }
   return (
     <Marco sesion={sesion} torneoId={torneoId}>
       <div className="flex flex-col items-start gap-3 px-4 md:px-7 pt-[34px]">
         {cierre.error && !sesionInvalida ? (
           <>
             <p className="text-[15px] text-pizarra-500">{ERRORES[codigo] ?? 'No pudimos cargar el cierre del torneo.'}</p>
-            {codigo === 'CUADROS_INCOMPLETOS' ? (
-              <Boton onClick={() => navegar(`/torneos/${torneoId}/resultados`)}>Cargar resultados</Boton>
-            ) : codigo === 'TORNEO_NO_ENCONTRADO' || codigo === 'TORNEO_NO_CERRABLE' ? (
+            {codigo === 'TORNEO_NO_ENCONTRADO' ? (
               <Boton onClick={() => navegar('/inicio')}>Volver al inicio</Boton>
             ) : (
               <Boton onClick={() => void cierre.refetch()}>Probar de nuevo</Boton>

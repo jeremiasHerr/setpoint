@@ -3,13 +3,13 @@ import { router } from 'expo-router';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { NombreJugador } from '../../components/NombreJugador';
 import { Boton } from '../../components/Boton';
-import { diasHasta } from '../../lib/fechas';
+import { diasDelPlazo } from '../../lib/fechas';
 import { colores, fuentes, tabular } from '../../lib/tokens';
 import { enlaceDeWhatsApp } from './agrupar';
 import { SinTelefono } from './SinTelefono';
 
 function plazo(fechaLimite: string) {
-  const dias = diasHasta(fechaLimite);
+  const dias = diasDelPlazo(fechaLimite);
   if (dias < 0) return 'venció el plazo';
   if (dias === 0) return 'vence hoy';
   return `vence en ${dias} ${dias === 1 ? 'día' : 'días'}`;

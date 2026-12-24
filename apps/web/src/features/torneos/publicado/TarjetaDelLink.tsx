@@ -1,7 +1,7 @@
 import { BarraDeMarcas } from '../../../components/BarraDeMarcas';
 import { BotonAfuera } from '../../../components/Boton';
 import { IconoMensaje } from '../../../components/Iconos';
-import { Numero } from '../../../components/Numero';
+import { ConCifras, Numero } from '../../../components/Numero';
 import { BotonCopiarLink } from '../../inicio/BotonCopiarLink';
 import { urlDeWhatsApp } from '../../padron/linkPersonal';
 import { diaConSemanaCorto } from '../texto';
@@ -63,9 +63,7 @@ export function TarjetaDelLink({ links, mensaje, cierreInscripcion }: Props) {
                     {cierreInscripcion && (
                       <>
                         {' · cierra el '}
-                        <Numero className="text-white">
-                          {diaConSemanaCorto(cierreInscripcion)}
-                        </Numero>
+                        <ConCifras className="text-white">{diaConSemanaCorto(cierreInscripcion)}</ConCifras>
                       </>
                     )}
                   </span>

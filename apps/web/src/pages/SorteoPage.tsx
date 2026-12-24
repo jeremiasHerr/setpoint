@@ -1,4 +1,5 @@
 import {
+  MINIMO_POR_ZONA,
   letrasDeZonas,
   siembraPorPuestos,
   sortearElResto,
@@ -32,6 +33,7 @@ import {
   zonasDeLosLugares,
 } from '../features/competencia/zonas';
 import { EncabezadoDelTorneo } from '../features/torneos/EncabezadoDelTorneo';
+import { TodaviaNo } from '../features/torneos/TodaviaNo';
 import { ErrorApi } from '../lib/api';
 import { Esqueleto } from '../components/Esqueleto';
 
@@ -88,7 +90,20 @@ function CargarSorteo({ sesion, id }: { sesion: Sesion; id: number }) {
   const sesionInvalida = useSesionInvalida(sorteo.error);
   const navegar = useNavigate();
 
-  if (sorteo.data) return <SorteoDeZonas sesion={sesion} sorteo={sorteo.data} />;
+  if (sorteo.data) {
+    // Con la inscripción abierta no hay nada para elegir todavía: ni cómo se reparten ni quién sortea.
+    if (sorteo.data.estado === 'borrador' || sorteo.data.estado === 'publicado') {
+      return (
+        <div className="min-h-screen bg-papel text-noche md:pl-16">
+          <EncabezadoDelTorneo sesion={sesion} torneoId={id} actual="zonas" />
+          <TodaviaNo slug={sesion.organizacion.slug} torneoId={id} titulo="Sorteo de zonas">
+            <QueFaltaParaSortear sorteo={sorteo.data} />
+          </TodaviaNo>
+        </div>
+      );
+    }
+    return <SorteoDeZonas sesion={sesion} sorteo={sorteo.data} />;
+  }
 
   const noExiste = sorteo.error?.message === 'TORNEO_NO_ENCONTRADO';
 
@@ -111,6 +126,26 @@ function CargarSorteo({ sesion, id }: { sesion: Sesion; id: number }) {
         )}
       </div>
     </div>
+  );
+}
+
+function QueFaltaParaSortear({ sorteo: { estado, inscriptos, cantidadGrupos } }: { sorteo: Sorteo }) {
+  if (estado === 'borrador') return 'Las zonas se sortean cuando cierra la inscripción, y este torneo todavía no se publicó.';
+  const minimo = cantidadGrupos * MINIMO_POR_ZONA;
+  return (
+    <>
+      Las zonas se sortean cuando cierra la inscripción, y todavía está abierta.{' '}
+      {inscriptos < minimo ? (
+        <>
+          Para armar <Numero>{cantidadGrupos}</Numero> {cantidadGrupos === 1 ? 'zona' : 'zonas'} hacen falta al menos{' '}
+          <Numero>{minimo}</Numero> que hayan pagado, y hay <Numero>{inscriptos}</Numero>.
+        </>
+      ) : (
+        <>
+          Ya la podés cerrar: los <Numero>{inscriptos}</Numero> que pagaron entran al sorteo.
+        </>
+      )}
+    </>
   );
 }
 
@@ -379,7 +414,6 @@ function SorteoDeZonas({ sesion, sorteo }: { sesion: Sesion; sorteo: Sorteo }) {
             ) : (
               <>
                 <Numero>{sorteo.inscriptos}</Numero> inscriptos
-                {/* Con la inscripción abierta todavía no se sabe cómo quedan las zonas. */}
                 {(sorteable || zonas) && (
                   <>
                     {' '}
@@ -486,7 +520,7 @@ function SorteoDeZonas({ sesion, sorteo }: { sesion: Sesion; sorteo: Sorteo }) {
                 />
               </div>
             </>
-          ) : zonasVisibles ? (
+          ) : zonasVisibles && (
             <>
               <div className="grid grid-cols-2 gap-4 lg:hidden">
                 {zonasVisibles.map((zona) => (
@@ -502,10 +536,6 @@ function SorteoDeZonas({ sesion, sorteo }: { sesion: Sesion; sorteo: Sorteo }) {
                 />
               </div>
             </>
-          ) : (
-            (sorteo.estado === 'borrador' || sorteo.estado === 'publicado') && (
-              <p className="text-[15px] text-pizarra-500">La inscripción sigue abierta. El sorteo se hace cuando cierre.</p>
-            )
           )}
 
           {error && <MensajeError>{textoDeError(error, sorteo)}</MensajeError>}

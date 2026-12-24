@@ -98,7 +98,7 @@ function Fila({ slug, partido, tablero, lista }: { slug: string; partido: Partid
         <span className={`min-w-0 text-base font-semibold ${cargar ? 'md:col-span-2' : ''}`}>
           {cargar ? (
             <>
-              {nombresEnFrase(partido.jugadorA!, partido.jugadorB!).join(' y ')} jugaban el <Numero>{elDiaCorto(partido.fechaAcordada!)}</Numero>.{' '}
+              {nombresEnFrase(partido.jugadorA!, partido.jugadorB!).join(' y ')} jugaban el <ConCifras>{elDiaCorto(partido.fechaAcordada!)}</ConCifras>.{' '}
               <span className="text-pizarra-500">Falta el resultado.</span>
             </>
           ) : (

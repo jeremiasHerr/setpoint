@@ -114,7 +114,7 @@ export function Catalogo() {
             <span>
               <Numero className="font-semibold">95</Numero> puntos
             </span>
-            <Numero>sáb 14 · 10:00</Numero>
+            <Numero>sáb 14 nov · 10:00</Numero>
             <Numero>6-4 3-6 10-8</Numero>
             <Numero className="text-pizarra-500">quedan 6 días</Numero>
           </div>

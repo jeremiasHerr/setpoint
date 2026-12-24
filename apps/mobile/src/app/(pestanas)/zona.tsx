@@ -14,7 +14,7 @@ import { LeyendaDeZona, MatrizDeZona } from '../../features/zona/MatrizDeZona';
 import { PosicionesDeZona } from '../../features/zona/PosicionesDeZona';
 import { ResultadoDeLaZona } from '../../features/zona/ResultadoDeLaZona';
 import { useMiZona } from '../../features/zona/useMiZona';
-import { diasHasta } from '../../lib/fechas';
+import { diasDelPlazo } from '../../lib/fechas';
 import { colores, fuentes, medidas, radios, tabular } from '../../lib/tokens';
 
 // El doble W.O. también está resuelto: no se presentó ninguno (decisión 135).
@@ -104,7 +104,7 @@ function Contenido({ zona, jugadorId }: { zona: MiZona; jugadorId: number }) {
 
 // Lo único en rojo de la pantalla, y solo si quedan partidos: el plazo de la zona.
 function Plazo({ vence }: { vence: string }) {
-  const dias = diasHasta(vence);
+  const dias = diasDelPlazo(vence);
   const texto = dias < 0 ? 'venció' : dias === 0 ? 'vence hoy' : `${dias} ${dias === 1 ? 'día' : 'días'}`;
   return (
     <View style={estilos.plazo} accessibilityLabel={`Plazo de la zona: ${texto}`}>
