@@ -16,6 +16,7 @@ import { organizacionAdministrada } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
 import { camposConError } from '../../middleware/validar';
+import { historialDeCoordinacion } from '../coordinacion/coordinacion';
 import { correccionCambiaLosCuadros } from './cuadros';
 import { recalcularPuntos } from './cierre.service';
 import { avanzarGanador } from './cuadros.service';
@@ -132,6 +133,28 @@ async function rondasDelCuadro(partido: Partido) {
   return _max.ronda;
 }
 
+// EventoCoordinacion guarda el id del club, sin relación: el nombre se busca aparte.
+async function coordinacionDelPartido({ id, jugadorAId, jugadorBId }: Partido) {
+  const eventos = await prisma.eventoCoordinacion.findMany({ where: { partidoId: id }, orderBy: { id: 'asc' } });
+  if (eventos.length === 0) return [];
+  const [jugadores, clubes] = await Promise.all([
+    prisma.jugador.findMany({
+      where: { id: { in: [jugadorAId, jugadorBId].filter((j) => j !== null) } },
+      select: { id: true, usuarioId: true },
+    }),
+    prisma.club.findMany({
+      where: { id: { in: eventos.flatMap((e) => e.clubId ?? []) } },
+      select: { id: true, nombre: true },
+    }),
+  ]);
+  const cuentaDe = (jugadorId: number | null) => jugadores.find((j) => j.id === jugadorId)?.usuarioId ?? null;
+  return historialDeCoordinacion(
+    eventos.map((e) => ({ ...e, sede: clubes.find((c) => c.id === e.clubId)?.nombre ?? e.sedeTexto })),
+    cuentaDe(jugadorAId),
+    cuentaDe(jugadorBId),
+  );
+}
+
 async function aPartidoConResultado(torneo: Torneo, partido: Partido): Promise<PartidoConResultado> {
   return {
     ...aPartidoDeLaLista(partido),
@@ -140,6 +163,7 @@ async function aPartidoConResultado(torneo: Torneo, partido: Partido): Promise<P
     nombreCuadroConsuelo: nombreCuadroConsuelo(torneo.organizacion.nombreCuadroConsuelo),
     rondas: await rondasDelCuadro(partido),
     sistema: sistemaDeJuego(torneo),
+    coordinacion: await coordinacionDelPartido(partido),
   };
 }
 

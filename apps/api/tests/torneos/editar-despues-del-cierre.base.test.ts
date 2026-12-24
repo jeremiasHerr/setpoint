@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { convocatoriaSchema } from '@setpoint/shared';
 import { afterAll, beforeAll, describe, expect, it as base } from 'vitest';
 
@@ -84,6 +85,70 @@ describe.skipIf(!process.env.DATABASE_URL)('editar el torneo después del cierre
     const editada = await editar(id, { nombre: 'Otoño con cuadros', tieneComplementaria: false });
 
     expect(editada).toMatchObject({ queSeEdita: 'datos', nombre: 'Otoño con cuadros', tieneComplementaria: true });
+  });
+
+  describe('la sede llega a los partidos que faltan jugar', () => {
+    let clubes: Record<'alta' | 'baja', number>;
+
+    beforeAll(async () => {
+      if (!conectada) return;
+      const club = async (nombre: string) => (await prisma.club.create({ data: { organizacionId, nombre } })).id;
+      clubes = { alta: await club('Club Alta Barda'), baja: await club('Club del Bajo') };
+    });
+
+    const partido = async (torneoId: number, datos: Partial<Prisma.PartidoUncheckedCreateInput>) =>
+      (await prisma.partido.create({ data: { torneoId, fase: 'ELIMINATORIA', cuadro: 'CAMPEONATO', ronda: 1, ...datos } })).id;
+    const sedeDe = (id: number) => prisma.partido.findUniqueOrThrow({ where: { id }, select: { clubId: true, sedeTexto: true } });
+    const conFecha = { estado: 'CONFIRMADA' as const, fechaAcordada: new Date('2026-12-05T13:00:00.000Z') };
+
+    it('elegir el club se lo pone a los de los cuadros, menos a los que ya se jugaron', async () => {
+      const id = await torneo('ELIMINATORIAS');
+      const sinJugar = await partido(id, {});
+      const jugado = await partido(id, { estado: 'JUGADA' });
+      const deZona = await partido(id, { fase: 'GRUPOS', cuadro: null, ronda: null, ...conFecha, sedeTexto: 'Donde quisieron' });
+
+      await editar(id, { clubSede: 'Club Alta Barda' });
+      expect(await sedeDe(sinJugar)).toEqual({ clubId: clubes.alta, sedeTexto: null });
+      expect(await sedeDe(jugado)).toEqual({ clubId: null, sedeTexto: null });
+      expect(await sedeDe(deZona)).toEqual({ clubId: null, sedeTexto: 'Donde quisieron' });
+
+      await editar(id, { clubSede: 'Club del Bajo' });
+      expect((await sedeDe(sinJugar)).clubId).toBe(clubes.baja);
+    });
+
+    it('cambiar otro dato no toca la sede de ningún partido', async () => {
+      const id = await torneo('ELIMINATORIAS');
+      await editar(id, { clubSede: 'Club Alta Barda' });
+      const aMano = await partido(id, { ...conFecha, clubId: clubes.baja });
+
+      await editar(id, { nombre: 'Otoño con otro nombre' });
+      expect((await sedeDe(aMano)).clubId).toBe(clubes.baja);
+    });
+
+    it('al pasar a libre, el que tiene fecha sigue donde estaba y el que no, queda sin club', async () => {
+      const id = await torneo('ELIMINATORIAS');
+      const acordado = await partido(id, conFecha);
+      const sinFecha = await partido(id, {});
+      await editar(id, { clubSede: 'Club Alta Barda' });
+
+      await editar(id, { sedeEliminatorias: 'libre' });
+      expect((await sedeDe(acordado)).clubId).toBe(clubes.alta);
+      expect((await sedeDe(sinFecha)).clubId).toBeNull();
+    });
+
+    it('designar la sede sin elegir el club no borra el lugar que acordaron', async () => {
+      const id = await torneo('GRUPOS_EN_CURSO');
+      const deZona = { fase: 'GRUPOS' as const, cuadro: null, ronda: null };
+      const acordado = await partido(id, { ...deZona, ...conFecha, sedeTexto: 'Club Independiente' });
+      const sinFecha = await partido(id, deZona);
+
+      await editar(id, { sedeGrupos: 'designada' });
+      expect(await sedeDe(acordado)).toEqual({ clubId: null, sedeTexto: 'Club Independiente' });
+
+      await editar(id, { clubSede: 'Club Alta Barda' });
+      expect(await sedeDe(acordado)).toEqual({ clubId: clubes.alta, sedeTexto: null });
+      expect((await sedeDe(sinFecha)).clubId).toBeNull();
+    });
   });
 
   it('un torneo cancelado no se edita', async () => {

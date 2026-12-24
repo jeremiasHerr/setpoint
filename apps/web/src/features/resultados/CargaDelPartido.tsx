@@ -9,6 +9,7 @@ import { IconoCerrar } from '../../components/Iconos';
 import { useSesionInvalida } from '../auth/useSesionInvalida';
 import type { Sesion } from '../auth/sesion';
 import { AlGuardar, TextoConNumeros } from './AlGuardar';
+import { ComoCoordinaron } from './ComoCoordinaron';
 import { GrillaDeSets } from './GrillaDeSets';
 import {
   cambiaUnGanadorQueYaJugo,
@@ -231,6 +232,10 @@ function Formulario({
               alCambiar={cambiarSet}
               bloqueada={carga.tipo !== 'jugado'}
             />
+
+            {(carga.tipo === 'walkover' || carga.tipo === 'doble_walkover') && (
+              <ComoCoordinaron eventos={partido.coordinacion} nombres={nombres} />
+            )}
 
             {(carga.tipo === 'walkover' || carga.tipo === 'abandono') && (
               <ElegirGanador

@@ -29,9 +29,26 @@ export function AvisosAtencion({ avisos }: { avisos: Aviso[] }) {
             ) : (
               <p className="text-sm leading-[1.45]">
                 {aviso.categoria}: la inscripción tenía que cerrar el {diaConSemanaCorto(aviso.cierre)} y sigue abierta.{' '}
-                <Link to={`/torneos/${aviso.torneoId}/inscripciones`} className="font-medium underline hover:text-pizarra-500">
-                  Cerrar la inscripción
-                </Link>
+                {aviso.pocosPagos && (
+                  <>
+                    Todavía no se puede cerrar: {aviso.pocosPagos.pagaron === 1 ? 'pagó' : 'pagaron'}{' '}
+                    <Numero>{aviso.pocosPagos.pagaron}</Numero> de los <Numero>{aviso.pocosPagos.minimo}</Numero> que hacen falta para
+                    sortear.{' '}
+                  </>
+                )}
+                {aviso.pocosPagos?.convocatoriaId ? (
+                  <Link
+                    to={`/torneos/${aviso.pocosPagos.convocatoriaId}`}
+                    state={{ desde: aviso.torneoId }}
+                    className="font-medium underline hover:text-pizarra-500"
+                  >
+                    Cambiar las fechas
+                  </Link>
+                ) : (
+                  <Link to={`/torneos/${aviso.torneoId}/inscripciones`} className="font-medium underline hover:text-pizarra-500">
+                    {aviso.pocosPagos ? 'Ver los inscriptos' : 'Cerrar la inscripción'}
+                  </Link>
+                )}
               </p>
             )}
           </li>

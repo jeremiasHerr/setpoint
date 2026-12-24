@@ -1,6 +1,6 @@
 // Coordinación de partidos (F14). Lógica pura: qué días se ofrecen, si una fecha vale, qué pasa
 // con el partido al anotarla. No toca la base.
-import type { AccionDeFecha, BloqueoDeFecha, QuienAnoto } from '@setpoint/shared';
+import type { AccionDeFecha, BloqueoDeFecha, EventoDeCoordinacion, QuienAnoto } from '@setpoint/shared';
 import type { EstadoPartido } from '../competencia/clasificacion';
 import { situacionDelPartido } from '../competencia/tablero';
 
@@ -180,4 +180,37 @@ export function fechaCorta(instante: Date) {
   const { dia, hora } = diaYHoraEnArgentina(instante);
   const fecha = new Date(`${dia}T00:00:00.000Z`);
   return `${DIAS_DE_LA_SEMANA[fecha.getUTCDay()]} ${fecha.getUTCDate()} · ${hora}`;
+}
+
+type EventoGuardado = {
+  tipo: 'ANOTADA' | 'CAMBIADA' | 'REPROGRAMADA' | 'CONFIRMADA' | 'PLAZO_EXTENDIDO';
+  usuarioId: number | null;
+  porOrganizacion: boolean;
+  fechaAcordada: Date | null;
+  sede: string | null;
+  fechaLimite: Date | null;
+  creadoEn: Date;
+};
+
+// El historial de un partido para quien lo resuelve (02-dominio §8.4). De cada paso dice cuál de los
+// dos lo hizo, nunca la cuenta: el usuario no sale de la API.
+export function historialDeCoordinacion(
+  eventos: EventoGuardado[],
+  usuarioDeA: number | null,
+  usuarioDeB: number | null,
+): EventoDeCoordinacion[] {
+  const quien = ({ porOrganizacion, usuarioId }: EventoGuardado) => {
+    if (porOrganizacion) return 'organizacion';
+    if (usuarioId === null) return null;
+    if (usuarioId === usuarioDeA) return 'jugadorA';
+    return usuarioId === usuarioDeB ? 'jugadorB' : null;
+  };
+  return eventos.map((e) => ({
+    tipo: e.tipo.toLowerCase() as EventoDeCoordinacion['tipo'],
+    quien: quien(e),
+    cuando: e.creadoEn.toISOString(),
+    fechaAcordada: e.fechaAcordada?.toISOString() ?? null,
+    sede: e.sede,
+    ultimoDia: ultimoDiaDelPlazo(e.fechaLimite),
+  }));
 }

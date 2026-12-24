@@ -1,6 +1,6 @@
 # 066 — El historial de coordinación se guarda desde F14
 
-**Estado:** aceptada — 3 de noviembre de 2026
+**Estado:** aceptada — 3 de noviembre de 2026. Desde el 24 de diciembre de 2026 el historial se muestra al cargar un W.O. o un doble W.O.
 
 ## Contexto
 

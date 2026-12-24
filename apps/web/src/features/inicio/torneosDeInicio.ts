@@ -263,7 +263,22 @@ export function aTorneosDeInicio(convocatorias: ResumenConvocatoria[], circuito:
       // La inscripción sigue abierta con su fecha de cierre ya pasada: nadie la cerró.
       ...abiertas.flatMap(({ convocatoria, torneo, nombre }) =>
         convocatoria.cierreInscripcion && convocatoria.diasParaElCierre !== null && convocatoria.diasParaElCierre < 0
-          ? [{ tipo: 'inscripcion-sin-cerrar' as const, torneoId: torneo.id, categoria: nombre, cierre: convocatoria.cierreInscripcion }]
+          ? [
+              {
+                tipo: 'inscripcion-sin-cerrar' as const,
+                torneoId: torneo.id,
+                categoria: nombre,
+                cierre: convocatoria.cierreInscripcion,
+                pocosPagos:
+                  torneo.inscriptos < torneo.minimoParaSortear
+                    ? {
+                        pagaron: torneo.inscriptos,
+                        minimo: torneo.minimoParaSortear,
+                        convocatoriaId: convocatoria.torneos.every((t) => t.estado === 'publicado') ? convocatoria.id : null,
+                      }
+                    : null,
+              },
+            ]
           : [],
       ),
     ],

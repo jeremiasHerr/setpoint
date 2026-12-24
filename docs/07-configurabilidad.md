@@ -126,6 +126,7 @@ Las dos de reprogramación están en el torneo, con los valores de POLENTA por d
 |---|---|---|
 | Sede en fase de grupos | `libre` \| `designada` | `libre` |
 | Sede en eliminatorias | `libre` \| `designada` | `designada` |
+| Club designado (`clubSede`) | Uno de los clubes cargados, o ninguno todavía. Es uno por torneo y vale para las fases designadas | a confirmar |
 | Instancia desde la que paga la organización | Ronda | a confirmar |
 
 **Los clubes no son entidades obligatorias.** Hay dos formas de indicar dónde se juega:
