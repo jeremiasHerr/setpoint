@@ -1,6 +1,6 @@
 # 069 — El torneo en vivo es una sola página, con pestañas Zonas, Cuadros y Calendario
 
-**Estado:** aceptada — 4 de noviembre de 2026
+**Estado:** aceptada — 4 de noviembre de 2026. La [decisión 222](222-el-torneo-terminado-muestra-quien-gano.md) la reemplaza en parte: con el torneo terminado no hay pestaña Calendario.
 
 ## Contexto
 

@@ -1,6 +1,6 @@
 # 161 — El torneo en vivo muestra lo próximo y reparte los cuadros chicos a lo ancho
 
-**Estado:** aceptada — 27 de noviembre de 2026. Cómo va el nombre lo reemplaza la [decisión 218](218-nombre-completo-y-abreviado-si-no-entra.md).
+**Estado:** aceptada — 27 de noviembre de 2026. Cómo va el nombre lo reemplaza la [decisión 218](218-nombre-completo-y-abreviado-si-no-entra.md). La [decisión 222](222-el-torneo-terminado-muestra-quien-gano.md) la completa: muestra a los campeones con el torneo terminado.
 
 ## Contexto
 

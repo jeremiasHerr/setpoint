@@ -43,6 +43,37 @@ export type MejoresDelPuestoSiguiente = {
   filas: (FilaDePosiciones & { grupo: string })[];
 };
 
+// Cómo va la tarjeta del ranking de un torneo terminado (decisión 222): con flechas si fue el último
+// que se cerró en su categoría, el de hoy si después se cerró otro, igual que estaba si el torneo no
+// suma, o sin los puntos todavía si falta cerrarlo.
+export type CasoDelRanking = 'con_cambios' | 'de_hoy' | 'no_suma' | 'sin_cerrar';
+
+export type FilaDelRankingDelTorneo = {
+  jugadorId: number;
+  nombre: string;
+  apellido: string;
+  puesto: number;
+  puntos: number;
+  // El puesto sin los puntos de este torneo, para la flecha. null fuera de con_cambios.
+  puestoAntes: number | null;
+};
+
+export type RankingDelTorneoTerminado = {
+  caso: CasoDelRanking;
+  // Con de_hoy, si es porque después se cerró otro. false si este torneo no dejó puntos.
+  huboOtrosDespues: boolean;
+  // Como el ranking público: los que hoy están en la categoría, por puesto y apellido.
+  filas: FilaDelRankingDelTorneo[];
+};
+
+export type TorneoTerminado = {
+  cerrado: boolean;
+  // Cuándo lo cerró la organización, en ISO. null si no cerró o si es de antes de guardarlo.
+  cerradoEn: string | null;
+  // null si la organización no lleva ranking o el torneo es suelto.
+  ranking: RankingDelTorneoTerminado | null;
+};
+
 export type TorneoEnVivo = {
   torneoId: number;
   // Nombre de la organización, para el encabezado de la página pública.
@@ -53,6 +84,10 @@ export type TorneoEnVivo = {
   usaRanking: boolean;
   // "Primavera 2026 · Tercera"
   nombre: string;
+  // Para el link al ranking de su categoría (decisión 222). null si es de un torneo suelto.
+  categoria: { id: number; nombre: string } | null;
+  // Con las finales de todos los cuadros jugadas; null mientras falte alguna.
+  terminado: TorneoTerminado | null;
   // La línea de corte: los primeros clasificanPorGrupo van al cuadro principal.
   clasificanPorGrupo: number;
   tieneComplementaria: boolean;

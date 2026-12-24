@@ -1,4 +1,4 @@
-import { alConsuelo, nombreEnFrase, nombresEnFrase, puestoSiguiente } from '@setpoint/shared';
+import { alConsuelo, marcadorDesde, nombreEnFrase, nombresEnFrase, puestoSiguiente, type PartidoConMarcador } from '@setpoint/shared';
 import type { BloqueDelTablero, FilaDePosiciones, PartidoDelTablero, SituacionDelPartido, Tablero } from '@setpoint/shared';
 import { MARCA } from '../../components/marcas';
 import { nombreDelCuadro, rotuloDeRonda } from '../cuadros/cuadro';
@@ -92,23 +92,8 @@ export function mensajeParaCoordinar(partido: PartidoDelTablero, aQuien: 'A' | '
   return `Hola ${yo.nombre}, ¿cuándo jugás con ${rival.nombre} ${rival.apellido} (${dondeSeJuega(partido, tablero)}, ${tablero.nombre})?${plazo}`;
 }
 
-// Lo que necesitan el marcador y el cruce. También lo usa la página pública del torneo (F10),
-// que trae los partidos sin el teléfono de los jugadores.
-type PartidoConMarcador = Pick<PartidoDelTablero, 'estado' | 'sets'> & {
-  jugadorA: { jugadorId: number } | null;
-  jugadorB: { jugadorId: number } | null;
-};
-
-// El marcador de un partido de zona desde quien está en la fila: "6-3 6-4", "W.O." o "ab.".
-export function marcadorDesde(partido: PartidoConMarcador, jugadorId: number) {
-  if (partido.estado === 'walkover') return 'W.O.';
-  // Ninguno se presentó: pierden los dos (decisión 135).
-  if (partido.estado === 'doble_walkover') return 'W.O. doble';
-  const esA = partido.jugadorA?.jugadorId === jugadorId;
-  const sets = partido.sets.map((s) => (esA ? `${s.gamesA}-${s.gamesB}` : `${s.gamesB}-${s.gamesA}`)).join(' ');
-  if (partido.estado === 'abandono') return sets ? `${sets} ab.` : 'ab.';
-  return sets;
-}
+// El marcador vive en shared, que también lo usa el recorrido de un torneo terminado (decisión 222).
+export { marcadorDesde };
 
 // El partido entre dos de la zona, en cualquier orden.
 export function partidoEntre<P extends PartidoConMarcador>(partidos: P[], a: number, b: number) {
