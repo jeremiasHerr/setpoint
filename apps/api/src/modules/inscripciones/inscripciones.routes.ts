@@ -1,7 +1,9 @@
 import { bajaSchema, inscripcionManualSchema } from '@setpoint/shared';
 import { Router } from 'express';
+import { armarExcel, TIPO_EXCEL } from '../../lib/excel';
 import { autenticar } from '../../middleware/autenticar';
 import { validar } from '../../middleware/validar';
+import { hojasDeInscriptos } from './excel-de-inscriptos';
 import {
   aprobarSolicitud,
   cerrarInscripcion,
@@ -22,6 +24,13 @@ inscripcionesRouter.use(autenticar);
 inscripcionesRouter.get('/', async (req, res) => {
   const { slug, id } = req.params as { slug: string; id: string };
   res.json(await obtenerInscripciones(slug, res.locals.usuarioId, Number(id)));
+});
+
+// Los inscriptos, la lista de espera y las bajas en un .xlsx (decisión 225).
+inscripcionesRouter.get('/excel', async (req, res) => {
+  const { slug, id } = req.params as { slug: string; id: string };
+  const inscripciones = await obtenerInscripciones(slug, res.locals.usuarioId, Number(id));
+  res.type(TIPO_EXCEL).attachment('inscriptos.xlsx').send(armarExcel(hojasDeInscriptos(inscripciones)));
 });
 
 // Cierra la inscripción y la categoría queda lista para sortear. No se deshace.

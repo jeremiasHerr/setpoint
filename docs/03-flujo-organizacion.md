@@ -264,6 +264,8 @@ La lista de espera se ordena **por orden de llegada** y cubre deserciones, repli
 
 **La pantalla Inscripciones** es de una categoría (`/torneos/:id/inscripciones`, con el id del `Torneo`, no el de la convocatoria) y se llega desde la tarjeta de la categoría en el inicio (§3) y, en cualquier momento del torneo, con la pestaña Inscripciones (§2). Arriba, los lugares del cupo (pagados, reservando y libres) y cuántos esperan en la lista. Debajo, las pestañas Confirmados, Reservando, Lista de espera, Bajas y, en los torneos con aprobación, Solicitudes, con un buscador por nombre o apellido, que filtra desde la tercera letra y tolera errores de tipeo ([decisión 168](decisiones/168-los-buscadores-toleran-errores.md)). Al costado, los primeros de la lista de espera, las devoluciones pendientes y la conciliación.
 
+**«Bajar en Excel»** baja a los inscriptos, la lista de espera y las bajas, cada uno en su hoja y sin datos de contacto. El ranking se baja igual desde el inicio, con una hoja por categoría ([decisión 225](decisiones/225-bajar-en-excel.md)).
+
 - **Cerrar inscripciones:** el torneo pasa a `inscripciones_cerradas` y el botón pasa a "Sortear zonas", que lleva al sorteo. Cada categoría se cierra aparte, y cerrar no se deshace.
 - **Las reservas sin pagar no se tocan al cerrar** ([decisión 024](decisiones/024-reservas-sin-pagar-al-cerrar.md)): no entran al sorteo, que toma solo las pagadas. La pantalla lo avisa antes de cerrar.
 - **No se puede cerrar si los que pagaron no alcanzan para las zonas**, al menos 3 por zona ([decisión 025](decisiones/025-no-se-cierra-sin-inscriptos-para-las-zonas.md)). La pantalla dice cuántos hacen falta y enlaza al torneo para bajar la cantidad de zonas.
@@ -277,6 +279,7 @@ La lista de espera se ordena **por orden de llegada** y cubre deserciones, repli
 | Endpoint | Qué hace |
 |---|---|
 | `GET .../torneos/:id/inscripciones` | Las que ocupan lugar, la lista de espera, las bajas, las solicitudes y la conciliación |
+| `GET .../inscripciones/excel` | Lo mismo, sin las solicitudes, en un `.xlsx` |
 | `POST .../inscripciones/cerrar` | Cierra la inscripción de la categoría |
 | `POST .../inscripciones/:inscripcionId/baja` | Da de baja a quien pagó, con `{ devolucion }` |
 | `POST .../inscripciones/:inscripcionId/devolucion` | Marca la devolución como hecha |
