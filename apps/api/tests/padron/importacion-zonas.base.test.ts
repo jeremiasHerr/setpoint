@@ -51,7 +51,7 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación de planillas de zona
   async function lote(sufijo: string, conRanking: boolean) {
     const slug = `prueba-zonas-${sufijo}-${marca}`;
     const { id: organizacionId } = await prisma.organizacion.create({ data: { nombre: 'Circuito', slug, usaRanking: false } });
-    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin } });
+    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin, rol: 'TITULAR' } });
     await prisma.categoria.create({ data: { organizacionId, nombre: 'Tercera', orden: 0 } });
     const { id } = await prisma.importacionPadron.create({ data: { organizacionId, archivoNombre: '2 archivos', estado: 'PROCESADO' } });
     await prisma.hojaImportacion.createMany({

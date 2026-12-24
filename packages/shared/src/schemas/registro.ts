@@ -43,6 +43,9 @@ export const respuestaRegistroSchema = z.object({
   token: z.string(),
   usuario: z.object({ id: z.number(), email: z.string(), nombre: z.string(), apellido: z.string() }),
   organizacion: z.object({ id: z.number(), nombre: z.string(), slug: z.string() }),
+  // Quien registró el circuito, o un colaborador que solo gestiona los torneos (decisión 227). La web lo
+  // usa para no mostrar lo que no puede tocar; el permiso lo revisa la API.
+  esTitular: z.boolean(),
 });
 
 export type RespuestaRegistro = z.infer<typeof respuestaRegistroSchema>;

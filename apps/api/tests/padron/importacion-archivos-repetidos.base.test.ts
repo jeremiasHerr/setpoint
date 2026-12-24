@@ -67,7 +67,7 @@ describe.skipIf(!process.env.DATABASE_URL)('los archivos repetidos en la importa
   async function circuito(conCircuito: boolean) {
     const slug = `prueba-repetidos-${++contador}-${marca}`;
     const { id } = await prisma.organizacion.create({ data: { nombre: 'Circuito', slug, usaRanking: conCircuito } });
-    await prisma.adminOrganizacion.create({ data: { organizacionId: id, usuarioId: admin } });
+    await prisma.adminOrganizacion.create({ data: { organizacionId: id, usuarioId: admin, rol: 'TITULAR' } });
     // Con la categoría y los torneos del calendario ya creados, lo seguro se importa sin preguntar.
     if (conCircuito) {
       await prisma.categoria.create({ data: { organizacionId: id, nombre: 'Tercera', orden: 0 } });

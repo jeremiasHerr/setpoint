@@ -48,7 +48,7 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación de varias hojas, con
   async function lote(sufijo: string, propuestas: { segunda: object[]; tercera: object[] }) {
     const slug = `prueba-lote-${sufijo}-${marca}`;
     const { id: organizacionId } = await prisma.organizacion.create({ data: { nombre: 'Circuito', slug, usaRanking: false } });
-    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin } });
+    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin, rol: 'TITULAR' } });
     const { id } = await prisma.importacionPadron.create({ data: { organizacionId, archivoNombre: '3 archivos', estado: 'PROCESADO' } });
     await prisma.hojaImportacion.createMany({
       data: [

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { SoloTitular } from './features/auth/SoloTitular';
 
 // Cada página se descarga cuando se la pide: quien abre el ranking desde el celular no baja también
 // el panel del organizador ni el arrastrar y soltar del sorteo.
@@ -33,6 +34,7 @@ const RevisarVinculacionPage = lazy(() => import('./pages/RevisarVinculacionPage
 const TorneoPublicoPage = lazy(() => import('./pages/TorneoPublicoPage').then((m) => ({ default: m.TorneoPublicoPage })));
 const SorteoPage = lazy(() => import('./pages/SorteoPage').then((m) => ({ default: m.SorteoPage })));
 const TableroPage = lazy(() => import('./pages/TableroPage').then((m) => ({ default: m.TableroPage })));
+const InvitacionPage = lazy(() => import('./pages/InvitacionPage').then((m) => ({ default: m.InvitacionPage })));
 const TuCircuitoPage = lazy(() => import('./pages/TuCircuitoPage').then((m) => ({ default: m.TuCircuitoPage })));
 
 // El catálogo de componentes es para desarrollar: no entra en el build de producción.
@@ -61,14 +63,17 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         {Catalogo && <Route path="/catalogo" element={<Catalogo />} />}
         <Route path="/ingresar" element={<IngresoPage />} />
+        <Route path="/ingresar/invitacion/:codigo" element={<InvitacionPage />} />
         <Route path="/registro" element={<RegistroPage />} />
         <Route path="/recuperar-contrasena" element={<RecuperarContrasenaPage />} />
         <Route path="/restablecer-contrasena" element={<RestablecerContrasenaPage />} />
         <Route path="/inicio" element={<InicioPage />} />
-        <Route path="/circuito" element={<TuCircuitoPage />} />
-        <Route path="/padron" element={<PadronPage />} />
-        <Route path="/padron/importar" element={<ImportarPadronPage />} />
-        <Route path="/padron/revisar/:jugadorId" element={<RevisarVinculacionPage />} />
+        <Route element={<SoloTitular />}>
+          <Route path="/circuito" element={<TuCircuitoPage />} />
+          <Route path="/padron" element={<PadronPage />} />
+          <Route path="/padron/importar" element={<ImportarPadronPage />} />
+          <Route path="/padron/revisar/:jugadorId" element={<RevisarVinculacionPage />} />
+        </Route>
         {/* /torneos/nuevo entra por acá con id "nuevo": es la misma pantalla antes del primer guardado. */}
         <Route path="/torneos/:id" element={<NuevoTorneoPage />} />
         {/* Desde acá, el :id es el de un torneo (una categoría), no el de la convocatoria como

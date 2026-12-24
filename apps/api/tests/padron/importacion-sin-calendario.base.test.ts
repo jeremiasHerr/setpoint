@@ -36,7 +36,7 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación configura el circuit
   async function organizacionConImportacion(sufijo: string, categoriaNueva: string | null) {
     const slug = `prueba-importacion-${sufijo}-${marca}`;
     const { id: organizacionId } = await prisma.organizacion.create({ data: { nombre: 'Circuito nuevo', slug, usaRanking: false } });
-    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin } });
+    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin, rol: 'TITULAR' } });
     const { id } = await prisma.importacionPadron.create({
       data: {
         organizacionId,

@@ -88,6 +88,44 @@ type Props = {
   primerosPasos: EstadoDePrimerosPasos;
 };
 
+// Un colaborador solo arma torneos (decisión 227): un camino, sin lo del circuito.
+export function InicioSinTorneosDelColaborador({ nombre, organizacion }: { nombre: string; organizacion: string }) {
+  return (
+    <main className="flex flex-col gap-[22px] px-4 pt-[26px] pb-7 md:px-7">
+      <div className="flex flex-col gap-[7px]">
+        <h1 className="font-display text-[28px] font-semibold tracking-[-0.02em]">Hola, {nombre}</h1>
+        <p className="text-[15px] text-pizarra-500">{organizacion} todavía no tiene torneos.</p>
+      </div>
+      <div className="max-w-[560px]">
+        <CrearTorneo boton="Crear el primer torneo" />
+      </div>
+    </main>
+  );
+}
+
+function CrearTorneo({ boton, etiqueta }: { boton: string; etiqueta?: ReactNode }) {
+  return (
+    <Camino
+      icono={
+        <div className={`${icono} bg-lona-fondo text-lona-texto`}>
+          <IconoMas className="size-[22px] stroke-[2.4]" />
+        </div>
+      }
+      titulo="Crear un torneo"
+      etiqueta={etiqueta}
+      descripcion="Elegís el formato, la fecha y el precio, y compartís el link de inscripción. Al terminar tenés la tabla de posiciones."
+      pasos={pasosTorneo}
+      boton={boton}
+      ruta="/torneos/nuevo"
+      nota={
+        <>
+          Te lleva <Numero>2</Numero> minutos
+        </>
+      }
+    />
+  );
+}
+
 // Primera vez: dos caminos con el mismo peso. Un torneo suelto no pide configurar nada antes; el
 // circuito con ranking se configura primero. Cualquiera de los dos deja hacer el otro después.
 export function InicioSinTorneos({ nombre, jugadores, usaRanking, primerosPasos }: Props) {
@@ -100,24 +138,7 @@ export function InicioSinTorneos({ nombre, jugadores, usaRanking, primerosPasos 
 
       <main className="grid items-start gap-[22px] px-4 pb-7 md:px-7 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid gap-4 md:grid-cols-2">
-          <Camino
-            icono={
-              <div className={`${icono} bg-lona-fondo text-lona-texto`}>
-                <IconoMas className="size-[22px] stroke-[2.4]" />
-              </div>
-            }
-            titulo="Crear un torneo"
-            etiqueta={<Etiqueta>Lo más rápido</Etiqueta>}
-            descripcion="Elegís el formato, la fecha y el precio, y compartís el link de inscripción. Al terminar tenés la tabla de posiciones."
-            pasos={pasosTorneo}
-            boton="Crear mi primer torneo"
-            ruta="/torneos/nuevo"
-            nota={
-              <>
-                Te lleva <Numero>2</Numero> minutos
-              </>
-            }
-          />
+          <CrearTorneo boton="Crear mi primer torneo" etiqueta={<Etiqueta>Lo más rápido</Etiqueta>} />
           <Camino
             icono={
               <div className={`${icono} bg-noche text-white`}>

@@ -1,7 +1,7 @@
 import { EstadoInscripcion, EstadoPartido, EstadoTorneo, MotivoRevision, type Prisma } from '@prisma/client';
 import type { DatosCrearJugador, DatosEditarJugador, DatosUnirJugadores, JugadorPadron, VisitaPadron } from '@setpoint/shared';
 import { DEL_PADRON } from '../../lib/padron';
-import { organizacionAdministrada } from '../../lib/permisos';
+import { administracionDe, organizacionDelTitular } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
 import { COMO_SE_VINCULO, inscripcionesVigentes } from '../../lib/vinculacion';
 import { ErrorHttp } from '../../middleware/errores';
@@ -107,13 +107,29 @@ async function idDeCategoria(organizacionId: number, nombre: string | null) {
 }
 
 export async function listarPadron(slug: string, usuarioId: number) {
-  return padronDe(await organizacionAdministrada(slug, usuarioId));
+  const { organizacionId, esTitular } = await administracionDe(slug, usuarioId);
+  const padron = await padronDe(organizacionId);
+  if (esTitular) return padron;
+
+  // Un colaborador elige de acá a quién inscribir a mano, y nada más (decisión 227): sin los contactos,
+  // las cuentas ni los links personales.
+  return padron.map((j) => ({
+    ...j,
+    telefono: '',
+    email: '',
+    cuenta: null,
+    codigoLink: null,
+    revision: null,
+    vinculadoEn: null,
+    vinculadoPor: null,
+    inscripciones: [],
+  }));
 }
 
 // Guarda que el administrador abrió el padrón y devuelve su visita anterior: "Nuevas" son las
 // vinculaciones de después. Cada administrador tiene la suya (decisión 083).
 export async function registrarVisita(slug: string, usuarioId: number): Promise<VisitaPadron> {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const admin = { usuarioId_organizacionId: { usuarioId, organizacionId } };
   const [antes] = await prisma.$transaction([
     prisma.adminOrganizacion.findUniqueOrThrow({ where: admin, select: { padronVistoEn: true } }),
@@ -124,7 +140,7 @@ export async function registrarVisita(slug: string, usuarioId: number): Promise<
 
 // No se le crea ningún movimiento de ranking: entra con 0 puntos y sube al jugar.
 export async function crearJugador(slug: string, usuarioId: number, datos: DatosCrearJugador) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   if (datos.email) await revisarEmailLibre(organizacionId, datos.email);
 
   const jugador = await prisma.jugador.create({
@@ -151,7 +167,7 @@ async function verificarJugador(organizacionId: number, jugadorId: number) {
 }
 
 export async function editarJugador(slug: string, usuarioId: number, jugadorId: number, datos: DatosEditarJugador) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   await verificarJugador(organizacionId, jugadorId);
 
   const cambios: Prisma.JugadorUncheckedUpdateInput = {
@@ -184,7 +200,7 @@ export async function editarJugador(slug: string, usuarioId: number, jugadorId: 
 
 // Vuelve a mandar la invitación al email que ya tiene, por si no le llegó o la borró.
 export async function reenviarInvitacion(slug: string, usuarioId: number, jugadorId: number) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   await verificarJugador(organizacionId, jugadorId);
 
   const jugador = await prisma.jugador.findUniqueOrThrow({
@@ -212,7 +228,7 @@ export const SIN_VINCULAR = {
 // el jugador correcto. Puntos, partidos e inscripciones cuelgan del Jugador, no de la cuenta,
 // así que no se tocan. La cuenta tampoco se borra: puede seguir vinculada a otros circuitos.
 export async function desvincularCuenta(slug: string, usuarioId: number, jugadorId: number) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   await verificarJugador(organizacionId, jugadorId);
 
   await prisma.jugador.update({ where: { id: jugadorId }, data: SIN_VINCULAR });
@@ -222,7 +238,7 @@ export async function desvincularCuenta(slug: string, usuarioId: number, jugador
 // Crea el link personal, o uno nuevo si el anterior se mandó a quien no era: el viejo deja de andar
 // y no se guarda (decisión 050).
 export async function generarLink(slug: string, usuarioId: number, jugadorId: number) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   await verificarJugador(organizacionId, jugadorId);
 
   await prisma.jugador.update({ where: { id: jugadorId }, data: { codigoLink: nuevoCodigoDeLink() } });
@@ -286,14 +302,14 @@ async function planear(db: Db, organizacionId: number, quedaId: number, otroId: 
 
 // Qué pasaría al unir, sin escribir nada.
 export async function simularUnion(slug: string, usuarioId: number, quedaId: number, otroId: number) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   return (await planear(prisma, organizacionId, quedaId, otroId)).simulacion;
 }
 
 // Pasa al que queda todo lo del otro y borra al otro, en una transacción. El ranking y las
 // posiciones se calculan al consultar desde los movimientos y los partidos: no hay nada que recalcular.
 export async function unirJugadores(slug: string, usuarioId: number, quedaId: number, datos: DatosUnirJugadores) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const { otroId } = datos;
 
   await prisma.$transaction(

@@ -75,7 +75,7 @@ describe.skipIf(!process.env.DATABASE_URL)('crear el torneo en curso al confirma
   async function lote(sufijo: string, { usaRanking = false, conRanking = false, torneo }: Opciones = {}) {
     const slug = `prueba-crear-${sufijo}-${marca}`;
     const { id: organizacionId } = await prisma.organizacion.create({ data: { nombre: 'Circuito', slug, usaRanking } });
-    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin } });
+    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin, rol: 'TITULAR' } });
     const { id: categoriaId } = await prisma.categoria.create({ data: { organizacionId, nombre: 'Tercera', orden: 0 } });
     const { id } = await prisma.importacionPadron.create({ data: { organizacionId, archivoNombre: 'Zonas Verano 2026.pdf', estado: 'PROCESADO' } });
     const zonas = { tipo: 'zonas', torneo: torneo ?? (await torneoDeTercera()), error: null, intentos: 1 };

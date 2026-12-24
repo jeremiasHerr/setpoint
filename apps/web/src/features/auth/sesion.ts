@@ -30,6 +30,18 @@ export function leerSesion(): Sesion | null {
   }
 }
 
+// Un colaborador solo gestiona los torneos (decisión 227): la web no le muestra lo que no puede tocar, y la
+// API se lo rechaza igual. Las sesiones guardadas desde antes no traen el dato, y son de titulares.
+export function esTitular(sesion: Sesion) {
+  return sesion.esTitular !== false;
+}
+
+// La misma pregunta, para una pieza suelta que no recibe la sesión.
+export function soyTitular() {
+  const sesion = leerSesion();
+  return sesion !== null && esTitular(sesion);
+}
+
 // A dónde lleva el logo de las páginas públicas (decisión 157): quien administra vuelve a su Inicio;
 // quien no tiene sesión, a la página de Setpoint.
 export function inicioDeSetpoint() {

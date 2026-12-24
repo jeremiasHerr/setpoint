@@ -38,7 +38,7 @@ describe.skipIf(!process.env.DATABASE_URL)('borrar importaciones del historial, 
     if (!conectada) return;
     admin = (await prisma.usuario.create({ data: { email: `admin.${marca}@example.com`, nombre: 'Admin', apellido: '' } })).id;
     organizacionId = (await prisma.organizacion.create({ data: { nombre: 'Circuito', slug, usaRanking: true } })).id;
-    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin } });
+    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin, rol: 'TITULAR' } });
   });
 
   afterAll(async () => {

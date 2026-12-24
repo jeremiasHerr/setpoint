@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  aceptarInvitacionSchema,
   cambiarContrasenaSchema,
   confirmarRegistroSchema,
   ingresoSchema,
@@ -24,6 +25,7 @@ import {
   verificarCodigo,
 } from './auth.service';
 import { cuentaDe, guardarTelefonoDeLaCuenta } from './cuenta.service';
+import { aceptarInvitacion, verInvitacion } from './invitacion.service';
 
 export const authRouter = Router();
 
@@ -41,6 +43,17 @@ authRouter.post('/registro', limitePorIp, validar(confirmarRegistroSchema), asyn
 
 authRouter.post('/ingreso', validar(ingresoSchema), async (req, res) => {
   res.json(await ingresar(req.body));
+});
+
+// El link con el que entra un colaborador (decisión 227): de qué circuito es, y aceptarlo.
+authRouter.get('/invitacion/:codigo', limitePorIp, async (req, res) => {
+  const { codigo } = req.params as { codigo: string };
+  res.json(await verInvitacion(codigo));
+});
+
+authRouter.post('/invitacion/:codigo', limitePorIp, validar(aceptarInvitacionSchema), async (req, res) => {
+  const { codigo } = req.params as { codigo: string };
+  res.status(201).json(await aceptarInvitacion(codigo, req.body));
 });
 
 // El jugador entra con un código que le llega por email, sin contraseña (decisión 049). Pedirlo

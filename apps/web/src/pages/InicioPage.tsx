@@ -3,16 +3,16 @@ import { Navigate } from 'react-router-dom';
 import { Boton } from '../components/Boton';
 import { EncabezadoOrganizador } from '../components/EncabezadoOrganizador';
 import { Esqueleto } from '../components/Esqueleto';
-import { leerSesion, type Sesion } from '../features/auth/sesion';
+import { esTitular, leerSesion, type Sesion } from '../features/auth/sesion';
 import { useCerrarSesion } from '../features/auth/useCerrarSesion';
 import { useSesionInvalida } from '../features/auth/useSesionInvalida';
 import { useCircuito } from '../features/circuito/useCircuito';
 import { InicioConTorneos } from '../features/inicio/InicioConTorneos';
-import { InicioSinTorneos } from '../features/inicio/InicioSinTorneos';
+import { InicioSinTorneos, InicioSinTorneosDelColaborador } from '../features/inicio/InicioSinTorneos';
 import type { EstadoDePrimerosPasos } from '../features/inicio/PrimerosPasos';
 import { aTorneosDeInicio } from '../features/inicio/torneosDeInicio';
 import { useTorneos } from '../features/inicio/useTorneos';
-import { inicialesDeLaCuenta, navegacionOrganizador } from '../features/organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionDe } from '../features/organizador/encabezado';
 
 // Lo que tilda cada uno de los primeros pasos (decisión 134). Compartir el link se tilda con la
 // primera inscripción pagada: es lo que prueba que el link llegó.
@@ -49,7 +49,7 @@ function Inicio({ sesion }: { sesion: Sesion }) {
       <EncabezadoOrganizador
         organizacion={circuito.data?.nombre ?? sesion.organizacion.nombre}
         titulo={['Inicio']}
-        navegacion={navegacionOrganizador}
+        navegacion={navegacionDe(sesion)}
         activo="Inicio"
         iniciales={inicialesDeLaCuenta(sesion.usuario)}
         alSalir={cerrarSesion}
@@ -83,6 +83,8 @@ function Inicio({ sesion }: { sesion: Sesion }) {
           circuito={circuito.data}
           primerosPasos={primerosPasos(circuito.data.jugadores, torneos.data)}
         />
+      ) : !esTitular(sesion) ? (
+        <InicioSinTorneosDelColaborador nombre={primerNombre(sesion.usuario.nombre)} organizacion={circuito.data.nombre} />
       ) : (
         <InicioSinTorneos
           nombre={primerNombre(sesion.usuario.nombre)}

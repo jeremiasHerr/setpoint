@@ -8,7 +8,7 @@ import { IconoEngranaje } from '../../components/IconoEngranaje';
 import { Migas } from '../../components/Migas';
 import type { Sesion } from '../auth/sesion';
 import { useCerrarSesion } from '../auth/useCerrarSesion';
-import { inicialesDeLaCuenta, navegacionOrganizador } from '../organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionDe } from '../organizador/encabezado';
 import { ColumnaDelTorneo } from './ColumnaDelTorneo';
 import { useNavegacionDelTorneo } from './useNavegacionDelTorneo';
 
@@ -62,7 +62,7 @@ export function EncabezadoDelTorneo({ sesion, torneoId, actual, aqui, sinPantall
       {/* Las pantallas del torneo se abren desde el inicio. */}
       <EncabezadoOrganizador
         organizacion={sesion.organizacion.nombre}
-        navegacion={navegacionOrganizador}
+        navegacion={navegacionDe(sesion)}
         activo="Inicio"
         iniciales={inicialesDeLaCuenta(sesion.usuario)}
         alSalir={cerrarSesion}

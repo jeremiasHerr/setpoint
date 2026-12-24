@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { BotonLink } from '../../components/Boton';
 import { IconoMas } from '../../components/IconoMas';
+import { soyTitular } from '../auth/sesion';
 import { BotonBorrarTorneo } from './BotonBorrarTorneo';
 import { EtiquetaDeEtapa } from './EtiquetaDeEtapa';
 import type { TorneoEnBorrador } from './tiposDeInicio';
@@ -34,9 +35,12 @@ export function PieDeBorradores({ borradores }: { borradores: TorneoEnBorrador[]
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-5">
-        <Link to="/padron/importar?para=torneo" className="text-[15px] font-medium underline underline-offset-[3px] hover:text-pizarra-500">
-          Importar un torneo que ya empezó
-        </Link>
+        {/* Importar también carga jugadores y puntos: es del titular (decisión 227). */}
+        {soyTitular() && (
+          <Link to="/padron/importar?para=torneo" className="text-[15px] font-medium underline underline-offset-[3px] hover:text-pizarra-500">
+            Importar un torneo que ya empezó
+          </Link>
+        )}
         <BotonLink to="/torneos/nuevo" className="h-12 w-full text-[15px] lg:h-11 lg:w-auto">
           <IconoMas className="size-3.5 stroke-[2.4]" />
           Armar el próximo torneo

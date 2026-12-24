@@ -13,7 +13,14 @@
 | **Organización** | Web | Padrón, torneos, sorteo, resultados, cierre |
 | **Jugador** | App móvil, y web por link | Se inscribe y paga, coordina fechas y consulta. Entra con su email y un código, sin contraseña ([04](04-flujo-jugador.md) §5) |
 
-Solo dos roles con autenticación.
+Solo dos roles con autenticación. La organización, a su vez, puede tener varias cuentas ([decisión 227](decisiones/227-colaboradores-que-gestionan-torneos.md)):
+
+| | Quién es | Qué puede hacer |
+|---|---|---|
+| **Titular** | Quien registró el circuito. Uno solo | Todo |
+| **Colaborador** | A quien el titular invita por email, hasta 10 | Los torneos: crearlos, publicarlos, inscripciones, sorteo, tablero, resultados y cierre. No Mercado Pago, *Tu circuito*, *Jugadores* ni otros colaboradores |
+
+En el resto de este documento, "la organización" es cualquiera de los dos si se habla de un torneo, y el titular si se habla del circuito o del padrón.
 
 ### Sin cuenta
 
@@ -96,7 +103,7 @@ Después del alta, y en cualquier momento, se configura:
 - Nombre del cuadro consuelo (por defecto, "cuadro consuelo"; en POLENTA, "Complementaria"). *Pendiente de código*
 - Clubes con los que trabaja
 
-Todo menos los clubes se edita en la pantalla *Tu circuito*, que se guarda sola: cada cambio se envía un momento después de dejar de escribir (`PUT /api/organizaciones/:slug/circuito`, solo para administradores de esa organización). El PUT recibe la configuración completa y la deja tal cual llega.
+Todo menos los clubes se edita en la pantalla *Tu circuito*, que se guarda sola: cada cambio se envía un momento después de dejar de escribir (`PUT /api/organizaciones/:slug/circuito`, solo para el titular). El PUT recibe la configuración completa y la deja tal cual llega.
 
 **La cuenta de MercadoPago** también está en *Tu circuito*, en "Cobrar con Mercado Pago", pero no se guarda con el resto: conectar y desconectar son acciones ([decisión 137](decisiones/137-cada-organizacion-cobra-con-su-mercadopago.md)). El título lleva el logo oficial, del kit de marca de Mercado Pago, sin editar. Antes de conectar, la sección dice qué hace Setpoint con la cuenta, porque Mercado Pago muestra permisos más amplios que los que usa, y que Mercado Pago cobra su comisión y acredita la plata en el plazo que elige la cuenta.
 
@@ -107,6 +114,17 @@ Todo menos los clubes se edita en la pantalla *Tu circuito*, que se guarda sola:
 | `DELETE /api/organizaciones/:slug/mercadopago` | Desconecta la cuenta. Con pagos en curso responde `PAGOS_EN_CURSO` |
 
 Sin cuenta conectada, la sección lo dice y solo se publican torneos gratis. Con `PAGO_SIMULADO=1` dice que el pago es simulado y no ofrece conectar ([decisión 138](decisiones/138-el-pago-simulado-se-activa-a-proposito.md)).
+
+**Los colaboradores** se suman en *Tu circuito*, en "Quiénes organizan con vos", y tampoco son parte del guardado automático ([decisión 227](decisiones/227-colaboradores-que-gestionan-torneos.md)). El titular escribe un email y a esa persona le llega un link a `/ingresar/invitacion/:codigo`, que vale 7 días y sirve una vez. Si no tiene cuenta deja su nombre, su apellido y una contraseña; si ya juega en Setpoint, solo elige la contraseña; si ya tiene una, pone la suya. Al aceptar entra al inicio, con un menú que solo tiene *Inicio*. Lo que es del titular le responde `SOLO_TITULAR` (403); a quien se saca del circuito, `SIN_PERMISO` desde el pedido siguiente.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /api/organizaciones/:slug/colaboradores` | Los colaboradores y las invitaciones sin aceptar. Esta y las tres que siguen son del titular, y devuelven la lista como quedó |
+| `POST /api/organizaciones/:slug/colaboradores` | Invita un email, o le manda un link nuevo. `YA_ADMINISTRA`, `ADMINISTRA_OTRO_CIRCUITO` o `DEMASIADOS_COLABORADORES` si no se puede |
+| `DELETE /api/organizaciones/:slug/colaboradores/invitaciones/:id` | Cancela una invitación |
+| `DELETE /api/organizaciones/:slug/colaboradores/:id` | Saca a un colaborador. Su cuenta y lo que cargó quedan |
+| `GET /api/auth/invitacion/:codigo` | De qué circuito es la invitación, para qué email y qué le falta a su cuenta. Sin sesión, como la que sigue |
+| `POST /api/auth/invitacion/:codigo` | La acepta y devuelve la sesión, como el ingreso |
 
 **Las categorías y los torneos del calendario que se quitan se desactivan, no se borran** (`activa = false`). Una categoría puede tener torneos y jugadores apuntándole, y una etapa, torneos y movimientos de ranking; borrarlas rompería el historial o directamente fallaría por las claves foráneas. Si el nombre vuelve a agregarse, se reactiva la misma fila, con su historial. El orden de la lista define `orden`: para las etapas, es el orden del calendario.
 
@@ -146,7 +164,7 @@ En el caso de validación, el padrón de POLENTA tiene 77 jugadores en 2 categor
 
 ### API del padrón
 
-Todos exigen sesión y solo responden a administradores de esa organización.
+Todos exigen sesión y solo responden al titular de esa organización. La lista es la excepción: un colaborador la usa para inscribir a mano, y la recibe sin teléfonos, emails ni vinculaciones ([decisión 227](decisiones/227-colaboradores-que-gestionan-torneos.md)).
 
 | Endpoint | Qué hace |
 |---|---|

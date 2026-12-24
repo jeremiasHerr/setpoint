@@ -4,6 +4,7 @@ import { Campo } from '../../components/Campo';
 import { Chip } from '../../components/Chip';
 import { Tarjeta } from '../../components/Tarjeta';
 import { MensajeError } from '../../components/Aviso';
+import { soyTitular } from '../auth/sesion';
 import { aEntero } from './texto';
 import type { ErroresConvocatoria } from './useConvocatoria';
 
@@ -130,15 +131,21 @@ export function SeccionInscripcion({
         {padronVacio && (
           <p className={`text-[13px] leading-[1.45] ${modoInscripcion === 'cerrada' ? 'font-medium text-noche' : 'text-pizarra-500'}`}>
             {modoInscripcion === 'cerrada' ? 'Con el padrón vacío no se puede anotar nadie. ' : 'Tu padrón está vacío. '}
-            Para usar "Solo el padrón",{' '}
-            <Link to="/padron/importar" className="font-medium text-noche underline">
-              importá tu planilla
-            </Link>{' '}
-            o{' '}
-            <Link to="/padron" className="font-medium text-noche underline">
-              cargá tus jugadores
-            </Link>
-            .
+            {soyTitular() ? (
+              <>
+                Para usar "Solo el padrón",{' '}
+                <Link to="/padron/importar" className="font-medium text-noche underline">
+                  importá tu planilla
+                </Link>{' '}
+                o{' '}
+                <Link to="/padron" className="font-medium text-noche underline">
+                  cargá tus jugadores
+                </Link>
+                .
+              </>
+            ) : (
+              'Los jugadores los carga quien administra el circuito.'
+            )}
           </p>
         )}
       </div>

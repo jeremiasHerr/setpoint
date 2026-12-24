@@ -122,6 +122,7 @@ const VALLE_INTERMEDIA: [string, string][] = [
 function administrador(email: string, nombre: string, apellido: string) {
   return {
     create: {
+      rol: 'TITULAR' as const,
       usuario: {
         create: { email, nombre, apellido, passwordHash: bcrypt.hashSync(CONTRASENA_ORGANIZADOR, 10) },
       },

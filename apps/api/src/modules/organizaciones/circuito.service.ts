@@ -7,7 +7,7 @@ import type {
   Superficie as ClaveSuperficie,
 } from '@setpoint/shared';
 import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
-import { organizacionAdministrada } from '../../lib/permisos';
+import { administracionDe, organizacionDelTitular } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
 import { cuentaMercadoPago } from '../mercadopago/cuenta.service';
@@ -24,7 +24,7 @@ const INSTANCIAS: Record<ClaveInstancia, Instancia> = {
 };
 
 export async function obtenerCircuito(slug: string, usuarioId: number): Promise<Circuito> {
-  const id = await organizacionAdministrada(slug, usuarioId);
+  const { organizacionId: id, esTitular } = await administracionDe(slug, usuarioId);
 
   const organizacion = await prisma.organizacion.findUniqueOrThrow({
     where: { id },
@@ -47,6 +47,10 @@ export async function obtenerCircuito(slug: string, usuarioId: number): Promise<
     ]),
   ) as ConfiguracionCircuito['puntos'];
 
+  // Un colaborador necesita saber si se puede cobrar, para publicar; de quién es la cuenta, no (decisión 227).
+  const mercadopago = await cuentaMercadoPago(id);
+  if (!esTitular && mercadopago.conectada) mercadopago.conectada.nombre = null;
+
   return {
     nombre: organizacion.nombre,
     nombreCuadroConsuelo: organizacion.nombreCuadroConsuelo,
@@ -68,7 +72,7 @@ export async function obtenerCircuito(slug: string, usuarioId: number): Promise<
       })),
     })),
     jugadores: organizacion._count.jugadores,
-    mercadopago: await cuentaMercadoPago(id),
+    mercadopago,
   };
 }
 
@@ -170,7 +174,7 @@ async function sincronizarLista(
 }
 
 export async function guardarCircuito(slug: string, usuarioId: number, datos: ConfiguracionCircuito) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
 
   await prisma.$transaction(async (tx) => {
     await tx.organizacion.update({

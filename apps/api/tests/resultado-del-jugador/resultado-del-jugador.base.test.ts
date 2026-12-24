@@ -51,7 +51,7 @@ describe.skipIf(!process.env.DATABASE_URL)('el resultado de los jugadores, contr
     organizacionId = org.id;
     const { id: categoriaId } = await prisma.categoria.create({ data: { organizacionId, nombre: 'Tercera', orden: 1 } });
     admin = (await prisma.usuario.create({ data: { email: `admin.${marca}@example.com`, nombre: 'Admin', apellido: '' } })).id;
-    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin } });
+    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin, rol: 'TITULAR' } });
 
     for (const [clave, apellido] of [['yo', 'Bravo'], ['rival', 'Roa'], ['otro', 'Paz']] as const) {
       cuenta[clave] = (await prisma.usuario.create({ data: { email: `${clave}.${marca}@example.com`, nombre: clave, apellido } })).id;

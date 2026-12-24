@@ -1,10 +1,12 @@
 // Lo que comparten las pantallas del organizador en el encabezado.
+import { esTitular, type Sesion } from '../auth/sesion';
 
-export const navegacionOrganizador = [
-  { etiqueta: 'Inicio', href: '/inicio' },
-  { etiqueta: 'Circuito', href: '/circuito' },
-  { etiqueta: 'Jugadores', href: '/padron' },
-];
+const INICIO = { etiqueta: 'Inicio', href: '/inicio' };
+
+// Un colaborador entra a los torneos desde el inicio, y no tiene Circuito ni Jugadores (decisión 227).
+export function navegacionDe(sesion: Sesion) {
+  return esTitular(sesion) ? [INICIO, { etiqueta: 'Circuito', href: '/circuito' }, { etiqueta: 'Jugadores', href: '/padron' }] : [INICIO];
+}
 
 export function iniciales(nombre: string) {
   return nombre

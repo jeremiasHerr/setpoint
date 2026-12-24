@@ -37,7 +37,7 @@ describe.skipIf(!process.env.DATABASE_URL)('visita al padrón y vinculaciones, c
     admin = (await usuario('admin')).id;
     otroAdmin = (await usuario('otro')).id;
     const cuenta = (await usuario('jugadora')).id;
-    await prisma.adminOrganizacion.createMany({ data: [{ organizacionId, usuarioId: admin }, { organizacionId, usuarioId: otroAdmin }] });
+    await prisma.adminOrganizacion.createMany({ data: [{ organizacionId, usuarioId: admin, rol: 'TITULAR' }, { organizacionId, usuarioId: otroAdmin, rol: 'TITULAR' }] });
 
     vinculado = (
       await prisma.jugador.create({

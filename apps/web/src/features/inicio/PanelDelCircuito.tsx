@@ -7,6 +7,7 @@ import { Esqueleto } from '../../components/Esqueleto';
 import { Numero } from '../../components/Numero';
 import { MARCA } from '../../components/marcas';
 import { Tarjeta } from '../../components/Tarjeta';
+import { soyTitular } from '../auth/sesion';
 import { useRevisiones } from '../revisiones/useRevisiones';
 import { BotonCopiarLink } from './BotonCopiarLink';
 import { EstaSemana } from './EstaSemana';
@@ -26,8 +27,10 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
   );
 }
 
+// Lo pendiente del padrón se resuelve en Jugadores: a un colaborador no se le muestra (decisión 227).
 function Jugadores({ slug, panel }: { slug: string; panel: Panel }) {
-  const revisiones = useRevisiones(slug);
+  const titular = soyTitular();
+  const revisiones = useRevisiones(slug, titular);
   const paraRevisar = revisiones.data?.casos.length ?? 0;
   const { total, conCuenta, sinCategoria } = panel.jugadores;
   const sinVincular = total - conCuenta;
@@ -69,7 +72,7 @@ function Jugadores({ slug, panel }: { slug: string; panel: Panel }) {
           </Link>
         </p>
       )}
-      {sinCategoria > 0 && (
+      {titular && sinCategoria > 0 && (
         <p className="flex items-baseline justify-between gap-3 border-t border-linea-suave pt-2.5 text-[15px]">
           <span>
             <Numero>{sinCategoria}</Numero> sin categoría
@@ -143,9 +146,11 @@ function Cobros({ circuito, torneos }: { circuito: Circuito; torneos: TorneosDeI
         // Sin cuenta conectada, solo se publican torneos gratis (decisión 137).
         <p className="flex flex-wrap items-baseline gap-x-3 text-[15px]">
           <span className="font-medium">Sin Mercado Pago: solo torneos gratis</span>
-          <Link to="/circuito" className={enlace}>
-            Conectar
-          </Link>
+          {soyTitular() && (
+            <Link to="/circuito" className={enlace}>
+              Conectar
+            </Link>
+          )}
         </p>
       )}
 

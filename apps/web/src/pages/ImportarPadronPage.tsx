@@ -68,7 +68,7 @@ import {
   useLeerHojaSalteada,
   useSubirPlanilla,
 } from '../features/importacion/useImportacion';
-import { inicialesDeLaCuenta, navegacionOrganizador } from '../features/organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionDe } from '../features/organizador/encabezado';
 import { usePadron } from '../features/padron/usePadron';
 import { laVisita } from '../features/padron/vinculacion';
 import { ErrorApi } from '../lib/api';
@@ -259,7 +259,7 @@ function ImportarPadron({ sesion }: { sesion: Sesion }) {
       <EncabezadoOrganizador
         organizacion={circuito.data?.nombre ?? sesion.organizacion.nombre}
         titulo={esTorneo ? ['Importar un torneo', 'Inicio'] : ['Importar planilla', 'Jugadores']}
-        navegacion={navegacionOrganizador}
+        navegacion={navegacionDe(sesion)}
         activo={esTorneo ? 'Inicio' : 'Jugadores'}
         iniciales={inicialesDeLaCuenta(sesion.usuario)}
         alSalir={cerrarSesion}
