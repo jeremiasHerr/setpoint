@@ -182,13 +182,28 @@ type PagoRecibido = {
   payload?: Prisma.InputJsonValue;
 };
 
+// MercadoPago vuelve a avisar de un pago semanas después, por ejemplo al liberar la plata, y sigue
+// aprobado. Si en el medio la organización dio de baja a quien pagó, ese aviso no lo vuelve a
+// inscribir: su lugar puede ser de otro. Quien se dio de baja y paga otra vez reserva primero, así que
+// ya no está cancelada, y su pago nuevo tiene otro id.
+function yaSeConto(
+  { estado, pago: guardado }: { estado: EstadoInscripcion; pago: { mpPaymentId: string | null; estado: EstadoPago } | null },
+  recibido: PagoRecibido,
+) {
+  if (!guardado) return false;
+  if (recibido.mpPaymentId !== undefined && guardado.mpPaymentId === recibido.mpPaymentId) return true;
+  const cobrado = guardado.estado === EstadoPago.APROBADO || guardado.estado === EstadoPago.DEVUELTO;
+  return estado === EstadoInscripcion.CANCELADA && cobrado;
+}
+
 // Confirma el pago: la inscripción pasa a pagada, se guarda la vinculación del perfil (decisión
 // 051) y sale el comprobante. Idempotente: MercadoPago reenvía notificaciones, y una inscripción ya
-// pagada no se toca ni manda otro comprobante.
+// pagada, o un pago que ya se había confirmado, no se toca ni manda otro comprobante.
 export async function confirmarPago(inscripcionId: number, pago: PagoRecibido) {
   const confirmada = await prisma.$transaction(async (tx) => {
-    const inscripcion = await tx.inscripcion.findUnique({ where: { id: inscripcionId }, include: CON_TORNEO });
+    const inscripcion = await tx.inscripcion.findUnique({ where: { id: inscripcionId }, include: { ...CON_TORNEO, pago: true } });
     if (!inscripcion || inscripcion.estado === EstadoInscripcion.PAGADA) return null;
+    if (yaSeConto(inscripcion, pago)) return null;
 
     // Si llega aprobado después de vencer la reserva, se confirma igual: el jugador ya pagó. La
     // preferencia vence con la reserva, así que no debería pasar.

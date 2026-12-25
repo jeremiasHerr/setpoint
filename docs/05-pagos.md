@@ -72,7 +72,7 @@ Quien llega por el link del torneo se inscribe desde el navegador del celular; q
 
 - **La confirmación viene del webhook, nunca del redirect.** El redirect puede llegar antes de que el pago esté acreditado
 - **El webhook consulta el pago contra la API de MercadoPago,** con la cuenta de la organización que dice la URL del aviso, y verifica que la inscripción sea de esa organización. No se confía en el payload recibido
-- **El webhook es idempotente.** MP reenvía notificaciones; si la inscripción ya está `pagada`, se responde 200 y no se hace nada
+- **El webhook es idempotente.** MP reenvía notificaciones; si la inscripción ya está `pagada`, se responde 200 y no se hace nada. Tampoco si ese pago ya se había confirmado y después hubo una baja: MP puede volver a avisar semanas más tarde, por ejemplo al liberar la plata, y ese aviso no vuelve a inscribir a nadie
 - **El cupo se reserva antes de pagar,** con vencimiento a 15 minutos, para evitar sobreventa
 - **El pago se resuelve en el momento,** sin Rapipago, Pago Fácil ni cajeros (`binary_mode`, [decisión 139](decisiones/139-el-pago-se-resuelve-en-el-momento.md)). Un pago en efectivo se acreditaría días después, con la reserva vencida y el lugar dado a otro. Quien quiere pagar en efectivo le paga a la organización, que lo inscribe a mano (§8)
 - **El comprobante sale con el webhook, nunca con el redirect** (§4)
