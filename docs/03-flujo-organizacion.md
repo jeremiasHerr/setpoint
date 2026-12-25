@@ -120,7 +120,7 @@ Sin cuenta conectada, la sección lo dice y solo se publican torneos gratis. Con
 | Ruta | Qué hace |
 |---|---|
 | `GET /api/organizaciones/:slug/colaboradores` | Los colaboradores y las invitaciones sin aceptar. Esta y las tres que siguen son del titular, y devuelven la lista como quedó |
-| `POST /api/organizaciones/:slug/colaboradores` | Invita un email, o le manda un link nuevo. `YA_ADMINISTRA`, `ADMINISTRA_OTRO_CIRCUITO` o `DEMASIADOS_COLABORADORES` si no se puede |
+| `POST /api/organizaciones/:slug/colaboradores` | Invita un email, o le manda un link nuevo. `YA_ADMINISTRA`, `ADMINISTRA_OTRO_CIRCUITO`, `DEMASIADOS_COLABORADORES` o `TOPE_DE_CORREOS` si no se puede |
 | `DELETE /api/organizaciones/:slug/colaboradores/invitaciones/:id` | Cancela una invitación |
 | `DELETE /api/organizaciones/:slug/colaboradores/:id` | Saca a un colaborador. Su cuenta y lo que cargó quedan |
 | `GET /api/auth/invitacion/:codigo` | De qué circuito es la invitación, para qué email y qué le falta a su cuenta. Sin sesión, como la que sigue |

@@ -10,6 +10,9 @@ function mensajeDe(error: Error | null): string | undefined {
   if (error instanceof ErrorApi && error.codigo === 'SIN_CONEXION') {
     return 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.';
   }
+  if (error instanceof ErrorApi && error.codigo === 'DEMASIADOS_PEDIDOS') {
+    return 'Ya lo pediste varias veces. Buscá el último mail, también en correo no deseado, o probá de nuevo en una hora.';
+  }
   return 'No pudimos mandar el link. Probá de nuevo en unos minutos.';
 }
 

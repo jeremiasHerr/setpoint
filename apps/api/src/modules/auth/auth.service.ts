@@ -14,6 +14,7 @@ import type {
   RespuestaRegistro,
 } from '@setpoint/shared';
 import { enviarCorreo } from '../../lib/correo';
+import { quedaCorreoDeRecuperacion } from '../../lib/limite-correos';
 import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
 import { prisma } from '../../lib/prisma';
 import { slugDisponible } from '../../lib/slug';
@@ -154,17 +155,23 @@ const PARA_QUE = {
 
 async function mandarCodigo(email: string, para: keyof typeof PARA_QUE) {
   const ventana = new Date(Date.now() - MINUTOS_DE_VALIDEZ * 60_000);
-  const recientes = await prisma.codigoIngreso.count({ where: { email, creadoEn: { gte: ventana } } });
-  if (recientes >= PEDIDOS_POR_EMAIL) throw new ErrorHttp(429, 'DEMASIADOS_PEDIDOS');
+  const recientes = { email, creadoEn: { gte: ventana } };
+  if ((await prisma.codigoIngreso.count({ where: recientes })) >= PEDIDOS_POR_EMAIL) throw new ErrorHttp(429, 'DEMASIADOS_PEDIDOS');
 
   const codigo = generarCodigo();
-  await prisma.codigoIngreso.create({
+  const { id } = await prisma.codigoIngreso.create({
     data: {
       email,
       codigoHash: hashDeCodigo(email, codigo),
       venceEn: new Date(Date.now() + MINUTOS_DE_VALIDEZ * 60_000),
     },
   });
+  // Otra vez con el suyo ya guardado: si llegaron muchos pedidos a la vez, todos pasaron la primera
+  // cuenta. Los que sobran se borran, para que no dejen sin efecto a los que sí se mandaron.
+  if ((await prisma.codigoIngreso.count({ where: { ...recientes, id: { lte: id } } })) > PEDIDOS_POR_EMAIL) {
+    await prisma.codigoIngreso.deleteMany({ where: { id } });
+    throw new ErrorHttp(429, 'DEMASIADOS_PEDIDOS');
+  }
 
   // El código va en el asunto: muchos lo leen desde la notificación, sin abrir el email.
   void enviarCorreo({
@@ -203,12 +210,17 @@ export async function verificarCodigo({ email, codigo }: DatosVerificarCodigo): 
 async function consumirCodigo(email: string, codigo: string) {
   // Vale solo el último: pedir uno nuevo deja sin efecto los anteriores.
   const guardado = await prisma.codigoIngreso.findFirst({ where: { email }, orderBy: { creadoEn: 'desc' } });
-  const resultado = revisarIntento(guardado, codigo);
+  // El intento se anota antes de mirar el código, y solo si queda alguno. Al revés, muchos intentos a la
+  // vez leían la misma cuenta y pasaban todos (decisión 228).
+  const { count: anotado } = guardado
+    ? await prisma.codigoIngreso.updateMany({
+        where: { id: guardado.id, intentos: { lt: INTENTOS_MAXIMOS } },
+        data: { intentos: { increment: 1 } },
+      })
+    : { count: 0 };
+  const resultado = revisarIntento(guardado && anotado === 0 ? { ...guardado, intentos: INTENTOS_MAXIMOS } : guardado, codigo);
 
   if (!resultado.ok) {
-    if (guardado && resultado.motivo !== 'vencido' && guardado.intentos < INTENTOS_MAXIMOS) {
-      await prisma.codigoIngreso.update({ where: { id: guardado.id }, data: { intentos: { increment: 1 } } });
-    }
     if (resultado.motivo === 'vencido') throw new ErrorHttp(400, 'CODIGO_VENCIDO');
     if (resultado.motivo === 'agotado') throw new ErrorHttp(400, 'DEMASIADOS_INTENTOS');
     const quedan = resultado.quedan === 1 ? 'Te queda 1 intento' : `Te quedan ${resultado.quedan} intentos`;
@@ -228,6 +240,9 @@ const WEB_URL = process.env.WEB_URL ?? 'http://localhost:5173';
 // No dice si el email existe: responde igual en los dos casos y el mail se manda sin esperarlo,
 // para que la respuesta tarde lo mismo.
 export async function pedirRecuperacion(datos: DatosRecuperarContrasena) {
+  // Se cuenta antes de saber si hay cuenta: si no, el límite diría cuáles existen.
+  if (!(await quedaCorreoDeRecuperacion(datos.email))) throw new ErrorHttp(429, 'DEMASIADOS_PEDIDOS');
+
   const usuario = await prisma.usuario.findUnique({ where: { email: datos.email } });
   // Los jugadores no tienen contraseña: entran con un código (decisión 049).
   if (!usuario?.passwordHash) return;

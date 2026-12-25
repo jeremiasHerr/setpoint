@@ -313,6 +313,7 @@ model Organizacion {
   importaciones        ImportacionPadron[]
   lecturas             ExtraccionResultado[]
   usosIA               UsoIA[]
+  enviosDeCorreo       EnvioDeCorreo[]
   resultadosPropuestos ResultadoPropuesto[]
   contactos            ContactoOrganizacion[]
   invitaciones         InvitacionColaborador[]
@@ -963,6 +964,28 @@ model HojaImportacion {
 enum FuncionIA {
   IMPORTACION
   RESULTADOS
+}
+
+enum TipoEnvio {
+  RECUPERACION
+  CIRCUITO // lo dispara un circuito: la invitación a un jugador o a un colaborador, o un recordatorio
+}
+
+/// Los mails que alguien puede hacer mandar a la casilla de otro, para ponerles tope (decisión 228).
+/// Se borran al día: después ya no cuentan para ningún tope.
+model EnvioDeCorreo {
+  id             Int       @id @default(autoincrement())
+  tipo           TipoEnvio
+  email          String
+  organizacionId Int?
+  creadoEn       DateTime  @default(now())
+
+  organizacion Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: Cascade)
+
+  @@index([email, creadoEn])
+  @@index([organizacionId, creadoEn])
+  @@index([creadoEn])
+  @@map("envios_de_correo")
 }
 
 /// Cada pedido a un modelo de IA, con los tokens que devolvió la respuesta (decisión 121). De acá

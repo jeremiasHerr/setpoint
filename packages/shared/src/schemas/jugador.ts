@@ -68,6 +68,10 @@ export type JugadorPadron = {
   inscripciones: { torneo: string; estado: 'pagada' | 'reservando' }[];
 };
 
+// Al agregarlo o editarlo. Con el email nuevo le sale un mail con sus torneos, salvo que el circuito ya
+// haya llegado al tope del día: el email se guarda igual y el mail queda sin mandar (decisión 228).
+export type JugadorGuardado = JugadorPadron & { mailSinMandar: boolean };
+
 // La visita al padrón que se acaba de guardar devuelve la anterior: "Nuevas" son las vinculaciones
 // de después (decisión 083). null la primera vez.
 export type VisitaPadron = { anterior: string | null };

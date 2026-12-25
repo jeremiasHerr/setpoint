@@ -44,8 +44,8 @@ import { torneoPublicoRouter } from './modules/torneos/torneo-publico.routes';
 import { torneosRouter } from './modules/torneos/torneos.routes';
 
 const app = express();
-// Detrás del proxy (nginx en el compose, el de Railway en la versión publicada), la IP del que pide
-// viene en X-Forwarded-For. Sin esto, el límite por IP vería a todos como el proxy (decisión 086).
+// Detrás del nginx del compose, la IP del que pide viene en X-Forwarded-For. En la versión publicada
+// el límite por IP no usa esto: la lee de X-Real-IP (decisión 228, middleware/limite.ts).
 app.set('trust proxy', 1);
 // La versión publicada sirve la web desde otro dominio: solo ella puede llamar a la API desde el
 // navegador. La app del celular no pasa por CORS.

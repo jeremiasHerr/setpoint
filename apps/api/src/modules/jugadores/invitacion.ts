@@ -1,5 +1,6 @@
 import { EstadoInscripcion, EstadoPartido, EstadoTorneo, Vinculacion } from '@prisma/client';
 import { enviarCorreo } from '../../lib/correo';
+import { quedaCorreoDelCircuito } from '../../lib/limite-correos';
 import { DEL_PADRON } from '../../lib/padron';
 import { prisma } from '../../lib/prisma';
 import { pasarTelefonoDeLaCuenta } from '../../lib/vinculacion';
@@ -105,14 +106,17 @@ async function torneosDe(jugadorId: number, slug: string): Promise<TorneoDelInvi
   );
 }
 
-// Se manda sin esperar: un mail que no sale no tiene que frenar el guardado del jugador.
-export function mandarInvitacion(jugadorId: number, organizacion: { nombre: string; slug: string }, invitado: Invitado) {
+// Se manda sin esperar: un mail que no sale no tiene que frenar el guardado del jugador. Devuelve si
+// salió, o si el circuito ya llegó al tope de mails del día (decisión 228).
+export async function mandarInvitacion(jugadorId: number, organizacion: { id: number; nombre: string; slug: string }, invitado: Invitado) {
+  if (!(await quedaCorreoDelCircuito(organizacion.id, invitado.email))) return false;
   void torneosDe(jugadorId, organizacion.slug)
     .then((torneos) => {
       const { asunto, texto } = textoDeLaInvitacion(organizacion.nombre, invitado, torneos);
       return enviarCorreo({ para: invitado.email, asunto, texto });
     })
     .catch((error) => console.error('No se pudo mandar el mail con el torneo', error));
+  return true;
 }
 
 // Una persona tiene un solo perfil por organización (04 §5.4): el email no puede estar en otro
