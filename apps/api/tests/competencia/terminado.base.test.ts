@@ -124,6 +124,18 @@ describe.skipIf(!process.env.DATABASE_URL)('el torneo terminado en la página p�
     expect((await terminado(segundoId))!.ranking!.caso).toBe('con_cambios');
   });
 
+  it('un torneo en borrador no existe para quien mira de afuera', async () => {
+    const { cuadrosPublicos } = await import('../../src/modules/competencia/cuadros.service');
+    const { organizacionId } = await prisma.torneo.findUniqueOrThrow({ where: { id: primeroId } });
+    const { id } = await prisma.torneo.create({ data: { organizacionId, categoriaId, nombre: 'Sin publicar', cupo: 8 } });
+    await expect(torneoEnVivo(slug, id)).rejects.toMatchObject({ estado: 404 });
+    await expect(cuadrosPublicos(slug, id)).rejects.toMatchObject({ estado: 404 });
+    // Publicado y sin sortear, sí: la página dice que todavía no hay zonas.
+    await prisma.torneo.update({ where: { id }, data: { estado: 'PUBLICADO' } });
+    await expect(torneoEnVivo(slug, id)).rejects.toMatchObject({ codigo: 'ZONAS_NO_GENERADAS' });
+    await expect(cuadrosPublicos(slug, id)).rejects.toMatchObject({ codigo: 'CUADROS_NO_GENERADOS' });
+  });
+
   it('la respuesta no tiene teléfono ni email', async () => {
     const respuesta = JSON.stringify(await torneoEnVivo(slug, primeroId));
     expect(respuesta).not.toContain('2991234567');
