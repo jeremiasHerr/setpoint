@@ -1,6 +1,6 @@
 # 162 — La contraseña se cambia desde el círculo de las iniciales
 
-**Estado:** aceptada — 28 de noviembre de 2026. **Reemplazada en parte por la [decisión 178](178-menu-de-la-cuenta-en-las-iniciales.md):** el círculo ya no abre el modal directo, sino un menú con "Cambiar la contraseña" y "Cerrar sesión".
+**Estado:** aceptada — 28 de noviembre de 2026. **Reemplazada en parte por la [decisión 178](178-menu-de-la-cuenta-en-las-iniciales.md):** el círculo ya no abre el modal directo, sino un menú con "Cambiar la contraseña" y "Cerrar sesión". **Y por la [decisión 229](229-cambiar-la-contrasena-cierra-las-sesiones.md):** las otras sesiones se cierran.
 
 ## Contexto
 

@@ -17,6 +17,12 @@ export function guardarSesion(sesion: Sesion) {
   }
 }
 
+// Al cambiar la contraseña, la API cierra las sesiones de la cuenta y le da a esta un token nuevo.
+export function renovarToken(token: string) {
+  const sesion = leerSesion();
+  if (sesion) guardarSesion({ ...sesion, token });
+}
+
 export function leerSesion(): Sesion | null {
   try {
     const sesion = JSON.parse(localStorage.getItem(CLAVE_SESION) ?? 'null');

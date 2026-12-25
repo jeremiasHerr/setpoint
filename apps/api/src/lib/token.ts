@@ -7,8 +7,9 @@ if (!JWT_SECRET) {
 
 const DURACION_TOKEN = '7d';
 
-export function firmarToken(usuarioId: number) {
-  return jwt.sign({}, JWT_SECRET!, { subject: String(usuarioId), expiresIn: DURACION_TOKEN });
+// Lleva la versión de sesión de la cuenta: `autenticar` la compara con la guardada (decisión 229).
+export function firmarToken({ id, versionSesion }: { id: number; versionSesion: number }) {
+  return jwt.sign({ v: versionSesion }, JWT_SECRET!, { subject: String(id), expiresIn: DURACION_TOKEN });
 }
 
 const DURACION_TOKEN_RECUPERACION = '1h';
@@ -41,12 +42,15 @@ export function tokenRecuperacionValido(token: string, passwordHash: string) {
   }
 }
 
-// Devuelve el id del usuario, o null si el token no es valido o venció.
-export function verificarToken(token: string): number | null {
+// Devuelve de quién es el token y con qué versión de sesión se firmó, o null si no es válido o venció.
+// Los firmados antes de que llevaran la versión valen como la 0.
+export function verificarToken(token: string): { usuarioId: number; versionSesion: number } | null {
   try {
-    const { sub } = jwt.verify(token, JWT_SECRET!);
-    const usuarioId = Number(sub);
-    return Number.isInteger(usuarioId) ? usuarioId : null;
+    const contenido = jwt.verify(token, JWT_SECRET!);
+    if (typeof contenido !== 'object') return null;
+    const usuarioId = Number(contenido.sub);
+    const versionSesion = Number(contenido.v ?? 0);
+    return Number.isInteger(usuarioId) ? { usuarioId, versionSesion } : null;
   } catch {
     return null;
   }

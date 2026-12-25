@@ -6,6 +6,7 @@ import { CampoContrasena } from '../../components/CampoContrasena';
 import { Confirmacion } from '../../components/Confirmacion';
 import { ErrorApi } from '../../lib/api';
 import { cambiarContrasena } from './api';
+import { renovarToken } from './sesion';
 
 type Props = {
   abierta: boolean;
@@ -33,7 +34,7 @@ function mensajeDe(error: Error | null): string | undefined {
 
 // Se abre desde el círculo de las iniciales del encabezado (decisión 162). Es el modal de las
 // confirmaciones, con un formulario adentro: el fondo desenfocado, Escape y el foco ya los resuelve
-// ese componente. Las otras sesiones siguen abiertas.
+// ese componente. Las otras sesiones se cierran (decisión 229).
 export function CambiarContrasena({ abierta, alCerrar }: Props) {
   const idFormulario = useId();
   const idError = useId();
@@ -47,6 +48,7 @@ export function CambiarContrasena({ abierta, alCerrar }: Props) {
   const idErrorActual = useId();
   const cambio = useMutation({
     mutationFn: cambiarContrasena,
+    onSuccess: ({ token }) => renovarToken(token),
     onError: (error) => {
       if (error instanceof ErrorApi && error.codigo === 'CONTRASENA_INCORRECTA') {
         const campo = document.getElementById(idActual) as HTMLInputElement | null;
@@ -81,7 +83,7 @@ export function CambiarContrasena({ abierta, alCerrar }: Props) {
       <Confirmacion
         abierta={abierta}
         titulo="Cambiamos tu contraseña"
-        consecuencias={['La próxima vez que ingreses, usá la nueva.', 'Las sesiones abiertas en otros dispositivos siguen abiertas.']}
+        consecuencias={['La próxima vez que ingreses, usá la nueva.', 'Las sesiones abiertas en otros dispositivos se cerraron, también la de la app.']}
         textoCancelar="Listo"
         accionEnCurso=""
         enCurso={false}

@@ -7,6 +7,7 @@ import type {
   DatosRestablecerContrasena,
   InvitacionRecibida,
   RespuestaRegistro,
+  SesionRenovada,
 } from '@setpoint/shared';
 import { pedir } from '../../lib/api';
 
@@ -37,8 +38,9 @@ export function pedirRecuperacion(email: string) {
   return pedir<null>('POST', '/api/auth/recuperar-contrasena', { email });
 }
 
+// Cierra las otras sesiones de la cuenta y devuelve el token con el que sigue esta (decisión 229).
 export function cambiarContrasena(datos: DatosCambiarContrasena) {
-  return pedir<null>('POST', '/api/auth/cambiar-contrasena', datos);
+  return pedir<SesionRenovada>('POST', '/api/auth/cambiar-contrasena', datos);
 }
 
 export function restablecerContrasena(datos: DatosRestablecerContrasena) {
