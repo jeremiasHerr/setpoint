@@ -30,7 +30,7 @@ describe('token de recuperación', () => {
   });
 
   it('un token de sesión no sirve para cambiar la contraseña', () => {
-    const sesion = token.firmarToken(42);
+    const sesion = token.firmarToken({ id: 42, versionSesion: 0 });
     expect(token.tokenRecuperacionValido(sesion, HASH)).toBe(false);
   });
 

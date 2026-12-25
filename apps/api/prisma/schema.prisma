@@ -224,6 +224,9 @@ model Usuario {
   email                   String   @unique
   // Solo los administradores tienen contraseña: el jugador entra con un código (decisión 049).
   passwordHash            String?
+  // Va adentro del token de sesión. Cambiar la contraseña la sube, y los tokens de antes dejan de valer
+  // (decisión 229).
+  versionSesion           Int      @default(0)
   nombre                  String
   // Si sus rivales ven su teléfono para escribirle (decisión 128). null: todavía no vio el aviso, y
   // mientras tanto se muestra, como antes. Vale para todos sus circuitos.

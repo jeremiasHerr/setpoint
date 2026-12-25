@@ -12,6 +12,7 @@ import type {
   PerfilDeJugador,
   RespuestaCodigo,
   RespuestaRegistro,
+  SesionRenovada,
 } from '@setpoint/shared';
 import { enviarCorreo } from '../../lib/correo';
 import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
@@ -32,7 +33,7 @@ export const COSTO_BCRYPT = 10;
 // La sesión de quien administra, en la web: al registrarse, al ingresar y al aceptar una invitación.
 export function sesionDe(usuario: Usuario, organizacion: Organizacion, rol: RolAdmin): RespuestaRegistro {
   return {
-    token: firmarToken(usuario.id),
+    token: firmarToken(usuario),
     usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre, apellido: usuario.apellido },
     organizacion: { id: organizacion.id, nombre: organizacion.nombre, slug: organizacion.slug },
     esTitular: rol === RolAdmin.TITULAR,
@@ -193,7 +194,7 @@ export async function verificarCodigo({ email, codigo }: DatosVerificarCodigo): 
   await vincularInvitaciones(usuario.id, email);
 
   return {
-    token: firmarToken(usuario.id),
+    token: firmarToken(usuario),
     usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre },
     perfiles: await perfilesDe(usuario.id),
   };
@@ -259,15 +260,20 @@ export async function restablecerContrasena(datos: DatosRestablecerContrasena) {
     throw new ErrorHttp(400, 'LINK_INVALIDO');
   }
 
-  await prisma.usuario.update({
-    where: { id: usuario.id },
-    data: { passwordHash: await bcrypt.hash(datos.contrasena, COSTO_BCRYPT) },
+  await guardarContrasena(usuario.id, datos.contrasena);
+}
+
+// Al cambiarla se cierran todas las sesiones de la cuenta, también la de la app (decisión 229).
+async function guardarContrasena(usuarioId: number, contrasena: string) {
+  return prisma.usuario.update({
+    where: { id: usuarioId },
+    data: { passwordHash: await bcrypt.hash(contrasena, COSTO_BCRYPT), versionSesion: { increment: 1 } },
   });
 }
 
-// Desde el círculo de las iniciales, con la sesión iniciada (decisión 162). Las otras sesiones
-// siguen abiertas, como al restablecerla por email.
-export async function cambiarContrasena(usuarioId: number, datos: DatosCambiarContrasena) {
+// Desde el círculo de las iniciales, con la sesión iniciada (decisión 162). Devuelve un token nuevo,
+// para que siga abierta la sesión desde la que se cambió.
+export async function cambiarContrasena(usuarioId: number, datos: DatosCambiarContrasena): Promise<SesionRenovada> {
   const usuario = await prisma.usuario.findUnique({ where: { id: usuarioId } });
   // Los jugadores no tienen contraseña: entran con un código (decisión 049).
   if (!usuario?.passwordHash) throw new ErrorHttp(400, 'SIN_CONTRASENA');
@@ -276,8 +282,5 @@ export async function cambiarContrasena(usuarioId: number, datos: DatosCambiarCo
     throw new ErrorHttp(400, 'CONTRASENA_INCORRECTA');
   }
 
-  await prisma.usuario.update({
-    where: { id: usuario.id },
-    data: { passwordHash: await bcrypt.hash(datos.contrasenaNueva, COSTO_BCRYPT) },
-  });
+  return { token: firmarToken(await guardarContrasena(usuario.id, datos.contrasenaNueva)) };
 }

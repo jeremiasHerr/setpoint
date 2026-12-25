@@ -131,6 +131,10 @@ export const cambiarContrasenaSchema = z.object(
 
 export type DatosCambiarContrasena = z.infer<typeof cambiarContrasenaSchema>;
 
+// Cambiar la contraseña cierra todas las sesiones de la cuenta: este token es para la que la cambió
+// (decisión 229).
+export type SesionRenovada = { token: string };
+
 // El jugador entra sin contraseña: pide un código de 6 dígitos que le llega por email y lo
 // escribe en la misma pantalla (decisión 049).
 export const pedirCodigoSchema = z.object(

@@ -81,8 +81,7 @@ authRouter.post('/restablecer-contrasena', validar(restablecerContrasenaSchema),
 // Con la sesión iniciada (decisión 162). El límite por IP frena a quien pruebe contraseñas con una
 // sesión ajena.
 authRouter.post('/cambiar-contrasena', autenticar, limitePorIp, validar(cambiarContrasenaSchema), async (req, res) => {
-  await cambiarContrasena(res.locals.usuarioId, req.body);
-  res.status(204).end();
+  res.json(await cambiarContrasena(res.locals.usuarioId, req.body));
 });
 
 // La app la pide al abrirse y al volver al frente: los circuitos, las inscripciones en curso y los
