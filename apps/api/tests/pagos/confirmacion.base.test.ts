@@ -61,4 +61,39 @@ describe.skipIf(!process.env.DATABASE_URL)('confirmación del pago, contra la ba
     expect(await prisma.pago.count({ where: { inscripcionId } })).toBe(1);
     expect((await prisma.inscripcion.findUniqueOrThrow({ where: { id: inscripcionId } })).estado).toBe('PAGADA');
   });
+
+  // Siguen a la prueba de arriba: la inscripción arranca pagada con `prueba-${marca}`.
+  const estado = async () => (await prisma.inscripcion.findUniqueOrThrow({ where: { id: inscripcionId } })).estado;
+
+  it('un aviso que llega después de la baja no vuelve a inscribir', async () => {
+    vi.mocked(enviarCorreo).mockClear();
+    await prisma.inscripcion.update({ where: { id: inscripcionId }, data: { estado: 'CANCELADA', resueltaEn: new Date() } });
+
+    await confirmarPago(inscripcionId, { medio: 'MERCADOPAGO', monto: 30000, mpPaymentId: `prueba-${marca}` });
+    expect(await estado()).toBe('CANCELADA');
+
+    // Con la devolución hecha, tampoco. Y un segundo pago de la misma reserva no la revive.
+    await prisma.pago.update({ where: { inscripcionId }, data: { estado: 'DEVUELTO', devueltoEn: new Date() } });
+    await confirmarPago(inscripcionId, { medio: 'MERCADOPAGO', monto: 30000, mpPaymentId: `prueba-${marca}` });
+    await confirmarPago(inscripcionId, { medio: 'MERCADOPAGO', monto: 30000, mpPaymentId: `doble-${marca}` });
+    expect(await estado()).toBe('CANCELADA');
+    expect(enviarCorreo).not.toHaveBeenCalled();
+  });
+
+  it('quien se dio de baja y vuelve a reservar se confirma con el pago nuevo, no con el viejo', async () => {
+    vi.mocked(enviarCorreo).mockClear();
+    // Lo que dejan la reserva nueva y abrir el checkout.
+    await prisma.inscripcion.update({
+      where: { id: inscripcionId },
+      data: { estado: 'PENDIENTE_PAGO', resueltaEn: null, reservaVence: new Date(Date.now() + 15 * 60_000) },
+    });
+    await prisma.pago.update({ where: { inscripcionId }, data: { estado: 'PENDIENTE' } });
+
+    await confirmarPago(inscripcionId, { medio: 'MERCADOPAGO', monto: 30000, mpPaymentId: `prueba-${marca}` });
+    expect(await estado()).toBe('PENDIENTE_PAGO');
+
+    await confirmarPago(inscripcionId, { medio: 'MERCADOPAGO', monto: 30000, mpPaymentId: `nuevo-${marca}` });
+    expect(await estado()).toBe('PAGADA');
+    expect(enviarCorreo).toHaveBeenCalledTimes(1);
+  });
 });
