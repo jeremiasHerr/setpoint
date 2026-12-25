@@ -14,6 +14,8 @@ export function mensajeDeError(error: Error | null): string | null {
       return 'La inscripción de este torneo ya cerró.';
     case 'YA_INSCRIPTO':
       return 'Ya estás inscripto en este torneo.';
+    case 'DEVOLUCION_PENDIENTE':
+      return 'Te dieron de baja y todavía falta devolverte lo que pagaste. Hablá con la organización: cuando lo resuelva, te podés volver a anotar.';
     case 'PERFIL_RESERVADO':
     case 'INSCRIPCION_EN_CURSO':
       return 'Ya tenés una inscripción en curso en este torneo. Deslizá para abajo para verla.';

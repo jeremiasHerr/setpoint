@@ -1,5 +1,5 @@
 import { EstadoInscripcion, EstadoPago, EstadoTorneo, MedioPago, MotivoRevision, Prisma, Vinculacion } from '@prisma/client';
-import { rutaDelTorneo, type DatosIniciarPago, type DatosPagoSimulado, type EstadoDeLaInscripcion, type InicioDePago, type InscripcionParaPagar } from '@setpoint/shared';
+import { rutaDelTorneo, type DatosIniciarPago, type DatosPagoSimulado, type EstadoDeLaInscripcion, type InicioDePago, type InscripcionParaPagar, type PagoMercadoPago } from '@setpoint/shared';
 import { enviarCorreo } from '../../lib/correo';
 import { consultarPago, crearPreferencia, pagoSimulado } from '../../lib/mercadopago';
 import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
@@ -169,7 +169,14 @@ export async function iniciarPago(
   await prisma.pago.upsert({
     where: { inscripcionId: inscripcion.id },
     create: { inscripcionId: inscripcion.id, monto: precio, mpPreferenceId: preferencia.id },
-    update: { mpPreferenceId: preferencia.id, estado: EstadoPago.PENDIENTE },
+    // Quien se dio de baja y vuelve arranca un pago nuevo: la devolución del anterior ya se resolvió.
+    update: {
+      mpPreferenceId: preferencia.id,
+      estado: EstadoPago.PENDIENTE,
+      monto: precio,
+      requiereDevolucion: false,
+      devueltoEn: null,
+    },
   });
 
   return { url: preferencia.url };
@@ -182,13 +189,28 @@ type PagoRecibido = {
   payload?: Prisma.InputJsonValue;
 };
 
+// MercadoPago vuelve a avisar de un pago semanas después, por ejemplo al liberar la plata, y sigue
+// aprobado. Si en el medio la organización dio de baja a quien pagó, ese aviso no lo vuelve a
+// inscribir: su lugar puede ser de otro. Quien se dio de baja y paga otra vez reserva primero, así que
+// ya no está cancelada, y su pago nuevo tiene otro id.
+function yaSeConto(
+  { estado, pago: guardado }: { estado: EstadoInscripcion; pago: { mpPaymentId: string | null; estado: EstadoPago } | null },
+  recibido: PagoRecibido,
+) {
+  if (!guardado) return false;
+  if (recibido.mpPaymentId !== undefined && guardado.mpPaymentId === recibido.mpPaymentId) return true;
+  const cobrado = guardado.estado === EstadoPago.APROBADO || guardado.estado === EstadoPago.DEVUELTO;
+  return estado === EstadoInscripcion.CANCELADA && cobrado;
+}
+
 // Confirma el pago: la inscripción pasa a pagada, se guarda la vinculación del perfil (decisión
 // 051) y sale el comprobante. Idempotente: MercadoPago reenvía notificaciones, y una inscripción ya
-// pagada no se toca ni manda otro comprobante.
+// pagada, o un pago que ya se había confirmado, no se toca ni manda otro comprobante.
 export async function confirmarPago(inscripcionId: number, pago: PagoRecibido) {
   const confirmada = await prisma.$transaction(async (tx) => {
-    const inscripcion = await tx.inscripcion.findUnique({ where: { id: inscripcionId }, include: CON_TORNEO });
+    const inscripcion = await tx.inscripcion.findUnique({ where: { id: inscripcionId }, include: { ...CON_TORNEO, pago: true } });
     if (!inscripcion || inscripcion.estado === EstadoInscripcion.PAGADA) return null;
+    if (yaSeConto(inscripcion, pago)) return null;
 
     // Si llega aprobado después de vencer la reserva, se confirma igual: el jugador ya pagó. La
     // preferencia vence con la reserva, así que no debería pasar.
@@ -211,7 +233,15 @@ export async function confirmarPago(inscripcionId: number, pago: PagoRecibido) {
         mpPaymentId: pago.mpPaymentId,
         payloadCrudo: pago.payload,
       },
-      update: { medio: pago.medio, estado: EstadoPago.APROBADO, monto: pago.monto, mpPaymentId: pago.mpPaymentId, payloadCrudo: pago.payload },
+      update: {
+        medio: pago.medio,
+        estado: EstadoPago.APROBADO,
+        monto: pago.monto,
+        mpPaymentId: pago.mpPaymentId,
+        payloadCrudo: pago.payload,
+        requiereDevolucion: false,
+        devueltoEn: null,
+      },
     });
 
     await vincularAlPagar(tx, inscripcion);
@@ -303,6 +333,13 @@ export async function rechazarPago(inscripcionId: number, pago: Omit<PagoRecibid
   await avisarLugaresLiberados(liberados);
 }
 
+// La cuenta de Mercado Pago es de la organización, y puede cobrar otras cosas con ella: que el pago diga
+// el número de la inscripción no alcanza. Tiene que haber un checkout abierto por Setpoint, y ser por ese
+// importe, en pesos.
+function esElCobroDeLaInscripcion(pago: PagoMercadoPago, abierto: { monto: Prisma.Decimal } | null) {
+  return abierto !== null && (pago.currency_id ?? 'ARS') === 'ARS' && pago.transaction_amount >= abierto.monto.toNumber();
+}
+
 // Lo que avisa MercadoPago: se consulta el pago con la cuenta de la organización y se confirma o se
 // rechaza la inscripción.
 export async function procesarNotificacion(pagoId: string, organizacionId: number) {
@@ -314,10 +351,18 @@ export async function procesarNotificacion(pagoId: string, organizacionId: numbe
   const inscripcionId = Number(pago.external_reference);
   if (!Number.isInteger(inscripcionId)) return;
   // El aviso dice de qué organización es el pago: la inscripción tiene que ser de esa misma.
-  const deLaOrganizacion = await prisma.inscripcion.count({ where: { id: inscripcionId, torneo: { organizacionId } } });
-  if (deLaOrganizacion === 0) return;
+  const inscripcion = await prisma.inscripcion.findFirst({
+    where: { id: inscripcionId, torneo: { organizacionId } },
+    select: { pago: { select: { monto: true } } },
+  });
+  if (!inscripcion) return;
 
   const datos = { monto: pago.transaction_amount, mpPaymentId: pago.id, payload: pago as Prisma.InputJsonValue };
+  if (pago.status === 'approved' && !esElCobroDeLaInscripcion(pago, inscripcion.pago)) {
+    // Queda anotado para la organización: la plata está en su cuenta de Mercado Pago.
+    console.error(`El pago ${pago.id} no es el de la inscripción ${inscripcionId}: ${pago.transaction_amount} ${pago.currency_id ?? ''}`);
+    return;
+  }
   if (pago.status === 'approved') await confirmarPago(inscripcionId, { medio: MedioPago.MERCADOPAGO, ...datos });
   if (pago.status === 'rejected' || pago.status === 'cancelled') await rechazarPago(inscripcionId, datos);
 }

@@ -22,6 +22,8 @@ export function mensajeReserva(error: Error | null): string | null {
       return 'Ese perfil es de otra categoría. Si te corresponde esta, hablá con la organización.';
     case 'OTRO_PERFIL_RESERVADO':
       return 'Ya tenés otro perfil reservado en este circuito. Terminá ese pago o esperá a que venza la reserva.';
+    case 'DEVOLUCION_PENDIENTE':
+      return 'Te dieron de baja y todavía falta devolverte lo que pagaste. Hablá con la organización: cuando lo resuelva, te podés volver a anotar.';
     case 'INSCRIPCION_EN_CURSO':
       return 'Ya tenés una inscripción en curso en este circuito. Esperá a que se resuelva.';
     case 'SOLO_PADRON':

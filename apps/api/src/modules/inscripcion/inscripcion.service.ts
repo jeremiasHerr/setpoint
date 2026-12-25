@@ -207,8 +207,12 @@ async function perfilElegido(
 
   const existente = await tx.inscripcion.findUnique({
     where: { torneoId_jugadorId: { torneoId: torneo.id, jugadorId: jugador.id } },
+    include: { pago: { select: { requiereDevolucion: true, devueltoEn: true } } },
   });
   if (existente?.estado === EstadoInscripcion.PAGADA) throw new ErrorHttp(409, 'YA_INSCRIPTO');
+  // Una inscripción tiene un solo pago: el nuevo pisaría el que le falta devolver, y la devolución
+  // desaparecería de la conciliación. Primero se resuelve esa.
+  if (existente?.pago?.requiereDevolucion && !existente.pago.devueltoEn) throw new ErrorHttp(409, 'DEVOLUCION_PENDIENTE');
   const enCurso =
     existente !== null &&
     (existente.estado === EstadoInscripcion.EN_LISTA_ESPERA ||
