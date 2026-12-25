@@ -65,8 +65,10 @@ describe.skipIf(!process.env.DATABASE_URL)('los resultados desde los mensajes, c
 
   afterAll(async () => {
     if (!conectada) return;
-    await prisma.inscripcion.deleteMany({ where: { torneoId } });
-    await prisma.organizacion.deleteMany({ where: { slug } });
+    // Por el slug y no por torneoId: si la preparación falla, torneoId queda sin valor, y Prisma lo toma
+    // como "sin filtro" y borra las inscripciones de toda la base.
+    await prisma.inscripcion.deleteMany({ where: { torneo: { organizacion: { slug } } } });
+    await prisma.organizacion.deleteMany({ where: { slug: { in: [slug, `${slug}-otra`] } } });
     await prisma.usuario.deleteMany({ where: { email: { endsWith: `.${marca}@example.com` } } });
   });
 
