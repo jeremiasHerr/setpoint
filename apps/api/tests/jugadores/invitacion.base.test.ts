@@ -76,7 +76,8 @@ describe.skipIf(!process.env.DATABASE_URL)('invitación a la app, contra la base
     if (!conectada) return;
     await prisma.jugador.deleteMany({ where: { organizacionId: { in: [organizacionId, otraId] } } });
     await prisma.organizacion.deleteMany({ where: { id: { in: [organizacionId, otraId] } } });
-    await prisma.usuario.deleteMany({ where: { id: usuarioId } });
+    // Por el email: con usuarioId sin valor, porque falló la preparación, Prisma borraría todas las cuentas.
+    await prisma.usuario.deleteMany({ where: { email } });
   });
 
   it('otro jugador del padrón no puede tener el mismo email', async () => {
