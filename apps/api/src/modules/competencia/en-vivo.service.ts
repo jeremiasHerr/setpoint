@@ -1,4 +1,4 @@
-import { Cuadro, type Prisma } from '@prisma/client';
+import { Cuadro, EstadoTorneo, type Prisma } from '@prisma/client';
 import { nombreCuadroConsuelo, type ClaveCuadro, type EstadoPartido, type PartidoEnVivo, type TorneoEnVivo } from '@setpoint/shared';
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
@@ -64,7 +64,8 @@ export async function torneoEnVivo(slug: string, torneoId: number): Promise<Torn
     where: { id: torneoId, organizacionId: organizacion.id },
     include: { categoria: { select: { id: true, nombre: true, suelta: true } }, ...INCLUIR_ZONAS },
   });
-  if (!torneo) throw new ErrorHttp(404, 'TORNEO_NO_ENCONTRADO');
+  // Un borrador todavía no existe para nadie de afuera.
+  if (!torneo || torneo.estado === EstadoTorneo.BORRADOR) throw new ErrorHttp(404, 'TORNEO_NO_ENCONTRADO');
   // Antes de confirmar, las zonas son un borrador de la organización (decisión 014): no se publican.
   if (!torneo.sorteoConfirmado) throw new ErrorHttp(409, 'ZONAS_NO_GENERADAS');
 

@@ -5,6 +5,7 @@ import type { RespuestaSalud } from '@setpoint/shared';
 import { hayClaveDeCifrado } from './lib/cifrado';
 import { pagoSimulado, sePuedeConectarMercadoPago } from './lib/mercadopago';
 import { manejarErrores } from './middleware/errores';
+import { leerJson, revisarDireccion } from './middleware/entradas';
 import { authRouter } from './modules/auth/auth.routes';
 import { cierreRouter } from './modules/competencia/cierre.routes';
 import { enVivoRouter } from './modules/competencia/en-vivo.routes';
@@ -50,7 +51,9 @@ app.set('trust proxy', 1);
 // La versión publicada sirve la web desde otro dominio: solo ella puede llamar a la API desde el
 // navegador. La app del celular no pasa por CORS.
 app.use(cors(process.env.WEB_URL ? { origin: process.env.WEB_URL } : undefined));
-app.use(express.json());
+app.use(revisarDireccion);
+app.use(leerJson);
+app.disable('x-powered-by');
 
 app.get('/api/salud', (_req, res) => {
   res.json({ ok: true, servicio: 'setpoint-api' } satisfies RespuestaSalud);

@@ -132,14 +132,15 @@ export async function obtenerCuadros(slug: string, usuarioId: number, torneoId: 
 export async function cuadrosPublicos(slug: string, torneoId: number): Promise<Cuadros> {
   const organizacion = await prisma.organizacion.findUnique({ where: { slug }, select: { id: true } });
   if (!organizacion) throw new ErrorHttp(404, 'ORGANIZACION_NO_ENCONTRADA');
-  return cuadrosDelTorneo(organizacion.id, torneoId);
+  // Un borrador todavía no existe para nadie de afuera.
+  return cuadrosDelTorneo(organizacion.id, torneoId, { estado: { not: EstadoTorneo.BORRADOR } });
 }
 
-async function cuadrosDelTorneo(organizacionId: number, torneoId: number): Promise<Cuadros> {
+async function cuadrosDelTorneo(organizacionId: number, torneoId: number, ademas: Prisma.TorneoWhereInput = {}): Promise<Cuadros> {
   if (!Number.isInteger(torneoId)) throw new ErrorHttp(404, 'TORNEO_NO_ENCONTRADO');
 
   const torneo = await prisma.torneo.findFirst({
-    where: { id: torneoId, organizacionId },
+    where: { id: torneoId, organizacionId, ...ademas },
     select: {
       id: true,
       nombre: true,
