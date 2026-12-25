@@ -79,6 +79,7 @@ export const pagoMercadoPagoSchema = z.object({
   status: z.string(),
   external_reference: z.string().nullable(),
   transaction_amount: z.number(),
+  currency_id: z.string().optional(),
 });
 
 export type PagoMercadoPago = z.infer<typeof pagoMercadoPagoSchema>;
