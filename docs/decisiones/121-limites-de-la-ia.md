@@ -1,6 +1,6 @@
 # 121 — Límites de las llamadas a la IA
 
-**Estado:** aceptada — 21 de noviembre de 2026.
+**Estado:** aceptada — 21 de noviembre de 2026. Reemplazada en parte por la [231](231-tope-de-gasto-de-toda-la-ia.md), que suma un tope entre todas las organizaciones.
 
 *Tomada durante la implementación: revisar*
 

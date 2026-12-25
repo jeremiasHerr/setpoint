@@ -10,14 +10,15 @@ const config = leerConfigLimitesIA({});
 
 describe('la configuración de los límites', () => {
   it('toma los valores por defecto sin variables, o con valores que no sirven', () => {
-    expect(config).toEqual({ pedidosPorHora: 10, topeDiarioUsd: 2 });
-    expect(leerConfigLimitesIA({ IA_PEDIDOS_POR_HORA: 'mucho', IA_TOPE_DIARIO_USD: '-1' })).toEqual(config);
+    expect(config).toEqual({ pedidosPorHora: 10, topeDiarioUsd: 2, topeDiarioTotalUsd: 5 });
+    expect(leerConfigLimitesIA({ IA_PEDIDOS_POR_HORA: 'mucho', IA_TOPE_DIARIO_USD: '-1', IA_TOPE_DIARIO_TOTAL_USD: '' })).toEqual(config);
   });
 
   it('toma las variables de entorno', () => {
-    const c = leerConfigLimitesIA({ IA_PEDIDOS_POR_HORA: '3', IA_TOPE_DIARIO_USD: '0.5' });
+    const c = leerConfigLimitesIA({ IA_PEDIDOS_POR_HORA: '3', IA_TOPE_DIARIO_USD: '0.5', IA_TOPE_DIARIO_TOTAL_USD: '20' });
     expect(c.pedidosPorHora).toBe(3);
     expect(c.topeDiarioUsd).toBe(0.5);
+    expect(c.topeDiarioTotalUsd).toBe(20);
   });
 });
 
@@ -36,23 +37,27 @@ describe('el costo y los límites', () => {
   });
 
   it('deja pasar mientras no se llegue a ninguno', () => {
-    expect(limitePasado({ pedidosDelUsuario: 9, gastoDeLaOrganizacionUsd: 1.99 }, config)).toBeNull();
+    expect(limitePasado({ pedidosDelUsuario: 9, gastoDeLaOrganizacionUsd: 1.99, gastoTotalUsd: 4.99 }, config)).toBeNull();
   });
 
   it('frena al llegar al límite de pedidos, aunque no haya gastado nada', () => {
-    expect(limitePasado({ pedidosDelUsuario: 10, gastoDeLaOrganizacionUsd: 0 }, config)).toBe('LIMITE_DE_PEDIDOS_IA');
+    expect(limitePasado({ pedidosDelUsuario: 10, gastoDeLaOrganizacionUsd: 0, gastoTotalUsd: 0 }, config)).toBe('LIMITE_DE_PEDIDOS_IA');
   });
 
   it('frena al llegar al tope de gasto', () => {
-    expect(limitePasado({ pedidosDelUsuario: 1, gastoDeLaOrganizacionUsd: 2 }, config)).toBe('TOPE_DE_GASTO_IA');
+    expect(limitePasado({ pedidosDelUsuario: 1, gastoDeLaOrganizacionUsd: 2, gastoTotalUsd: 2 }, config)).toBe('TOPE_DE_GASTO_IA');
+  });
+
+  it('frena al llegar al tope de todas las organizaciones, aunque esta no haya gastado', () => {
+    expect(limitePasado({ pedidosDelUsuario: 0, gastoDeLaOrganizacionUsd: 0, gastoTotalUsd: 5 }, config)).toBe('TOPE_TOTAL_DE_GASTO_IA');
   });
 });
 
 describe('reservar un pedido', () => {
   const conClave = () => vi.stubEnv('ANTHROPIC_API_KEY', 'clave-de-prueba');
-  const uso = (pedidos: number, entrada: number, salida: number, funcion = 'IMPORTACION') => {
+  const uso = (pedidos: number, entrada: number, salida: number, funcion = 'IMPORTACION', organizacionId = 1) => {
     count.mockResolvedValue(pedidos);
-    groupBy.mockResolvedValue([{ funcion, _sum: { tokensEntrada: entrada, tokensSalida: salida } }]);
+    groupBy.mockResolvedValue([{ organizacionId, funcion, _sum: { tokensEntrada: entrada, tokensSalida: salida } }]);
   };
 
   it('sin clave no cuenta ni limita nada', async () => {
@@ -89,6 +94,19 @@ describe('reservar un pedido', () => {
     const error = await reservarUsoIA(1, 2, 'IMPORTACION').catch((e) => e);
     expect(error).toBeInstanceOf(ErrorHttp);
     expect(error).toMatchObject({ estado: 429, codigo: 'TOPE_DE_GASTO_IA' });
+  });
+
+  it('lo que gastaron las demás no cuenta para el tope de esta, pero sí para el de todas', async () => {
+    conClave();
+    // US$ 2 de otra organización: esta sigue.
+    uso(0, 0, 400_000, 'IMPORTACION', 9);
+    expect(await reservarUsoIA(1, 2, 'IMPORTACION').catch((e) => e)).not.toBeInstanceOf(ErrorHttp);
+    // US$ 5 entre todas: frena también a esta, y queda en el registro.
+    const registro = vi.spyOn(console, 'error').mockImplementation(() => {});
+    uso(0, 0, 1_000_000, 'IMPORTACION', 9);
+    await expect(reservarUsoIA(1, 2, 'IMPORTACION')).rejects.toMatchObject({ estado: 429, codigo: 'TOPE_TOTAL_DE_GASTO_IA' });
+    expect(registro).toHaveBeenCalledOnce();
+    registro.mockRestore();
   });
 
   it('con los mensajes, el tope llega con la mitad de los tokens: Sonnet cuesta US$ 10 por millón de salida', async () => {

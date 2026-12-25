@@ -18,7 +18,7 @@ La API lee `apps/api/.env` al desarrollar (ver `apps/api/.env.example`). Con `do
 | `CLAVE_TOKENS_MERCADOPAGO` | Clave de 32 bytes en hex para guardar cifrados los tokens de cada organización. Si se pierde, todas tienen que volver a conectarse |
 | `API_URL_PUBLICA` | Dirección pública de la API, para el webhook y la vuelta de MercadoPago (en desarrollo, ngrok) |
 | `ANTHROPIC_API_KEY` | La importación de la planilla y los resultados desde los mensajes. Sin clave, las dos terminan en error |
-| `IA_PEDIDOS_POR_HORA`, `IA_TOPE_DIARIO_USD` | Límites de la IA por usuario y por organización ([decisión 121](decisiones/121-limites-de-la-ia.md)). Opcionales |
+| `IA_PEDIDOS_POR_HORA`, `IA_TOPE_DIARIO_USD`, `IA_TOPE_DIARIO_TOTAL_USD` | Límites de la IA por usuario, por organización y entre todas ([decisiones 121](decisiones/121-limites-de-la-ia.md) y [231](decisiones/231-tope-de-gasto-de-toda-la-ia.md)). Opcionales. Además conviene poner un límite de gasto mensual en la consola de Anthropic, que vale aunque falle la cuenta que hace la API |
 | `WEB_URL` | Dirección de la web: los links de los mails, la vuelta de MercadoPago y el único origen que acepta CORS |
 | `SMTP_HOST`, `SMTP_PORT` | Servidor de mail. Mailpit en desarrollo; vacío, los mails se imprimen en la consola |
 | `SMTP_USER`, `SMTP_PASS` | Solo para un SMTP real con usuario y contraseña |
