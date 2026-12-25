@@ -58,6 +58,7 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       IA_PEDIDOS_POR_HORA: ${IA_PEDIDOS_POR_HORA:-}
       IA_TOPE_DIARIO_USD: ${IA_TOPE_DIARIO_USD:-}
+      IA_TOPE_DIARIO_TOTAL_USD: ${IA_TOPE_DIARIO_TOTAL_USD:-}
     ports:
       - "3000:3000"
     depends_on:

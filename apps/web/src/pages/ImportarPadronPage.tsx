@@ -90,6 +90,8 @@ function errorDeSubida(error: Error | null) {
       return 'Subiste muchas planillas en poco tiempo. Esperá un rato y probá de nuevo.';
     case 'TOPE_DE_GASTO_IA':
       return 'Hoy llegaron al tope de uso de la IA. Se renueva solo en unas horas; mientras tanto podés cargar jugadores a mano.';
+    case 'TOPE_TOTAL_DE_GASTO_IA':
+      return 'Setpoint llegó a su tope de uso de la IA por hoy. Se renueva solo en unas horas; mientras tanto podés cargar jugadores a mano.';
     case 'SIN_CONEXION':
       return 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.';
     default:
