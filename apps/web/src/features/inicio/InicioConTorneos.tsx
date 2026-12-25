@@ -1,4 +1,5 @@
 import type { Circuito } from '@setpoint/shared';
+import { soyTitular } from '../auth/sesion';
 import { AvisosAtencion } from './AvisosAtencion';
 import { EncabezadoDelCircuito } from './EncabezadoDelCircuito';
 import { LineaDeEtapas } from './LineaDeEtapas';
@@ -31,9 +32,12 @@ export function InicioConTorneos({ torneos, slug, circuito, primerosPasos }: Pro
         </div>
       )}
 
-      <div className="px-4 pt-6 empty:hidden md:px-7">
-        <PrimerosPasos {...primerosPasos} />
-      </div>
+      {/* Los pasos para arrancar el circuito son del titular (decisión 227). */}
+      {soyTitular() && (
+        <div className="px-4 pt-6 empty:hidden md:px-7">
+          <PrimerosPasos {...primerosPasos} />
+        </div>
+      )}
 
       <main className="flex flex-col gap-9 px-4 pt-6 pb-8 md:px-7">
         <LineaDeEtapas torneos={torneos} />

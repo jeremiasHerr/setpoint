@@ -28,7 +28,7 @@ export function FormularioIngreso({ alEnviar, enviando = false, error }: Props) 
       <form onSubmit={manejarEnvio} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-2xl font-display font-semibold tracking-[-0.02em]">Ingresar</h1>
-          <p className="text-[15px] text-pizarra-400">Con el email y la contraseña que usaste al registrar tu organización.</p>
+          <p className="text-[15px] text-pizarra-400">Con tu email y tu contraseña.</p>
         </div>
 
         <div className="flex flex-col gap-3.5">

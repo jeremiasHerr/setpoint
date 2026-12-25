@@ -52,7 +52,7 @@ describe.skipIf(!process.env.DATABASE_URL)('deshacer la importación de un torne
   async function importada(sufijo: string) {
     const slug = `prueba-deshacer-${sufijo}-${marca}`;
     const { id: organizacionId } = await prisma.organizacion.create({ data: { nombre: 'Circuito', slug } });
-    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin } });
+    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin, rol: 'TITULAR' } });
     const { id: categoriaId } = await prisma.categoria.create({ data: { organizacionId, nombre: 'Tercera', orden: 0 } });
     const ibanez = await prisma.jugador.create({ data: { organizacionId, categoriaId, nombre: 'Matías', apellido: 'Ibáñez' } });
     const { id } = await prisma.importacionPadron.create({ data: { organizacionId, archivoNombre: 'Zonas Verano 2026.pdf', estado: 'PROCESADO' } });

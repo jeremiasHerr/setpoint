@@ -34,7 +34,7 @@ describe.skipIf(!process.env.DATABASE_URL)('unir jugadores, contra la base', asy
     otraId = (await prisma.organizacion.create({ data: { nombre: 'Otra', slug: `union-otra-${marca}` } })).id;
     adminId = (await prisma.usuario.create({ data: { email: `admin.${marca}@example.com`, nombre: 'A', apellido: 'B' } })).id;
     cuentaId = (await prisma.usuario.create({ data: { email: `cuenta.${marca}@example.com`, nombre: 'M', apellido: 'L' } })).id;
-    await prisma.adminOrganizacion.create({ data: { usuarioId: adminId, organizacionId } });
+    await prisma.adminOrganizacion.create({ data: { usuarioId: adminId, organizacionId, rol: 'TITULAR' } });
     categoriaId = (await prisma.categoria.create({ data: { organizacionId, nombre: 'Segunda', orden: 1 } })).id;
     quedaId = (await prisma.jugador.create({ data: { organizacionId, categoriaId, nombre: 'Marcelo', apellido: 'Luconi' } })).id;
     otroId = (

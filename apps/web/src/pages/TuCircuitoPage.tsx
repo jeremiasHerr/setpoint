@@ -9,13 +9,14 @@ import { useSesionInvalida } from '../features/auth/useSesionInvalida';
 import { useAutoguardadoCircuito, useCircuito, type EstadoGuardado } from '../features/circuito/useCircuito';
 import { ResumenCircuito } from '../features/circuito/ResumenCircuito';
 import { SeccionCategorias } from '../features/circuito/SeccionCategorias';
+import { SeccionColaboradores } from '../features/circuito/SeccionColaboradores';
 import { SeccionClubes } from '../features/circuito/SeccionClubes';
 import { SeccionMercadoPago } from '../features/circuito/SeccionMercadoPago';
 import { SeccionQuienesSon } from '../features/circuito/SeccionQuienesSon';
 import { SeccionRanking } from '../features/circuito/SeccionRanking';
 import { SeccionResultados } from '../features/circuito/SeccionResultados';
 import { TablaPuntos } from '../features/circuito/TablaPuntos';
-import { inicialesDeLaCuenta, navegacionOrganizador } from '../features/organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionDe } from '../features/organizador/encabezado';
 import { Esqueleto } from '../components/Esqueleto';
 
 const textoEstado: Record<EstadoGuardado, string> = {
@@ -39,7 +40,7 @@ function Encabezado({ sesion, organizacion, titulo }: { sesion: Sesion; organiza
     <EncabezadoOrganizador
       organizacion={organizacion}
       titulo={titulo}
-      navegacion={navegacionOrganizador}
+      navegacion={navegacionDe(sesion)}
       activo="Circuito"
       iniciales={inicialesDeLaCuenta(sesion.usuario)}
       alSalir={cerrarSesion}
@@ -121,6 +122,7 @@ function EditorCircuito({ sesion, inicial }: { sesion: Sesion; inicial: Circuito
             alCambiarContactos={(contactos) => cambiar('contactos', contactos)}
           />
           <SeccionMercadoPago slug={slug} inicial={inicial.mercadopago} />
+          <SeccionColaboradores slug={slug} />
           <SeccionCategorias categorias={circuito.categorias} alCambiar={(categorias) => cambiar('categorias', categorias)} />
           <SeccionRanking
             usaRanking={usaRanking}

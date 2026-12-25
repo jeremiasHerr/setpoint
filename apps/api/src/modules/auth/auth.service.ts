@@ -1,3 +1,4 @@
+import { RolAdmin, type Organizacion, type Usuario } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import type {
   DatosCambiarContrasena,
@@ -26,7 +27,17 @@ import { ErrorHttp } from '../../middleware/errores';
 import { vincularInvitaciones } from '../jugadores/invitacion';
 import { codigoParaLeer, generarCodigo, hashDeCodigo, INTENTOS_MAXIMOS, MINUTOS_DE_VALIDEZ, revisarIntento } from './codigo';
 
-const COSTO_BCRYPT = 10;
+export const COSTO_BCRYPT = 10;
+
+// La sesión de quien administra, en la web: al registrarse, al ingresar y al aceptar una invitación.
+export function sesionDe(usuario: Usuario, organizacion: Organizacion, rol: RolAdmin): RespuestaRegistro {
+  return {
+    token: firmarToken(usuario.id),
+    usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre, apellido: usuario.apellido },
+    organizacion: { id: organizacion.id, nombre: organizacion.nombre, slug: organizacion.slug },
+    esTitular: rol === RolAdmin.TITULAR,
+  };
+}
 
 async function rechazarEmailConCuenta(email: string) {
   const existente = await prisma.usuario.findUnique({ where: { email } });
@@ -59,6 +70,7 @@ export async function registrarOrganizacion(datos: DatosConfirmarRegistro): Prom
         usaRanking: false,
         admins: {
           create: {
+            rol: RolAdmin.TITULAR,
             usuario: {
               create: {
                 email: datos.email,
@@ -74,13 +86,8 @@ export async function registrarOrganizacion(datos: DatosConfirmarRegistro): Prom
     });
   });
 
-  const usuario = organizacion.admins[0].usuario;
-
-  return {
-    token: firmarToken(usuario.id),
-    usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre, apellido: usuario.apellido },
-    organizacion: { id: organizacion.id, nombre: organizacion.nombre, slug: organizacion.slug },
-  };
+  const [{ usuario, rol }] = organizacion.admins;
+  return sesionDe(usuario, organizacion, rol);
 }
 
 // Se compara contra este hash cuando el email no existe, para que la respuesta tarde lo mismo
@@ -107,13 +114,7 @@ export async function ingresar(datos: DatosIngreso): Promise<RespuestaRegistro> 
     include: { organizacion: true },
   });
   if (!administra) throw new ErrorHttp(403, 'SIN_ORGANIZACION');
-  const { organizacion } = administra;
-
-  return {
-    token: firmarToken(usuario.id),
-    usuario: { id: usuario.id, email: usuario.email, nombre: usuario.nombre, apellido: usuario.apellido },
-    organizacion: { id: organizacion.id, nombre: organizacion.nombre, slug: organizacion.slug },
-  };
+  return sesionDe(usuario, administra.organizacion, administra.rol);
 }
 
 // Un perfil por circuito en el que juega, del más viejo al más nuevo. Los dados de baja del padrón

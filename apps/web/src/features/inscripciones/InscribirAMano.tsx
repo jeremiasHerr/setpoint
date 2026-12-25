@@ -5,6 +5,7 @@ import { Boton } from '../../components/Boton';
 import { Campo } from '../../components/Campo';
 import { Chip } from '../../components/Chip';
 import { Numero } from '../../components/Numero';
+import { soyTitular } from '../auth/sesion';
 import { usePadron } from '../padron/usePadron';
 import { textoDelError } from './errores';
 import { useInscribirAMano } from './useInscripciones';
@@ -226,6 +227,7 @@ export function InscribirAMano({ slug, torneoId, categoria, suelto, precio, libr
                   : suelto && filtro !== TODAS
                     ? 'No hay jugadores en esta categoría.'
                     : 'El padrón está vacío.'}
+                {!soyTitular() && ' Los jugadores los carga quien administra el circuito.'}
               </p>
             )}
           </div>

@@ -1,9 +1,11 @@
 import type {
+  DatosAceptarInvitacion,
   DatosCambiarContrasena,
   DatosConfirmarRegistro,
   DatosIngreso,
   DatosRegistroOrganizacion,
   DatosRestablecerContrasena,
+  InvitacionRecibida,
   RespuestaRegistro,
 } from '@setpoint/shared';
 import { pedir } from '../../lib/api';
@@ -19,6 +21,15 @@ export function registrarOrganizacion(datos: DatosConfirmarRegistro) {
 
 export function ingresar(datos: DatosIngreso) {
   return pedir<RespuestaRegistro>('POST', '/api/auth/ingreso', datos);
+}
+
+// La invitación a organizar que llega por email (decisión 227).
+export function verInvitacion(codigo: string) {
+  return pedir<InvitacionRecibida>('GET', `/api/auth/invitacion/${encodeURIComponent(codigo)}`);
+}
+
+export function aceptarInvitacion(codigo: string, datos: DatosAceptarInvitacion) {
+  return pedir<RespuestaRegistro>('POST', `/api/auth/invitacion/${encodeURIComponent(codigo)}`, datos);
 }
 
 // Responde igual exista o no la cuenta: la pantalla no puede saber si el mail salió.

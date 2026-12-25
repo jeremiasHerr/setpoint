@@ -1,8 +1,8 @@
 import { EncabezadoOrganizador } from '../../components/EncabezadoOrganizador';
 import { Migas, type Miga } from '../../components/Migas';
-import type { Sesion } from '../auth/sesion';
+import { esTitular, type Sesion } from '../auth/sesion';
 import { useCerrarSesion } from '../auth/useCerrarSesion';
-import { inicialesDeLaCuenta, navegacionOrganizador } from '../organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionDe } from '../organizador/encabezado';
 
 type Props = {
   sesion: Sesion;
@@ -13,20 +13,22 @@ type Props = {
 };
 
 // Quien administra el circuito ve las páginas públicas de un jugador (la ficha y el cara a cara) con
-// su encabezado, en Jugadores y con las migas desde ahí (decisiones 190 y 196).
+// su encabezado, en Jugadores y con las migas desde ahí (decisiones 190 y 196). Un colaborador no tiene
+// Jugadores: las migas salen del inicio (decisión 227).
 export function EncabezadoDeJugadores({ sesion, intermedias = [], aqui }: Props) {
   const cerrarSesion = useCerrarSesion();
+  const primera = esTitular(sesion) ? { etiqueta: 'Jugadores', ruta: '/padron' } : { etiqueta: 'Inicio', ruta: '/inicio' };
   return (
     <>
       <EncabezadoOrganizador
         organizacion={sesion.organizacion.nombre}
-        navegacion={navegacionOrganizador}
-        activo="Jugadores"
+        navegacion={navegacionDe(sesion)}
+        activo={primera.etiqueta}
         iniciales={inicialesDeLaCuenta(sesion.usuario)}
         alSalir={cerrarSesion}
       />
       <div className="border-b border-linea px-4 py-[18px] md:px-7">
-        <Migas anteriores={[{ etiqueta: 'Jugadores', ruta: '/padron' }, ...intermedias]}>
+        <Migas anteriores={[primera, ...intermedias]}>
           <span className="font-medium text-noche">{aqui}</span>
         </Migas>
       </div>

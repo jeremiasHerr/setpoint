@@ -54,6 +54,12 @@ enum ModoSorteo {
   MANUAL
 }
 
+/// Quien registró el circuito, o a quien sumó para gestionar los torneos (decisión 227).
+enum RolAdmin {
+  TITULAR
+  COLABORADOR
+}
+
 enum QuienCargaResultados {
   ORGANIZACION
   ORGANIZACION_Y_JUGADORES
@@ -309,6 +315,7 @@ model Organizacion {
   usosIA               UsoIA[]
   resultadosPropuestos ResultadoPropuesto[]
   contactos            ContactoOrganizacion[]
+  invitaciones         InvitacionColaborador[]
 
   @@map("organizaciones")
 }
@@ -333,11 +340,14 @@ model ContactoOrganizacion {
   @@map("contactos_organizacion")
 }
 
-/// Un circuito puede tener varios administradores (el "Comité Organizador").
+/// Un circuito puede tener varios administradores (el "Comité Organizador"): quien lo registró y los
+/// colaboradores que sumó, que solo gestionan los torneos (decisión 227).
 model AdminOrganizacion {
   id             Int       @id @default(autoincrement())
   usuarioId      Int
   organizacionId Int
+  // Por defecto, el que menos puede: olvidarse de decirlo no le da a nadie el circuito entero.
+  rol            RolAdmin  @default(COLABORADOR)
   creadoEn       DateTime  @default(now())
   // La última vez que abrió el padrón: "Nuevas" son las vinculaciones de después (decisión 083).
   padronVistoEn  DateTime?
@@ -349,6 +359,23 @@ model AdminOrganizacion {
   // organizacionId no es la primera columna del unique -> necesita índice propio
   @@index([organizacionId])
   @@map("admins_organizacion")
+}
+
+/// Un colaborador invitado que todavía no entró (decisión 227). Una por email y circuito: invitar de
+/// nuevo la renueva. Se borra al aceptarla.
+model InvitacionColaborador {
+  id             Int      @id @default(autoincrement())
+  organizacionId Int
+  email          String
+  // El hash del código del link, nunca el código: quien lo tiene entra con ese email.
+  codigoHash     String   @unique
+  venceEn        DateTime
+  creadoEn       DateTime @default(now())
+
+  organizacion Organizacion @relation(fields: [organizacionId], references: [id], onDelete: Cascade)
+
+  @@unique([organizacionId, email])
+  @@map("invitaciones_colaborador")
 }
 
 /// Categoría de juego. Cada una tiene su ranking independiente.

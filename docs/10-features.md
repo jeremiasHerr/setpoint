@@ -46,6 +46,7 @@ Antes del listado, la secuencia operativa completa. Cada paso está cubierto por
 **Precisiones de alcance:**
 - Lo hace la propia organización desde la web; nadie carga nada por ella.
 - Una organización puede correr torneos sueltos sin ranking, y activar el ranking después.
+- Quien creó el circuito puede invitar por email a otros organizadores, que gestionan los torneos y no tocan Mercado Pago, la configuración ni el padrón ([decisión 227](decisiones/227-colaboradores-que-gestionan-torneos.md)).
 - Las categorías son propias de cada circuito; POLENTA usa Segunda y Tercera.
 - Los torneos del calendario definen los casilleros del ranking anual y solo hacen falta si se usa ranking.
 - El inicio del organizador muestra una tarjeta de **primeros pasos** que se tildan solos: importar los jugadores, crear el primer torneo, compartir el link de inscripción ([decisión 134](decisiones/134-primeros-pasos-y-ayuda-en-contexto.md)).

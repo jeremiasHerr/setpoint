@@ -39,7 +39,7 @@ describe.skipIf(!process.env.DATABASE_URL)('la importación por excepción, cont
   async function circuito(sufijo: string) {
     const slug = `prueba-excepcion-${sufijo}-${marca}`;
     const { id: organizacionId } = await prisma.organizacion.create({ data: { nombre: 'Circuito', slug, usaRanking: true } });
-    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin } });
+    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin, rol: 'TITULAR' } });
     const { id: categoriaId } = await prisma.categoria.create({ data: { organizacionId, nombre: 'Tercera', orden: 0 } });
     await prisma.etapa.create({ data: { organizacionId, nombre: 'Primavera', orden: 0 } });
     const ruiz = await prisma.jugador.create({ data: { organizacionId, categoriaId, nombre: 'Ana', apellido: 'Ruiz' } });

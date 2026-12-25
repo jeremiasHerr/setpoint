@@ -8,7 +8,7 @@ import type {
   Revisiones,
 } from '@setpoint/shared';
 import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
-import { organizacionAdministrada } from '../../lib/permisos';
+import { organizacionDelTitular } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
 import { COMO_SE_VINCULO, inscripcionesVigentes, pasarTelefonoDeLaCuenta } from '../../lib/vinculacion';
 import { ErrorHttp } from '../../middleware/errores';
@@ -47,7 +47,7 @@ function aPerfil(fila: JugadorPadron): PerfilEnRevision {
 }
 
 export async function listarRevisiones(slug: string, usuarioId: number): Promise<Revisiones> {
-  return revisionesDe(await organizacionAdministrada(slug, usuarioId));
+  return revisionesDe(await organizacionDelTitular(slug, usuarioId));
 }
 
 async function revisionesDe(organizacionId: number): Promise<Revisiones> {
@@ -91,7 +91,7 @@ function inscripcionDeLaVinculacion(tx: Prisma.TransactionClient, jugadorId: num
 }
 
 export async function casoDeRevision(slug: string, usuarioId: number, jugadorId: number): Promise<CasoDeRevision> {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const jugador = await jugadorEnRevision(organizacionId, jugadorId);
   const padron = await padronDe(organizacionId);
   const fila = padron.find((f) => f.id === jugador.id)!;
@@ -147,7 +147,7 @@ const ACCIONES_DE: Record<MotivoRevision, ResolverRevision['accion'][]> = {
 
 // Devuelve lo que queda para revisar, para seguir con el próximo caso.
 export async function resolverRevision(slug: string, usuarioId: number, jugadorId: number, datos: ResolverRevision): Promise<Revisiones> {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const jugador = await jugadorEnRevision(organizacionId, jugadorId);
   if (!jugador.revision || !ACCIONES_DE[jugador.revision].includes(datos.accion)) {
     throw new ErrorHttp(409, 'ACCION_NO_CORRESPONDE');

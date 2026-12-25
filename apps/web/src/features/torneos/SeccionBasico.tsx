@@ -8,6 +8,7 @@ import { IconoCerrar } from '../../components/Iconos';
 import { Selector } from '../../components/Selector';
 import { Tarjeta } from '../../components/Tarjeta';
 import { MensajeError } from '../../components/Aviso';
+import { soyTitular } from '../auth/sesion';
 import type { ErroresConvocatoria } from './useConvocatoria';
 
 type Props = {
@@ -179,11 +180,17 @@ export function SeccionBasico({
               )}
               {sumaAlRanking && etapasDelCircuito.length === 0 && (
                 <p className="text-xs text-pizarra-500">
-                  Cargalos en{' '}
-                  <Link to="/circuito" className="font-semibold text-noche underline underline-offset-2">
-                    Tu circuito
-                  </Link>
-                  , o hacé este torneo suelto.
+                  {soyTitular() ? (
+                    <>
+                      Cargalos en{' '}
+                      <Link to="/circuito" className="font-semibold text-noche underline underline-offset-2">
+                        Tu circuito
+                      </Link>
+                      , o hacé este torneo suelto.
+                    </>
+                  ) : (
+                    'Los carga quien administra el circuito. Mientras, podés hacer este torneo suelto.'
+                  )}
                 </p>
               )}
               <MensajeError id="torneo-etapa-error">{errores.etapa}</MensajeError>

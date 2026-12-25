@@ -14,11 +14,11 @@ import { Boton } from '../components/Boton';
 import { EncabezadoOrganizador } from '../components/EncabezadoOrganizador';
 import { Migas, type Miga } from '../components/Migas';
 import { Tarjeta } from '../components/Tarjeta';
-import { leerSesion, type Sesion } from '../features/auth/sesion';
+import { leerSesion, soyTitular, type Sesion } from '../features/auth/sesion';
 import { useCerrarSesion } from '../features/auth/useCerrarSesion';
 import { useSesionInvalida } from '../features/auth/useSesionInvalida';
 import { useCircuito } from '../features/circuito/useCircuito';
-import { inicialesDeLaCuenta, navegacionOrganizador } from '../features/organizador/encabezado';
+import { inicialesDeLaCuenta, navegacionDe } from '../features/organizador/encabezado';
 import { publicarConvocatoria } from '../features/torneos/api';
 import { PanelComoQueda } from '../features/torneos/PanelComoQueda';
 import { SeccionBasico } from '../features/torneos/SeccionBasico';
@@ -107,7 +107,7 @@ function Encabezado({ sesion, organizacion, titulo }: { sesion: Sesion; organiza
     <EncabezadoOrganizador
       organizacion={organizacion}
       titulo={titulo}
-      navegacion={navegacionOrganizador}
+      navegacion={navegacionDe(sesion)}
       iniciales={inicialesDeLaCuenta(sesion.usuario)}
       alSalir={cerrarSesion}
     />
@@ -289,7 +289,11 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
       } else if (error instanceof ErrorApi && error.codigo === 'SIN_MERCADOPAGO') {
         // Sin MercadoPago conectado, solo se publican torneos gratis (decisión 137).
         setErroresPublicar(error.campos);
-        setErrorGeneral('Para cobrar la inscripción, conectá tu Mercado Pago en Tu circuito. Si no, publicalo gratis.');
+        setErrorGeneral(
+          soyTitular()
+            ? 'Para cobrar la inscripción, conectá tu Mercado Pago en Tu circuito. Si no, publicalo gratis.'
+            : 'Para cobrar la inscripción, quien administra el circuito tiene que conectar su Mercado Pago. Si no, publicalo gratis.',
+        );
       } else {
         setErrorGeneral('No pudimos publicar el torneo. Probá de nuevo.');
       }
@@ -355,7 +359,7 @@ function EditorTorneo({ sesion, circuito, inicial }: PropsEditor) {
               cambian. Para alargar el plazo de un partido, usá «Extender el plazo» en el Tablero.
             </p>
           )}
-          {enBorrador && (
+          {enBorrador && soyTitular() && (
             <p className="text-[15px] text-pizarra-500">
               ¿Ya empezó?{' '}
               <Link to="/padron/importar?para=torneo" className="font-medium underline underline-offset-4 hover:text-pizarra-700">

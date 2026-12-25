@@ -16,7 +16,7 @@ import type {
 import { puntosVigentes } from '../../ranking/ranking';
 import { reservarUsoIA, registrarTokensIA } from '../../../lib/limite-ia';
 import { DEL_PADRON, DEL_PADRON_ACTIVOS } from '../../../lib/padron';
-import { organizacionAdministrada } from '../../../lib/permisos';
+import { organizacionDelTitular } from '../../../lib/permisos';
 import { prisma } from '../../../lib/prisma';
 import { ErrorHttp } from '../../../middleware/errores';
 import { nombreEnLaPlanilla, type Auditoria } from './auditar';
@@ -719,7 +719,7 @@ function controlarLote(hojas: HojaDelLote[], nombreCategoria: Map<number, string
 // La categoría elegida al subir vale solo si el lote es una sola hoja; si no, se toma la que diga
 // cada planilla (decisión 011).
 export async function crearImportacion(slug: string, usuarioId: number, archivos: ArchivoSubido[], categoria: string | null) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const categoriaElegida = categoria ? await idDeCategoria(organizacionId, categoria) : null;
   // Antes de llamar al modelo: si se pasó un límite, 429 sin gastar nada (decisión 121).
   const usoId = await reservarUsoIA(organizacionId, usuarioId, 'IMPORTACION');
@@ -809,7 +809,7 @@ async function necesitaConfirmar(organizacionId: number, hojas: HojaLeida[]) {
 }
 
 export async function obtenerImportacion(slug: string, usuarioId: number, id: number) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   return vista(await importacionDe(organizacionId, id));
 }
 
@@ -1082,7 +1082,7 @@ async function aplicarEnUnaTransaccion(
 // Confirma lo que se crea en el circuito (o la categoría de una hoja que no la decía) y aplica las
 // filas seguras. Es la única pregunta antes de importar (decisión 118).
 export async function aplicarImportacion(slug: string, usuarioId: number, id: number, { categorias = {}, torneos }: DatosAplicarImportacion) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const importacion = await importacionDe(organizacionId, id);
   // Un lote que trae solo planillas de zonas no tiene nada que aplicar: se confirma.
   if (hojasDe(importacion).some(delRanking)) await aplicarEnUnaTransaccion(organizacionId, id, categorias, null, torneos ?? null);
@@ -1093,7 +1093,7 @@ export async function aplicarImportacion(slug: string, usuarioId: number, id: nu
 // lo mismo que la subida con una hoja: la lee con las filas que se guardaron, la audita, la controla
 // contra el resto del lote y aplica lo seguro (decisión 118). Solo mientras la importación se revisa.
 export async function leerHojaSalteada(slug: string, usuarioId: number, id: number, hojaId: number) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const importacion = await importacionDe(organizacionId, id);
   if (importacion.estado !== EstadoProcesoIA.PROCESADO) throw new ErrorHttp(409, 'IMPORTACION_NO_PENDIENTE');
   const hojas = importacion.hojas.length > 0 ? hojasDe(importacion) : [];
@@ -1178,7 +1178,7 @@ export async function confirmarImportacion(
   id: number,
   { decisiones, categorias = {}, torneos = {} }: DatosConfirmarImportacion,
 ): Promise<ResultadoConfirmacion> {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const importacion = await importacionDe(organizacionId, id);
   // Un lote ya confirmado o sin nada que crear (planillas de zonas leídas con error) no cambia de estado.
   const hojas = hojasDe(importacion);
@@ -1304,7 +1304,7 @@ const comoResultado = (plan: PlanDeDeshacer): ResultadoDeshacer => ({
 // puntos de otro origen). Lo que se creó en el circuito queda: las categorías y los torneos del
 // calendario se quitan desde Tu circuito.
 export async function deshacerImportacion(slug: string, usuarioId: number, id: number): Promise<ResultadoDeshacer> {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   await importacionDe(organizacionId, id);
 
   return prisma.$transaction(async (tx) => {
@@ -1335,7 +1335,7 @@ export async function deshacerImportacion(slug: string, usuarioId: number, id: n
 // Lo que haría deshacer, sin hacerlo: la misma cuenta, sin escribir nada. La web lo muestra antes de
 // confirmar (decisión 171).
 export async function simularDeshacer(slug: string, usuarioId: number, id: number): Promise<ResultadoDeshacer> {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const importacion = await importacionDe(organizacionId, id);
   if (!importacion.aplicadaEn || importacion.deshechaEn) throw new ErrorHttp(409, 'IMPORTACION_NO_APLICADA');
 
@@ -1359,7 +1359,7 @@ function estadoDelHistorial(i: EstadoGuardado): ImportacionDelHistorial['estado'
 // Las últimas importaciones de la organización, para volver a una (decisión 171). Dice qué creó cada una
 // y todavía existe, y en qué quedó.
 export async function listarImportaciones(slug: string, usuarioId: number): Promise<ImportacionDelHistorial[]> {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const importaciones = await prisma.importacionPadron.findMany({
     where: { organizacionId },
     orderBy: [{ creadoEn: 'desc' }, { id: 'desc' }],
@@ -1392,20 +1392,20 @@ export async function listarImportaciones(slug: string, usuarioId: number): Prom
 const sinEfectoEnElCircuito = { OR: [{ aplicadaEn: null }, { deshechaEn: { not: null } }] };
 
 export async function borrarImportacion(slug: string, usuarioId: number, id: number) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   await importacionDe(organizacionId, id);
   const borradas = await prisma.importacionPadron.deleteMany({ where: { id, organizacionId, ...sinEfectoEnElCircuito } });
   if (borradas.count === 0) throw new ErrorHttp(409, 'IMPORTACION_CON_EFECTO');
 }
 
 export async function limpiarImportaciones(slug: string, usuarioId: number) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const borradas = await prisma.importacionPadron.deleteMany({ where: { organizacionId, ...sinEfectoEnElCircuito } });
   return { borradas: borradas.count };
 }
 
 export async function descartarImportacion(slug: string, usuarioId: number, id: number) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   const importacion = await importacionDe(organizacionId, id);
 
   const descartable: EstadoProcesoIA[] = [EstadoProcesoIA.PROCESADO, EstadoProcesoIA.ERROR];

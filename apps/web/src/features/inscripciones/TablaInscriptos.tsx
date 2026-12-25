@@ -3,6 +3,7 @@ import { MensajeError } from '../../components/Aviso';
 import { useState } from 'react';
 import { ConCifras } from '../../components/Numero';
 import { Tarjeta } from '../../components/Tarjeta';
+import { soyTitular } from '../auth/sesion';
 import { EnlaceParaRevisar } from '../revisiones/piezas';
 import { diaCorto } from '../torneos/texto';
 import { BotonAccion } from './BotonAccion';
@@ -75,7 +76,8 @@ export function TablaInscriptos({ slug, torneoId, inscripciones, sePuedeDarDeBaj
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <div className="flex min-w-0 flex-wrap items-center gap-x-[9px] gap-y-1">
                         <NombreJugador jugador={inscripcion} className={`text-[15px] ${pagada ? 'font-medium' : ''}`} />
-                        {inscripcion.revision && <EnlaceParaRevisar jugadorId={inscripcion.jugadorId} />}
+                        {/* La resuelve el titular, en Jugadores (decisión 227). */}
+                        {inscripcion.revision && soyTitular() && <EnlaceParaRevisar jugadorId={inscripcion.jugadorId} />}
                       </div>
                       <ConCifras className={`text-[13px] md:hidden ${fecha.urgente ? 'text-rojo-texto' : 'text-pizarra-500'}`}>
                         {fecha.texto + (pagada && inscripcion.medio ? ` · ${nombreDelMedio[inscripcion.medio]}` : '')}

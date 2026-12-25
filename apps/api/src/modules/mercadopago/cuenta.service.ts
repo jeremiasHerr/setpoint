@@ -13,7 +13,7 @@ import {
   urlDeAutorizacion,
   type TokensMercadoPago,
 } from '../../lib/mercadopago';
-import { organizacionAdministrada } from '../../lib/permisos';
+import { organizacionDelTitular } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
 
@@ -43,7 +43,7 @@ export async function cuentaMercadoPago(organizacionId: number): Promise<CuentaM
 // El link para autorizar a Setpoint. Queda guardado un solo intento por organización: empezar otro
 // reemplaza al anterior.
 export async function empezarConexion(slug: string, usuarioId: number): Promise<ConexionMercadoPago> {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   if (!disponible()) throw new ErrorHttp(409, 'MERCADOPAGO_NO_DISPONIBLE');
 
   const estado = randomBytes(24).toString('base64url');
@@ -117,7 +117,7 @@ function tokensCifrados(tokens: TokensMercadoPago, ahora = new Date()) {
 }
 
 export async function desconectar(slug: string, usuarioId: number): Promise<CuentaMercadoPago> {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   if (await hayPagosEnCurso(organizacionId)) throw new ErrorHttp(409, 'PAGOS_EN_CURSO');
   await prisma.cuentaCobro.updateMany({ where: { organizacionId }, data: SIN_CUENTA });
   return cuentaMercadoPago(organizacionId);

@@ -1,7 +1,7 @@
 import { MotivoMovimiento, type Prisma } from '@prisma/client';
 import type { DatosCorregirCasillero, PuntosDelJugador } from '@setpoint/shared';
 import { DEL_PADRON } from '../../lib/padron';
-import { organizacionAdministrada } from '../../lib/permisos';
+import { organizacionDelTitular } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
 import { puntosVigentes } from '../ranking/ranking';
@@ -46,7 +46,7 @@ function aRespuesta({ categoria, total, casilleros }: Awaited<ReturnType<typeof 
 }
 
 export async function puntosDelJugador(slug: string, usuarioId: number, jugadorId: number) {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
   return aRespuesta(await casillerosDe(prisma, organizacionId, jugadorId));
 }
 
@@ -59,7 +59,7 @@ export async function corregirCasillero(
   etapaId: number,
   { puntos }: DatosCorregirCasillero,
 ): Promise<PuntosDelJugador> {
-  const organizacionId = await organizacionAdministrada(slug, usuarioId);
+  const organizacionId = await organizacionDelTitular(slug, usuarioId);
 
   return prisma.$transaction(async (tx) => {
     const datos = await casillerosDe(tx, organizacionId, jugadorId);

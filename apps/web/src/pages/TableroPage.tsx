@@ -12,7 +12,7 @@ import { Confirmacion } from '../components/Confirmacion';
 import { IconoAfuera } from '../components/Iconos';
 import { Numero } from '../components/Numero';
 import { Tarjeta } from '../components/Tarjeta';
-import { leerSesion, type Sesion } from '../features/auth/sesion';
+import { esTitular, leerSesion, type Sesion } from '../features/auth/sesion';
 import { useSesionInvalida } from '../features/auth/useSesionInvalida';
 import { NOMBRE_DEL_PRINCIPAL } from '../features/cuadros/cuadro';
 import { BotonCopiarLink } from '../features/inicio/BotonCopiarLink';
@@ -186,14 +186,16 @@ function Contenido({ sesion, tablero }: { sesion: Sesion; tablero: Tablero }) {
                 <span className="min-w-0 truncate" title={tablero.importacion.archivo}>
                   {tablero.importacion.archivo}
                 </span>
-                <span className="shrink-0">·</span>
+                {esTitular(sesion) && <span className="shrink-0">·</span>}
               </span>
-              <Link
-                to={`/padron/importar?id=${tablero.importacion.id}`}
-                className="shrink-0 rounded-sm text-noche underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
-              >
-                Ver la importación
-              </Link>
+              {esTitular(sesion) && (
+                <Link
+                  to={`/padron/importar?id=${tablero.importacion.id}`}
+                  className="shrink-0 rounded-sm text-noche underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noche"
+                >
+                  Ver la importación
+                </Link>
+              )}
             </p>
           )}
         </div>

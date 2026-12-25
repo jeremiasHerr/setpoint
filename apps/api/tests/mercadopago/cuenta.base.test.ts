@@ -87,7 +87,7 @@ describe.skipIf(!process.env.DATABASE_URL)('cuenta de MercadoPago de la organiza
     torneoId = torneo.id;
 
     adminId = (await prisma.usuario.create({ data: { email: `admin.${marca}@example.com`, nombre: 'Marta', apellido: 'Ríos' } })).id;
-    await prisma.adminOrganizacion.create({ data: { usuarioId: adminId, organizacionId } });
+    await prisma.adminOrganizacion.create({ data: { usuarioId: adminId, organizacionId, rol: 'TITULAR' } });
 
     jugadorUsuarioId = (await prisma.usuario.create({ data: { email: `jugador.${marca}@example.com`, nombre: 'Ana', apellido: 'Gómez' } })).id;
     const jugador = await prisma.jugador.create({

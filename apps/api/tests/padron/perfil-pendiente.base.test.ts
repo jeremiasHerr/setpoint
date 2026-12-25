@@ -51,7 +51,7 @@ describe.skipIf(!process.env.DATABASE_URL)('perfil pendiente, contra la base', a
     admin = (await usuario('admin')).id;
     nuevo = (await usuario('nuevo')).id;
     solicitante = (await usuario('solicitante')).id;
-    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin } });
+    await prisma.adminOrganizacion.create({ data: { organizacionId, usuarioId: admin, rol: 'TITULAR' } });
   });
 
   afterAll(async () => {

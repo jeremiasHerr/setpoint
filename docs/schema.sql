@@ -35,6 +35,8 @@ BEGIN;
 CREATE TYPE modo_inscripcion       AS ENUM ('CERRADA', 'CON_APROBACION', 'ABIERTA');
 CREATE TYPE modo_distribucion      AS ENUM ('SERPENTINA', 'DIRECTA', 'BOMBOS');
 CREATE TYPE modo_sorteo            AS ENUM ('AUTOMATICO', 'ASISTIDO', 'MANUAL');
+CREATE TYPE rol_admin AS ENUM ('TITULAR', 'COLABORADOR');
+
 CREATE TYPE quien_carga_resultados AS ENUM ('ORGANIZACION', 'ORGANIZACION_Y_JUGADORES');
 CREATE TYPE modo_sede              AS ENUM ('LIBRE', 'DESIGNADA');
 CREATE TYPE superficie             AS ENUM ('POLVO_LADRILLO', 'CEMENTO', 'SINTETICO', 'CARPETA', 'OTRA');
@@ -132,11 +134,13 @@ CREATE TABLE contactos_organizacion (
 );
 CREATE INDEX idx_contacto_org ON contactos_organizacion(organizacion_id);
 
--- Un circuito puede tener varios administradores (el "Comité Organizador").
+-- Un circuito puede tener varios administradores (el "Comité Organizador"): quien lo registró y los
+-- colaboradores que sumó, que solo gestionan los torneos (decisión 227).
 CREATE TABLE admins_organizacion (
     id              SERIAL PRIMARY KEY,
     usuario_id      INTEGER NOT NULL REFERENCES usuarios(id)       ON DELETE CASCADE,
     organizacion_id INTEGER NOT NULL REFERENCES organizaciones(id) ON DELETE CASCADE,
+    rol             rol_admin   NOT NULL DEFAULT 'COLABORADOR',
     creado_en       TIMESTAMPTZ NOT NULL DEFAULT now(),
     -- La última vez que abrió el padrón: "Nuevas" son las vinculaciones de después (decisión 083).
     padron_visto_en TIMESTAMPTZ,
@@ -144,6 +148,18 @@ CREATE TABLE admins_organizacion (
 );
 -- organizacion_id no es la primera columna del unique -> índice propio
 CREATE INDEX ix_admins_org ON admins_organizacion (organizacion_id);
+
+-- Un colaborador invitado que todavía no entró (decisión 227). Se borra al aceptarla.
+CREATE TABLE invitaciones_colaborador (
+    id              SERIAL PRIMARY KEY,
+    organizacion_id INTEGER      NOT NULL REFERENCES organizaciones(id) ON DELETE CASCADE,
+    email           VARCHAR(255) NOT NULL,
+    -- el hash del código del link, nunca el código
+    codigo_hash     VARCHAR(64)  NOT NULL UNIQUE,
+    vence_en        TIMESTAMPTZ  NOT NULL,
+    creado_en       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT uq_invitacion_colaborador UNIQUE (organizacion_id, email)
+);
 
 -- Categoría de juego. Cada una tiene su ranking independiente.
 CREATE TABLE categorias (
