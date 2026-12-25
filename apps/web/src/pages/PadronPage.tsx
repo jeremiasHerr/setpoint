@@ -1,7 +1,7 @@
 import type { DatosCrearJugador, EstadoDelHistorial, ImportacionDelHistorial, JugadorPadron } from '@setpoint/shared';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { MensajeError } from '../components/Aviso';
+import { Aviso, MensajeError } from '../components/Aviso';
 import { Boton, BotonLink } from '../components/Boton';
 import { Confirmacion } from '../components/Confirmacion';
 import { EncabezadoOrganizador } from '../components/EncabezadoOrganizador';
@@ -40,6 +40,13 @@ function erroresDe(error: Error | null): ErroresJugador {
     default:
       return { general: 'No pudimos guardar los cambios. Probá de nuevo en unos minutos.' };
   }
+}
+
+function mensajeAlReenviar(error: Error | null) {
+  if (!error) return undefined;
+  return error instanceof ErrorApi && error.codigo === 'TOPE_DE_CORREOS'
+    ? 'Tu circuito ya mandó todos los mails de hoy. Probá de nuevo mañana.'
+    : 'No pudimos mandarla. Probá de nuevo en unos minutos.';
 }
 
 export function PadronPage() {
@@ -196,6 +203,13 @@ function Padron({ sesion }: { sesion: Sesion }) {
           {/* Fijo al bajar, como en Nuevo torneo: el jugador que se edita puede estar al final de la
               tabla. Si el panel no entra en la pantalla, baja por su cuenta. */}
           <aside className="flex flex-col gap-4 lg:sticky lg:top-[76px] lg:max-h-[calc(100dvh-92px)] lg:overflow-y-auto">
+            {/* Guardó el email, pero el mail no salió por el tope del día (decisión 228). */}
+            {(crear.data ?? editar.data)?.mailSinMandar && (
+              <Aviso>
+                Guardamos el email, pero tu circuito ya mandó todos los mails de hoy. Mañana se lo mandás desde su ficha,
+                con «Volver a mandar el mail».
+              </Aviso>
+            )}
             <PanelJugador
               key={editando ? `jugador-${editando.id}` : `alta-${altas}`}
               categorias={circuito.data.categorias}
@@ -211,7 +225,7 @@ function Padron({ sesion }: { sesion: Sesion }) {
               reenvio={{
                 enCurso: reenviar.isPending,
                 hecho: reenviar.isSuccess,
-                error: reenviar.error ? 'No pudimos mandarla. Probá de nuevo en unos minutos.' : undefined,
+                error: mensajeAlReenviar(reenviar.error),
               }}
               puntos={
                 // Sin ranking, de baja o sin categoría no tiene casilleros (decisión 212).

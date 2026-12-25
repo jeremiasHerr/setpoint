@@ -1,6 +1,7 @@
 import { EstadoPartido, EstadoTorneo, FasePartido, TipoEventoCoordinacion } from '@prisma/client';
 import { nombreCuadroConsuelo, nombreEnFrase, type DatosExtenderPlazo, type RecordatorioEnviado, type Tablero } from '@setpoint/shared';
 import { enviarCorreo } from '../../lib/correo';
+import { quedaCorreoDelCircuito } from '../../lib/limite-correos';
 import { hoy } from '../../lib/fechas';
 import { organizacionAdministrada } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
@@ -30,6 +31,7 @@ async function partidoPendiente(slug: string, usuarioId: number, torneoId: numbe
       jugadorB: JUGADOR,
       torneo: {
         select: {
+          organizacionId: true,
           estado: true,
           nombre: true,
           edicion: true,
@@ -121,7 +123,8 @@ export async function recordarPartido(slug: string, usuarioId: number, torneoId:
       avisos.push({ usuarioId: yo.usuario.id, titulo: `Te falta el partido con ${nombreEnFrase(rival)}`, cuerpo: texto });
       enviado.conAviso.push(quien);
     }
-    if (yo.usuario) {
+    // Pasado el tope de mails del día no se manda, y si tampoco tiene la app queda sin canal.
+    if (yo.usuario && (await quedaCorreoDelCircuito(torneo.organizacionId, yo.usuario.email))) {
       try {
         await enviarCorreo({
           para: yo.usuario.email,

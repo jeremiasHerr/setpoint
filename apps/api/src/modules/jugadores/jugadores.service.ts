@@ -1,5 +1,5 @@
 import { EstadoInscripcion, EstadoPartido, EstadoTorneo, MotivoRevision, type Prisma } from '@prisma/client';
-import type { DatosCrearJugador, DatosEditarJugador, DatosUnirJugadores, JugadorPadron, VisitaPadron } from '@setpoint/shared';
+import type { DatosCrearJugador, DatosEditarJugador, DatosUnirJugadores, JugadorGuardado, JugadorPadron, VisitaPadron } from '@setpoint/shared';
 import { DEL_PADRON } from '../../lib/padron';
 import { administracionDe, organizacionDelTitular } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
@@ -139,7 +139,7 @@ export async function registrarVisita(slug: string, usuarioId: number): Promise<
 }
 
 // No se le crea ningún movimiento de ranking: entra con 0 puntos y sube al jugar.
-export async function crearJugador(slug: string, usuarioId: number, datos: DatosCrearJugador) {
+export async function crearJugador(slug: string, usuarioId: number, datos: DatosCrearJugador): Promise<JugadorGuardado> {
   const organizacionId = await organizacionDelTitular(slug, usuarioId);
   if (datos.email) await revisarEmailLibre(organizacionId, datos.email);
 
@@ -152,10 +152,10 @@ export async function crearJugador(slug: string, usuarioId: number, datos: Datos
       telefono: datos.telefono || null,
       email: datos.email || null,
     },
-    include: { organizacion: { select: { nombre: true, slug: true } } },
+    include: { organizacion: { select: { id: true, nombre: true, slug: true } } },
   });
-  if (jugador.email) mandarInvitacion(jugador.id, jugador.organizacion, { nombre: jugador.nombre, email: jugador.email });
-  return filaDe(organizacionId, jugador.id);
+  const mandado = !jugador.email || (await mandarInvitacion(jugador.id, jugador.organizacion, { nombre: jugador.nombre, email: jugador.email }));
+  return { ...(await filaDe(organizacionId, jugador.id)), mailSinMandar: !mandado };
 }
 
 async function verificarJugador(organizacionId: number, jugadorId: number) {
@@ -166,7 +166,7 @@ async function verificarJugador(organizacionId: number, jugadorId: number) {
   if (!jugador) throw new ErrorHttp(404, 'JUGADOR_NO_ENCONTRADO');
 }
 
-export async function editarJugador(slug: string, usuarioId: number, jugadorId: number, datos: DatosEditarJugador) {
+export async function editarJugador(slug: string, usuarioId: number, jugadorId: number, datos: DatosEditarJugador): Promise<JugadorGuardado> {
   const organizacionId = await organizacionDelTitular(slug, usuarioId);
   await verificarJugador(organizacionId, jugadorId);
 
@@ -192,10 +192,10 @@ export async function editarJugador(slug: string, usuarioId: number, jugadorId: 
   const jugador = await prisma.jugador.update({
     where: { id: jugadorId },
     data: cambios,
-    include: { organizacion: { select: { nombre: true, slug: true } } },
+    include: { organizacion: { select: { id: true, nombre: true, slug: true } } },
   });
-  if (emailNuevo) mandarInvitacion(jugadorId, jugador.organizacion, { nombre: jugador.nombre, email: emailNuevo });
-  return filaDe(organizacionId, jugadorId);
+  const mandado = !emailNuevo || (await mandarInvitacion(jugadorId, jugador.organizacion, { nombre: jugador.nombre, email: emailNuevo }));
+  return { ...(await filaDe(organizacionId, jugadorId)), mailSinMandar: !mandado };
 }
 
 // Vuelve a mandar la invitación al email que ya tiene, por si no le llegó o la borró.
@@ -205,12 +205,14 @@ export async function reenviarInvitacion(slug: string, usuarioId: number, jugado
 
   const jugador = await prisma.jugador.findUniqueOrThrow({
     where: { id: jugadorId },
-    select: { nombre: true, email: true, usuarioId: true, organizacion: { select: { nombre: true, slug: true } } },
+    select: { nombre: true, email: true, usuarioId: true, organizacion: { select: { id: true, nombre: true, slug: true } } },
   });
   if (jugador.usuarioId) throw new ErrorHttp(409, 'JUGADOR_CON_CUENTA');
   if (!jugador.email) throw new ErrorHttp(400, 'SIN_EMAIL');
 
-  mandarInvitacion(jugadorId, jugador.organizacion, { nombre: jugador.nombre, email: jugador.email });
+  if (!(await mandarInvitacion(jugadorId, jugador.organizacion, { nombre: jugador.nombre, email: jugador.email }))) {
+    throw new ErrorHttp(429, 'TOPE_DE_CORREOS');
+  }
   return filaDe(organizacionId, jugadorId);
 }
 

@@ -3,6 +3,7 @@ import type {
   DatosCrearJugador,
   DatosEditarJugador,
   DatosUnirJugadores,
+  JugadorGuardado,
   JugadorPadron,
   PuntosDelJugador,
   SimulacionUnion,
@@ -15,11 +16,11 @@ export function listarPadron(slug: string) {
 }
 
 export function crearJugador(slug: string, datos: DatosCrearJugador) {
-  return pedir<JugadorPadron>('POST', `/api/organizaciones/${slug}/jugadores`, datos);
+  return pedir<JugadorGuardado>('POST', `/api/organizaciones/${slug}/jugadores`, datos);
 }
 
 export function editarJugador(slug: string, id: number, datos: DatosEditarJugador) {
-  return pedir<JugadorPadron>('PATCH', `/api/organizaciones/${slug}/jugadores/${id}`, datos);
+  return pedir<JugadorGuardado>('PATCH', `/api/organizaciones/${slug}/jugadores/${id}`, datos);
 }
 
 export function desvincularCuenta(slug: string, id: number) {

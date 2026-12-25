@@ -34,6 +34,8 @@ function mensajeDe(error: Error | null): ReactNode {
           </>
         )
       );
+    case 'DEMASIADOS_PEDIDOS':
+      return 'Hiciste muchos intentos. Esperá unos minutos y probá de nuevo.';
     case 'SIN_CONEXION':
       return 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.';
     default:

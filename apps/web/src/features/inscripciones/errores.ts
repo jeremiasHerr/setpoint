@@ -15,6 +15,8 @@ export function textoDelError(error: Error) {
       return 'Esa reserva ya venció o se pagó. La lista se actualizó.';
     case 'SIN_EMAIL':
       return 'No tiene un email al que mandarle el recordatorio.';
+    case 'TOPE_DE_CORREOS':
+      return 'Tu circuito ya mandó todos los mails de hoy. Probá de nuevo mañana.';
     case 'SIN_DEVOLUCION_PENDIENTE':
       return 'Esa devolución ya estaba marcada.';
     case 'SIN_LUGARES':

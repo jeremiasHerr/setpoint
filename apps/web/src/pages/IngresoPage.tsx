@@ -16,6 +16,8 @@ function mensajeDe(error: Error | null): string | undefined {
       return 'El email o la contraseña no son correctos.';
     case 'SIN_ORGANIZACION':
       return 'Tu cuenta no administra ninguna organización. Si sos jugador, entrá desde la app.';
+    case 'DEMASIADOS_PEDIDOS':
+      return 'Probaste muchas veces. Esperá 15 minutos y volvé a intentar.';
     case 'SIN_CONEXION':
       return 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.';
     default:

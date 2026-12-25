@@ -1,6 +1,6 @@
 # 052 — Límite de pedidos sin login
 
-**Estado:** aceptada — 25 de octubre de 2026.
+**Estado:** aceptada — 25 de octubre de 2026. Reemplazada en parte por la [decisión 228](228-limites-del-acceso-y-de-los-mails.md): cómo se sabe la IP, y los límites del ingreso con contraseña, la recuperación y los mails de un circuito.
 
 ## Contexto
 

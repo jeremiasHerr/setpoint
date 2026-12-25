@@ -23,6 +23,8 @@ function mensajeAlInvitar(error: Error) {
       return `Podés tener hasta ${MAXIMO_COLABORADORES}, contando las invitaciones. Sacá a alguien para sumar a otra persona.`;
     case 'DEMASIADOS_PEDIDOS':
       return 'Mandaste muchas invitaciones seguidas. Probá de nuevo en unos minutos.';
+    case 'TOPE_DE_CORREOS':
+      return 'Tu circuito ya mandó todos los mails de hoy. Probá de nuevo mañana.';
     case 'SIN_CONEXION':
       return 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.';
     default:

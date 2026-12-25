@@ -11,6 +11,7 @@ import type {
   SolicitudDelTorneo,
 } from '@setpoint/shared';
 import { enviarCorreo } from '../../lib/correo';
+import { quedaCorreoDelCircuito } from '../../lib/limite-correos';
 import { diaEnArgentina } from '../../lib/fechas';
 import { DEL_PADRON_ACTIVOS } from '../../lib/padron';
 import { organizacionAdministrada } from '../../lib/permisos';
@@ -395,6 +396,7 @@ export async function recordarPago(slug: string, usuarioId: number, torneoId: nu
   if (!reserva?.reservaVence) throw new ErrorHttp(404, 'RESERVA_NO_ENCONTRADA');
   const email = reserva.usuario?.email ?? reserva.jugador.usuario?.email;
   if (!email) throw new ErrorHttp(409, 'SIN_EMAIL');
+  if (!(await quedaCorreoDelCircuito(organizacionId, email))) throw new ErrorHttp(429, 'TOPE_DE_CORREOS');
 
   const organizacion = await prisma.organizacion.findUniqueOrThrow({ where: { id: organizacionId }, select: { nombre: true } });
   const correo = recordatorioDePago({

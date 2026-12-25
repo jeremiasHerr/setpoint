@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { RolAdmin } from '@prisma/client';
 import { MAXIMO_COLABORADORES, type Colaboradores, type DatosInvitarColaborador } from '@setpoint/shared';
 import { enviarCorreo } from '../../lib/correo';
+import { quedaCorreoDelCircuito } from '../../lib/limite-correos';
 import { organizacionDelTitular } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
 import { ErrorHttp } from '../../middleware/errores';
@@ -48,6 +49,9 @@ export async function invitarColaborador(slug: string, usuarioId: number, { emai
     prisma.invitacionColaborador.count({ where: { organizacionId, email: { not: email } } }),
   ]);
   if (colaboradores + invitados >= MAXIMO_COLABORADORES) throw new ErrorHttp(409, 'DEMASIADOS_COLABORADORES');
+
+  // Antes de renovar el link: si el mail no va a salir, el anterior sigue sirviendo.
+  if (!(await quedaCorreoDelCircuito(organizacionId, email))) throw new ErrorHttp(429, 'TOPE_DE_CORREOS');
 
   // Invitar de nuevo renueva el link: el anterior deja de servir.
   const codigo = randomBytes(24).toString('base64url');

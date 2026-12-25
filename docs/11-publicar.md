@@ -24,6 +24,7 @@ La API lee `apps/api/.env` al desarrollar (ver `apps/api/.env.example`). Con `do
 | `SMTP_USER`, `SMTP_PASS` | Solo para un SMTP real con usuario y contraseña |
 | `RESEND_API_KEY` | Manda los mails por la API HTTP de Resend, en lugar del SMTP. Es lo que usa la versión publicada |
 | `CORREO_REMITENTE` | Quién figura como remitente |
+| `CORREOS_DE_CIRCUITOS_POR_DIA` | Cuántos mails por día disparan entre todos los circuitos: invitaciones y recordatorios ([decisión 228](decisiones/228-limites-del-acceso-y-de-los-mails.md)). Opcional, 60 por defecto; subirlo con un plan pago de Resend |
 
 Nunca se commitea un `.env`. Durante el desarrollo se usan credenciales de prueba de MercadoPago.
 

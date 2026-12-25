@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { autenticar } from '../../middleware/autenticar';
-import { limitePorIp } from '../../middleware/limite';
+import { limiteDeBusquedaPorIp } from '../../middleware/limite';
 import { linkPersonal, situacionDelLink } from './link-personal.service';
 
 // Se monta en /api/links/:codigo. Sin login se ve de quién es el link, con límite por IP como todo
@@ -8,7 +8,7 @@ import { linkPersonal, situacionDelLink } from './link-personal.service';
 // quien lo abrió: esa ya pasó por el límite del ingreso.
 export const linkPersonalRouter = Router({ mergeParams: true });
 
-linkPersonalRouter.get('/', limitePorIp, async (req, res) => {
+linkPersonalRouter.get('/', limiteDeBusquedaPorIp, async (req, res) => {
   const { codigo } = req.params as { codigo: string };
   res.json(await linkPersonal(codigo));
 });
