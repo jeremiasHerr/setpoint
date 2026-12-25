@@ -55,11 +55,14 @@ describe.skipIf(!process.env.DATABASE_URL)('teléfono de la cuenta, contra la ba
 
   afterAll(async () => {
     if (!conectada) return;
-    await prisma.inscripcion.deleteMany({ where: { torneo: { organizacionId } } });
-    await prisma.torneo.deleteMany({ where: { organizacionId } });
-    await prisma.jugador.deleteMany({ where: { organizacionId } });
-    await prisma.organizacion.deleteMany({ where: { id: organizacionId } });
-    await prisma.usuario.deleteMany({ where: { id: usuarioId } });
+    // Por el slug y el email, que tienen valor aunque la preparación falle: con un id sin valor, Prisma
+    // borraría lo de toda la base.
+    const deLaPrueba = { organizacion: { slug } };
+    await prisma.inscripcion.deleteMany({ where: { torneo: deLaPrueba } });
+    await prisma.torneo.deleteMany({ where: deLaPrueba });
+    await prisma.jugador.deleteMany({ where: deLaPrueba });
+    await prisma.organizacion.deleteMany({ where: { slug } });
+    await prisma.usuario.deleteMany({ where: { email } });
   });
 
   it('sin circuito, queda en la cuenta y vuelve con ella', async () => {
