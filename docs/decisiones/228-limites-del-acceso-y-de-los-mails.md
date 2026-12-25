@@ -38,6 +38,7 @@ Opción 1 en las dos.
 | Pedir y verificar códigos, registrarse, recuperar y cambiar la contraseña | 30 cada 15 minutos por IP |
 | Buscarse en el padrón y abrir un link personal | 60 cada 15 minutos por IP, aparte de los de arriba |
 | Ingresar con contraseña | 30 intentos fallidos cada 15 minutos por IP, y 50 por email |
+| Avisos de Mercado Pago que fallan | 60 cada 15 minutos por IP |
 | Recuperar la contraseña | 3 mails por hora por email |
 | Mails que dispara un circuito: invitar a un jugador o a un colaborador, recordar un pago o un partido | 40 por día por circuito, 5 por día a la misma casilla y 60 por día entre todos (`CORREOS_DE_CIRCUITOS_POR_DIA`) |
 
@@ -45,6 +46,7 @@ Opción 1 en las dos.
 - **Pasado el tope de mails, el email del jugador se guarda igual** y la pantalla avisa que el mail no salió: al entrar a Setpoint con ese email encuentra su perfil lo mismo, y el mail se puede mandar al día siguiente.
 - **La recuperación cuenta también los emails sin cuenta**, para que el límite no diga cuáles existen.
 - **Los envíos se borran al día.** No queda un registro de a quién se le escribió.
+- **El aviso de un pago no valida la firma de Mercado Pago.** No se le cree nada de lo que trae: se consulta el pago con la cuenta del circuito. Lo que quedaba abierto era inventar números sin parar, y eso lo corta el límite. Validar la firma suma una forma de rechazar un pago de verdad por una variable mal cargada.
 - **Los comprobantes, los avisos de la lista de espera y los códigos no entran en el tope del circuito:** los dispara la persona que los recibe.
 
 ## Por qué

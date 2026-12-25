@@ -42,6 +42,11 @@ export const limiteDeIngresoPorEmail = limite({
   keyGenerator: (req) => `email-${req.body.email}`,
 });
 
+// Los avisos de Mercado Pago: solo cuentan los que fallan. Cada aviso consulta el pago con la cuenta del
+// circuito, y sin esto se podían inventar números sin parar. Los de verdad salen bien, y los que fallen
+// porque Mercado Pago está caído los vuelve a mandar más tarde.
+export const limiteDeAvisosPorIp = limite({ limit: 60, skipSuccessfulRequests: true });
+
 // Segunda capa para las rutas que llaman a un modelo (decisión 121): por usuario, en memoria. Frena
 // a quien aprieta el botón en ráfaga sin gastar una consulta a la base. El límite que sobrevive a un
 // reinicio, y el tope de gasto, se cuentan en la base (lib/limite-ia.ts). Va después de `autenticar`.
