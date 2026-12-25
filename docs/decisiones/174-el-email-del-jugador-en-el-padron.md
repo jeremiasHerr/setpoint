@@ -1,6 +1,6 @@
 # 174 — Con el email que le carga la organización, el jugador sigue su torneo
 
-**Estado:** aceptada — 1 de diciembre de 2026
+**Estado:** aceptada — 1 de diciembre de 2026. Reemplazada en parte por la [230](230-el-telefono-pasa-con-permiso.md): el teléfono de la cuenta pasa al circuito cuando el jugador dice que sí.
 
 ## Contexto
 

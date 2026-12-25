@@ -12,7 +12,7 @@ import { ErrorDeCarga } from '../../features/auth/ErrorDeCarga';
 import { useSesion } from '../../features/auth/SesionProvider';
 import { programarRecordatorios } from '../../features/avisos/recordatorios';
 import { agruparPartidos } from '../../features/partidos/agrupar';
-import { AvisoTelefono } from '../../features/partidos/AvisoTelefono';
+import { AvisoPasarTelefono, AvisoTelefono } from '../../features/partidos/AvisoTelefono';
 import { OtrosPartidos } from '../../features/partidos/OtrosPartidos';
 import { PorConfirmar } from '../../features/partidos/PorConfirmar';
 import { SinCoordinar } from '../../features/partidos/SinCoordinar';
@@ -28,7 +28,7 @@ export default function CuandoJuego() {
   const espacioBarra = useEspacioBarra();
   const consulta = useMisPartidos();
   const torneos = useMisTorneos();
-  const { cuenta } = useSesion();
+  const { cuenta, perfil } = useSesion();
   const partidos = consulta.data?.partidos?.partidos;
 
   // Cada vez que llegan los partidos, los recordatorios quedan con las fechas de ahora.
@@ -57,6 +57,10 @@ export default function CuandoJuego() {
         <AvisoInscripcion />
         {consulta.isPending && <Esqueleto forma="tarjeta" />}
         {consulta.error && <ErrorDeCarga error={consulta.error} que="tus partidos" onReintentar={() => void consulta.refetch()} />}
+        {/* También sin torneo en juego: la organización lo necesita desde que lo suma (decisión 230). */}
+        {perfil && consulta.data?.miTelefono.sinPasar?.respuesta === null && (
+          <AvisoPasarTelefono circuito={perfil.organizacion.nombre} numero={consulta.data.miTelefono.sinPasar.numero} />
+        )}
         {consulta.data &&
           (consulta.data.partidos ? (
             <>

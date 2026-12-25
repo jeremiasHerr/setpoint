@@ -201,7 +201,7 @@ export async function resolverRevision(slug: string, usuarioId: number, jugadorI
 
         // El perfil elegido queda libre primero: una cuenta tiene un solo perfil por organización.
         await tx.jugador.update({ where: { id: jugador.id }, data: SIN_VINCULAR });
-        const vinculacion = { usuarioId: jugador.usuario.id, vinculadoEn: jugador.vinculadoEn, vinculadoPor: jugador.vinculadoPor };
+        const vinculacion = { usuarioId: jugador.usuario.id, vinculadoEn: jugador.vinculadoEn, vinculadoPor: jugador.vinculadoPor, pasaTelefono: jugador.pasaTelefono };
 
         let destinoId: number;
         if (datos.accion === 'pasar_inscripcion') {

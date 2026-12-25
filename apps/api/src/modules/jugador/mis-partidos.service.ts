@@ -1,7 +1,8 @@
 import { EstadoResultadoPropuesto, EstadoTorneo, QuienCargaResultados } from '@prisma/client';
-import { nombreCuadroConsuelo, type MiTelefono, type PreferenciaTelefono, type RespuestaMisPartidos } from '@setpoint/shared';
+import { nombreCuadroConsuelo, type DatosPasarTelefono, type MiTelefono, type PreferenciaTelefono, type RespuestaMisPartidos } from '@setpoint/shared';
 import { perfilDeJugador } from '../../lib/permisos';
 import { prisma } from '../../lib/prisma';
+import { pasarTelefonoDeLaCuenta } from '../../lib/vinculacion';
 import { partidosDelJugador } from './mis-partidos';
 
 const EN_JUEGO = [EstadoTorneo.ZONAS_GENERADAS, EstadoTorneo.GRUPOS_EN_CURSO, EstadoTorneo.ELIMINATORIAS];
@@ -10,14 +11,34 @@ const JUGADOR = {
   select: { nombre: true, apellido: true, telefono: true, usuarioId: true, usuario: { select: { muestraTelefonoARivales: true } } },
 };
 
+const soloDigitos = (telefono: string) => telefono.replace(/\D/g, '');
+
 // Si la organización tiene su teléfono y qué eligió sobre mostrarlo (decisión 128).
 async function telefonoDelJugador(jugadorId: number, usuarioId: number): Promise<MiTelefono> {
   const [jugador, usuario] = await Promise.all([
-    prisma.jugador.findUniqueOrThrow({ where: { id: jugadorId }, select: { telefono: true } }),
-    prisma.usuario.findUniqueOrThrow({ where: { id: usuarioId }, select: { muestraTelefonoARivales: true } }),
+    prisma.jugador.findUniqueOrThrow({ where: { id: jugadorId }, select: { telefono: true, pasaTelefono: true } }),
+    prisma.usuario.findUniqueOrThrow({ where: { id: usuarioId }, select: { muestraTelefonoARivales: true, telefono: true } }),
   ]);
   const numero = jugador.telefono?.trim() || null;
-  return { cargado: numero !== null, numero, mostrar: usuario.muestraTelefonoARivales };
+  // Si la organización ya cargó ese mismo número, no hay nada que preguntar.
+  const sinPasar = !jugador.pasaTelefono && usuario.telefono !== null && soloDigitos(usuario.telefono) !== soloDigitos(numero ?? '');
+  return {
+    cargado: numero !== null,
+    numero,
+    mostrar: usuario.muestraTelefonoARivales,
+    sinPasar: sinPasar ? { numero: usuario.telefono!, respuesta: jugador.pasaTelefono === false ? false : null } : null,
+  };
+}
+
+// Si le pasa el teléfono de su cuenta al circuito que lo sumó por email (decisión 230). Vale para ese
+// circuito. Decir que no después de haberlo pasado no lo borra del padrón, que es de la organización.
+export async function pasarTelefonoAlCircuito(slug: string, usuarioId: number, { pasar }: DatosPasarTelefono) {
+  const { jugadorId } = await perfilDeJugador(slug, usuarioId);
+  await prisma.$transaction(async (tx) => {
+    await tx.jugador.update({ where: { id: jugadorId }, data: { pasaTelefono: pasar } });
+    if (pasar) await pasarTelefonoDeLaCuenta(tx, usuarioId, jugadorId);
+  });
+  return misPartidos(slug, usuarioId);
 }
 
 // Guarda si sus rivales ven su teléfono. Es de la cuenta: vale en todos sus circuitos.

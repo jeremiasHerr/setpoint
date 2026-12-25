@@ -1,4 +1,4 @@
-import type { PreferenciaTelefono, RespuestaMisPartidos } from '@setpoint/shared';
+import type { DatosPasarTelefono, PreferenciaTelefono, RespuestaMisPartidos } from '@setpoint/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pedir } from '../../lib/api';
 import { useSesion } from '../auth/SesionProvider';
@@ -24,6 +24,18 @@ export function useGuardarTelefono() {
 
   return useMutation({
     mutationFn: (datos: PreferenciaTelefono) => pedir<RespuestaMisPartidos>('PUT', `/api/jugador/${slug}/telefono`, datos, sesion?.token),
+    onSuccess: (respuesta) => cliente.setQueryData(['mis-partidos', slug], respuesta),
+  });
+}
+
+// Si el circuito que lo sumó por email recibe el teléfono de su cuenta (decisión 230).
+export function usePasarTelefono() {
+  const { sesion, perfil } = useSesion();
+  const slug = perfil?.organizacion.slug ?? '';
+  const cliente = useQueryClient();
+
+  return useMutation({
+    mutationFn: (datos: DatosPasarTelefono) => pedir<RespuestaMisPartidos>('PUT', `/api/jugador/${slug}/telefono/circuito`, datos, sesion?.token),
     onSuccess: (respuesta) => cliente.setQueryData(['mis-partidos', slug], respuesta),
   });
 }

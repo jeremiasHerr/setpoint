@@ -70,7 +70,14 @@ export type MisPartidos = {
 // Su teléfono frente a sus rivales (decisión 128). cargado: si la organización tiene su teléfono en
 // el padrón; mostrar: lo que eligió, o null si todavía no vio el aviso.
 // numero: el de su perfil en este circuito, para mostrárselo en el menú de la cuenta (decisión 184).
-export type MiTelefono = { cargado: boolean; numero: string | null; mostrar: boolean | null };
+// sinPasar: el circuito lo sumó por email y no le pasó el teléfono de su cuenta (decisión 230). Con
+// respuesta null todavía no contestó, y la app pregunta; con false dijo que no, y lo puede cambiar.
+export type MiTelefono = {
+  cargado: boolean;
+  numero: string | null;
+  mostrar: boolean | null;
+  sinPasar: { numero: string; respuesta: false | null } | null;
+};
 
 // partidos null: el jugador no está en ningún torneo en juego.
 export type RespuestaMisPartidos = { partidos: MisPartidos | null; miTelefono: MiTelefono };
@@ -78,3 +85,7 @@ export type RespuestaMisPartidos = { partidos: MisPartidos | null; miTelefono: M
 // Mostrar o no su teléfono a los rivales (decisión 128).
 export const preferenciaTelefonoSchema = z.object({ mostrar: z.boolean() });
 export type PreferenciaTelefono = z.infer<typeof preferenciaTelefonoSchema>;
+
+// Pasarle o no el teléfono de su cuenta al circuito que lo sumó por email (decisión 230).
+export const pasarTelefonoSchema = z.object({ pasar: z.boolean() });
+export type DatosPasarTelefono = z.infer<typeof pasarTelefonoSchema>;

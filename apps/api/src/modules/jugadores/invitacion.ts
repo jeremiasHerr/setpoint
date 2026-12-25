@@ -2,7 +2,6 @@ import { EstadoInscripcion, EstadoPartido, EstadoTorneo, Vinculacion } from '@pr
 import { enviarCorreo } from '../../lib/correo';
 import { DEL_PADRON } from '../../lib/padron';
 import { prisma } from '../../lib/prisma';
-import { pasarTelefonoDeLaCuenta } from '../../lib/vinculacion';
 import { ErrorHttp } from '../../middleware/errores';
 
 // El email del jugador (decisión 174): la organización se lo carga a alguien que ya juega un torneo
@@ -132,7 +131,8 @@ export async function revisarEmailLibre(organizacionId: number, email: string, j
 
 // Al verificar un código: los perfiles sin cuenta que tienen este email quedan vinculados a ella.
 // No en una organización donde la persona ya tiene perfil: sería un segundo perfil suyo ahí.
-// Aparecen en las vinculaciones nuevas del padrón, como cualquier otra.
+// Aparecen en las vinculaciones nuevas del padrón, como cualquier otra. El teléfono de la cuenta no pasa:
+// el circuito eligió a la persona y no al revés, así que lo decide ella en la app (decisión 230).
 export async function vincularInvitaciones(usuarioId: number, email: string) {
   const invitados = await prisma.jugador.findMany({
     where: { email, usuarioId: null, ...DEL_PADRON },
@@ -153,11 +153,10 @@ export async function vincularInvitaciones(usuarioId: number, email: string) {
     // Con usuarioId null en el filtro: si otra verificación lo vinculó recién, no se pisa.
     const { count } = await prisma.jugador.updateMany({
       where: { id, usuarioId: null },
-      data: { usuarioId, vinculadoEn: new Date(), vinculadoPor: Vinculacion.INVITACION, revision: null },
+      data: { usuarioId, vinculadoEn: new Date(), vinculadoPor: Vinculacion.INVITACION, revision: null, pasaTelefono: null },
     });
     // La cuenta recién creada no tiene nombre: sale del primer perfil que vincula (04 §5.4).
     if (count === 0) continue;
     await prisma.usuario.updateMany({ where: { id: usuarioId, nombre: '' }, data: { nombre, apellido } });
-    await pasarTelefonoDeLaCuenta(prisma, usuarioId, id);
   }
 }
