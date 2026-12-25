@@ -1,0 +1,10 @@
+# Los encabezados de la versión publicada: los aplica Cloudflare Pages a cada archivo de la web. En la
+# entrega con docker compose los pone nginx.conf, y los dos tienen que decir lo mismo.
+#
+# Content-Security-Policy es la lista de lo que la página puede cargar. Si se suma algo de afuera (una
+# fuente, una imagen, otra API), hay que agregarlo acá o el navegador lo bloquea. Zod prueba si puede usar eval y, como no puede, valida sin él: el
+# navegador lo anota, y no es un error.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.setpoint.com.ar; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000
