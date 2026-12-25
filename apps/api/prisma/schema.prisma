@@ -495,6 +495,10 @@ model Jugador {
   reclamadoPorId Int?
   reclamadoEn    DateTime?
 
+  // Si el teléfono de su cuenta pasa a este perfil (decisión 230). null: lo vinculó el email que cargó la
+  // organización, y falta que la persona diga si se lo pasa. Quien se vinculó por su cuenta ya lo eligió.
+  pasaTelefono Boolean? @default(true)
+
   // La importación que lo creó, para poder deshacerla (decisión 118). Null si se cargó de otra forma.
   importacionId Int?
 

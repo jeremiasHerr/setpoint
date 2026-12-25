@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { dispositivoSchema, fechaAcordadaSchema, preferenciaTelefonoSchema, resultadoDelJugadorSchema } from '@setpoint/shared';
+import { dispositivoSchema, fechaAcordadaSchema, pasarTelefonoSchema, preferenciaTelefonoSchema, resultadoDelJugadorSchema } from '@setpoint/shared';
 import { autenticar } from '../../middleware/autenticar';
 import { validar } from '../../middleware/validar';
 import { borrarDispositivo, guardarDispositivo } from '../avisos/avisos.service';
@@ -11,7 +11,7 @@ import {
   rechazarResultadoDelJugador,
 } from '../resultado-del-jugador/resultado-del-jugador.service';
 import { miZona } from './mi-zona.service';
-import { guardarPreferenciaTelefono, misPartidos } from './mis-partidos.service';
+import { guardarPreferenciaTelefono, misPartidos, pasarTelefonoAlCircuito } from './mis-partidos.service';
 import { misTorneos } from './mis-torneos.service';
 
 // Se monta en /api/jugador/:slug. Lo que ve el jugador de sí mismo en la app: pide login y un
@@ -60,6 +60,12 @@ jugadorRouter.post('/partidos/:partidoId/confirmacion', async (req, res) => {
 jugadorRouter.put('/telefono', validar(preferenciaTelefonoSchema), async (req, res) => {
   const { slug } = req.params as { slug: string };
   res.json(await guardarPreferenciaTelefono(slug, res.locals.usuarioId, req.body));
+});
+
+// Si el circuito que lo sumó por email recibe el teléfono de su cuenta (decisión 230).
+jugadorRouter.put('/telefono/circuito', validar(pasarTelefonoSchema), async (req, res) => {
+  const { slug } = req.params as { slug: string };
+  res.json(await pasarTelefonoAlCircuito(slug, res.locals.usuarioId, req.body));
 });
 
 // El resultado de un partido suyo, si la organización lo permite (decisión 127): queda pendiente

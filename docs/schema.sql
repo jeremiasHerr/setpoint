@@ -232,6 +232,7 @@ CREATE TABLE jugadores (
     email           VARCHAR(255),
     foto_url        TEXT,
     activo          BOOLEAN      NOT NULL DEFAULT TRUE,
+    pasa_telefono   BOOLEAN      DEFAULT TRUE, -- si el teléfono de la cuenta pasa acá (decisión 230). NULL: falta que responda
     importacion_id  INTEGER,     -- la importación que lo creó (decisión 118). FK al final de F03
     creado_en       TIMESTAMPTZ  NOT NULL DEFAULT now(),
     actualizado_en  TIMESTAMPTZ  NOT NULL DEFAULT now(),

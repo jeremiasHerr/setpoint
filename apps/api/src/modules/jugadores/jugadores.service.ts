@@ -13,6 +13,13 @@ import { asignarPuestos, puntosVigentes } from '../ranking/ranking';
 // Un W.O. cuenta como partido jugado: se registra 6-0 6-0 y entra en la tabla.
 const PARTIDO_JUGADO = { estado: { in: [EstadoPartido.JUGADA, EstadoPartido.WALKOVER, EstadoPartido.DOBLE_WALKOVER] } };
 
+type Nombre = { nombre: string; apellido: string };
+
+export function nombreDeLaCuenta(jugador: Nombre & { pasaTelefono: boolean | null }, cuenta: Nombre) {
+  const { nombre, apellido } = jugador.pasaTelefono ? cuenta : jugador;
+  return `${nombre} ${apellido}`;
+}
+
 // También lo usa la revisión de vinculaciones: los puntos y el puesto salen de la misma cuenta.
 export async function padronDe(organizacionId: number): Promise<JugadorPadron[]> {
   const ahora = new Date();
@@ -74,7 +81,8 @@ export async function padronDe(organizacionId: number): Promise<JugadorPadron[]>
     puesto: puestos.get(j.id) ?? null,
     partidos: j._count.partidosComoA + j._count.partidosComoB,
     creadoEn: j.creadoEn.toISOString(),
-    cuenta: j.usuario ? { nombre: `${j.usuario.nombre} ${j.usuario.apellido}`, email: j.usuario.email } : null,
+    // Si lo sumó por email y la persona todavía no le pasó sus datos, el nombre es el que cargó la organización.
+    cuenta: j.usuario && { nombre: nombreDeLaCuenta(j, j.usuario), email: j.usuario.email },
     codigoLink: j.codigoLink,
     edicionAbierta: edicionAbierta(j.categoriaId),
     revision: j.revision === MotivoRevision.RECLAMO ? 'reclamo' : j.revision === MotivoRevision.HOMONIMO ? 'homonimo' : null,
@@ -222,6 +230,7 @@ export const SIN_VINCULAR = {
   revision: null,
   reclamadoPorId: null,
   reclamadoEn: null,
+  pasaTelefono: true,
 } satisfies Prisma.JugadorUncheckedUpdateInput;
 
 // Revierte una vinculación equivocada: el perfil vuelve a quedar libre para que lo reclame
@@ -322,11 +331,12 @@ export async function unirJugadores(slug: string, usuarioId: number, quedaId: nu
       // La cuenta es única por organización: se libera del otro antes de pasarla, con cómo y cuándo se vinculó.
       const cambios: Prisma.JugadorUncheckedUpdateInput = {};
       if (herencia.usuarioId !== undefined) {
-        const delOtro = await tx.jugador.findUniqueOrThrow({ where: { id: otroId }, select: { vinculadoEn: true, vinculadoPor: true } });
+        const delOtro = await tx.jugador.findUniqueOrThrow({ where: { id: otroId }, select: { vinculadoEn: true, vinculadoPor: true, pasaTelefono: true } });
         await tx.jugador.update({ where: { id: otroId }, data: SIN_VINCULAR });
         cambios.usuarioId = herencia.usuarioId;
         cambios.vinculadoEn = delOtro.vinculadoEn;
         cambios.vinculadoPor = delOtro.vinculadoPor;
+        cambios.pasaTelefono = delOtro.pasaTelefono;
       }
       for (const campo of ['telefono', 'email', 'dni', 'fotoUrl'] as const) {
         if (herencia[campo] !== undefined) cambios[campo] = herencia[campo];

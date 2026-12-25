@@ -9,7 +9,7 @@ import { Campo } from '../../components/Campo';
 import { ErrorApi } from '../../lib/api';
 import { colores, fuentes, radios, tabular } from '../../lib/tokens';
 import { useSesion } from '../auth/SesionProvider';
-import { useGuardarTelefono as useMostrarTelefono, useMisPartidos } from '../partidos/useMisPartidos';
+import { useGuardarTelefono as useMostrarTelefono, useMisPartidos, usePasarTelefono } from '../partidos/useMisPartidos';
 import { useGuardarTelefono } from './useGuardarTelefono';
 
 // Las iniciales del jugador, en el círculo de la franja: "Dana García" → "DG".
@@ -102,6 +102,7 @@ function MenuDeLaCuenta({ visible, onCerrar }: { visible: boolean; onCerrar: () 
 function TuTelefono({ telefonoDeLaCuenta }: { telefonoDeLaCuenta: string | null }) {
   const partidos = useMisPartidos();
   const mostrar = useMostrarTelefono();
+  const pasar = usePasarTelefono();
   const guardar = useGuardarTelefono();
   const cliente = useQueryClient();
   const actual = partidos.data?.miTelefono.numero ?? telefonoDeLaCuenta;
@@ -188,6 +189,15 @@ function TuTelefono({ telefonoDeLaCuenta }: { telefonoDeLaCuenta: string | null 
         La organización lo usa para contactarte ante cualquier inconveniente, y tus rivales, para escribirte por un partido que
         todavía no jugaron.
       </Text>
+
+      {/* El circuito que lo sumó por email no lo tiene hasta que se lo pase (decisión 230). */}
+      {partidos.data?.miTelefono.sinPasar && !editando && (
+        <>
+          <Text style={estilos.ayuda}>Este circuito te sumó con tu email y no tiene el teléfono de tu cuenta.</Text>
+          <Boton texto="Pasarle mi teléfono" disabled={pasar.isPending} onPress={() => pasar.mutate({ pasar: true })} />
+        </>
+      )}
+      {pasar.error && <Text style={estilos.error}>No pudimos pasárselo. Probá de nuevo.</Text>}
 
       {partidos.data?.miTelefono.cargado && (
         <View style={estilos.interruptor}>

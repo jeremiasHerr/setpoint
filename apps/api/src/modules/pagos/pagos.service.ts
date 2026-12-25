@@ -246,7 +246,15 @@ type InscripcionConTorneo = Prisma.InscripcionGetPayload<{ include: typeof CON_T
 // parecido en la categoría, queda para que lo revise la organización, sin frenar nada.
 async function vincularAlPagar(tx: Prisma.TransactionClient, inscripcion: InscripcionConTorneo) {
   const { jugador, usuarioId } = inscripcion;
-  if (!usuarioId || jugador.usuarioId !== null) return;
+  if (!usuarioId || jugador.usuarioId !== null) {
+    // Lo había sumado el circuito por email. Al inscribirse le pasa el teléfono, como cualquiera que se
+    // inscribe, salvo que ya haya dicho que no (decisión 230).
+    if (usuarioId && jugador.usuarioId === usuarioId) {
+      const { count } = await tx.jugador.updateMany({ where: { id: jugador.id, pasaTelefono: null }, data: { pasaTelefono: true } });
+      if (count > 0) await pasarTelefonoDeLaCuenta(tx, usuarioId, jugador.id);
+    }
+    return;
+  }
 
   // Una persona, un perfil por organización: si ya tiene otro, no se vincula este.
   const otro = await tx.jugador.findUnique({

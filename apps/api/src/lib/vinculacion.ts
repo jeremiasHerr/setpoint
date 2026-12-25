@@ -26,9 +26,9 @@ export function inscripcionesVigentes(ahora: Date): Prisma.InscripcionWhereInput
 // El teléfono que el jugador cargó en la app pasa a su perfil del padrón, y pisa el que haya
 // cargado la organización: es más fácil que ella se equivoque con un número ajeno que el dueño con
 // el suyo (decisión 177). Se llama al vincular y al guardarlo desde la app. Sin jugadorId, en todos
-// sus perfiles.
+// sus perfiles. A un circuito que lo sumó por email no le pasa hasta que diga que sí (decisión 230).
 export async function pasarTelefonoDeLaCuenta(db: Prisma.TransactionClient, usuarioId: number, jugadorId?: number) {
   const { telefono } = await db.usuario.findUniqueOrThrow({ where: { id: usuarioId }, select: { telefono: true } });
   if (!telefono) return;
-  await db.jugador.updateMany({ where: { usuarioId, ...(jugadorId !== undefined && { id: jugadorId }) }, data: { telefono } });
+  await db.jugador.updateMany({ where: { usuarioId, pasaTelefono: true, ...(jugadorId !== undefined && { id: jugadorId }) }, data: { telefono } });
 }
